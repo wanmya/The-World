@@ -7279,6 +7279,13 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <table><tr><th>ボディに</th><th>値</th></tr>
 <tr><td><code>最高速度</code></td><td>km/h。自動より速くすると HP が減り、おそくすると HP が増える（最大 +40%）</td></tr>
 <tr><td><code>飛ぶ高さ</code></td><td>m（飛ぶ・飛行機）</td></tr></table>
+<h4>移動に連動して部品を動かす</h4>
+<p>動く部品（<code>動作</code>=<code>回転</code>／<code>移動</code>・<code>軸</code>・<code>最小</code>・<code>最大</code>・<code>速さ</code>）は、ふだん<b>いつも</b>動いています（時計に合わせて最小と最大のあいだを往復。最小・最大がなければ回りつづける）。同じ部品に <code>いつ</code> を書くと、モンスターの動きに合わせられます：</p>
+<table><tr><th><code>いつ</code></th><th>動き</th></tr>
+<tr><td><code>歩くと</code>（<code>動くと</code> <code>走ると</code> でもよい）</td><td>動いている間だけ動く（歩く・走る・飛ぶ・泳ぐ、どの動き方でも）。<b>速く動くほど速く</b>、ゆっくりならゆっくり。止まると <code>初期</code> の位置へもどる</td></tr>
+<tr><td><code>止まると</code></td><td>立ち止まっている間だけ動く（息をする・見回すなど）。動きだすと <code>初期</code> へもどる</td></tr>
+<tr><td>（書かない）・<code>いつも</code></td><td>いつも動く</td></tr></table>
+<p>例：3 節のしっぽ。<code>しっぽ1</code> → <code>しっぽ2</code> → <code>しっぽ3</code> を親子にして原点を付け根に置き、3 つとも <code>動作</code>=<code>回転</code> <code>軸</code>=<code>Z</code> <code>いつ</code>=<code>歩くと</code>。<code>最小</code>／<code>最大</code>／<code>速さ</code> を −15／15／30、−20／20／40、−25／25／50 にすると、歩いている間だけ、先へいくほど大きくしなります。子の部品は親についていくので、ふれが重なります。翼のはばたき（<code>軸</code>=<code>Y</code>）や、口のぱくぱく（<code>止まると</code>）にも使えます。</p>
 <h4>攻撃のシーケンス（ため時間）</h4>
 <p>「ハッチが開く → 発射台が向きを変える → ミサイル発射」のように、攻撃の前に部品を動かせます。動く部品（<code>動作</code>=<code>回転</code>／<code>移動</code>・<code>軸</code>・<code>最小</code>・<code>最大</code>・<code>速さ</code>）に <code>攻撃</code>=<b>武器の部品の名前</b>（<code>ミサイル左</code> など。武器の種類 <code>ミサイル</code> や <code>すべて</code> でもよい）と <code>順番</code>=<code>1</code>〜<code>9</code> を書きます。攻撃のとき、順番どおりに 初期 から遠いほうのはし（最小か最大）まで動き（同じ番号はいっしょに）、撃ったあと逆の順にもどります。</p>
 <p>動いている時間が<b>ため時間</b>になり、その武器の威力が上がります：<b>1 秒で +25%、2 秒以上は +50%（上限）</b>。そのかわり、動いて・撃って・もどるまで次は撃てません。剣の部品は攻撃のとき X 軸で振ります（原点がにぎり）。</p>
@@ -7391,6 +7398,7 @@ const HELP_PROPLIST = `<table><tr><th>名前</th><th>値</th><th>意味</th></tr
 <tr><td><code>射程</code></td><td>数（m）</td><td>武器の届く距離。短いほど強く、長いほどずれる（書かなくても、ゲームの中の「🎯 武器とため」で変えられます）</td></tr>
 <tr><td><code>射角</code></td><td>数（度）</td><td>銃口の向きから左右この角度の中だけ撃つ（なければ 5）</td></tr>
 <tr><td>部品の名前 <code>銃口</code></td><td>武器の子</td><td>ここから撃つ。武器の原点→銃口の向きに撃つ（<code>向き</code> があればそちら）</td></tr>
+<tr><td><code>いつ</code></td><td><code>歩くと</code> <code>止まると</code></td><td>動く部品に：移動に連動（歩く・走る・飛ぶ・泳ぐ間だけ／止まっている間だけ動く。速さも合わせる）。なければいつも</td></tr>
 <tr><td><code>攻撃</code> <code>順番</code></td><td>武器の部品の名前・1〜9</td><td>動く部品に：攻撃の前に順に動く（ため時間で威力 +25%／秒、上限 +50%）</td></tr>
 <tr><td><code>最高速度</code> <code>飛ぶ高さ</code></td><td>km/h・m</td><td>ボディに：速くすると HP が減る・飛ぶ高さ</td></tr>
 <tr><td><code>移動</code></td><td><code>歩く</code> <code>走る</code> <code>飛ぶ</code> <code>飛行機</code> <code>泳ぐ</code></td><td>動き方（ボディに。置くときに選べば不要）</td></tr>
@@ -17707,6 +17715,13 @@ function rigMonster(item, forceMove, cfg, veh) {
     p.seq = { to: String(v).trim(), ord: THREE.MathUtils.clamp(Math.round(mpNum(mpGet(P, XP.order)) || 1), 1, 9), dur: Math.min(dur, 10) };
     seqParts.push(p);
   }
+  // 2026-11-28：動く部品の いつ＝歩くと（動くと・走ると）：モンスターが動いている間だけ動く（速く動くほど速く）。止まると 初期 へもどる。
+  //   いつ＝止まると：立ち止まっている間だけ動く（息をする・見回すなど）。書かなければ いつも（時計に合わせて）
+  if (M) for (const p of M.parts) {
+    if (p.seq) continue;
+    const t = String(mpGet(mpPropsOf(p.o), XP.when) ?? '').trim();
+    p.monWhen = /止ま|とま|停止|待|idle|stop/i.test(t) ? 'idle' : /歩|走|動|移動|進|walk|move|run/i.test(t) ? 'move' : 'always';
+  }
   const baseName = (o) => String(o && o.name || '').replace(/\.\d+$/, '');
   for (const w of arms) {
     const mine = seqParts.filter((p) => { const t = p.seq.to; return /^(すべて|全部|ぜんぶ|all)$/i.test(t) || (w.o && (t === baseName(w.o) || baseName(w.o).startsWith(t))) || (w.T.n === t || weaponOf(t) === w.k && !w.o); });
@@ -18710,6 +18725,22 @@ function poseMonster(m, dt, T) {
     const Tw = Date.now() / 1000;
     for (const a of M.chans) {
       if (a.part.seq) continue;   // 攻撃のシーケンスの部品は stepSeqs
+      const W = a.part.monWhen;
+      if (W === 'move' || W === 'idle') {   // 移動に連動：動いている（止まっている）ときだけ。速さは動く速さに合わせる。やめると 初期 へもどる
+        const k = W === 'move' ? amp : 1 - amp, span = a.max - a.min;
+        if (k > 0.05) {
+          if (a.free) { a.val = ((a.val + a.speed * k * dt) % 360 + 540) % 360 - 180; continue; }
+          if (!(span > 1e-6)) continue;
+          if (a.ph == null) a.ph = THREE.MathUtils.clamp(a.val - a.min, 0, span);   // 今の位置から動きはじめる
+          a.ph = (a.ph + a.speed * k * dt) % (2 * span);
+          a.val = a.min + (a.ph < span ? a.ph : 2 * span - a.ph);
+        } else {
+          a.ph = null;
+          let to = a.init; if (a.free) to = a.val + (((a.init - a.val) % 360 + 540) % 360 - 180);   // 回りつづける部品は近いほうへ
+          const st = a.speed * dt; a.val += THREE.MathUtils.clamp(to - a.val, -st, st);
+        }
+        continue;
+      }
       if (a.free) { a.val = ((a.speed * Tw) % 360 + 540) % 360 - 180; continue; }
       const span = a.max - a.min; if (!(span > 1e-6)) continue;
       const ph = (a.speed * Tw) % (2 * span); a.val = a.min + (ph < span ? ph : 2 * span - ph);
