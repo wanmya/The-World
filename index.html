@@ -458,10 +458,10 @@ body.jetOn #map { display: none !important; }
 #mpDlg .pcancel { color: var(--ink); background: transparent; border: 1px solid var(--line); }
 #mpDlg .pok { color: #fff; background: var(--go); border: 0; }
 #specDlg .monpv { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-#monLoad[hidden], #specDlg[hidden], #monDlg[hidden], #monSet[hidden], #monHud[hidden], #monBattle[hidden] { display: none; }
-#monDlg, #monSet, #monLoad { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 8px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 7; font: 500 14px var(--font-ui); }
-#monDlg .ptitle, #monSet .ptitle, #monLoad .ptitle { margin: 0; font-weight: 800; font-size: 16px; }
-#monDlg .mpnote, #monSet .mpnote, #monLoad .mpnote { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
+#monSndDlg[hidden], #monLoad[hidden], #specDlg[hidden], #monDlg[hidden], #monSet[hidden], #monHud[hidden], #monBattle[hidden] { display: none; }
+#monDlg, #monSet, #monLoad, #monSndDlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 8px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 7; font: 500 14px var(--font-ui); }
+#monDlg .ptitle, #monSet .ptitle, #monLoad .ptitle, #monSndDlg .ptitle { margin: 0; font-weight: 800; font-size: 16px; }
+#monDlg .mpnote, #monSet .mpnote, #monLoad .mpnote, #monSndDlg .mpnote { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
 #monDlgList { display: grid; gap: 6px; }
 #monDlgList button { display: grid; text-align: left; gap: 2px; font: 800 14px var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
 #monDlgList button small { font-weight: 600; font-size: 12px; color: var(--ink-dim); }
@@ -479,6 +479,16 @@ body.jetOn #map { display: none !important; }
 #monDlgCnt .mcsum { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 13px; }
 #monDlgCnt .mcsum.off span { color: #b8401a; }
 #monLoad { z-index: 8; }
+#monSndList { display: grid; gap: 6px; }
+#monSndList .msrow { display: grid; grid-template-columns: 1fr 34px 34px 34px; align-items: center; gap: 5px; }
+#monSndList .msrow span { display: grid; min-width: 0; }
+#monSndList .msrow b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#monSndList .msrow small { font-weight: 600; font-size: 11px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#monSndList .msrow button { height: 32px; font: 800 14px var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; padding: 0; }
+#monSndList .msrow button:disabled { opacity: 0.35; cursor: default; }
+#monSndList details { display: grid; gap: 6px; }
+#monSndList summary { font-weight: 800; font-size: 13px; cursor: pointer; padding: 2px 0; }
+#monSndList .msrow.sub { margin-top: 6px; }
 #monLoadList { display: grid; gap: 6px; }
 #monLoad .mlcnt { margin: 0; font-weight: 800; font-size: 13px; }
 #monLoad .mlrow { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; }
@@ -494,9 +504,9 @@ body.jetOn #map { display: none !important; }
 #monDlgLoad { justify-self: start; font: 800 12px var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 #monDlgEq { font: 800 12px var(--font-ui); color: #7a2a12; background: #fff1e6; border: 1px solid #e08a3c; border-radius: 999px; padding: 5px 10px; cursor: pointer; }
 #monDlgMin button { flex: 1; font: 800 13px var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 0; cursor: pointer; }
-#monDlg .pfoot, #monSet .pfoot, #monLoad .pfoot { display: flex; justify-content: flex-end; gap: 8px; }
-#monDlg .pfoot button, #monSet .pfoot button, #monLoad .pfoot button { font: 800 13px var(--font-ui); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
-#monDlg .pfoot .pok, #monSet .pfoot .pok, #monLoad .pfoot .pok { color: #fff; background: #c8502a; border-color: #c8502a; }
+#monDlg .pfoot, #monSet .pfoot, #monLoad .pfoot, #monSndDlg .pfoot { display: flex; justify-content: flex-end; gap: 8px; }
+#monDlg .pfoot button, #monSet .pfoot button, #monLoad .pfoot button, #monSndDlg .pfoot button { font: 800 13px var(--font-ui); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+#monDlg .pfoot .pok, #monSet .pfoot .pok, #monLoad .pfoot .pok, #monSndDlg .pfoot .pok { color: #fff; background: #c8502a; border-color: #c8502a; }
 #monBattle { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; font: 800 15px var(--font-ui); color: #fff; background: #c8502a; border: 0; border-radius: 999px; padding: 10px 20px; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
 #specBtn { position: fixed; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(96px + env(safe-area-inset-top, 0px)); z-index: 4; font: 800 13px var(--font-ui); color: #fff; background: rgba(120, 30, 10, .85); border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
 #specBar { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; width: min(560px, calc(100vw - 24px)); box-sizing: border-box; display: grid; gap: 6px; padding: 8px 10px; background: rgba(20, 24, 32, .82); color: #fff; border-radius: 16px; font: 800 12px var(--font-ui); }
@@ -818,6 +828,13 @@ body.jetOn #map { display: none !important; }
   <div id="monLoadList"></div>
   <div id="monLoadPrev"></div>
   <div class="pfoot"><button type="button" class="pcancel" id="monLoadNo">やめる</button><button type="button" class="pok" id="monLoadGo">決める</button></div>
+</div>
+<div id="monSndDlg" role="dialog" aria-modal="true" aria-labelledby="monSndT" hidden>
+  <p class="ptitle" id="monSndT">効果音</p>
+  <p class="mpnote">🎵 で MP3 をえらぶと、その時にその音が鳴ります（近くの人みんなに聞こえます）。1 つ 2MB まで。えらばない時は いつもの音</p>
+  <div id="monSndList"></div>
+  <input type="file" id="monSndFile" accept=".mp3,audio/mpeg" hidden>
+  <div class="pfoot"><button type="button" class="pok" id="monSndOk">とじる</button></div>
 </div>
 <div id="monDlg" role="dialog" aria-modal="true" aria-labelledby="monDlgT" hidden>
   <p class="ptitle" id="monDlgT">バトル：相手は？</p>
@@ -7260,6 +7277,7 @@ const HELP_MAIN = `<h4>種類のえらび方</h4><table><tr><th>種類</th><th>�
 <tr><td>👾 モンスター</td><td>形は自由（車・飛行機・ロボット・動物…）。部品に <code>武器</code>=<code>剣</code> などを書くと、その部品で戦います（下の「モンスター」）。</td></tr></table>`;
 const HELP_MONSTER = `<h4>👾 モンスター</h4>
 <p>置いた場所に立っています（☰「👾 モンスター」で 呼ぶ／待て・能力）。前は <b>+Z</b>（Blender では −Y）。<b>バトル</b>：自分のモンスターに近づくと「⚔ バトル」が出ます。相手（200m 以内の、ほかの人のモンスターか、自分のもう 1 体）と制限時間（ふつう 5 分）を選ぶと、モンスターどうしが自動で戦います。相手の持ち主がいなくても戦えます。<b>負けたモンスターは爆発して消えます（もどりません）</b>。時間切れは引き分けで、2 体とも元の位置に帰ります。勝ったモンスターはその場で 5 秒待ってから元の位置に帰り、HP は満タンにもどります。</p>
+<p><b>効果音</b>：☰「👾 モンスター」の「🔊音」で、攻撃（武器ごとにも）・攻撃の動き・ため・動くとき・攻撃を受けた・やられた・勝った の音を MP3 でえらべます（1 つ 2MB まで。近くの人みんなに聞こえます）。.glb に音は入れません。</p>
 <p>部品に <code>武器</code> を書くと、その部品から攻撃します（何個でも・どの部品でも。原点から撃つ）：</p>
 <table><tr><th>武器</th><th>射程・威力</th><th>重さ</th><th>とくちょう</th></tr>
 ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = WEAPONS[k]; return `<tr><td><code>${W.n}</code></td><td>${W.range ? `${W.range}m・×${rangeMult(W.range).toFixed(1)}` : '—'}</td><td>${W.cost}</td><td>${W.note}</td></tr>`; }).join('')}</table>
@@ -12620,9 +12638,22 @@ async function startNet() {
       if (r.error) throw r.error;
     },
     async remove(id) {
+      const snds = msndFilesOf(id);   // モンスターの効果音（MP3）もいっしょに消す
       const r = await sb.from('props').delete().eq('id', id);
       if (r.error) throw r.error;
-      bucket.remove([`${id}.glb`]).catch(() => {});
+      bucket.remove([`${id}.glb`, ...snds.map((f) => `${f}.mp3`)]).catch(() => {});
+    },
+    // 2026-11-29：モンスターの効果音（supabase-update-15.sql：props の snd 列・バケットに <id>.mp3）
+    async sndUp(fid, buf) {
+      const up = await bucket.upload(`${fid}.mp3`, new Blob([buf], { type: 'audio/mpeg' }), { contentType: 'audio/mpeg', upsert: false });
+      if (up.error) throw up.error;
+    },
+    async sndSet(id, txt) { const r = await sb.from('props').update({ snd: txt }).eq('id', id).eq('by', net.myId); if (r.error) throw r.error; },
+    sndDel(fids) { if (fids.length) bucket.remove(fids.map((f) => `${f}.mp3`)).catch(() => {}); },
+    async sndFile(fid) {
+      const res = await fetch(bucket.getPublicUrl(`${fid}.mp3`).data.publicUrl, { cache: 'force-cache' });
+      if (!res.ok) throw new Error('ファイルがありません');
+      return res.arrayBuffer();
     },
     async model(id, buf) {   // 販売店の車種の形（props の行はつくらない）
       const up = await bucket.upload(`${id}.glb`, new Blob([buf], { type: 'model/gltf-binary' }), { contentType: 'model/gltf-binary', upsert: false });
@@ -12694,7 +12725,8 @@ async function startNet() {
     .subscribe((status) => { if (status === 'SUBSCRIBED') loadBiz(); });
   // 今ある物を全部読む。つなぎ直したときは、いないあいだに消えた物も消す
   async function loadAll() {
-    let r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share,kind').order('created_at').limit(300);
+    let r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share,kind,snd').order('created_at').limit(300);
+    if (r.error) r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share,kind').order('created_at').limit(300);   // snd の列がまだない（supabase-update-15.sql の前）
     if (r.error) r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share').order('created_at').limit(300);   // kind の列がまだない
     if (r.error) r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by').order('created_at').limit(300);   // share の列がまだない
     if (r.error || !Array.isArray(r.data)) return;
@@ -18152,7 +18184,7 @@ function monWeapons(m, t, now, noAttack) {
     if (w.hold > 0) {   // ためてから撃つ（1 つずつ）
       if (m.chg) return;
       w.last = now + w.hold;
-      m.chg = { i, tgt: t, until: now + w.hold }; m.chgVis = { i, t0: now, until: now + w.hold }; monSnd('charge', m.pos.x, m.pos.y, m.pos.z, w.hold);
+      m.chg = { i, tgt: t, until: now + w.hold }; m.chgVis = { i, t0: now, until: now + w.hold }; if (!msndPlay(m, 'cg', m.pos.x, m.pos.y, m.pos.z, { len: w.hold + 0.3 })) monSnd('charge', m.pos.x, m.pos.y, m.pos.z, w.hold);
       if ((m.shared && m.id) || m.cid) monEmit({ t: 'chg', id: m.id || m.cid, w: i, s: w.hold });
       return;
     }
@@ -18185,7 +18217,7 @@ function missileDown(s, tell) {
 // 攻撃：シーケンスがあれば、部品を動かしてから撃つ（poseMonster が進める）
 function monAttack(m, i, t, real, n) {
   const w = m.item.mon.weapons[i]; if (!w) return;
-  if (w.seq) { w.run = { t: 0, tgt: t, real, n, fired: false }; return; }
+  if (w.seq) { w.run = { t: 0, tgt: t, real, n, fired: false }; msndPlay(m, 'sq', undefined, undefined, undefined, { len: w.seq.total + 0.3 }); return; }
   monFire(m, i, t, real, n);
 }
 function stepSeqs(m, dt) {
@@ -18246,10 +18278,186 @@ function monBoom(x, y, z, sz, col) { fxBoom(x, y, z, sz, col); monSnd('boom', x,
 function monSndUi() { for (const id of ['monHudSnd', 'specSnd']) { const b = el(id); if (b) { b.textContent = monSndOn ? '🔊' : '🔇'; b.setAttribute('aria-label', monSndOn ? 'バトルの音を消す' : 'バトルの音を出す'); } } }
 for (const id of ['monHudSnd', 'specSnd']) el(id).addEventListener('click', () => { monSndOn = !monSndOn; try { localStorage.setItem('world.battleSnd', monSndOn ? '1' : '0'); } catch (e) {} audioCtx(); monSndUi(); showMsg(monSndOn ? '🔊 バトルの音を出します' : '🔇 バトルの音を消しました'); });
 monSndUi();
+/* ---- モンスターの効果音（2026-11-29 わんみゃさんの案）：持ち主がゲームの中で MP3 をえらぶと、その時にその音が鳴る
+   （攻撃・武器ごと・攻撃の動き・ため・動くとき（くり返し）・攻撃を受けた・やられた・勝った）。音は近くで見ている人みんなに聞こえる。
+   どの時にどの音か＝ props の snd 列（JSON：{"atk":"<ファイルの id>",…}）、音のファイル＝ props 保存場所の <id>.mp3（supabase-update-15.sql）。
+   えらんでいない時は いつもの音（monSnd）。音のファイルはデータだけ（鳴らすのは世界の側） */
+const MSND_EV = [['atk', '攻撃（武器ぜんぶ）'], ['sq', '攻撃の動き'], ['cg', 'ため'], ['mv', '動くとき（くり返し）'], ['hit', '攻撃を受けた'], ['ko', 'やられた'], ['win', '勝った']];
+const MSND_KEY = /^(atk|sq|cg|mv|hit|ko|win|w\d{1,2})$/, MSND_MAX = 2 * 1048576, MSND_ONE = 8;   // 1 つ 2MB まで・1 回は 8 秒まで（動くときの音はくり返す）
+const MSF = new Map();   // ファイルの id → { raw, buf, p, bad }
+function msndParse(t) {
+  let o = t; if (typeof t === 'string') { try { o = JSON.parse(t); } catch (e) { return {}; } }
+  const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  let n = 0; for (const k of Object.keys(o)) { if (n >= 20) break; if (MSND_KEY.test(k) && isId(o[k])) { out[k] = o[k]; n++; } }
+  return out;
+}
+const msndOf = (m) => { const b = m && (m.copyOf || m); return (b && b.snd) || null; };   // 分身は本体の音
+function msndFilesOf(id) { const m = MONS.find((q) => q.id === id) || MON_DOWN.find((q) => q.id === id); return m && m.snd ? [...new Set(Object.values(m.snd))] : []; }
+// 読みこみ（はじめて近くに来たときに読む。読めるまでは いつもの音）
+function msndGet(fid) {
+  let F = MSF.get(fid); if (!F) MSF.set(fid, F = { raw: null, buf: null, p: null, bad: false });
+  if (F.buf || F.bad || F.p) return F.buf;
+  if (!F.raw) { if (net.db && net.db.sndFile) F.p = net.db.sndFile(fid).then((a) => { F.raw = a; F.p = null; msndGet(fid); }).catch(() => { F.bad = true; F.p = null; }); else F.bad = true; return null; }
+  const c = actx; if (!c) return null;
+  F.p = c.decodeAudioData(F.raw.slice(0)).then((b) => { F.buf = b; F.p = null; }).catch(() => { F.bad = true; F.p = null; });
+  return null;
+}
+// 鳴らす：その時の音をえらんであれば true（いつもの音は鳴らさない）
+function msndPlay(m, ev, x, y, z, o = {}) {
+  const S = msndOf(m), fid = S && S[ev]; if (!fid) return false;
+  const buf = msndGet(fid); if (!buf) return false;
+  if (!monSndOn) return true;
+  const c = actx; if (!c || c.state !== 'running') return true;
+  if (x == null) { monCenter(m, _msp); x = _msp.x; y = _msp.y; z = _msp.z; }
+  const d = Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z); if (d > 400) return true;
+  const now = c.currentTime, k = ev + (o.w || '');
+  if (!m.sndAt) m.sndAt = {};
+  if (now - (m.sndAt[k] || -9) < 0.07) return true;   // 同じ音を重ねすぎない
+  m.sndAt[k] = now;
+  const sec = Math.floor(now * 4); if (sec !== MSND.sec) { MSND.sec = sec; MSND.n = 0; }
+  if (++MSND.n > 10) return true;
+  if (!MSND.out) { MSND.out = c.createDynamicsCompressor(); MSND.out.threshold.value = -14; MSND.out.ratio.value = 6; MSND.out.connect(c.destination); }
+  const vol = Math.min(1, 1.6 / (1 + d / 22)), t = now + Math.min(0.6, d / 340) + 0.005 + (o.delay || 0);
+  const len = Math.min(buf.duration, o.len || MSND_ONE);
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf;
+  g.gain.setValueAtTime(vol, t);
+  if (len < buf.duration) { g.gain.setValueAtTime(vol, t + Math.max(0, len - 0.15)); g.gain.linearRampToValueAtTime(0.0001, t + len); }   // 長い音は終わりを小さくして切る
+  src.connect(g); g.connect(MSND.out); src.start(t); src.stop(t + len + 0.02);
+  return true;
+}
+const _msp = new THREE.Vector3();
+function msndHit(m) { if (m && monAlive(m)) msndPlay(m, 'hit'); }
+function msndKo(m) { if (m) msndPlay(m, 'ko', _mc.x, _mc.y, _mc.z); }   // monBoom の場所（_mc）で
+// 動くときの音：動いている間だけ くり返し鳴らす（速く動くほど大きく・少し高く）。近い 4 体まで
+const MSND_LOOP = new Map();   // m → { src, g }
+let msndT = 0;
+function msndStep(dt) {
+  const c = actx;
+  if ((msndT -= dt) <= 0) {   // 近くのモンスターの音を先に読んでおく
+    msndT = 1;
+    for (const m of MONS) { const S = msndOf(m); if (!S || m.pos.distanceTo(camera.position) > 450) continue; for (const f of Object.values(S)) msndGet(f); }
+  }
+  const want = new Map();
+  for (const m of MONS) {
+    if (!m.sp0) { m.sp0 = m.pos.clone(); m.spd = 0; continue; }
+    const v = dt > 0 ? Math.hypot(m.pos.x - m.sp0.x, m.pos.z - m.sp0.z) / dt : 0; m.sp0.copy(m.pos);
+    m.spd += ((v > 80 ? 0 : v) - m.spd) * Math.min(1, dt * 6);   // 瞬間移動は数えない
+    if (!monSndOn || !c || c.state !== 'running' || m.down || m.spd < 0.4) continue;
+    const S = msndOf(m), buf = S && S.mv && msndGet(S.mv); if (!buf) continue;
+    const d = m.pos.distanceTo(camera.position); if (d > 200) continue;
+    want.set(m, { d, buf });
+  }
+  const keep = new Set([...want].sort((a, b) => a[1].d - b[1].d).slice(0, 4).map((e) => e[0]));
+  for (const [m, L] of MSND_LOOP) if (!keep.has(m) || L.src.buffer !== want.get(m).buf) {   // 止まった・遠い・音が変わった：小さくして止める
+    MSND_LOOP.delete(m);
+    try { L.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.08); L.src.stop(c.currentTime + 0.4); } catch (e) { /* もう止まっている */ }
+  }
+  for (const m of keep) {
+    const { d, buf } = want.get(m), top = Math.max(1, (m.item.mon && m.item.mon.speed) || 3);
+    let L = MSND_LOOP.get(m);
+    if (!L) {
+      if (!MSND.out) { MSND.out = c.createDynamicsCompressor(); MSND.out.threshold.value = -14; MSND.out.ratio.value = 6; MSND.out.connect(c.destination); }
+      const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0.0001;
+      src.connect(g); g.connect(MSND.out); src.start(); MSND_LOOP.set(m, L = { src, g });
+    }
+    const vol = Math.min(1, 1.6 / (1 + d / 22)) * THREE.MathUtils.clamp(0.35 + 0.65 * m.spd / top, 0.35, 1);
+    L.g.gain.setTargetAtTime(vol, c.currentTime, 0.08);
+    L.src.playbackRate.setTargetAtTime(THREE.MathUtils.clamp(0.85 + 0.3 * m.spd / top, 0.8, 1.25), c.currentTime, 0.1);
+  }
+}
+// ☰「👾 モンスター」→「🔊 音」：持ち主だけ えらべる
+let msndNames = {}; try { msndNames = JSON.parse(localStorage.getItem('world.sndName') || '{}') || {}; } catch (e) { msndNames = {}; }
+function msndName(fid, n) { msndNames[fid] = String(n).slice(0, 40); try { localStorage.setItem('world.sndName', JSON.stringify(msndNames)); } catch (e) { /* 名前は出せなくても鳴る */ } }
+const MSND_DLG = { m: null, ev: null, busy: false };
+function msndArms(m) { const S = m.item.mon; return (S.arms || []).map((w, i) => [`w${i}`, `${String(w.o && w.o.name || '').replace(/\.\d+$/, '') || w.T.n}（${w.T.n}）`]).slice(0, 16); }
+function openMonSnd(m) {
+  MSND_DLG.m = m; audioCtx();
+  el('monSndT').textContent = `効果音：${m.name}`;
+  msndDraw(); el('monSndDlg').hidden = false;
+}
+function msndDraw() {
+  const m = MSND_DLG.m, box = el('monSndList'); if (!m) return;
+  const S = m.snd || {}, arms = msndArms(m);
+  box.textContent = '';
+  const row = (ev, label, sub) => {
+    const r = document.createElement('div'); r.className = 'msrow' + (sub ? ' sub' : '');
+    const s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+    b.textContent = label; sm.textContent = S[ev] ? `🎵 ${msndNames[S[ev]] || 'えらんだ音'}` : sub ? '（攻撃の音）' : 'いつもの音';
+    s.append(b, sm); r.appendChild(s);
+    for (const [t, a, lab] of [['🎵', 'pick', 'MP3 をえらぶ'], ['▶', 'play', '聞く'], ['✕', 'del', 'いつもの音にもどす']]) {
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.dataset[a] = ev; x.setAttribute('aria-label', `${label}：${lab}`);
+      if (a !== 'pick' && !S[ev]) x.disabled = true;
+      if (MSND_DLG.busy) x.disabled = true;
+      r.appendChild(x);
+    }
+    return r;
+  };
+  for (const [ev, label] of MSND_EV) box.appendChild(row(ev, label, false));
+  if (arms.length) {
+    const det = document.createElement('details'); det.open = arms.some(([ev]) => S[ev]);
+    const sum = document.createElement('summary'); sum.textContent = '武器ごとに変える'; det.appendChild(sum);
+    for (const [ev, label] of arms) det.appendChild(row(ev, label, true));
+    box.appendChild(det);
+  }
+}
+async function msndSave(m, old, okMsg) {
+  if (!(m.shared && m.id && net.db && net.db.sndSet)) { showMsg(okMsg + '（自分の画面だけ）'); return; }
+  try {
+    await net.db.sndSet(m.id, JSON.stringify(m.snd));
+    const used = new Set(Object.values(m.snd)); net.db.sndDel(old.filter((f) => !used.has(f)));
+    showMsg(okMsg + '（みんなにも聞こえます）');
+  } catch (err) { console.warn('snd set', err); showMsg('みんなに聞こえるようにできませんでした（Supabase で supabase-update-15.sql を実行してください）。自分の画面だけで鳴ります'); }
+}
+async function msndPick(m, ev, file) {
+  if (!file) return;
+  if (!/\.mp3$/i.test(file.name) && !/mpeg|mp3/i.test(file.type)) { showMsg('MP3 のファイルをえらんでください'); return; }
+  if (file.size > MSND_MAX) { showMsg('MP3 が大きすぎます（2MB まで。短く切ってください）'); return; }
+  MSND_DLG.busy = true; msndDraw();
+  try {
+    const raw = await file.arrayBuffer(), c = audioCtx();
+    let buf = null;
+    if (c) { try { buf = await c.decodeAudioData(raw.slice(0)); } catch (e) { showMsg('この MP3 は読めませんでした'); return; } }
+    const fid = newId();
+    MSF.set(fid, { raw, buf, p: null, bad: false }); msndName(fid, file.name);
+    const shareIt = m.shared && m.id && net.db && net.db.sndUp;
+    if (shareIt) {
+      showMsg('🔊 音をみんなの世界に送っています…');
+      try { await net.db.sndUp(fid, raw); }
+      catch (err) {
+        console.warn('snd up', err);
+        m.snd = Object.assign({}, m.snd, { [ev]: fid });
+        showMsg('音のファイルを保存できませんでした（Supabase で supabase-update-15.sql を実行してください）。自分の画面だけで鳴ります');
+        return;
+      }
+    }
+    const old = m.snd && m.snd[ev] ? [m.snd[ev]] : [];
+    m.snd = Object.assign({}, m.snd, { [ev]: fid });
+    await msndSave(m, old, `🔊 ${m.name}：音をえらびました`);
+  } finally { MSND_DLG.busy = false; if (MSND_DLG.m === m) msndDraw(); }
+}
+el('monSndList').addEventListener('click', (e) => {
+  const b = e.target.closest('button'), m = MSND_DLG.m; if (!b || !m || MSND_DLG.busy) return;
+  if (b.dataset.pick) { MSND_DLG.ev = b.dataset.pick; const f = el('monSndFile'); f.value = ''; f.click(); return; }
+  if (b.dataset.play) {   // 聞いてみる（場所に関係なく）
+    const fid = m.snd && m.snd[b.dataset.play], c = audioCtx(); if (!fid || !c) return;
+    const F = MSF.get(fid), buf = msndGet(fid) || (F && F.buf);
+    if (!buf) { showMsg('音を読みこみ中です。少し待ってからもう一度'); return; }
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 0.8; src.connect(g); g.connect(c.destination); src.start(); src.stop(c.currentTime + Math.min(buf.duration, MSND_ONE));
+    return;
+  }
+  if (b.dataset.del) {
+    const ev = b.dataset.del, old = m.snd && m.snd[ev]; if (!old) return;
+    m.snd = Object.assign({}, m.snd); delete m.snd[ev];
+    msndDraw(); msndSave(m, [old], `${m.name}：いつもの音にもどしました`);
+  }
+});
+el('monSndFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0], m = MSND_DLG.m; if (f && m && MSND_DLG.ev) msndPick(m, MSND_DLG.ev, f); });
+el('monSndOk').addEventListener('click', () => { el('monSndDlg').hidden = true; MSND_DLG.m = null; });
 function monFire(m, i, t, real, n) {
   const S = m.item.mon, w = S.weapons[i]; if (!w) return;
   const T = w.T, from = weaponPos(m, w, new THREE.Vector3());
-  monSnd(T.melee ? 'swing' : T.flame ? 'missile' : T.instant ? 'beam' : T.homing ? 'missile' : T.grav ? 'cannon' : 'gun', from.x, from.y, from.z);
+  const wk = 'w' + (S.arms || []).indexOf(w);   // えらんだ効果音（武器ごと → 攻撃ぜんぶ）。なければ いつもの音
+  if (!msndPlay(m, wk, from.x, from.y, from.z, { w: wk }) && !msndPlay(m, 'atk', from.x, from.y, from.z, { w: wk })) monSnd(T.melee ? 'swing' : T.flame ? 'missile' : T.instant ? 'beam' : T.homing ? 'missile' : T.grav ? 'cannon' : 'gun', from.x, from.y, from.z);
   const aim = t ? monCenter(t, new THREE.Vector3()) : from.clone().add(new THREE.Vector3(Math.sin(m.h) * 30, 0, Math.cos(m.h) * 30));
   if (t && m.aimY) aim.y += m.aimY;   // 体が物かげ：見えている上のほうをねらう
   // 遠くでは威力が落ちる（射程の 4 割までは そのまま、射程のはしで半分）
@@ -18321,7 +18529,7 @@ function monHit(t, dmg, noDodge, fromPos) {
     }
   }
   if (t.pvp) { pvpDamage(t, Math.max(0.5, dmg)); return; }   // プレイヤーの乗り物：当たったことを持ち主へ
-  t.hp -= Math.max(0.5, dmg);
+  t.hp -= Math.max(0.5, dmg); msndHit(t);
   if (fromPos && t.know) for (const q of mbTeam(3 - mbSide(t))) if (q.pos.distanceTo(fromPos) < monRad(q) + 4) { const k = t.know.get(q); if (k) { k.t = clock.elapsedTime; k.p.copy(q.pos); } }   // 撃たれた：撃ってきた所がわかる
   if (t.hp <= 0) { t.hp = 0; monDown(t); }
 }
@@ -18330,7 +18538,7 @@ function monDown(t) {
   const k = mbSide(t); if (!k) return;
   const left = mbTeam(k).filter((q) => q !== t);
   if (!left.length) { battleEnd(k === 1 ? MB.b : MB.a, 'ko'); return; }
-  monCenter(t, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + t.item.mon.s * 0.5), null);
+  monCenter(t, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + t.item.mon.s * 0.5), null); msndKo(t);
   const p = [Math.round(_mc.x * 10) / 10, Math.round(_mc.y * 10) / 10, Math.round(_mc.z * 10) / 10];
   let gone = t;
   if (t === MB.a || t === MB.b) {
@@ -18824,7 +19032,8 @@ function onMonNet(p) {
       if (!inBt && m.mine) continue;   // 自分のモンスターは自分が動かす（バトル中だけ始めた人が動かす）
       m.net = { x: num(a[1], X0, X1), y: num(a[2], Y_BOTTOM, Y_TOP), z: num(a[3], Z0, Z1), h: num(a[4], -10, 10), vx: num(a[7], -200, 200, 0), vz: num(a[8], -200, 200, 0), at: performance.now() };
       if (!m.netOnce) { m.netOnce = true; m.pos.set(m.net.x, m.net.y, m.net.z); m.h = m.net.h; }
-      m.hp = num(a[5], 0, m.item.mon.hpMax, m.item.mon.hpMax);
+      const hp0 = m.hp; m.hp = num(a[5], 0, m.item.mon.hpMax, m.item.mon.hpMax);
+      if (inBt && m.hp < hp0 - 0.4) msndHit(m);   // 攻撃を受けた（えらんだ効果音があれば）
       m.bt = inBt ? (m.bt && m.bt.remote ? m.bt : { remote: true }) : null;
     }
     return;
@@ -18846,7 +19055,7 @@ function onMonNet(p) {
     if (m && b && (m.mine || b.mine)) showMsg(`⚔ ${cleanName(p.data.n || '')}さんが「${m.name}」と「${b.name}」のバトルを始めました`);
     return;
   }
-  if (d.t === 'chg') { if (m && !monCtl(m) && m.item.mon.weapons[d.w | 0]) { const sec = num(d.s, 0, MON_HOLD, 0); m.chgVis = { i: d.w | 0, t0: clock.elapsedTime, until: clock.elapsedTime + sec }; monSnd('charge', m.pos.x, m.pos.y, m.pos.z, sec); } return; }
+  if (d.t === 'chg') { if (m && !monCtl(m) && m.item.mon.weapons[d.w | 0]) { const sec = num(d.s, 0, MON_HOLD, 0); m.chgVis = { i: d.w | 0, t0: clock.elapsedTime, until: clock.elapsedTime + sec }; if (!msndPlay(m, 'cg', m.pos.x, m.pos.y, m.pos.z, { len: sec + 0.3 })) monSnd('charge', m.pos.x, m.pos.y, m.pos.z, sec); } return; }
   if (d.t === 'lo') {   // 持ち主がえらんだ武器とため
     if (typeof d.id !== 'string' || !OK_ID.test(d.id) || !Array.isArray(d.u) || d.u.length > MON_WMAX) return;
     const L = { u: d.u.slice(0, MON_WMAX).map((x) => x | 0), c: Array.isArray(d.c) ? d.c.slice(0, MON_WMAX).map((x) => num(x, 0, MON_HOLD, 0)) : [], r: Array.isArray(d.r) ? d.r.slice(0, MON_WMAX).map((x) => num(x, 0, 300, 0)) : [] };
@@ -18857,7 +19066,7 @@ function onMonNet(p) {
   if (d.t === 'kc') {   // 分身がやられた
     const c = MONS.find((q) => q.cid === d.id && q.copyOf && !monCtl(q)); if (!c) return;
     const P = Array.isArray(d.p) ? d.p : null; monCenter(c, _mc); if (P) _mc.set(num(P[0], X0, X1, _mc.x), num(P[1], Y_BOTTOM, Y_TOP, _mc.y), num(P[2], Z0, Z1, _mc.z));
-    monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + c.item.mon.s * 0.5), null); removeMonster(c);
+    monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + c.item.mon.s * 0.5), null); msndKo(c); removeMonster(c);
     return;
   }
   if (d.t === 'be') {   // バトルが終わった
@@ -18870,11 +19079,12 @@ function onMonNet(p) {
       if (Array.isArray(H)) { const HH = [num(H[0], X0, X1), num(H[1], Z0, Z1), num(H[2], -10, 10)]; if (d.r === 'ko' && q === m) { q.retAt = clock.elapsedTime + 5; q.retH = HH; q.retSave = false; } else monGoHome(q, HH, false); }   // 勝ったほうは 5 秒後に帰る
     }
     if (d.r === 'ko' && b && d.dn) { const H = Array.isArray(d.h) && Array.isArray(d.h[1]) ? d.h[1] : null; if (H) b.home = [num(H[0], X0, X1), num(H[1], Z0, Z1), num(H[2], -10, 10)]; b.reg = true; monStash(b); renderMonMenu(); }   // 登録してあるので消えない（ダウン）
+    if (d.r === 'ko' && m) msndPlay(m, 'win', undefined, undefined, undefined, { delay: 0.8 });
     if (d.r === 'ko' && m && b) { if (m.mine || b.mine) showMsg(`⚔ バトル：${m.name} の勝ち！ ${b.name} は爆発し${d.dn ? 'ました（登録してあるので消えません）' : 'て消えました'}`); }
     else if (m && b && (m.mine || b.mine)) showMsg(`⚔ バトル：${m.name} と ${b.name} は引き分け。元の位置に帰りました`);
     return;
   }
-  if (d.t === 'boom' && m) { monCenter(m, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + m.item.mon.s * 0.5), null); }
+  if (d.t === 'boom' && m) { monCenter(m, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + m.item.mon.s * 0.5), null); msndKo(m); }
 }
 // 分身を作る（同じ .glb・同じ動き方と配分）。remote：ほかの人が始めたバトル（動きは届いた位置で）
 const MON_CMAX = 10, MON_CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -18952,7 +19162,8 @@ function battleEnd(win, why) {
   });
   if (a.shared && a.id && b.shared && b.id) monEmit({ t: 'be', id: win === b ? b.id : a.id, b: win === b ? a.id : b.id, r: win ? 'ko' : 'draw', h: win === b ? [home[1], home[0]] : home, dn: lose && lose.reg ? 1 : 0 });
   if (lose) {
-    monCenter(lose, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + lose.item.mon.s * 0.5), null);
+    monCenter(lose, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + lose.item.mon.s * 0.5), null); msndKo(lose);
+    if (win) msndPlay(win, 'win', undefined, undefined, undefined, { delay: 0.8 });   // 勝ったほうの声
     if (lose.shared && lose.id) monEmit({ t: 'boom', id: lose.id });
     if (lose.reg) {   // 登録してある：消さずにダウン（バトルの相手をえらぶ画面からえらべる）
       const H = home[lose === a ? 0 : 1]; lose.home = [H[0], H[1], H[2]];
@@ -19138,7 +19349,7 @@ async function loadSharedMonster(d, buf, name) {
   rigMonster(item, K.move, K.cfg);
   const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), R = monRotDecode(num(d.rot, -100, 100));
   const m = makeMonster(item, name, x, z, R.h, { id: d.id, shared: true, by: typeof d.by === 'string' ? d.by : null, mine: !!(d.by && d.by === net.myId) });
-  m.reg = R.reg;
+  m.reg = R.reg; m.snd = msndParse(d.snd);   // 効果音（supabase-update-15.sql の列）
   if (R.down) monStash(m);   // 登録していて、負けてダウン中
   monLoadInit(m);   // 使う武器とため（自分のは この端末に覚えたもの、ほかの人のは届いたもの）
   if (m.mine) renderMonMenu();
@@ -19148,6 +19359,7 @@ function movedSharedMonster(d) {
   const m = MONS.find((q) => q.id === d.id) || MON_DOWN.find((q) => q.id === d.id); if (!m) return false;
   const R = monRotDecode(num(d.rot, -100, 100)), H = [num(d.x, X0 + 1, X1 - 1), num(d.z, Z0 + 1, Z1 - 1), R.h];
   m.reg = R.reg;
+  if ('snd' in d) m.snd = msndParse(d.snd);   // 持ち主が効果音を変えた
   if (R.down) { if (!m.down && !mbIn(m)) { m.home = H; monStash(m); renderMonMenu(); } return true; }
   if (m.down) { m.home = H; monRevive(m, H); renderMonMenu(); return true; }
   if (monCtl(m) || m.bt || (m.net && performance.now() - m.net.at < 8000)) return true;
@@ -19169,7 +19381,7 @@ function renderMonMenu() {
     const s = document.createElement('span'); s.textContent = `${m.reg ? '🏅' : '👾'} ${m.name}${m.bt ? '（バトル中）' : m.down ? '（ダウン中）' : ''}`; r.appendChild(s);
     const acts = m.down
       ? [['復活', () => { monRevive(m); monDbWrite(m, m.home, false); showMsg(`${m.name} が元の立ち位置にもどりました`); renderMonMenu(); }]]
-      : [[m.mode === 'follow' ? '待て' : '呼ぶ', () => { monCall(m, m.mode !== 'follow'); renderMonMenu(); }], ['能力', () => { setMenu(false); showMonStats(m); }]];
+      : [[m.mode === 'follow' ? '待て' : '呼ぶ', () => { monCall(m, m.mode !== 'follow'); renderMonMenu(); }], ['能力', () => { setMenu(false); showMonStats(m); }], ['🔊音', () => { setMenu(false); openMonSnd(m); }]];
     acts.push([m.reg ? '登録中' : '🏅登録', () => { monSetReg(m, !m.reg); renderMonMenu(); }]);
     for (const [t, fn] of acts) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !!m.bt; b.addEventListener('click', fn);
@@ -19495,6 +19707,7 @@ function frame() {
   waterTex.offset.x = (clock.elapsedTime * 0.02) % 1; waterTex.offset.y = (clock.elapsedTime * 0.013) % 1;
   updateCamera(dt);
   stepSpectate(dt);   // 2026-11-19：バトルの観戦
+  msndStep(dt);   // 2026-11-29：モンスターの効果音（動くとき）
   updateTerrain(firstFrame); firstFrame = false;
   updateAtmosphere();
   updateUi();
