@@ -823,7 +823,7 @@ body.jetOn #map { display: none !important; }
 </div>
 <div id="monLoad" role="dialog" aria-modal="true" aria-labelledby="monLoadT" hidden>
   <p class="ptitle" id="monLoadT">武器とため</p>
-  <p class="mpnote">バトルで使う武器を 5 個までえらびます。えらばない武器は重さも入りません（軽いほど速い）。<b>ため</b>：撃つ前に止まって力をためる秒数（0〜3 秒）。長いほど 1 回が強く、よく当たりますが、ためている間は止まるので撃たれやすくなります。<b>射程</b>：届く距離。短いほど 1 回が強く、長いほど遠くから撃てますが、ずれやすく、遠くでは威力が落ちます（はじめはカスタムプロパティの 射程、なければ武器の種類で決まる長さ）。</p>
+  <p class="mpnote">バトルで使う武器を 5 個までえらびます（重さ 2t をこえると、重さが 2 倍になるごとに +2 個。4t で 7 個・8t で 9 個…16 個まで）。えらばない武器は重さも入りません（軽いほど速い）。<b>ため</b>：撃つ前に止まって力をためる秒数（0〜3 秒）。長いほど 1 回が強く、よく当たりますが、ためている間は止まるので撃たれやすくなります。<b>射程</b>：届く距離。短いほど 1 回が強く、長いほど遠くから撃てますが、ずれやすく、遠くでは威力が落ちます（はじめはカスタムプロパティの 射程、なければ武器の種類で決まる長さ）。</p>
   <p class="mlcnt" id="monLoadCnt"></p>
   <div id="monLoadList"></div>
   <div id="monLoadPrev"></div>
@@ -7276,7 +7276,7 @@ const HELP_MAIN = `<h4>種類のえらび方</h4><table><tr><th>種類</th><th>�
 <tr><td>乗り物</td><td>種類ごとに名前のきまりがあります。乗り物 → 種類を選ぶと、ここにくわしいつくり方が出ます。</td></tr>
 <tr><td>👾 モンスター</td><td>形は自由（車・飛行機・ロボット・動物…）。部品に <code>武器</code>=<code>剣</code> などを書くと、その部品で戦います（下の「モンスター」）。</td></tr></table>`;
 const HELP_MONSTER = `<h4>👾 モンスター</h4>
-<p>置いた場所に立っています（☰「👾 モンスター」で 呼ぶ／待て・能力）。前は <b>+Z</b>（Blender では −Y）。<b>バトル</b>：自分のモンスターに近づくと「⚔ バトル」が出ます。相手（200m 以内の、ほかの人のモンスターか、自分のもう 1 体）と制限時間（ふつう 5 分）を選ぶと、モンスターどうしが自動で戦います。相手の持ち主がいなくても戦えます。<b>負けたモンスターは爆発して消えます（もどりません）</b>。時間切れは引き分けで、2 体とも元の位置に帰ります。勝ったモンスターはその場で 5 秒待ってから元の位置に帰り、HP は満タンにもどります。</p>
+<p>置いた場所に立っています（☰「👾 モンスター」で 呼ぶ／待て・能力）。前は <b>+Z</b>（Blender では −Y）。<b>バトル</b>：自分のモンスターに近づくと「⚔ バトル」が出ます。相手（200m 以内の、ほかの人のモンスターか、自分のもう 1 体）と制限時間（ふつう 5 分）を選ぶと、モンスターどうしが自動で戦います。相手の持ち主がいなくても戦えます。<b>負けたモンスターは爆発して消えます（もどりません）</b>。やられたモンスターは<b>その場で 5 秒燃えてから、重さに合わせて爆発</b>します（重いほど大きく、半径 3＋2×∛重さ(t) m。バトル中なら、まわりのモンスター（味方も）と物かげにもダメージ：まん中で 40×重さ(t)^0.6）。時間切れは引き分けで、2 体とも元の位置に帰ります。勝ったモンスターはその場で 5 秒待ってから元の位置に帰り、HP は満タンにもどります。</p>
 <p><b>効果音</b>：☰「👾 モンスター」の「🔊音」で、攻撃（武器ごとにも）・攻撃の動き・ため・動くとき・攻撃を受けた・やられた・勝った の音を MP3 でえらべます（1 つ 2MB まで。近くの人みんなに聞こえます）。.glb に音は入れません。</p>
 <p>部品に <code>武器</code> を書くと、その部品から攻撃します（何個でも・どの部品でも。原点から撃つ）：</p>
 <table><tr><th>武器</th><th>射程・威力</th><th>重さ</th><th>とくちょう</th></tr>
@@ -7286,6 +7286,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <p>にた名前でもよい（刀・ナイフ → 剣、ランス → 槍、ガン・ライフル → 銃、砲・キャノン・バズーカ → 大砲、ロケット → ミサイル、レーザー → ビーム）。ほかの名前は銃になります。</p>
 <h4>バランス：攻撃力は大きさで決まり、武器の数で分ける</h4>
 <p>体格（縦×横×高さの立方根）で <b>攻撃力の合計・HP・速さ・回避・積める重さ</b>が決まります。攻撃力の合計は<b>武器の数で分け合う</b>ので、武器 10 個なら 1 つ 1/10、5 個なら 1 つ 1/5 の強さ。数を増やしても強くはならず、いろいろな距離で戦えるようになるだけです。</p>
+<p><b>重いモンスターは武器をたくさん使えます</b>（2t までは 5 個、重さが 2 倍になるごとに +2 個、16 個まで）。攻撃力の合計は変わらず武器の数で分けますが、<b>ねらっている相手に届かない・向いていない武器は、届くほかの相手を撃つ</b>ので、1 対たくさんのバトルで、まわりの相手にいっしょに撃てます。</p>
 <p>大きいほど攻撃力と HP が大きいが、遅く的が大きくて弾がよく当たり、よけられません。小さいほど速く小回りがきき、攻撃をよけますが、HP が少なめ。武器の「重さ」の合計が<b>積める重さ</b>をこえると、こえた分だけ遅くなります。動かす武器は 16 個まで。置いたとき・☰「能力」で数字が見られます。</p>
 <h4>動き方（置くときに選ぶ。「.glb で決める」ならボディの <code>移動</code>）</h4>
 <table><tr><th>動き方</th><th>とくちょう</th></tr>
@@ -17691,7 +17692,7 @@ function monMoveOf(v) {
 // シーケンスで動く先：初期から遠いほうのはし（最小か最大）。最小・最大がなければ 90°
 const seqGoal = (a) => (a.free ? a.init + 90 : Math.abs(a.max - a.init) >= Math.abs(a.min - a.init) ? a.max : a.min);
 const monFlies = (S) => S.move === 'heli' || S.move === 'plane';
-const MON_WMAX = 5;   // 2026-11-19：バトルで使う武器は 5 個まで（ゲームの中の「🎯 武器とため」でえらぶ。えらばない武器の重さは入れない）
+const MON_WMAX = 5, MON_WALL = 16;   // 2026-11-29：重いモンスターは もっと使える（monWmax、16 まで）。 2026-11-19：バトルで使う武器は 5 個まで（ゲームの中の「🎯 武器とため」でえらぶ。えらばない武器の重さは入れない）
 const MON_HOLD = 3;   // ための長さ（秒）の上限
 const MON_LOSE = 4;   // この秒数見えないと、相手を見失う
 const MON_NEAR = 200;   // バトルの相手にえらべる距離
@@ -17830,10 +17831,12 @@ function rigMonster(item, forceMove, cfg, veh) {
 /* ---- 使う武器とため（2026-11-19 わんみゃさんの案）：ゲームの中で、武器を 5 個まで えらび、武器ごとに ため（0〜3 秒）を決める
    L = { u: [えらんだ武器の番号（arms の中）], c: [それぞれの ため 秒] }。えらばない武器の重さは入れない（軽いほど速い）。
    攻撃力の合計は えらんだ数で等分。ため 1 秒で 1 回の威力が「待った分 ＋15%」（ためている間は止まる・よく当たる） */
+// 使える武器の数：重さ 2t までは 5 個。2t をこえると、重さが 2 倍になるごとに +2（4t で 7・8t で 9・16t で 11・32t で 13・64t で 15・128t で 16）
+const monWmax = (S) => THREE.MathUtils.clamp(5 + 2 * Math.floor(Math.log2(Math.max(1, (S.kg || 0) / 2000))), MON_WMAX, MON_WALL);
 function monLoadFix(S, L) {
   const n = S.arms.length, u = [], c = [], r = [];   // r：射程（m）。0 は カスタムプロパティ（なければ武器の種類）のまま
-  if (L && Array.isArray(L.u)) L.u.forEach((x, k) => { const i = x | 0; if (i >= 0 && i < n && !u.includes(i) && u.length < MON_WMAX) { u.push(i); c.push(THREE.MathUtils.clamp(Math.round((Number(Array.isArray(L.c) ? L.c[k] : 0) || 0) * 2) / 2, 0, MON_HOLD)); const rv = rangeFix(S.arms[i], Array.isArray(L.r) ? L.r[k] : 0); r.push(rv === S.arms[i].R0 ? 0 : rv); } });
-  if (!u.length) for (let i = 0; i < Math.min(n, MON_WMAX); i++) { u.push(i); c.push(0); r.push(0); }
+  if (L && Array.isArray(L.u)) L.u.forEach((x, k) => { const i = x | 0; if (i >= 0 && i < n && !u.includes(i) && u.length < monWmax(S)) { u.push(i); c.push(THREE.MathUtils.clamp(Math.round((Number(Array.isArray(L.c) ? L.c[k] : 0) || 0) * 2) / 2, 0, MON_HOLD)); const rv = rangeFix(S.arms[i], Array.isArray(L.r) ? L.r[k] : 0); r.push(rv === S.arms[i].R0 ? 0 : rv); } });
+  if (!u.length) for (let i = 0; i < Math.min(n, MON_WMAX); i++) { u.push(i); c.push(0); r.push(0); }   // はじめは今までどおり前から 5 個（もっと使うときは「🎯 武器とため」でえらぶ）
   return { u, c, r };
 }
 function monApplyLoad(S, L, noCfg) {
@@ -17878,13 +17881,13 @@ function monStatsHtml(S) {
     ['能力の配分', `速さ ${'★'.repeat(S.cfg.v)}・攻撃 ${'★'.repeat(S.cfg.a)}・守り ${'★'.repeat(S.cfg.d)}`],
     ['回避', `${Math.round(S.dodge * 100)}%`],
     ['重さ', `${S.kg >= 10000 ? `${(S.kg / 1000).toFixed(1)} t` : `${S.kg.toLocaleString()} kg`}${S.kgR !== 1 ? `（自動 ${S.kgAuto.toLocaleString()} kg の ${S.kgR.toFixed(2)} 倍：${S.kgR > 1 ? 'HP と攻撃力が大きく、おそく、よけにくい' : 'HP と攻撃力が小さく、速く、よけやすい'}）` : '（大きさから自動。ボディの 重量 で変えられる）'}`],
-    ['使う武器', `${wl}${S.arms.length > S.weapons.length ? `（全部で ${S.arms.length} 個。「🎯 武器とため」でえらぶ）` : ''}`],
+    ['使う武器', `${wl}（${monWmax(S)} 個まで${S.arms.length > S.weapons.length ? `。全部で ${S.arms.length} 個。「🎯 武器とため」でえらぶ` : ''}）`],
     ['武器の重さ', `${S.weight} ／ 積める ${S.carry}${S.over > 0 ? '（こえた分おそい）' : ''}`],
   ];
   if (S.shields) rows.push(['守り', `盾のある側から来た攻撃 −60%`]);
   if (S.noProps) rows.push(['注意', 'この .glb にはカスタムプロパティが入っていません。Blender の書き出し（glTF 2.0）で「含む」→「カスタムプロパティ」にチェックして、書き出しなおしてください（武器・移動などが消えています）']);
   else if (!S.arms.length) rows.push(['注意', 'カスタムプロパティ「武器」のある部品がありません（武器=大砲 などを部品のオブジェクトにつけます）']);
-  if (S.arms.length > MON_WMAX) rows.push(['注意', `バトルで使う武器は ${MON_WMAX} 個まで（えらばない武器は重さも入れない）`]);
+  if (S.arms.length > monWmax(S)) rows.push(['注意', `バトルで使う武器は ${monWmax(S)} 個まで（重いほど多く使える。えらばない武器は重さも入れない）`]);
   if (S.odd.length) rows.push(['注意', `わからない武器（${S.odd.join('・')}）は銃にしました`]);
   return `<table>${rows.map(([k, x]) => `<tr><th>${k}</th><td>${escH(x)}</td></tr>`).join('')}</table>`
     + `<p class="mpnote">攻撃力の合計は大きさで決まり、武器の数で分けます（数をふやしても強くならない）。能力の配分は合計 9 点で、どれかを上げると、ほかが下がります（1 点 ±15%）。射程が短い武器ほど 1 回が強く、長いほどずれます。大きいほど HP と攻撃力が大きく、遅く当たりやすい。小さいほど速く、よけやすい。</p>`;
@@ -18147,6 +18150,23 @@ function monTeleport(m, at, face) {
   m.pos.y = monFloor(m, m.pos.x, m.pos.z, at.y + 1.5);
   m.h = f; m.vel.set(0, 0, 0);
 }
+// ねらっている相手のほかに、この武器が届いて見える相手（近い順に 6 体まで見る）
+function monAltTarget(m, w, t) {
+  const S = m.item.mon, T = w.T, from = weaponPos(m, w, _altF);
+  let best = null, bd = Infinity, n = 0;
+  for (const q of mbTeam(3 - mbSide(m))) {
+    if (q === t || !monAlive(q)) continue;
+    const d = Math.hypot(q.pos.x - m.pos.x, q.pos.z - m.pos.z);
+    if (d > S.reachOf(w) + monRad(q) || d >= bd) continue;
+    if (++n > 6) break;
+    if (T.melee || T.flame) { if (Math.abs(wrapA(Math.atan2(q.pos.x - m.pos.x, q.pos.z - m.pos.z) - m.h)) > 1.1) continue; }
+    else if (!T.homing && w.o && w.dl && !w.seq && !muzzleOk(w, q)) continue;
+    if (!T.melee && !T.homing && !T.grav && covSeg(from, monCenter(q, _altC))) continue;   // まっすぐ飛ぶ武器：物にさえぎられていない
+    best = q; bd = d;
+  }
+  return best;
+}
+const _altF = new THREE.Vector3(), _altC = new THREE.Vector3();
 // 武器を使う
 function monWeapons(m, t, now, noAttack) {
   const S = m.item.mon;
@@ -18177,10 +18197,21 @@ function monWeapons(m, t, now, noAttack) {
       return;
     }
     if (noAttack) return;   // プレイヤーの乗り物：攻撃ボタンを押している間だけ撃つ（ミサイルの撃ち落としはいつも）
-    if (d > S.reachOf(w) + tr) return;
-    if ((T.melee || T.flame) && facing > 1.1) return;
-    if (!T.melee && !T.homing && w.o && w.dl && !w.seq && !muzzleOk(w, t)) return;
-    if (!T.melee && !T.homing && !T.grav && m.los === false && !(m.losDx && m.track && m.losDx.dx && m.losDx.dx.st < 3)) return;   // 物にさえぎられて見えない：まっすぐ飛ぶ武器は撃たない（大砲は山なり、ミサイルは上から）   // 銃口が相手のほうを向いていない（シーケンスのある武器は、動いてから向く）
+    let ok = d <= S.reachOf(w) + tr && !((T.melee || T.flame) && facing > 1.1) && !(!T.melee && !T.homing && w.o && w.dl && !w.seq && !muzzleOk(w, t))
+      && !(!T.melee && !T.homing && !T.grav && m.los === false && !(m.losDx && m.track && m.losDx.dx && m.losDx.dx.st < 3));   // 物にさえぎられて見えない：まっすぐ飛ぶ武器は撃たない（大砲は山なり、ミサイルは上から
+    let tg = t;
+    if (!ok && !w.hold && mbIn(m)) {   // 2026-11-29：1 対たくさん：ねらっている相手に使えない武器は、届くほかの相手を撃つ（ためる武器はのぞく）
+      if (now < (w.altT || 0)) return;
+      tg = monAltTarget(m, w, t);
+      if (!tg) { w.altT = now + 0.3; return; }
+    } else if (!ok) return;
+    if (tg !== t) {
+      w.last = now + Math.random() * T.cd * 0.15;
+      const n = ++monShotN;
+      monAttack(m, i, tg, true, n);
+      if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: i, tg: tg.id || tg.cid || '', n });
+      return;
+    }
     if (w.hold > 0) {   // ためてから撃つ（1 つずつ）
       if (m.chg) return;
       w.last = now + w.hold;
@@ -18247,6 +18278,7 @@ const MSND = { noise: null, n: 0, sec: 0, out: null };
 function monSnd(kind, x, y, z, size = 1) {
   if (!monSndOn) return;
   const c = actx; if (!c || c.state !== 'running') return;
+  monBoomBuf();   // 爆発の音を先に読んでおく（はじめの撃ち合いの間に）
   const d = Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z); if (d > 400) return;
   const sec = Math.floor(c.currentTime * 4); if (sec !== MSND.sec) { MSND.sec = sec; MSND.n = 0; }
   if (++MSND.n > (kind === 'gun' ? 6 : 10)) return;   // 一度にたくさん鳴らさない（0.25 秒に 6〜10）
@@ -18272,7 +18304,19 @@ function monSnd(kind, x, y, z, size = 1) {
   else if (kind === 'swing') nz(0.18, 900, 3500, 'bandpass', 2, 0.35, 0.05);
   else if (kind === 'clang') { osc(0.25, 1400, 1300, 'square', 0.12); nz(0.08, 4000, 2000, 'highpass', 0.7, 0.3); }
   else if (kind === 'charge') osc(Math.min(3, size), 180, 900, 'sine', 0.12, Math.min(3, size) * 0.8);
-  else if (kind === 'boom') { nz(0.6 + 0.5 * k, 1400, 60, 'lowpass', 0.8, Math.min(1.4, 0.7 + 0.25 * k)); osc(0.5 + 0.4 * k, 90, 25, 'sine', Math.min(1.2, 0.6 + 0.2 * k)); }
+  else if (kind === 'boom') {
+    // 2026-11-29：爆発のいつもの音は sounds/explosion1.mp3（わんみゃさんの音）。大きい爆発ほど大きく・少し低く。読めるまでは作った音
+    const B = monBoomBuf();
+    if (B) { const src = c.createBufferSource(), g = c.createGain(); src.buffer = B; src.playbackRate.value = THREE.MathUtils.clamp(1.15 - 0.1 * k, 0.75, 1.1); g.gain.setValueAtTime(Math.min(1.5, (0.6 + 0.25 * k) * vol), t); src.connect(g); g.connect(MSND.out); src.start(t); }
+    else { nz(0.6 + 0.5 * k, 1400, 60, 'lowpass', 0.8, Math.min(1.4, 0.7 + 0.25 * k)); osc(0.5 + 0.4 * k, 90, 25, 'sine', Math.min(1.2, 0.6 + 0.2 * k)); }
+  }
+}
+const MBOOM = { buf: null, p: null, bad: false };
+function monBoomBuf() {
+  if (MBOOM.buf || MBOOM.bad || MBOOM.p) return MBOOM.buf;
+  const c = actx; if (!c) return null;
+  MBOOM.p = fetch('sounds/explosion1.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((a) => c.decodeAudioData(a)).then((b) => { MBOOM.buf = b; MBOOM.p = null; }).catch(() => { MBOOM.bad = true; MBOOM.p = null; });
+  return null;
 }
 function monBoom(x, y, z, sz, col) { fxBoom(x, y, z, sz, col); monSnd('boom', x, y, z, sz); }
 function monSndUi() { for (const id of ['monHudSnd', 'specSnd']) { const b = el(id); if (b) { b.textContent = monSndOn ? '🔊' : '🔇'; b.setAttribute('aria-label', monSndOn ? 'バトルの音を消す' : 'バトルの音を出す'); } } }
@@ -18533,12 +18577,60 @@ function monHit(t, dmg, noDodge, fromPos) {
   if (fromPos && t.know) for (const q of mbTeam(3 - mbSide(t))) if (q.pos.distanceTo(fromPos) < monRad(q) + 4) { const k = t.know.get(q); if (k) { k.t = clock.elapsedTime; k.p.copy(q.pos); } }   // 撃たれた：撃ってきた所がわかる
   if (t.hp <= 0) { t.hp = 0; monDown(t); }
 }
+/* ---- 2026-11-29：やられたモンスターは、その場で 5 秒燃えてから、重さに合わせて爆発する
+   形を写した残がい（見た目だけ。黒こげ）を置いて燃やし、5 秒後にこなごなにして爆発。本物のモンスターはすぐ消える（ダウン・入れかわりは今までどおり）。
+   爆発の大きさと、まわりへのダメージは重さで：半径 3＋2×∛(t)（m）、まん中のダメージ 40×t^0.6（t＝重さのトン）。
+   ダメージはバトルを始めた人の画面だけ（real）。バトル中なら、まわりのモンスター（味方も）と物かげにも当たる */
+const MON_BURN = 5, MWRECK = [];
+function monWreck(m, real) {
+  if (!m || !m.root) return;
+  const S = m.item.mon, c = monCenter(m, new THREE.Vector3()), t = Math.max(0.05, (S.kg || 1000) / 1000);
+  m.root.updateMatrixWorld(true);
+  const g = m.root.clone(true);
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = [].concat(o.material).map((mt) => { const q = mt.clone(); if (q.color) q.color.multiplyScalar(0.35); if (q.emissive) q.emissive.setRGB(0.25, 0.06, 0); return q; });
+    if (o.material.length === 1) o.material = o.material[0];
+  });
+  m.root.matrixWorld.decompose(g.position, g.quaternion, g.scale);
+  scene.add(g);
+  MWRECK.push({ g, c, r: monRad(m), size: S.size.clone(), t: 0, fireT: 0, real, kg: t, R: 3 + 2 * Math.cbrt(t), dmg: 40 * Math.pow(t, 0.6) });
+  monBoom(c.x, c.y, c.z, 0.7, null);   // やられた：小さな爆発から燃えはじめる
+}
+function stepMonWrecks(dt) {
+  for (let i = MWRECK.length - 1; i >= 0; i--) {
+    const W = MWRECK[i]; W.t += dt;
+    const near = W.c.distanceTo(camera.position) < 600;
+    if (near && (W.fireT -= dt) <= 0) {   // 燃えている：大きいほど火の数が多い
+      W.fireT = THREE.MathUtils.clamp(0.09 / Math.max(1, W.r), 0.015, 0.08);
+      const px = W.c.x + rnd(W.size.x * 0.45), pz = W.c.z + rnd(W.size.z * 0.45), py = W.c.y - W.size.y * 0.5 + Math.random() * W.size.y * 0.8, sz = THREE.MathUtils.clamp(W.r * 0.5, 0.6, 4);
+      fxEmit(true, px, py, pz, rnd(0.5), 2 + Math.random() * 2.5, rnd(0.5), 1, 0.4 + Math.random() * 0.3, 0.08, sz * (0.8 + Math.random() * 0.6), -0.4, 0.8, 0.95, -1.2, 1);
+      if (Math.random() < 0.5) fxEmit(false, px, py + sz, pz, rnd(0.6), 2.5 + Math.random(), rnd(0.6), 0.1, 0.09, 0.08, sz * 1.5 + Math.random(), 2.4, 4, 0.6, -0.4, 1);
+    }
+    if (W.t < MON_BURN) continue;
+    MWRECK.splice(i, 1);
+    const { c, R } = W;
+    if (near) shatterItem(W.g, c, Math.max(0.5, W.r * 2));
+    scene.remove(W.g); W.g.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((mt) => mt.dispose()); });
+    const big = THREE.MathUtils.clamp(1 + 1.2 * Math.cbrt(W.kg), 1, 9);
+    monBoom(c.x, c.y, c.z, big, null); flashAt(c.x, c.y, c.z, THREE.MathUtils.clamp(big, 1, 6));
+    if (big > 3) for (let k = 1; k <= 3; k++) setTimeout(() => monBoom(c.x + rnd(R * 0.4), c.y + k * R * 0.2, c.z + rnd(R * 0.4), big * (1 - k * 0.2), null), k * 150);
+    if (W.real && MB.on) {   // まわりへのダメージ（遠いほど弱く、はしで 40%）
+      for (const q of [...MONS]) {
+        if (!mbIn(q) || !monAlive(q)) continue;
+        const d = Math.max(0, monCenter(q, _mc).distanceTo(c) - monRad(q) * 0.5);
+        if (d < R) monHit(q, W.dmg * (1 - (d / R) * 0.6), true, c);
+      }
+      bfDxSplash(c, R, W.dmg, null); obsSplash(c, R, W.dmg);
+    }
+  }
+}
 // HP 0：チームにまだいれば、その 1 体だけ爆発して消える（本体がやられたときは、のこった分身と入れかわる）。だれもいなければ負け
 function monDown(t) {
   const k = mbSide(t); if (!k) return;
   const left = mbTeam(k).filter((q) => q !== t);
   if (!left.length) { battleEnd(k === 1 ? MB.b : MB.a, 'ko'); return; }
-  monCenter(t, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + t.item.mon.s * 0.5), null); msndKo(t);
+  monCenter(t, _mc); monWreck(t, true); msndKo(t);
   const p = [Math.round(_mc.x * 10) / 10, Math.round(_mc.y * 10) / 10, Math.round(_mc.z * 10) / 10];
   let gone = t;
   if (t === MB.a || t === MB.b) {
@@ -19009,7 +19101,7 @@ function stepMonsters(dt) {
     if (MONS.includes(m)) poseMonster(m, dt, now);
   }
   stepMonShots(dt);
-  stepBfDx(dt);
+  stepBfDx(dt); stepMonWrecks(dt);
   if (net.room && (monLoT -= dt) <= 0) { monLoT = 20; for (const m of MONS) if (m.mine && m.shared && m.id && !m.copyOf) monEmit(monLoadMsg(m)); }   // 自分のモンスターの武器とため（持ち主がいないバトルでも使えるよう、ときどき送る）
   // 動かしているモンスターの位置・HP をみんなに（動いている間は 0.2 秒ごと、止まっていれば 2 秒ごと）
   monSendT -= dt;
@@ -19063,8 +19155,8 @@ function onMonNet(p) {
   }
   if (d.t === 'chg') { if (m && !monCtl(m) && m.item.mon.weapons[d.w | 0]) { const sec = num(d.s, 0, MON_HOLD, 0); m.chgVis = { i: d.w | 0, t0: clock.elapsedTime, until: clock.elapsedTime + sec }; if (!msndPlay(m, 'cg', m.pos.x, m.pos.y, m.pos.z, { len: sec + 0.3 })) monSnd('charge', m.pos.x, m.pos.y, m.pos.z, sec); } return; }
   if (d.t === 'lo') {   // 持ち主がえらんだ武器とため
-    if (typeof d.id !== 'string' || !OK_ID.test(d.id) || !Array.isArray(d.u) || d.u.length > MON_WMAX) return;
-    const L = { u: d.u.slice(0, MON_WMAX).map((x) => x | 0), c: Array.isArray(d.c) ? d.c.slice(0, MON_WMAX).map((x) => num(x, 0, MON_HOLD, 0)) : [], r: Array.isArray(d.r) ? d.r.slice(0, MON_WMAX).map((x) => num(x, 0, 300, 0)) : [] };
+    if (typeof d.id !== 'string' || !OK_ID.test(d.id) || !Array.isArray(d.u) || d.u.length > MON_WALL) return;
+    const L = { u: d.u.slice(0, MON_WALL).map((x) => x | 0), c: Array.isArray(d.c) ? d.c.slice(0, MON_WALL).map((x) => num(x, 0, MON_HOLD, 0)) : [], r: Array.isArray(d.r) ? d.r.slice(0, MON_WALL).map((x) => num(x, 0, 300, 0)) : [] };
     MON_LOADS.set(d.id, L);
     if (m && !m.mine && !m.bt && !mbIn(m)) monApplyLoad(m.item.mon, L);
     return;
@@ -19072,7 +19164,7 @@ function onMonNet(p) {
   if (d.t === 'kc') {   // 分身がやられた
     const c = MONS.find((q) => q.cid === d.id && q.copyOf && !monCtl(q)); if (!c) return;
     const P = Array.isArray(d.p) ? d.p : null; monCenter(c, _mc); if (P) _mc.set(num(P[0], X0, X1, _mc.x), num(P[1], Y_BOTTOM, Y_TOP, _mc.y), num(P[2], Z0, Z1, _mc.z));
-    monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + c.item.mon.s * 0.5), null); msndKo(c); removeMonster(c);
+    monWreck(c, false); msndKo(c); removeMonster(c);
     return;
   }
   if (d.t === 'be') {   // バトルが終わった
@@ -19090,7 +19182,7 @@ function onMonNet(p) {
     else if (m && b && (m.mine || b.mine)) showMsg(`⚔ バトル：${m.name} と ${b.name} は引き分け。元の位置に帰りました`);
     return;
   }
-  if (d.t === 'boom' && m) { monCenter(m, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + m.item.mon.s * 0.5), null); msndKo(m); }
+  if (d.t === 'boom' && m) { monWreck(m, false); msndKo(m); }
 }
 // 分身を作る（同じ .glb・同じ動き方と配分）。remote：ほかの人が始めたバトル（動きは届いた位置で）
 const MON_CMAX = 10, MON_CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -19168,7 +19260,7 @@ function battleEnd(win, why) {
   });
   if (a.shared && a.id && b.shared && b.id) monEmit({ t: 'be', id: win === b ? b.id : a.id, b: win === b ? a.id : b.id, r: win ? 'ko' : 'draw', h: win === b ? [home[1], home[0]] : home, dn: lose && lose.reg ? 1 : 0 });
   if (lose) {
-    monCenter(lose, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + lose.item.mon.s * 0.5), null); msndKo(lose);
+    monWreck(lose, true); msndKo(lose);
     if (win) msndPlay(win, 'win', undefined, undefined, undefined, { delay: 0.8 });   // 勝ったほうの声
     if (lose.shared && lose.id) monEmit({ t: 'boom', id: lose.id });
     if (lose.reg) {   // 登録してある：消さずにダウン（バトルの相手をえらぶ画面からえらべる）
@@ -19230,10 +19322,10 @@ function openMonLoad(m, after) {
   el('monLoadT').textContent = `${m.name}：武器・ため・射程`;
   const draw = () => {
     monApplyLoad(S, { u: [...sel.keys()], c: [...sel.values()], r: [...sel.keys()].map((i) => rng.get(i) || 0) });
-    el('monLoadCnt').textContent = `えらんだ武器 ${sel.size} / ${MON_WMAX}（全部で ${S.arms.length} 個）`;
+    el('monLoadCnt').textContent = `えらんだ武器 ${sel.size} / ${monWmax(S)}（全部で ${S.arms.length} 個。重いほど多く使える）`;
     el('monLoadList').innerHTML = S.arms.length ? S.arms.map((w, i) => {
       const on = sel.has(i), h = sel.get(i) || 0;
-      return `<div class="mlrow${on ? ' on' : ''}"><button type="button" data-w="${i}" aria-pressed="${on}"${!on && sel.size >= MON_WMAX ? ' disabled' : ''}><b>${on ? '☑' : '☐'} ${escH(nm(w))}</b><small>${w.T.n}・射程 ${Math.round(S.reachOf(w))}m・重さ ${w.T.cost}${on ? `・1 回 ${Math.round(w.dmg)}` : ''}</small></button>`
+      return `<div class="mlrow${on ? ' on' : ''}"><button type="button" data-w="${i}" aria-pressed="${on}"${!on && sel.size >= monWmax(S) ? ' disabled' : ''}><b>${on ? '☑' : '☐'} ${escH(nm(w))}</b><small>${w.T.n}・射程 ${Math.round(S.reachOf(w))}m・重さ ${w.T.cost}${on ? `・1 回 ${Math.round(w.dmg)}` : ''}</small></button>`
         + (on ? `<span class="mlh"><button type="button" data-h="${i}" data-d="-0.5" aria-label="ためを短く"${h <= 0 ? ' disabled' : ''}>−</button><b>ため ${h ? h + ' 秒' : 'なし'}</b><button type="button" data-h="${i}" data-d="0.5" aria-label="ためを長く"${h >= MON_HOLD ? ' disabled' : ''}>＋</button></span>` : '')
         + (on ? (() => { const L = rangeLim(w.T), R = w.R; return `<span class="mlh"><button type="button" data-r="${i}" data-d="-1" aria-label="射程を短く"${R <= L.lo ? ' disabled' : ''}>−</button><b>射程 ${R}m${R === w.R0 ? '' : `（もと ${w.R0}m）`}</b><button type="button" data-r="${i}" data-d="1" aria-label="射程を長く"${R >= L.hi ? ' disabled' : ''}>＋</button></span>`; })() : '') + '</div>';
     }).join('') : '<p class="mpnote">武器がありません（体当たりで戦います）</p>';
@@ -19242,7 +19334,7 @@ function openMonLoad(m, after) {
   const close = () => { D.hidden = true; if (after) after(); };
   D.onclick = (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.w != null) { const i = +b.dataset.w; if (sel.has(i)) { if (sel.size > 1) sel.delete(i); } else if (sel.size < MON_WMAX) sel.set(i, 0); draw(); return; }
+    if (b.dataset.w != null) { const i = +b.dataset.w; if (sel.has(i)) { if (sel.size > 1) sel.delete(i); } else if (sel.size < monWmax(S)) sel.set(i, 0); draw(); return; }
     if (b.dataset.h != null) { const i = +b.dataset.h; sel.set(i, THREE.MathUtils.clamp((sel.get(i) || 0) + +b.dataset.d, 0, MON_HOLD)); draw(); return; }
     if (b.dataset.r != null) { const i = +b.dataset.r, w = S.arms[i], v = rangeFix(w, w.R + rangeLim(w.T).st * +b.dataset.d); rng.set(i, v === w.R0 ? 0 : v); draw(); return; }
     if (b.id === 'monLoadNo') { monApplyLoad(S, old); close(); return; }
