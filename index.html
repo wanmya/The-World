@@ -7276,7 +7276,7 @@ const HELP_MAIN = `<h4>種類のえらび方</h4><table><tr><th>種類</th><th>�
 <tr><td>乗り物</td><td>種類ごとに名前のきまりがあります。乗り物 → 種類を選ぶと、ここにくわしいつくり方が出ます。</td></tr>
 <tr><td>👾 モンスター</td><td>形は自由（車・飛行機・ロボット・動物…）。部品に <code>武器</code>=<code>剣</code> などを書くと、その部品で戦います（下の「モンスター」）。</td></tr></table>`;
 const HELP_MONSTER = `<h4>👾 モンスター</h4>
-<p>置いた場所に立っています（☰「👾 モンスター」で 呼ぶ／待て・能力）。前は <b>+Z</b>（Blender では −Y）。<b>バトル</b>：自分のモンスターに近づくと「⚔ バトル」が出ます。相手（200m 以内の、ほかの人のモンスターか、自分のもう 1 体）と制限時間（ふつう 5 分）を選ぶと、モンスターどうしが自動で戦います。相手の持ち主がいなくても戦えます。<b>負けたモンスターは爆発して消えます（もどりません）</b>。時間切れは引き分けで、2 体とも元の位置に帰ります。勝ったモンスターはその場で 5 秒待ってから元の位置に帰り、HP は満タンにもどります。</p>
+<p>置いた場所に立っています（☰「👾 モンスター」で 呼ぶ／待て・能力）。前は <b>+Z</b>（Blender では −Y）。<b>バトル</b>：自分のモンスターに近づくと「⚔ バトル」が出ます。相手（200m 以内の、ほかの人のモンスターか、自分のもう 1 体）と制限時間（ふつう 5 分）を選ぶと、モンスターどうしが自動で戦います。相手の持ち主がいなくても戦えます。<b>負けたモンスターは爆発して消えます（もどりません）</b>。やられたモンスターは<b>その場で 5 秒燃えてから、重さに合わせて爆発</b>します（重いほど大きく、半径 3＋2×∛重さ(t) m。バトル中なら、まわりのモンスター（味方も）と物かげにもダメージ：まん中で 40×重さ(t)^0.6）。時間切れは引き分けで、2 体とも元の位置に帰ります。勝ったモンスターはその場で 5 秒待ってから元の位置に帰り、HP は満タンにもどります。</p>
 <p><b>効果音</b>：☰「👾 モンスター」の「🔊音」で、攻撃（武器ごとにも）・攻撃の動き・ため・動くとき・攻撃を受けた・やられた・勝った の音を MP3 でえらべます（1 つ 2MB まで。近くの人みんなに聞こえます）。.glb に音は入れません。</p>
 <p>部品に <code>武器</code> を書くと、その部品から攻撃します（何個でも・どの部品でも。原点から撃つ）：</p>
 <table><tr><th>武器</th><th>射程・威力</th><th>重さ</th><th>とくちょう</th></tr>
@@ -18533,12 +18533,60 @@ function monHit(t, dmg, noDodge, fromPos) {
   if (fromPos && t.know) for (const q of mbTeam(3 - mbSide(t))) if (q.pos.distanceTo(fromPos) < monRad(q) + 4) { const k = t.know.get(q); if (k) { k.t = clock.elapsedTime; k.p.copy(q.pos); } }   // 撃たれた：撃ってきた所がわかる
   if (t.hp <= 0) { t.hp = 0; monDown(t); }
 }
+/* ---- 2026-11-29：やられたモンスターは、その場で 5 秒燃えてから、重さに合わせて爆発する
+   形を写した残がい（見た目だけ。黒こげ）を置いて燃やし、5 秒後にこなごなにして爆発。本物のモンスターはすぐ消える（ダウン・入れかわりは今までどおり）。
+   爆発の大きさと、まわりへのダメージは重さで：半径 3＋2×∛(t)（m）、まん中のダメージ 40×t^0.6（t＝重さのトン）。
+   ダメージはバトルを始めた人の画面だけ（real）。バトル中なら、まわりのモンスター（味方も）と物かげにも当たる */
+const MON_BURN = 5, MWRECK = [];
+function monWreck(m, real) {
+  if (!m || !m.root) return;
+  const S = m.item.mon, c = monCenter(m, new THREE.Vector3()), t = Math.max(0.05, (S.kg || 1000) / 1000);
+  m.root.updateMatrixWorld(true);
+  const g = m.root.clone(true);
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = [].concat(o.material).map((mt) => { const q = mt.clone(); if (q.color) q.color.multiplyScalar(0.35); if (q.emissive) q.emissive.setRGB(0.25, 0.06, 0); return q; });
+    if (o.material.length === 1) o.material = o.material[0];
+  });
+  m.root.matrixWorld.decompose(g.position, g.quaternion, g.scale);
+  scene.add(g);
+  MWRECK.push({ g, c, r: monRad(m), size: S.size.clone(), t: 0, fireT: 0, real, kg: t, R: 3 + 2 * Math.cbrt(t), dmg: 40 * Math.pow(t, 0.6) });
+  monBoom(c.x, c.y, c.z, 0.7, null);   // やられた：小さな爆発から燃えはじめる
+}
+function stepMonWrecks(dt) {
+  for (let i = MWRECK.length - 1; i >= 0; i--) {
+    const W = MWRECK[i]; W.t += dt;
+    const near = W.c.distanceTo(camera.position) < 600;
+    if (near && (W.fireT -= dt) <= 0) {   // 燃えている：大きいほど火の数が多い
+      W.fireT = THREE.MathUtils.clamp(0.09 / Math.max(1, W.r), 0.015, 0.08);
+      const px = W.c.x + rnd(W.size.x * 0.45), pz = W.c.z + rnd(W.size.z * 0.45), py = W.c.y - W.size.y * 0.5 + Math.random() * W.size.y * 0.8, sz = THREE.MathUtils.clamp(W.r * 0.5, 0.6, 4);
+      fxEmit(true, px, py, pz, rnd(0.5), 2 + Math.random() * 2.5, rnd(0.5), 1, 0.4 + Math.random() * 0.3, 0.08, sz * (0.8 + Math.random() * 0.6), -0.4, 0.8, 0.95, -1.2, 1);
+      if (Math.random() < 0.5) fxEmit(false, px, py + sz, pz, rnd(0.6), 2.5 + Math.random(), rnd(0.6), 0.1, 0.09, 0.08, sz * 1.5 + Math.random(), 2.4, 4, 0.6, -0.4, 1);
+    }
+    if (W.t < MON_BURN) continue;
+    MWRECK.splice(i, 1);
+    const { c, R } = W;
+    if (near) shatterItem(W.g, c, Math.max(0.5, W.r * 2));
+    scene.remove(W.g); W.g.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((mt) => mt.dispose()); });
+    const big = THREE.MathUtils.clamp(1 + 1.2 * Math.cbrt(W.kg), 1, 9);
+    monBoom(c.x, c.y, c.z, big, null); flashAt(c.x, c.y, c.z, THREE.MathUtils.clamp(big, 1, 6));
+    if (big > 3) for (let k = 1; k <= 3; k++) setTimeout(() => monBoom(c.x + rnd(R * 0.4), c.y + k * R * 0.2, c.z + rnd(R * 0.4), big * (1 - k * 0.2), null), k * 150);
+    if (W.real && MB.on) {   // まわりへのダメージ（遠いほど弱く、はしで 40%）
+      for (const q of [...MONS]) {
+        if (!mbIn(q) || !monAlive(q)) continue;
+        const d = Math.max(0, monCenter(q, _mc).distanceTo(c) - monRad(q) * 0.5);
+        if (d < R) monHit(q, W.dmg * (1 - (d / R) * 0.6), true, c);
+      }
+      bfDxSplash(c, R, W.dmg, null); obsSplash(c, R, W.dmg);
+    }
+  }
+}
 // HP 0：チームにまだいれば、その 1 体だけ爆発して消える（本体がやられたときは、のこった分身と入れかわる）。だれもいなければ負け
 function monDown(t) {
   const k = mbSide(t); if (!k) return;
   const left = mbTeam(k).filter((q) => q !== t);
   if (!left.length) { battleEnd(k === 1 ? MB.b : MB.a, 'ko'); return; }
-  monCenter(t, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + t.item.mon.s * 0.5), null); msndKo(t);
+  monCenter(t, _mc); monWreck(t, true); msndKo(t);
   const p = [Math.round(_mc.x * 10) / 10, Math.round(_mc.y * 10) / 10, Math.round(_mc.z * 10) / 10];
   let gone = t;
   if (t === MB.a || t === MB.b) {
@@ -19009,7 +19057,7 @@ function stepMonsters(dt) {
     if (MONS.includes(m)) poseMonster(m, dt, now);
   }
   stepMonShots(dt);
-  stepBfDx(dt);
+  stepBfDx(dt); stepMonWrecks(dt);
   if (net.room && (monLoT -= dt) <= 0) { monLoT = 20; for (const m of MONS) if (m.mine && m.shared && m.id && !m.copyOf) monEmit(monLoadMsg(m)); }   // 自分のモンスターの武器とため（持ち主がいないバトルでも使えるよう、ときどき送る）
   // 動かしているモンスターの位置・HP をみんなに（動いている間は 0.2 秒ごと、止まっていれば 2 秒ごと）
   monSendT -= dt;
@@ -19072,7 +19120,7 @@ function onMonNet(p) {
   if (d.t === 'kc') {   // 分身がやられた
     const c = MONS.find((q) => q.cid === d.id && q.copyOf && !monCtl(q)); if (!c) return;
     const P = Array.isArray(d.p) ? d.p : null; monCenter(c, _mc); if (P) _mc.set(num(P[0], X0, X1, _mc.x), num(P[1], Y_BOTTOM, Y_TOP, _mc.y), num(P[2], Z0, Z1, _mc.z));
-    monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + c.item.mon.s * 0.5), null); msndKo(c); removeMonster(c);
+    monWreck(c, false); msndKo(c); removeMonster(c);
     return;
   }
   if (d.t === 'be') {   // バトルが終わった
@@ -19090,7 +19138,7 @@ function onMonNet(p) {
     else if (m && b && (m.mine || b.mine)) showMsg(`⚔ バトル：${m.name} と ${b.name} は引き分け。元の位置に帰りました`);
     return;
   }
-  if (d.t === 'boom' && m) { monCenter(m, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + m.item.mon.s * 0.5), null); msndKo(m); }
+  if (d.t === 'boom' && m) { monWreck(m, false); msndKo(m); }
 }
 // 分身を作る（同じ .glb・同じ動き方と配分）。remote：ほかの人が始めたバトル（動きは届いた位置で）
 const MON_CMAX = 10, MON_CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -19168,7 +19216,7 @@ function battleEnd(win, why) {
   });
   if (a.shared && a.id && b.shared && b.id) monEmit({ t: 'be', id: win === b ? b.id : a.id, b: win === b ? a.id : b.id, r: win ? 'ko' : 'draw', h: win === b ? [home[1], home[0]] : home, dn: lose && lose.reg ? 1 : 0 });
   if (lose) {
-    monCenter(lose, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + lose.item.mon.s * 0.5), null); msndKo(lose);
+    monWreck(lose, true); msndKo(lose);
     if (win) msndPlay(win, 'win', undefined, undefined, undefined, { delay: 0.8 });   // 勝ったほうの声
     if (lose.shared && lose.id) monEmit({ t: 'boom', id: lose.id });
     if (lose.reg) {   // 登録してある：消さずにダウン（バトルの相手をえらぶ画面からえらべる）
