@@ -7297,7 +7297,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <table><tr><th>ボディに</th><th>値</th></tr>
 <tr><td><code>最高速度</code></td><td>km/h。自動より速くすると HP が減り、おそくすると HP が増える（最大 +40%）</td></tr>
 <tr><td><code>飛ぶ高さ</code></td><td>m（飛ぶ・飛行機）</td></tr>
-<tr><td><code>重量</code></td><td>kg（<code>重さ</code> でも可）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動より<b>重い</b>と HP が多く、おそく、よけにくく、回るのがにぶい。<b>軽い</b>と HP が少なく、速く、よけやすい。自動の 1/4〜4 倍まで（4 倍で HP +41%・速さ −24%、1/4 で HP −29%・速さ +32%）。「能力」で見られます</td></tr></table>
+<tr><td><code>重量</code></td><td>kg（<code>重さ</code> でも可）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動より<b>重い</b>と HP と攻撃力が大きく、おそく、よけにくく、回るのがにぶい。<b>軽い</b>と HP と攻撃力が小さく、速く、よけやすい。自動の 1/4〜4 倍まで（4 倍で HP +41%・攻撃力 +32%・速さ −29%、1/4 で HP −29%・攻撃力 −24%・速さ +41%）。「能力」で見られます</td></tr></table>
 <h4>移動に連動して部品を動かす</h4>
 <p>動く部品（<code>動作</code>=<code>回転</code>／<code>移動</code>・<code>軸</code>・<code>最小</code>・<code>最大</code>・<code>速さ</code>）は、ふだん<b>いつも</b>動いています（時計に合わせて最小と最大のあいだを往復。最小・最大がなければ回りつづける）。同じ部品に <code>いつ</code> を書くと、モンスターの動きに合わせられます：</p>
 <table><tr><th><code>いつ</code></th><th>動き</th></tr>
@@ -7318,7 +7318,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <h4>乗り物にしてプレイヤーどうしで対戦</h4>
 <p>武器のある .glb を<b>乗り物</b>（自動車・戦車・ヘリなど）として置いて運転すると、その武器が使えます。強さはモンスターと同じきまり（大きさで HP と攻撃力の合計、武器の数で分ける、射程、銃口、攻撃のシーケンス）。運転中、200m 以内に武器のある乗り物を運転している人がいると「⚔ 対戦」が出ます。申しこんで相手が受けると始まります。<b>「🔫 攻撃」を押している間</b>（PC は <b>J</b>）、銃口が相手のほうを向いている武器から自動でねらって撃ちます（乗り物を相手に向けるのは自分）。ミサイルの撃ち落としはいつも自動。負けると爆発して、乗り物ごと対戦を始めた場所にもどります（消えません）。時間切れ・やめる・降りるは引き分け。対戦中は位置を 1 秒に 10 回送ります。</p>
 <h4>遮蔽物（物かげ）</h4>
-<p>町の家や会社・置いた建物と置物・町の車とバス・置いた乗り物に、銃・ビーム・大砲・ミサイルが当たると止まります。かげにいると爆風は 1/4。銃とビームは相手が見えないと撃たず、<b>大砲</b>は高く投げて上からこえ、<b>ミサイル</b>は上にあがって上から落ちます。地面を動くモンスターは、背たけの 1/3 より高い物を通りぬけません（低い物はまたぐ）。</p>`;
+<p>町の家や会社・置いた建物と置物・町の車とバス・置いた乗り物に、銃・ビーム・大砲・ミサイルが当たると止まります。かげにいると爆風は 1/4。銃とビームは相手が見えないと撃たず、<b>大砲</b>は高く投げて上からこえ、<b>ミサイル</b>は上にあがって上から落ちます。地面を動くモンスターは、背たけの 1/3 より高い物を通りぬけません（低い物はまたぐ）。<b>バトル中は、物かげはぜんぶこわれます</b>（町の家・マンション・会社・置いた建物と置物・町の車とバス・置いた乗り物、バトルフィールドの物。運転中の乗り物はのぞく）。弾・爆風のダメージがたまるか、進もうとしてぶつかっていると<b>重さに合わせて体当たりのダメージ</b>が入り（1 秒に 重さ 1t あたり 25。2t なら車は約 1 秒・家は数秒）、こなごなになって通れるようになります。大きい物ほどかたい（ビルやマンションは重いモンスターでないとなかなかこわせない）。<b>バトルが終わると元どおり</b>になります。</p>`;
 const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr><th>種類</th><th>きまり</th></tr>
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
 <tr><td>潜水艦</td><td><code>ライト</code>（ある側が前）と <code>潜望鏡</code> がいる。</td></tr>
@@ -7420,7 +7420,7 @@ const HELP_PROPLIST = `<table><tr><th>名前</th><th>値</th><th>意味</th></tr
 <tr><td><code>いつ</code></td><td><code>歩くと</code> <code>止まると</code></td><td>動く部品に：移動に連動（歩く・走る・飛ぶ・泳ぐ間だけ／止まっている間だけ動く。速さも合わせる）。なければいつも</td></tr>
 <tr><td><code>攻撃</code> <code>順番</code></td><td>武器の部品の名前・1〜9</td><td>動く部品に：攻撃の前に順に動く（ため時間で威力 +25%／秒、上限 +50%）</td></tr>
 <tr><td><code>最高速度</code> <code>飛ぶ高さ</code></td><td>km/h・m</td><td>ボディに：速くすると HP が減る・飛ぶ高さ</td></tr>
-<tr><td><code>重量</code></td><td>数（kg）</td><td>ボディに：重いほど HP が多くおそい、軽いほど速くよけやすい（自動の 1/4〜4 倍）</td></tr>
+<tr><td><code>重量</code></td><td>数（kg）</td><td>ボディに：重いほど HP と攻撃力が大きくおそい、軽いほど速くよけやすい（自動の 1/4〜4 倍）</td></tr>
 <tr><td><code>移動</code></td><td><code>歩く</code> <code>走る</code> <code>飛ぶ</code> <code>飛行機</code> <code>泳ぐ</code></td><td>動き方（ボディに。置くときに選べば不要）</td></tr>
 <tr><th colspan="3">乗り物のボディ</th></tr>
 <tr><td><code>種類</code></td><td><code>ダンプ</code> <code>バス</code> <code>戦車</code> <code>トラクター</code> <code>コンバイン</code> <code>飛行機</code> <code>ヘリ</code> <code>飛行船</code> <code>気球</code> など</td><td>できること・飛び方</td></tr>
@@ -9235,7 +9235,7 @@ function stepHwTraffic(dt) {
     v.lag = Math.max(0, v.lag + (1 - v.rate) * rdt); if (v.lag <= 0 && v.rate > 1) v.rate = 1;
     if (!near) v.lag = Math.max(0, v.lag - rdt * 3);
     if (v.rate < 0.9) v.fl |= 8;
-    v.root.visible = near;
+    v.root.visible = near && !v.smash;   // smash：バトル中にこわされた（バトルが終わると元どおり）
     if (!near) continue;
     nearCars.push(v); v.dCam = dCam;
     v.root.position.set(x, q.y, z);
@@ -9451,7 +9451,7 @@ function stepTraffic(dt) {
       v.laneK = k0; v.laneEs = es;
     } else v.laneK = -1;
     avoidObstacles(v, obs, rdt, near, (v.rec[i0 + 1] - v.rec[i0]) / REC_DT);
-    v.root.visible = near;
+    v.root.visible = near && !v.smash;
     if (!near && v.kind === 'car') continue;   // 見えない車は形を動かさない（軽くするため）
     v.root.position.set(x, v.y, z);
     v.root.rotation.set(-v.pitch, h, 0);
@@ -15306,7 +15306,7 @@ const townMeshes = (() => {
     for (const S of sets) {
       let n = 0; const A = S.mesh.instanceMatrix.array, C = S.mesh.instanceColor ? S.mesh.instanceColor.array : null;
       for (let k = 0; k < S.list.length; k++) {
-        const o = S.list[k]; if (Math.abs(o.x - cx) > RV || Math.abs(o.z - cz) > RV || o.hidden) continue;
+        const o = S.list[k]; if (Math.abs(o.x - cx) > RV || Math.abs(o.z - cz) > RV || o.hidden || o.smash) continue;
         prep(S, k);
         for (let j = 0; j < 16; j++) A[n * 16 + j] = S.mat[k * 16 + j];
         if (S.field) { fieldColor(o, day, cc); C[n * 3] = cc.r; C[n * 3 + 1] = cc.g; C[n * 3 + 2] = cc.b; }
@@ -15429,7 +15429,7 @@ const townBlds = (() => {
   function update(t) {
     const cx = camera.position.x, cz = camera.position.z, RV = coarse ? 950 : 1200;
     for (const o of out) {
-      o.g.visible = Math.abs(o.x - cx) < RV && Math.abs(o.z - cz) < RV;
+      o.g.visible = !o.smash && Math.abs(o.x - cx) < RV && Math.abs(o.z - cz) < RV;
       if (!o.g.visible) continue;
       if (o.wheel) { const W = o.wheel, a = t * 0.05; W.fw.rotation.z = a; W.cars.forEach((cb, k) => { const b = a + k / 12 * Math.PI * 2; cb.position.set(W.fw.position.x + Math.sin(b) * W.R, W.fw.position.y - Math.cos(b) * W.R - 1.2, W.fw.position.z); }); }
       if (o.steam) { o.steam.position.y = o.h + 3 + Math.sin(t * 0.7) * 0.6; o.steam.material.opacity = 0.3 + 0.15 * Math.sin(t * 1.3); }
@@ -15492,7 +15492,7 @@ function townPush(p, R) {
   for (let gx = Math.floor((p.x - 50) / G); gx <= Math.floor((p.x + 50) / G); gx++) for (let gz = Math.floor((p.z - 50) / G); gz <= Math.floor((p.z + 50) / G); gz++) {
     const a = occ.get(gx * 65536 + gz); if (!a) continue;
     for (const o of a) {
-      if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.kind === 'park') continue;
+      if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.smash || o.kind === 'park') continue;
       const dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > (o.r + R + 1) * (o.r + R + 1)) continue;
       const y = o.g ? o.y : (o.yy != null ? o.yy : townMeshes.yOf(o)); if (p.y > y + o.h + 1 || p.y < y - 3) continue;
       const c = Math.cos(o.rot), s = Math.sin(o.rot), u = dx * c - dz * s, v = dx * s + dz * c, hw = o.w / 2 + R, hd = o.d / 2 + R;
@@ -15549,7 +15549,7 @@ function solidTownEach(x, z, m, fn) {
   for (let gx = Math.floor((x - m - 45) / G); gx <= Math.floor((x + m + 45) / G); gx++) for (let gz = Math.floor((z - m - 45) / G); gz <= Math.floor((z + m + 45) / G); gz++) {
     const a = occ.get(gx * 65536 + gz); if (!a) continue;
     for (const o of a) {
-      if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.kind === 'park') continue;
+      if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.smash || o.kind === 'park') continue;
       const dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz > (o.r + m + 1) * (o.r + m + 1)) continue;
       fn(o);
     }
@@ -17738,7 +17738,7 @@ function rigMonster(item, forceMove, cfg, veh) {
   const carry = Math.round(6 + 3 * s);   // 積める重さ
   const shields = Math.min(2, ws.filter((w) => w.T.shield).length);
   const arms = ws.filter((w) => !w.T.shield);   // えらべる武器（使うのは monApplyLoad でえらんだ 5 個まで）
-  const atk = 10 + 6 * s;   // 攻撃力の合計（1 秒あたりのダメージ）
+  let atk = 10 + 6 * s;   // 攻撃力の合計（1 秒あたりのダメージ）
   // 攻撃のシーケンス：動く部品（動作=回転／移動）に 攻撃=武器の部品の名前（か 武器の種類・すべて）と 順番=1〜9。
   //   攻撃の前に 順番 どおりに 最大 まで動き（同じ番号はいっしょに）、撃ったあと逆の順にもどる。かかる時間＝ため時間
   const M = item.moves, seqParts = [];
@@ -17779,10 +17779,10 @@ function rigMonster(item, forceMove, cfg, veh) {
   const vk = mpNum(bodyProp(root, XP.vmax)), autoSp = speed;
   if (vk && vk > 0) { const r = THREE.MathUtils.clamp(vk / 3.6 / speed, 0.3, 2); speed *= r; hp *= THREE.MathUtils.clamp(Math.pow(r, -0.7), 0.4, 1.4); }
   // 2026-11-28：重量（kg、ボディに）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動の 1/4〜4 倍まで。
-  //   重いほど HP が多く・おそく・よけにくく・回るのがにぶい。軽いほど HP が少なく・速く・よけやすい
+  //   重いほど HP と攻撃力が大きく・おそく・よけにくく・回るのがにぶい。軽いほど HP と攻撃力が小さく・速く・よけやすい
   const kgAuto = Math.max(1, Math.round(sz.x * sz.y * sz.z * 250)), kgP = mpNum(bodyProp(root, XP.wt));
   const kgR = kgP && kgP > 0 ? THREE.MathUtils.clamp(kgP / kgAuto, 0.25, 4) : 1, kg = kgP && kgP > 0 ? Math.round(kgAuto * kgR) : kgAuto;
-  hp *= Math.pow(kgR, 0.25); speed *= Math.pow(kgR, -0.2);
+  hp *= Math.pow(kgR, 0.25); atk *= Math.pow(kgR, 0.2); speed *= Math.pow(kgR, -0.25);   // 2026-11-29：攻撃力も重さに合わせる（そのぶん速さの差を大きく）
   hp = Math.round(hp);
   speed = Math.max(0.8, speed);
   const altP = mpNum(bodyProp(root, MON_NAMES.alt));
@@ -17877,7 +17877,7 @@ function monStatsHtml(S) {
     ['戦い方', `${MON_TEND[S.cfg.tend].n}：${MON_TEND[S.cfg.tend].d}`],
     ['能力の配分', `速さ ${'★'.repeat(S.cfg.v)}・攻撃 ${'★'.repeat(S.cfg.a)}・守り ${'★'.repeat(S.cfg.d)}`],
     ['回避', `${Math.round(S.dodge * 100)}%`],
-    ['重さ', `${S.kg >= 10000 ? `${(S.kg / 1000).toFixed(1)} t` : `${S.kg.toLocaleString()} kg`}${S.kgR !== 1 ? `（自動 ${S.kgAuto.toLocaleString()} kg の ${S.kgR.toFixed(2)} 倍：${S.kgR > 1 ? 'HP が多く、おそく、よけにくい' : 'HP が少なく、速く、よけやすい'}）` : '（大きさから自動。ボディの 重量 で変えられる）'}`],
+    ['重さ', `${S.kg >= 10000 ? `${(S.kg / 1000).toFixed(1)} t` : `${S.kg.toLocaleString()} kg`}${S.kgR !== 1 ? `（自動 ${S.kgAuto.toLocaleString()} kg の ${S.kgR.toFixed(2)} 倍：${S.kgR > 1 ? 'HP と攻撃力が大きく、おそく、よけにくい' : 'HP と攻撃力が小さく、速く、よけやすい'}）` : '（大きさから自動。ボディの 重量 で変えられる）'}`],
     ['使う武器', `${wl}${S.arms.length > S.weapons.length ? `（全部で ${S.arms.length} 個。「🎯 武器とため」でえらぶ）` : ''}`],
     ['武器の重さ', `${S.weight} ／ 積める ${S.carry}${S.over > 0 ? '（こえた分おそい）' : ''}`],
   ];
@@ -18074,7 +18074,7 @@ function stepMyMonster(m, dt, now) {
     if (d < r && d > 1e-3 && (t || m.mode === 'follow')) { m.pos.x += (dx / d) * (r - d) * Math.min(1, dt * 5); m.pos.z += (dz / d) * (r - d) * Math.min(1, dt * 5); }
   }
   m.pos.x = clampX(m.pos.x + m.vel.x * dt, 4); m.pos.z = clampZ(m.pos.z + m.vel.z * dt, 4);
-  if (!monFlies(S)) covPush(m);   // 建物・車を通りぬけない（低い物はまたぐ）
+  if (!monFlies(S)) covPush(m, dt);   // 建物・車を通りぬけない（低い物はまたぐ）
   if (MB.on && MB.field && mbIn(m)) { const r = Math.min(monRad(m) * 0.8, 30) + 1; m.pos.x = THREE.MathUtils.clamp(m.pos.x, BF.x0 + r, BF.x1 - r); m.pos.z = THREE.MathUtils.clamp(m.pos.z, BF.z0 + r, BF.z1 - r); }   // バトルフィールドの外に出ない
   if (face != null && S.move !== 'car' && !(S.move === 'plane' && m.airborne)) m.h += THREE.MathUtils.clamp(wrapA(face - m.h), -S.turn * dt, S.turn * dt);
   else if (face != null && S.move === 'car' && t && m.speedNow < 0.5) m.h += THREE.MathUtils.clamp(wrapA(face - m.h), -S.turn * 0.3 * dt, S.turn * 0.3 * dt);   // 止まって撃つときは、ゆっくり向きを変える
@@ -18496,7 +18496,7 @@ function monFire(m, i, t, real, n) {
       scene.add(line); MBEAMS.push({ line, t: 0.18 });
       for (let k = 0; k < 10; k++) fxEmit(true, aim.x, aim.y, aim.z, rnd(3), rnd(3), rnd(3), 0.5, 1, 1, 0.3, 0, 0.3, 1, 0, 1);
       if (real && t && monAlive(t) && !cb && monHitBox(t, aim, 0.4)) monHit(t, dmg, false, from);
-      if (real && cb && cb.o.dx) bfDxHit(cb.o, dmg, _dxV.subVectors(aim, from));
+      if (real && cb) obsHit(cb.o, dmg, _dxV.subVectors(aim, from));
     }, T.charge * 1000);
     return;
   }
@@ -18587,10 +18587,10 @@ function covStatic() {
     for (let gx = Math.floor((cx - R - 50) / G); gx <= Math.floor((cx + R + 50) / G); gx++) for (let gz = Math.floor((cz - R - 50) / G); gz <= Math.floor((cz + R + 50) / G); gz++) {
       const a = TOWN.occ.get(gx * 65536 + gz); if (!a) continue;
       for (const o of a) {
-        if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.kind === 'park' || !(o.h > 0.5)) continue;
+        if (o.kind === 'field' || o.kind === 'lot' || o.hidden || o.smash || o.kind === 'park' || !(o.h > 0.5)) continue;
         if (Math.hypot(o.x - cx, o.z - cz) > R + (o.r || 20)) continue;
         const y = o.g ? o.y : (o.yy != null ? o.yy : townMeshes.yOf(o));
-        L.push(covBox(o.x, o.z, o.rot || 0, o.w / 2, o.d / 2, y - 0.5, y + o.h, null));
+        const b = covBox(o.x, o.z, o.rot || 0, o.w / 2, o.d / 2, y - 0.5, y + o.h, null); b.sm = { k: 't', o }; L.push(b);
       }
     }
   }
@@ -18601,7 +18601,7 @@ function covStatic() {
     if (hy < 0.4 || hx < 0.15 || hz < 0.15) continue;
     const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2;
     if (Math.hypot(x - cx, z - cz) > R + Math.hypot(hx, hz)) continue;
-    L.push(covBox(x, z, 0, hx, hz, b.min.y, b.max.y, null));
+    const cb = covBox(x, z, 0, hx, hz, b.min.y, b.max.y, null); cb.sm = { k: 'p', o: pr }; L.push(cb);
   }
   const C = COV.C;
   for (const o of L) for (let gx = Math.floor((o.x - o.r) / C); gx <= Math.floor((o.x + o.r) / C); gx++) for (let gz = Math.floor((o.z - o.r) / C); gz <= Math.floor((o.z + o.r) / C); gz++) {
@@ -18612,13 +18612,13 @@ function covDynamic() {
   const D = COV.dyn, { cx, cz, R } = COV; D.length = 0;
   const near = (x, z, r) => Math.abs(x - cx) < R + r && Math.abs(z - cz) < R + r;
   for (const arr of [traffic, HWT.vs]) for (const v of arr) {   // 町の車・バス
-    if (!v.root || !v.root.visible || !v.T || !near(v.x, v.z, 8)) continue;
-    D.push(covBox(v.x, v.z, v.h, v.T.hw, v.T.hl, v.y - 0.2, v.y + (v.T.h || 3), null));
+    if (!v.root || !v.root.visible || v.smash || !v.T || !near(v.x, v.z, 8)) continue;
+    const b = covBox(v.x, v.z, v.h, v.T.hw, v.T.hl, v.y - 0.2, v.y + (v.T.h || 3), null); b.sm = { k: arr === traffic ? 'c' : 'h', o: v }; D.push(b);
   }
   for (const u of vehicles) {   // 置いた乗り物
-    const V = u.item.def.vehicle; if (u.sunk || !V || !near(u.pos.x, u.pos.y, V.halfLength + 2)) continue;
+    const V = u.item.def.vehicle; if (u.sunk || u.smash || !V || !near(u.pos.x, u.pos.y, V.halfLength + 2)) continue;
     const h = visYaw(u), cz0 = V.centerZ || 0;
-    D.push(covBox(u.pos.x + Math.sin(h) * cz0, u.pos.y + Math.cos(h) * cz0, h, V.halfWidth, V.halfLength, u.y - 0.2, u.y + (V.height || 1.5), u));
+    const b = covBox(u.pos.x + Math.sin(h) * cz0, u.pos.y + Math.cos(h) * cz0, h, V.halfWidth, V.halfLength, u.y - 0.2, u.y + (V.height || 1.5), u); if (u !== ride && !u.remote) b.sm = { k: 'v', o: u }; D.push(b);
   }
 }
 // 点 (x, y, z) にある遮蔽物。a・b（撃った所・ねらった所）が中にある物は見ない（自分がくっついている物で止まらない）
@@ -18651,9 +18651,13 @@ function covTop(x, z, r) {
   return top;
 }
 // 地面を動くモンスターは、自分の背たけの 1/3 より高い物を通りぬけない（低い物はまたぐ）
-function covPush(m) {
+// 2026-11-29：物かげ（町の家・会社・置いた建物と置物・町の車とバス・置いた乗り物・バトルフィールドの物）に進もうとして当たっていると、
+//   重さに合わせてダメージ（1 秒に 重さ 1t あたり 25）。重いモンスターは体当たりでこわして進める（obsHit）
+const MON_RAM = 25, _ramV = new THREE.Vector3();
+function covPush(m, dt = 0) {
   if (!COV.on) return;
   const S = m.item.mon, R = monRad(m) * 0.7, step = Math.max(0.6, S.size.y * 0.35);
+  const ram = dt > 0 && MB.on && Math.hypot(m.vel.x, m.vel.z) > 0.3 ? MON_RAM * (S.kg || 0) / 1000 * dt : 0, hitD = new Set();
   const one = (o) => {
     if (o.y1 - m.pos.y < step || o.y0 > m.pos.y + S.size.y) return;
     const dx = m.pos.x - o.x, dz = m.pos.z - o.z; if (dx * dx + dz * dz > (o.r + R) * (o.r + R)) return;
@@ -18662,6 +18666,7 @@ function covPush(m) {
     let nu = u, nv = v;
     if (hw - Math.abs(u) < hd - Math.abs(v)) nu = Math.sign(u || 1) * hw; else nv = Math.sign(v || 1) * hd;
     m.pos.x = o.x + nu * o.c + nv * o.s; m.pos.z = o.z - nu * o.s + nv * o.c;
+    if (ram > 0 && (o.dx || o.sm) && !hitD.has(o)) { hitD.add(o); obsHit(o, ram, _ramV.set(m.vel.x, 0, m.vel.z).normalize()); }   // 体当たり：進む向きにたおれる
     m.ai && (m.ai.bump = (m.ai.bump || 0) + 1, m.ai.bumpT = clock.elapsedTime + 0.8);   // ぶつかった：しばらく横へよける（stepMyMonster）
   };
   const C = COV.C, seen = new Set();
@@ -18889,7 +18894,7 @@ function stepMonShots(dt) {
         if (s.real) monHit(hit, s.dmg, true, s.from.pos);
       } else if (ground && T.homing) monBoom(s.p.x, s.p.y, s.p.z, 0.5, null);
       else if (wall) for (let k = 0; k < 6; k++) fxEmit(true, s.p.x, s.p.y, s.p.z, rnd(3), rnd(3) + 1, rnd(3), 1, 0.75, 0.35, 0.12, 0, 0.2, 1, 9.8, 0.5);   // 火花
-      if (s.real && (hit || ground)) { if (T.splash) bfDxSplash(s.p, T.splash + 1, s.dmg, s.v); else if (wall && wall.dx) bfDxHit(wall, s.dmg, s.v); }   // こわれる物かげ
+      if (s.real && (hit || ground)) { if (T.splash) { bfDxSplash(s.p, T.splash + 1, s.dmg, s.v); obsSplash(s.p, T.splash + 1, s.dmg); } else if (wall) obsHit(wall, s.dmg, s.v); }   // こわれる物かげ
       MSH.splice(i, 1);
     }
   }
@@ -19038,6 +19043,7 @@ function onMonNet(p) {
     }
     return;
   }
+  if (d.t === 'sm') { if (!MB.on) obsSmash(String(d.k), obsFind(String(d.k), d.id), null, true); return; }   // 物がこわれた（バトルを始めた人の画面から）
   if (d.t === 'dx') { const D = BF.dx[d.i | 0]; if (D && !MB.on) bfDxSet(D, THREE.MathUtils.clamp(d.s | 0, 0, 3), THREE.MathUtils.clamp(d.d | 0, 0, 3)); return; }   // 物かげがこわれた（バトルを始めた人から）
   if (d.t === 'bt') bfDxReset();
   if (d.t === 'bt') for (const id of [d.id, d.b]) { const q = MON_DOWN.find((x) => x.id === id); if (q) { monRevive(q); renderMonMenu(); } }   // ダウン中の登録モンスターがえらばれた
@@ -22260,7 +22266,73 @@ function bfDxReset() {
     D.deb.length = 0;
     Object.assign(D.cov, D.c0); Object.assign(D.box, D.b0); if (D.pier && D.p0) Object.assign(D.pier, D.p0);
   }
+  obsReset();
   if (COV.on) covStatic();
+}
+/* ---- 2026-11-29：ぜんぶの物かげがこわれる（バトル中だけ。バトルが終わると元どおり）
+   町の家・マンション・会社（k='t'）、置いた建物と置物（'p'）、町の車とバス（'c'・高速道路 'h'）、置いた乗り物（'v'。運転中のものはのぞく）。
+   弾・爆風・体当たりのダメージがたまると、こなごなになって消え、通れるようになる。HP は大きさ（はば×奥行き×高さ×0.75、40〜4000）。
+   こわすのはバトルを始めた人の画面（'sm' でほかの人にも届く）。バトルフィールドの物は今までどおり bfDxHit */
+const OBS = { dmg: new Map(), list: [] };
+const obsHp = (o) => THREE.MathUtils.clamp(0.75 * (2 * o.hw) * (2 * o.hd) * (o.y1 - o.y0), 40, 4000);
+function obsHit(o, dmg, v) {
+  if (!o) return;
+  if (o.dx) { bfDxHit(o, dmg, v); return; }
+  const S = o.sm; if (!S || !MB.on || S.o.smash) return;
+  const d = (OBS.dmg.get(S.o) || 0) + dmg * 1.5; OBS.dmg.set(S.o, d);
+  if (d >= obsHp(o)) { obsSmash(S.k, S.o, o, true); monEmit({ t: 'sm', k: S.k, id: obsKey(S.k, S.o) }); }
+}
+function obsSplash(p, R, dmg) {
+  if (!COV.on || !MB.on) return;
+  const C = COV.C, seen = new Set(), all = [];
+  for (let gx = Math.floor((p.x - R) / C); gx <= Math.floor((p.x + R) / C); gx++) for (let gz = Math.floor((p.z - R) / C); gz <= Math.floor((p.z + R) / C); gz++) { const L = COV.grid.get(gx * 65536 + gz); if (L) for (const o of L) if (!seen.has(o)) { seen.add(o); all.push(o); } }
+  for (const o of COV.dyn) all.push(o);
+  for (const o of all) {
+    if (!o.sm) continue;
+    const dx = p.x - o.x, dz = p.z - o.z, u = dx * o.c - dz * o.s, w = dx * o.s + dz * o.c;
+    const d = Math.hypot(Math.max(0, Math.abs(u) - o.hw), Math.max(0, Math.abs(w) - o.hd), Math.max(0, o.y0 - p.y, p.y - o.y1));
+    if (d < R) obsHit(o, dmg * (1 - (d / R) * 0.6), null);
+  }
+}
+// ほかの人の画面でも同じ物がわかる名前：町の物は位置、置いた物は id、町の車は番号
+function obsKey(k, o) { return k === 't' ? `${Math.round(o.x * 10)},${Math.round(o.z * 10)}` : k === 'c' ? traffic.indexOf(o) : k === 'h' ? HWT.vs.indexOf(o) : String(o.id); }
+function obsFind(k, id) {
+  if (k === 'c') return traffic[id | 0]; if (k === 'h') return HWT.vs[id | 0];
+  if (k === 'p') return props.find((q) => String(q.id) === String(id)); if (k === 'v') return vehicles.find((q) => String(q.id) === String(id));
+  if (k === 't' && TOWN.occ) { const [x, z] = String(id).split(',').map((n) => Number(n) / 10); const a = TOWN.occ.get(Math.floor(x / TOWN.OCC) * 65536 + Math.floor(z / TOWN.OCC)); return a && a.find((q) => Math.round(q.x * 10) === Math.round(x * 10) && Math.round(q.z * 10) === Math.round(z * 10)); }
+  return null;
+}
+function obsSmash(k, o, box, fx) {
+  if (!o || o.smash) return;
+  o.smash = true; OBS.list.push({ k, o });
+  let c = null, r = 3;
+  if (box) { c = new THREE.Vector3(box.x, (box.y0 + box.y1) / 2, box.z); r = Math.max(box.hw, box.hd, (box.y1 - box.y0) / 2); }
+  const root = k === 't' ? o.g : k === 'p' ? o.item.root : k === 'v' ? o.item.root : o.root;
+  if (!c && root) { const bb = new THREE.Box3().setFromObject(root); if (!bb.isEmpty()) { c = bb.getCenter(new THREE.Vector3()); const z = bb.getSize(new THREE.Vector3()); r = Math.max(z.x, z.y, z.z) / 2; } }
+  if (!c && k === 't') { const y = o.g ? o.y : townTop(o); c = new THREE.Vector3(o.x, y + o.h / 2, o.z); r = Math.max(o.w, o.d, o.h) / 2; }
+  if (fx && c && c.distanceTo(camera.position) < 800) {
+    if (root && root.visible) shatterItem(root, c, Math.max(0.3, r * 2));
+    else for (let n = 0; n < Math.min(40, 8 + r * 3); n++) fxEmit(false, c.x + rnd(r), c.y + rnd(r * 0.8), c.z + rnd(r), rnd(4), 2 + Math.random() * 4, rnd(4), 0.45, 0.42, 0.38, 1.5 + r * 0.3, 2.5, 3, 0.8, -0.3, 1);   // 町の家：がれきの煙
+    monBoom(c.x, c.y, c.z, THREE.MathUtils.clamp(r / 2, 0.8, 5), null);
+  }
+  if (k === 't') { if (!o.g) townMeshes.update(true); else o.g.visible = false; }
+  else if (k === 'p') { if (o.item.brk) propBreak(o, false, false); else { o.box0 = o.box.clone(); o.box.makeEmpty(); o.item.root.visible = false; } }
+  else if (k === 'v') o.item.root.visible = false;
+  else if (o.root) o.root.visible = false;
+  if (COV.on) { if (k === 't' || k === 'p') covStatic(); else covDynamic(); }
+}
+function obsReset() {
+  OBS.dmg.clear();
+  if (!OBS.list.length) return;
+  let town = false;
+  for (const { k, o } of OBS.list) {
+    o.smash = false;
+    if (k === 't') town = true;
+    else if (k === 'p') { if (o.item.brk) propFix(o, false); else { o.item.root.visible = true; o.item.root.updateMatrixWorld(true); o.box.setFromObject(o.item.root); } }
+    else if (k === 'v') { if (!o.wrecked) o.item.root.visible = true; }
+  }
+  OBS.list.length = 0;
+  if (town) townMeshes.update(true);
 }
 // 毎フレーム：火と煙・たおれる動き・破片
 function stepBfDx(dt) {
