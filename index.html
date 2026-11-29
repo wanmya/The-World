@@ -7297,7 +7297,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <table><tr><th>ボディに</th><th>値</th></tr>
 <tr><td><code>最高速度</code></td><td>km/h。自動より速くすると HP が減り、おそくすると HP が増える（最大 +40%）</td></tr>
 <tr><td><code>飛ぶ高さ</code></td><td>m（飛ぶ・飛行機）</td></tr>
-<tr><td><code>重量</code></td><td>kg（<code>重さ</code> でも可）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動より<b>重い</b>と HP が多く、おそく、よけにくく、回るのがにぶい。<b>軽い</b>と HP が少なく、速く、よけやすい。自動の 1/4〜4 倍まで（4 倍で HP +41%・速さ −24%、1/4 で HP −29%・速さ +32%）。「能力」で見られます</td></tr></table>
+<tr><td><code>重量</code></td><td>kg（<code>重さ</code> でも可）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動より<b>重い</b>と HP と攻撃力が大きく、おそく、よけにくく、回るのがにぶい。<b>軽い</b>と HP と攻撃力が小さく、速く、よけやすい。自動の 1/4〜4 倍まで（4 倍で HP +41%・攻撃力 +32%・速さ −29%、1/4 で HP −29%・攻撃力 −24%・速さ +41%）。「能力」で見られます</td></tr></table>
 <h4>移動に連動して部品を動かす</h4>
 <p>動く部品（<code>動作</code>=<code>回転</code>／<code>移動</code>・<code>軸</code>・<code>最小</code>・<code>最大</code>・<code>速さ</code>）は、ふだん<b>いつも</b>動いています（時計に合わせて最小と最大のあいだを往復。最小・最大がなければ回りつづける）。同じ部品に <code>いつ</code> を書くと、モンスターの動きに合わせられます：</p>
 <table><tr><th><code>いつ</code></th><th>動き</th></tr>
@@ -7420,7 +7420,7 @@ const HELP_PROPLIST = `<table><tr><th>名前</th><th>値</th><th>意味</th></tr
 <tr><td><code>いつ</code></td><td><code>歩くと</code> <code>止まると</code></td><td>動く部品に：移動に連動（歩く・走る・飛ぶ・泳ぐ間だけ／止まっている間だけ動く。速さも合わせる）。なければいつも</td></tr>
 <tr><td><code>攻撃</code> <code>順番</code></td><td>武器の部品の名前・1〜9</td><td>動く部品に：攻撃の前に順に動く（ため時間で威力 +25%／秒、上限 +50%）</td></tr>
 <tr><td><code>最高速度</code> <code>飛ぶ高さ</code></td><td>km/h・m</td><td>ボディに：速くすると HP が減る・飛ぶ高さ</td></tr>
-<tr><td><code>重量</code></td><td>数（kg）</td><td>ボディに：重いほど HP が多くおそい、軽いほど速くよけやすい（自動の 1/4〜4 倍）</td></tr>
+<tr><td><code>重量</code></td><td>数（kg）</td><td>ボディに：重いほど HP と攻撃力が大きくおそい、軽いほど速くよけやすい（自動の 1/4〜4 倍）</td></tr>
 <tr><td><code>移動</code></td><td><code>歩く</code> <code>走る</code> <code>飛ぶ</code> <code>飛行機</code> <code>泳ぐ</code></td><td>動き方（ボディに。置くときに選べば不要）</td></tr>
 <tr><th colspan="3">乗り物のボディ</th></tr>
 <tr><td><code>種類</code></td><td><code>ダンプ</code> <code>バス</code> <code>戦車</code> <code>トラクター</code> <code>コンバイン</code> <code>飛行機</code> <code>ヘリ</code> <code>飛行船</code> <code>気球</code> など</td><td>できること・飛び方</td></tr>
@@ -17738,7 +17738,7 @@ function rigMonster(item, forceMove, cfg, veh) {
   const carry = Math.round(6 + 3 * s);   // 積める重さ
   const shields = Math.min(2, ws.filter((w) => w.T.shield).length);
   const arms = ws.filter((w) => !w.T.shield);   // えらべる武器（使うのは monApplyLoad でえらんだ 5 個まで）
-  const atk = 10 + 6 * s;   // 攻撃力の合計（1 秒あたりのダメージ）
+  let atk = 10 + 6 * s;   // 攻撃力の合計（1 秒あたりのダメージ）
   // 攻撃のシーケンス：動く部品（動作=回転／移動）に 攻撃=武器の部品の名前（か 武器の種類・すべて）と 順番=1〜9。
   //   攻撃の前に 順番 どおりに 最大 まで動き（同じ番号はいっしょに）、撃ったあと逆の順にもどる。かかる時間＝ため時間
   const M = item.moves, seqParts = [];
@@ -17779,10 +17779,10 @@ function rigMonster(item, forceMove, cfg, veh) {
   const vk = mpNum(bodyProp(root, XP.vmax)), autoSp = speed;
   if (vk && vk > 0) { const r = THREE.MathUtils.clamp(vk / 3.6 / speed, 0.3, 2); speed *= r; hp *= THREE.MathUtils.clamp(Math.pow(r, -0.7), 0.4, 1.4); }
   // 2026-11-28：重量（kg、ボディに）。書かなければ大きさから自動（縦×横×高さ×250kg）。自動の 1/4〜4 倍まで。
-  //   重いほど HP が多く・おそく・よけにくく・回るのがにぶい。軽いほど HP が少なく・速く・よけやすい
+  //   重いほど HP と攻撃力が大きく・おそく・よけにくく・回るのがにぶい。軽いほど HP と攻撃力が小さく・速く・よけやすい
   const kgAuto = Math.max(1, Math.round(sz.x * sz.y * sz.z * 250)), kgP = mpNum(bodyProp(root, XP.wt));
   const kgR = kgP && kgP > 0 ? THREE.MathUtils.clamp(kgP / kgAuto, 0.25, 4) : 1, kg = kgP && kgP > 0 ? Math.round(kgAuto * kgR) : kgAuto;
-  hp *= Math.pow(kgR, 0.25); speed *= Math.pow(kgR, -0.2);
+  hp *= Math.pow(kgR, 0.25); atk *= Math.pow(kgR, 0.2); speed *= Math.pow(kgR, -0.25);   // 2026-11-29：攻撃力も重さに合わせる（そのぶん速さの差を大きく）
   hp = Math.round(hp);
   speed = Math.max(0.8, speed);
   const altP = mpNum(bodyProp(root, MON_NAMES.alt));
@@ -17877,7 +17877,7 @@ function monStatsHtml(S) {
     ['戦い方', `${MON_TEND[S.cfg.tend].n}：${MON_TEND[S.cfg.tend].d}`],
     ['能力の配分', `速さ ${'★'.repeat(S.cfg.v)}・攻撃 ${'★'.repeat(S.cfg.a)}・守り ${'★'.repeat(S.cfg.d)}`],
     ['回避', `${Math.round(S.dodge * 100)}%`],
-    ['重さ', `${S.kg >= 10000 ? `${(S.kg / 1000).toFixed(1)} t` : `${S.kg.toLocaleString()} kg`}${S.kgR !== 1 ? `（自動 ${S.kgAuto.toLocaleString()} kg の ${S.kgR.toFixed(2)} 倍：${S.kgR > 1 ? 'HP が多く、おそく、よけにくい' : 'HP が少なく、速く、よけやすい'}）` : '（大きさから自動。ボディの 重量 で変えられる）'}`],
+    ['重さ', `${S.kg >= 10000 ? `${(S.kg / 1000).toFixed(1)} t` : `${S.kg.toLocaleString()} kg`}${S.kgR !== 1 ? `（自動 ${S.kgAuto.toLocaleString()} kg の ${S.kgR.toFixed(2)} 倍：${S.kgR > 1 ? 'HP と攻撃力が大きく、おそく、よけにくい' : 'HP と攻撃力が小さく、速く、よけやすい'}）` : '（大きさから自動。ボディの 重量 で変えられる）'}`],
     ['使う武器', `${wl}${S.arms.length > S.weapons.length ? `（全部で ${S.arms.length} 個。「🎯 武器とため」でえらぶ）` : ''}`],
     ['武器の重さ', `${S.weight} ／ 積める ${S.carry}${S.over > 0 ? '（こえた分おそい）' : ''}`],
   ];
