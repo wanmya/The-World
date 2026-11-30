@@ -100,9 +100,18 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #wildList .none { margin: 0; font: 600 12px var(--font-ui); color: var(--ink-dim); }
 #wildBtn b { color: #c8261c; }
 #wildAlert { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(74px + env(safe-area-inset-top, 0px)); width: max-content; max-width: min(460px, calc(100vw - 32px)); box-sizing: border-box; font: 800 13px var(--font-ui); color: #fff; background: rgba(176, 30, 22, .94); border-radius: 10px; padding: 7px 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
-#plHp[hidden], #plFire[hidden], #plList[hidden] { display: none; }
-#plHp { position: fixed; z-index: 3; top: calc(20px + env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 6px; font: 800 11px var(--font-ui); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; }
-#plHp i { display: block; width: 90px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; } #plHp b { display: block; height: 100%; background: #3fc35f; }
+#plHp[hidden], #plFire[hidden], #plList[hidden], #plHeal[hidden], #shopBtn[hidden], #qHud[hidden], #shopDlg[hidden] { display: none; }
+#plHeal { position: fixed; right: calc(100px + env(safe-area-inset-right, 0px)); bottom: calc(200px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 52px; height: 52px; border-radius: 50%; font: 800 22px var(--font-ui); background: rgba(255,255,255,.9); border: 2px solid #3fc35f; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
+#shopBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 4; font: 800 14px var(--font-ui); color: #fff; background: #2a6fb5; border: 2px solid rgba(255,255,255,.8); border-radius: 999px; padding: 9px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
+#qHud { display: block; font: 800 11px var(--font-ui); color: #1d7a42; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#shopDlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 6px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 7; font: 500 14px var(--font-ui); }
+#shopDlg .shead { display: flex; justify-content: space-between; align-items: center; } #shopDlg .ptitle { margin: 0; font-weight: 800; font-size: 16px; } #shopX { border: 0; background: none; font-size: 18px; cursor: pointer; }
+#shopBody { display: grid; gap: 6px; } #shopBody .mh, #plList .mh { margin: 6px 0 0; font-weight: 800; font-size: 12px; }
+#shopBody .mi { text-align: left; font: 700 13px var(--font-ui); border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 10px; cursor: pointer; color: var(--ink); } #shopBody .mi:disabled, #plList .mi:disabled { opacity: .5; cursor: default; }
+#shopBody .mi small, #shopBody .qrow small, #plList .qrow small { display: block; font-weight: 500; font-size: 11px; opacity: .8; } #shopBody .plnote { font-size: 11px; color: var(--ink-dim); margin: 0; }
+.qrow { display: flex; align-items: center; gap: 6px; font: 700 12px var(--font-ui); background: #f4f8f4; border-radius: 10px; padding: 6px 8px; } .qrow span { flex: 1; } .qrow button { font: 800 11px var(--font-ui); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 8px; cursor: pointer; }
+#plHp { display: flex; align-items: center; gap: 6px; font: 800 11px var(--font-ui); color: #b0281c; }
+#plHp i { display: block; width: 80px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.25); overflow: hidden; } #plHp b { display: block; height: 100%; background: #3fc35f; }
 #plFire { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(190px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 76px; height: 76px; border-radius: 50%; font: 800 13px var(--font-ui); color: #fff; background: rgba(200, 40, 20, .88); border: 3px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.3); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 #plFire.far { background: rgba(90, 90, 90, .7); } #plFire:active { background: #ff3b1f; }
 #plHit { position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px rgba(220, 20, 10, .7); opacity: 0; transition: opacity .35s; }
@@ -581,6 +590,8 @@ body.jetOn #map { display: none !important; }
   <span class="state" id="state">歩いている</span>
   <span class="alt" id="alt">高さ</span>
   <span class="nav" id="navLine" hidden></span>
+  <span id="plHp" hidden><span id="plHpTxt"></span><i><b id="plHpBar"></b></i></span>
+  <span id="qHud" hidden></span>
   <span class="nav" id="hpLine" hidden></span>
   <span class="speed" id="speedBox" hidden><span id="speed">0</span><small id="speedUnit">km/h</small></span>
 </div>
@@ -679,9 +690,11 @@ body.jetOn #map { display: none !important; }
 </div>
 <div id="msg" hidden></div>
 <div id="wildAlert" role="alert" hidden></div>
-<div id="plHp" hidden><span id="plHpTxt"></span><i><b id="plHpBar"></b></i></div>
 <button type="button" id="plFire" hidden>🔫 攻撃</button>
 <div id="plHit" hidden></div>
+<button type="button" id="plHeal" hidden aria-label="回復アイテムを使う">💊</button>
+<button type="button" id="shopBtn" hidden>🏪 アイテム屋</button>
+<div id="shopDlg" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden><div class="shead"><p class="ptitle" id="shopT">アイテム屋</p><button type="button" id="shopX" aria-label="閉じる">✕</button></div><div id="shopBody"></div></div>
 <div id="wildHud" hidden><span id="wildHudTxt"></span><i><b id="wildHudBar"></b></i><small id="wildHudMe"></small></div>
 <div id="gpws" hidden aria-live="assertive"></div>
 <div id="atcStrip" hidden aria-live="polite"><div class="atop"><b id="atcWho"></b><button type="button" id="atcRep" aria-label="もう一度聞く">🔁</button><button type="button" id="atcSet" hidden>AP にセット</button></div><p id="atcTxt"></p><p id="atcGuide"></p></div>
@@ -15230,7 +15243,13 @@ const TOWN = (() => {
     }
   });
   console.log(`街：家 ${homes.filter((o) => o.kind === 'house').length}・マンション ${homes.filter((o) => o.kind === 'apt').length}・住人 ${N}・世帯 ${hh.length}・畑 ${fields.length}・会社の建物 ${companies.length}・空き地 ${lots.length}（${Math.round(performance.now() - t0)}ms）`);
-  return { homes, companies, fields, lots, hh, ages, home, hhOf, job, emp, given, FAM, GIVEN, JOBS, jobN, N, occ, OCC };
+  /* ---- アイテム屋（2026-11-30）：5 つの町に 1 軒ずつ。会社ではない（経済には入らない）が、家と重ならないよう、家・空き地を置いたあとに場所をとる（番号を変えない） ---- */
+  const itemShops = [];
+  for (const p of PLACES) if (['中央', '港町', 'はじめ町', '北大通り', 'みずうみ町'].includes(p.name) && p.lx != null) {
+    const o = placeCompany({ name: 'アイテム屋', short: 'アイテム屋', code: 'item', ind: '' }, [p.lx, p.lz], 'diner', `${p.name}店`);
+    if (o) { companies.pop(); o.itemShop = true; o.yy = o.y; o.h = 6.5; itemShops.push(o); }
+  }
+  return { itemShops, homes, companies, fields, lots, hh, ages, home, hhOf, job, emp, given, FAM, GIVEN, JOBS, jobN, N, occ, OCC };
 })();
 /* ---- 街を描く：家・マンション・屋根・畑はそれぞれ 1 つの InstancedMesh（カメラの近く 1km だけ入れなおす）。窓はシェーダーで描き、夜は明かりがつく ---- */
 const TOWN_U = { uNight: { value: 0 } };
@@ -15488,6 +15507,7 @@ const townBlds = (() => {
   return { out, update, M };
 })();
 for (const o of TOWN.companies) if (o.pad) refreshPadArea(o.pad);
+for (const o of TOWN.itemShops) if (o.pad) refreshPadArea(o.pad);
 /* ---- 漁船：漁港から朝 4 時に出て、沖で 10 時まで漁をして帰る。台風・大雨の日は港にいる ---- */
 const townBoats = (() => {
   const ports = [];
@@ -20102,10 +20122,12 @@ function renderPlList() {
   L.innerHTML = `<p class="mh">Lv${lv.lv}　❤ ${Math.ceil(PL.hp)}/${mx}　攻撃 +${Math.round((plAtkK() - 1) * 100)}%</p>`
     + `<p class="plxp"><i><b style="width:${Math.round(((PL.xp - lv.b) / lv.need) * 100)}%"></b></i><small>経験値 ${Math.floor(PL.xp - lv.b)}/${lv.need}（次の Lv まで）</small></p>`
     + `<p class="mh">持っている武器（歩いているとき 🔫 ボタン・J キーで撃つ）</p>${own}`
+    + renderQuestHtml(false) + renderItemsHtml(false)
     + `<p class="mh">武器を買う（属性つきは +10,000P。得意な相手に 1.5 倍）</p><div class="plels">${els}</div><p class="plnote">${elemTxt(PL.buyEl)}</p>${shop}`;
 }
 el('plBtn').addEventListener('click', () => { const L = el('plList'), open = L.hidden; L.hidden = !open; el('plBtn').setAttribute('aria-expanded', String(open)); if (open) renderPlList(); });
 el('plList').addEventListener('click', (e) => {
+  if (itemClick(e, false)) { renderPlList(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.eq != null) { PL.cur = +b.dataset.eq; plSave(); PL.uiT = 0; renderPlList(); return; }
   if (b.dataset.bel) { PL.buyEl = b.dataset.bel; renderPlList(); return; }
@@ -20120,6 +20142,251 @@ el('plList').addEventListener('click', (e) => {
 { const f = el('plFire'), on = (e) => { e.preventDefault(); PL.fire = true; }, off = () => { PL.fire = false; };
   f.addEventListener('pointerdown', on); f.addEventListener('pointerup', off); f.addEventListener('pointercancel', off); f.addEventListener('pointerleave', off); }
 window.__pl = PL; window.__plXp = plXp; window.__plHurt = plHurt;   // テスト用
+/* ================= アイテム・クエスト・アイテム屋（2026-11-30 わんみゃさんの案） =================
+   持ち物（PL.inv）：回復アイテム（使うと HP が回復）と、モンスターの素材・野菜・果物。
+   手に入れ方：野良モンスターを討伐（削った割合が 3% 以上）するとドロップ／アイテム屋で買う／畑で野菜・果物を育てて つくる。
+   アイテム屋：街に 5 軒（中央・港町・はじめ町・北大通り・みずうみ町）。近くで「🏪 アイテム屋」。こわされている間は休み。
+   クエスト：毎日（ゲームの 1 日）4 つ出る。討伐・運搬（レンタルトラックを用意）・収集（アイテム屋にとどける）。3 つまで受けられる */
+const ITM = {
+  herb: { n: 'やくそう', ic: '🌿', heal: 30, buy: 300, sell: 100, d: 'HP 30 回復' },
+  potion: { n: '回復薬', ic: '🧪', heal: 80, buy: 1000, sell: 300, d: 'HP 80 回復' },
+  juice: { n: 'フルーツジュース', ic: '🧃', heal: 60, buy: 0, sell: 250, d: 'HP 60 回復（果物 2 こで つくる）' },
+  mix: { n: 'ミックスポーション', ic: '🍹', heal: 150, buy: 0, sell: 600, d: 'HP 150 回復（野菜 2・果物 2 で つくる）' },
+  hipotion: { n: 'ハイ回復薬', ic: '💊', heal: 200, buy: 3000, sell: 900, d: 'HP 200 回復' },
+  elixir: { n: 'エリクサー', ic: '✨', heal: 1e9, buy: 15000, sell: 4000, d: 'HP 全回復' },
+  veg: { n: '野菜', ic: '🥬', sell: 80, d: '畑で育てる。やくそう・ミックスポーションの材料' },
+  fruit: { n: '果物', ic: '🍎', sell: 120, d: '畑で育てる。ジュース・ミックスポーションの材料' },
+  scale: { n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
+  fang: { n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
+  core: { n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
+};
+const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
+const GARDEN = { veg: { n: '野菜', seed: 200, grow: 0.5, get: 3 }, fruit: { n: '果物', seed: 400, grow: 1, get: 3 } };   // grow：ゲームの日数
+const GARDEN_MAX = 6;
+Object.assign(PL, { inv: {}, q: [], garden: [], qTaken: [], qDone: 0, shop: null, qT: 0, qInit: false });
+try {
+  const o = JSON.parse(localStorage.getItem('world.pl') || 'null') || {};
+  if (o.inv) for (const [k, v] of Object.entries(o.inv)) if (ITM[k] && v > 0) PL.inv[k] = Math.floor(v);
+  if (Array.isArray(o.q)) PL.q = o.q.filter((q) => q && q.id && q.t).slice(0, 3);
+  if (Array.isArray(o.garden)) PL.garden = o.garden.filter((g) => g && GARDEN[g.k]).slice(0, GARDEN_MAX);
+  if (Array.isArray(o.qTaken)) PL.qTaken = o.qTaken.slice(-20);
+  PL.qDone = Number(o.qDone) || 0;
+} catch (e) { /* 覚えられなくても遊べる */ }
+{ const save0 = plSave; plSave = function () { save0(); try { const o = JSON.parse(localStorage.getItem('world.pl') || '{}') || {}; Object.assign(o, { inv: PL.inv, q: PL.q.map((q) => Object.assign({}, q, { v: undefined })), garden: PL.garden, qTaken: PL.qTaken, qDone: PL.qDone }); localStorage.setItem('world.pl', JSON.stringify(o)); } catch (e) { /* そのまま */ } }; }
+const invN = (k) => PL.inv[k] || 0;
+function invAdd(k, n) { PL.inv[k] = Math.max(0, invN(k) + n); if (!PL.inv[k]) delete PL.inv[k]; PL.uiT = 0; }
+const itxt = (k, n) => `${ITM[k].ic}${ITM[k].n}${n != null ? `×${n}` : ''}`;
+// 回復
+function plUse(k) {
+  const I = ITM[k]; if (!I || !I.heal || !invN(k)) return false;
+  const mx = plHpMax(); if (PL.hp >= mx) { showMsg('HP はまんたんです'); return false; }
+  if (PL.hp <= 0) return false;
+  invAdd(k, -1); PL.hp = Math.min(mx, PL.hp + I.heal); plSave();
+  for (let i = 0; i < 24; i++) fxEmit(true, player.pos.x + rnd(0.8), player.pos.y + Math.random() * 2, player.pos.z + rnd(0.8), 0, 1.2 + Math.random(), 0, 0.5, 1, 0.6, 0.25, 0, 0.9, 1, 0, 1);
+  showMsg(`${I.ic} ${I.n} を使いました（❤ ${Math.ceil(PL.hp)}/${mx}）`);
+  return true;
+}
+// 💊 ボタン：足りない分にいちばん合うもの
+function plQuickHeal() {
+  const need = plHpMax() - PL.hp, L = Object.keys(ITM).filter((k) => ITM[k].heal && invN(k)).sort((a, b) => ITM[a].heal - ITM[b].heal);
+  if (!L.length) return;
+  plUse(L.find((k) => ITM[k].heal >= need) || L[L.length - 1]);
+}
+// 討伐のドロップ（規模が大きいほど多く・よい物）
+function wildDrops(ci, share, killer) {
+  const n = Math.max(1, Math.round([1, 2, 3, 5][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0)))), got = {};
+  for (let i = 0; i < n; i++) {
+    const u = Math.random();
+    const k = u < 0.3 ? 'potion' : u < 0.42 ? 'herb' : u < 0.42 + 0.06 * (ci + 1) ? 'hipotion' : u < 0.7 + 0.03 * ci ? 'scale' : u < 0.86 ? 'fang' : ci >= 2 && u < 0.9 ? 'elixir' : ci >= 1 && u < 0.93 ? 'core' : 'scale';
+    got[k] = (got[k] || 0) + 1; invAdd(k, 1);
+  }
+  plSave();
+  return Object.entries(got).map(([k, c]) => itxt(k, c)).join(' ');
+}
+/* ---- アイテム屋：見た目（TOWN.itemShops の場所に建てる） ---- */
+function buildItemShops() {
+  const S = TOWN.itemShops || [];
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const g = cv.getContext('2d'); g.fillStyle = '#2a6fb5'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#fff'; g.font = '800 70px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🧪 アイテム屋', 256, 68);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const wall = new THREE.MeshLambertMaterial({ color: 0xf6efe0 }), roof = new THREE.MeshLambertMaterial({ color: 0x2a6fb5 }), glass = new THREE.MeshLambertMaterial({ color: 0x9fd3f0, emissive: 0x334455 }), sign = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), aw = [new THREE.MeshLambertMaterial({ color: 0xe8453c }), new THREE.MeshLambertMaterial({ color: 0xffffff })];
+  for (const o of S) {
+    const G = new THREE.Group(), w = o.w, d = o.d, h = 5;
+    const box = (m, sx, sy, sz, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; G.add(q); return q; };
+    box(wall, w, h, d, 0, h / 2, 0); box(roof, w + 0.6, 0.5, d + 0.6, 0, h + 0.25, 0);
+    box(glass, w * 0.7, 2.4, 0.1, 0, 1.4, d / 2 + 0.06);
+    for (let i = 0; i < 8; i++) { const q = box(aw[i % 2], w / 8, 0.12, 1.6, -w / 2 + w / 16 + (i * w) / 8, 3.2, d / 2 + 0.8); q.rotation.x = 0.35; }
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, w * 0.2), sign); sg.position.set(0, h + 1.6, d / 2 - 0.5); G.add(sg); const sb = sg.clone(); sb.rotation.y = Math.PI; sb.position.z = d / 2 - 0.7; G.add(sb);   // うらからも読める
+    box(roof, 0.25, 1.4, 0.25, -w * 0.3, h + 0.9, d / 2 - 0.6); box(roof, 0.25, 1.4, 0.25, w * 0.3, h + 0.9, d / 2 - 0.6);
+    G.position.set(o.x, o.y, o.z); G.rotation.y = o.rot;
+    scene.add(G); o.g3 = G;
+  }
+}
+const shopOpen = (o) => !o.smash && !o.wd;
+function shopNear() {
+  if (!plOnFoot() || !TOWN.itemShops) return null;
+  for (const o of TOWN.itemShops) if (Math.hypot(o.x - player.pos.x, o.z - player.pos.z) < Math.max(o.w, o.d) / 2 + 9) return o;
+  return null;
+}
+/* ---- クエスト ---- */
+const qDay = () => Math.floor(Date.now() / DAY_MS);
+function qOffers() {
+  const day = qDay(), r = wildRng(hash32(`q:${day}:${wildMe()}`)), out = [];
+  const pick = (L) => L[Math.floor(r() * L.length)];
+  out.push({ id: `${day}:0`, t: 'hunt', n: r() < 0.6 ? 1 : 2 });
+  const C = TOWN.companies.filter((o) => ['warehouse', 'super', 'farmhq', 'fishhq', 'store', 'barn', 'shop'].includes(o.kind));
+  for (let i = 1; i <= 2 && C.length > 1; i++) {
+    const A = pick(C); let B = null;
+    for (let k = 0; k < 40 && !B; k++) { const q = pick(C), d = Math.hypot(q.x - A.x, q.z - A.z); if (d > 700 && d < 3500) B = q; }
+    if (!B) continue;
+    const what = A.kind === 'farmhq' || A.kind === 'barn' ? '野菜' : A.kind === 'fishhq' ? '魚' : A.kind === 'warehouse' ? '荷物' : '商品';
+    out.push({ id: `${day}:${i}`, t: 'haul', what, a: [Math.round(A.x), Math.round(A.z), A.rot], b: [Math.round(B.x), Math.round(B.z)], an: `${A.c.short || A.c.name}${A.label ? ' ' + A.label : ''}`, bn: `${B.c.short || B.c.name}${B.label ? ' ' + B.label : ''}`, dist: Math.round(Math.hypot(B.x - A.x, B.z - A.z)) });
+  }
+  const col = pick([['scale', 3], ['fang', 1], ['veg', 5], ['fruit', 4], ['herb', 3], ['scale', 5]]);
+  out.push({ id: `${day}:3`, t: 'collect', k: col[0], n: col[1] });
+  for (const q of out) Object.assign(q, qPay(q));
+  return out.filter((q) => !PL.qTaken.includes(q.id));
+}
+function qPay(q) {
+  if (q.t === 'hunt') return { p: 15000 * q.n, xp: 150 * q.n };
+  if (q.t === 'haul') return { p: Math.round((4000 + q.dist * 5) / 100) * 100, xp: Math.round(60 + q.dist / 20) };
+  const v = (ITM[q.k].sell || 100) * q.n; return { p: Math.round((v * 2.5 + 2000) / 100) * 100, xp: Math.round(40 + v / 60) };
+}
+function qTitle(q) {
+  if (q.t === 'hunt') return `⚔ 討伐：野良モンスターの討伐に ${q.n} 回 参加する（${q.got || 0}/${q.n}）`;
+  if (q.t === 'haul') return `🚚 運搬：${q.what}を ${q.an} → ${q.bn}（${(q.dist / 1000).toFixed(1)}km）${q.st ? '・つみました' : ''}`;
+  return `🎒 収集：${itxt(q.k, q.n)} を アイテム屋にとどける（持っている ${invN(q.k)}）`;
+}
+function qAccept(id) {
+  if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
+  const q = qOffers().find((x) => x.id === id); if (!q) return;
+  q.st = 0; q.got = 0; PL.q.push(q); PL.qTaken.push(id); PL.qTaken = PL.qTaken.slice(-20);
+  if (q.t === 'haul') { qTruck(q); showMsg(`🚚 ${q.an} にレンタルトラックを用意しました。乗って（E キー）荷物をつみ、${q.bn} へ運んでください（自分のトラックでもよい）`); }
+  else showMsg(`📜 クエストを受けました：${qTitle(q)}`);
+  plSave(); PL.uiT = 0;
+}
+function qDrop(id) { const q = PL.q.find((x) => x.id === id); if (!q) return; qTruckGone(q); PL.q = PL.q.filter((x) => x !== q); plSave(); showMsg('クエストをやめました'); }
+// レンタルトラック（クエストの間だけ。自分の画面だけの車）
+function rentItem() {
+  const it = makeMiniCar('#f4f4f2'), M = it.root.children[0];
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.55, 2.3), new THREE.MeshLambertMaterial({ color: 0xffffff })); box.position.set(0, 1.35, -0.75); box.castShadow = true; M.add(box);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.3, 2.32), new THREE.MeshLambertMaterial({ color: 0x2a9d55 })); band.position.set(0, 1.0, -0.75); M.add(band);
+  it.def = Object.assign({}, ITEM_DEFS.mini, { name: 'レンタルトラック', vehicle: Object.assign({}, ITEM_DEFS.mini.vehicle, { maxSpeed: 80 / 3.6, accel: 4.5, cargo: { w: 1.5, l: 2.3, kg: 1500 } }) });
+  return it;
+}
+function qTruck(q, near) {
+  if (q.v && vehicles.includes(q.v)) return q.v;
+  let x, z, h;
+  if (near) { x = player.pos.x + Math.sin(player.face + 1.2) * 5; z = player.pos.z + Math.cos(player.face + 1.2) * 5; h = player.face; }
+  else { const [ax, az, rot] = q.a, o = TOWN.companies.find((c) => Math.round(c.x) === ax && Math.round(c.z) === az), off = o ? o.d / 2 + 7 : 18; x = ax + Math.sin(rot) * off; z = az + Math.cos(rot) * off; h = rot + Math.PI / 2; }
+  q.v = makeVehicle(rentItem(), x, z, h, { rentQ: q.id, name: 'レンタルトラック' });
+  return q.v;
+}
+function qTruckGone(q) {
+  const v = q.v; q.v = null; if (!v || !vehicles.includes(v)) return;
+  if (ride === v) leaveRide(true);
+  setTimeout(() => { if (vehicles.includes(v) && ride !== v) removeVehicle(v); }, 300);
+}
+function qDone(q, why) {
+  PL.q = PL.q.filter((x) => x !== q); PL.qDone++;
+  addPoints(q.p); plXp(q.xp); plSave(); PL.uiT = 0;
+  wildBanner(`📜 クエスト達成！ ${why}　+${q.p.toLocaleString()}P・経験値 +${q.xp}`, 7);
+  monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.6);
+}
+const hasBed = (v) => !!v && (v.rentQ || (v.item && v.item.def && v.item.def.vehicle && v.item.def.vehicle.cargo));
+// 0.5 秒ごと：運搬の進みぐあい
+function stepQuests(dt) {
+  if (!trafficReady) return;
+  if (!PL.qInit) {   // 読みこみなおした：運搬中ならトラックを用意しなおす
+    PL.qInit = true;
+    for (const q of PL.q) if (q.t === 'haul') qTruck(q, q.st === 1);
+    buildItemShops();
+  }
+  const tn = performance.now(); if (tn < PL.qT) return;
+  PL.qT = tn + 500;   // 0.5 秒ごと（画面がおそくても）
+  for (const S of TOWN.itemShops || []) if (S.g3) S.g3.visible = shopOpen(S);
+  const sh = shopNear(); PL.shop = sh;
+  el('shopBtn').hidden = !sh;
+  if (sh) el('shopBtn').textContent = shopOpen(sh) ? '🏪 アイテム屋' : '🏚 アイテム屋（休み）';
+  const hb = el('plHeal'), hk = Object.keys(ITM).some((k) => ITM[k].heal && invN(k));
+  hb.hidden = !(hk && PL.hp > 0 && PL.hp < plHpMax() - 1);
+  let hud = '';
+  for (const q of [...PL.q]) {
+    if (q.t !== 'haul') continue;
+    const v = ride, at = v ? [v.pos.x, v.pos.y] : [player.pos.x, player.pos.z];
+    const T = q.st ? q.b : q.a, d = Math.hypot(T[0] - at[0], T[1] - at[1]);
+    if (!q.st && hasBed(v) && d < 45) { q.st = 1; if (!v.rentQ) qTruckGone(q); else q.v = v; plSave(); showMsg(`📦 ${q.what}をつみました。${q.bn} へ運んでください`); }
+    else if (q.st === 1 && hasBed(v) && d < 45) { qTruckGone(q); qDone(q, `${q.what}を ${q.bn} にとどけました`); continue; }
+    if (!hud) hud = `${q.st ? '📦' : '🚚'} ${q.st ? q.bn : q.an} まで ${d >= 1000 ? (d / 1000).toFixed(1) + 'km' : Math.round(d) + 'm'}${q.st && !hasBed(v) ? '（トラックで）' : ''}`;
+  }
+  const qh = el('qHud'); qh.hidden = !hud; if (hud) qh.textContent = hud;
+}
+// 野良の討伐に参加した（ほうしゅうが出たとき）
+function qHunt(ci, share, killer) {
+  const drop = wildDrops(ci, share, killer);
+  for (const q of [...PL.q]) if (q.t === 'hunt') { q.got = (q.got || 0) + 1; if (q.got >= q.n) qDone(q, `野良モンスターの討伐 ${q.n} 回`); }
+  plSave();
+  return drop;
+}
+// 畑：近くに畑（街の畑か自分の農地）があれば、種をまける
+function nearField() {
+  for (const f of TOWN.fields) if (Math.abs(f.x - player.pos.x) < 80 && Math.abs(f.z - player.pos.z) < 80 && Math.hypot(f.x - player.pos.x, f.z - player.pos.z) < 60 + (f.r || 0)) return true;
+  return typeof BIZS !== 'undefined' && BIZS.some((b) => b.lots.some((m) => m.bld && BIZ_BLD[m.bld.t] && BIZ_BLD[m.bld.t].kind === 'farm' && (() => { const L = bizLot(m.id); return L && Math.hypot(L.x - player.pos.x, L.z - player.pos.z) < 90; })()));
+}
+const gardenLeft = (g) => g.t + GARDEN[g.k].grow * DAY_MS - Date.now();
+function renderItemsHtml(atShop) {
+  const own = Object.keys(ITM).filter((k) => invN(k));
+  let h = `<p class="mh">持ち物</p>` + (own.length ? own.map((k) => { const I = ITM[k]; return `<button type="button" class="mi" data-use="${k}" ${I.heal ? '' : 'disabled'}>${itxt(k, invN(k))}<small>${I.heal ? '使う・' : ''}${I.d}${atShop ? `・売ると ${fmtP(I.sell)}` : ''}</small></button>`; }).join('') : '<p class="plnote">まだ何もありません。野良モンスターを討伐する・アイテム屋で買う・畑で育てる と手に入ります</p>');
+  const rec = Object.entries(ITM_RECIPE).map(([k, R]) => { const ok = Object.entries(R).every(([m, n]) => invN(m) >= n); return `<button type="button" class="mi" data-craft="${k}" ${ok ? '' : 'disabled'}>${itxt(k)} をつくる<small>${Object.entries(R).map(([m, n]) => itxt(m, n)).join('＋')}・${ITM[k].d.split('（')[0]}</small></button>`; }).join('');
+  h += `<p class="mh">つくる（畑の野菜・果物から）</p>${rec}`;
+  const nf = nearField();
+  h += `<p class="mh">🌱 畑（${PL.garden.length}/${GARDEN_MAX}）</p>` + PL.garden.map((g, i) => { const left = gardenLeft(g); return `<button type="button" class="mi" data-harv="${i}" ${left > 0 ? 'disabled' : ''}>${ITM[g.k].ic} ${GARDEN[g.k].n}<small>${left > 0 ? `あと ${Math.ceil(left / 60000)} 分（ゲームの ${Math.ceil(left / DAY_MS * 24)} 時間）` : `とれる！ ${GARDEN[g.k].get} こ`}</small></button>`; }).join('')
+    + Object.entries(GARDEN).map(([k, G]) => `<button type="button" class="mi" data-seed="${k}" ${!nf || PL.garden.length >= GARDEN_MAX || wallet.p < G.seed ? 'disabled' : ''}>${ITM[k].ic} ${G.n}の種をまく<small>${fmtP(G.seed)}・ゲームの ${G.grow * 24} 時間で ${G.get} こ${nf ? '' : '・畑の近くでまけます'}</small></button>`).join('');
+  const farmInv = typeof BIZS !== 'undefined' ? BIZS.filter((b) => b.inv && (b.inv.veg >= 5 || b.inv.fruit >= 5)) : [];
+  for (const b of farmInv) for (const k of ['veg', 'fruit']) if (b.inv[k] >= 5) h += `<button type="button" class="mi" data-bizinv="${b.id}|${k}">🏢 ${escH(b.name)} の在庫から ${ITM[k].n}を持ってくる<small>5kg で 1 こ（在庫 ${Math.floor(b.inv[k])}kg・一度に 5 こまで）</small></button>`;
+  return h;
+}
+function renderQuestHtml(atShop) {
+  let h = `<p class="mh">📜 クエスト（${PL.q.length}/3）</p>` + PL.q.map((q) => `<div class="qrow"><span>${escH(qTitle(q))}<small>ほうしゅう ${fmtP(q.p)}・経験値 ${q.xp}</small></span>${q.t === 'collect' && atShop && invN(q.k) >= q.n ? `<button type="button" data-qgive="${q.id}">とどける</button>` : ''}${q.t === 'haul' && !(q.v && vehicles.includes(q.v)) ? `<button type="button" data-qtruck="${q.id}">トラック</button>` : ''}<button type="button" data-qdrop="${q.id}">やめる</button></div>`).join('');
+  const offers = qOffers().filter((o) => !PL.q.some((q) => q.id === o.id));
+  h += `<p class="mh">今日のクエスト（ゲームの 1 日ごとに新しくなる）</p>` + (offers.length ? offers.map((q) => `<button type="button" class="mi" data-qtake="${q.id}" ${PL.q.length >= 3 ? 'disabled' : ''}>${escH(qTitle(q))}<small>ほうしゅう ${fmtP(q.p)}・経験値 ${q.xp}${q.t === 'haul' ? '・トラックはゲームが用意します' : ''}</small></button>`).join('') : '<p class="plnote">今日のクエストはぜんぶ受けました</p>');
+  return h;
+}
+function renderShop() {
+  const o = PL.shop, D = el('shopDlg'); if (!o) { D.hidden = true; return; }
+  el('shopT').textContent = `🧪 アイテム屋（${o.dist ? o.dist.name : ''}店）`;
+  const buy = Object.entries(ITM).filter(([, I]) => I.buy).map(([k, I]) => `<button type="button" class="mi" data-buyi="${k}" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button>`).join('');
+  const sell = Object.keys(ITM).filter((k) => invN(k)).map((k) => `<button type="button" class="mi" data-selli="${k}">${itxt(k, invN(k))} を 1 こ売る<small>${fmtP(ITM[k].sell)}</small></button>`).join('');
+  el('shopBody').innerHTML = `<p class="plnote">いま ${fmtP(wallet.p)}・❤ ${Math.ceil(PL.hp)}/${plHpMax()}</p><p class="mh">買う</p>${buy}<p class="mh">売る</p>${sell || '<p class="plnote">売れる物がありません</p>'}${renderQuestHtml(true)}`;
+}
+function itemClick(e, atShop) {
+  const b = e.target.closest('button'); if (!b) return false;
+  const d = b.dataset;
+  if (d.use) { plUse(d.use); }
+  else if (d.craft) { const R = ITM_RECIPE[d.craft]; if (!Object.entries(R).every(([m, n]) => invN(m) >= n)) return true; for (const [m, n] of Object.entries(R)) invAdd(m, -n); invAdd(d.craft, 1); plSave(); showMsg(`${itxt(d.craft)} をつくりました`); }
+  else if (d.seed) { const G = GARDEN[d.seed]; if (!nearField() || PL.garden.length >= GARDEN_MAX || wallet.p < G.seed) return true; addPoints(-G.seed); PL.garden.push({ k: d.seed, t: Date.now() }); plSave(); showMsg(`🌱 ${G.n}の種をまきました（ゲームの ${G.grow * 24} 時間で とれます）`); }
+  else if (d.harv != null) { const g = PL.garden[+d.harv]; if (!g || gardenLeft(g) > 0) return true; PL.garden.splice(+d.harv, 1); invAdd(g.k, GARDEN[g.k].get); plSave(); showMsg(`${itxt(g.k, GARDEN[g.k].get)} がとれました`); }
+  else if (d.bizinv) { const [id, k] = d.bizinv.split('|'), B = BIZS.find((x) => String(x.id) === id); if (!B || !(B.inv[k] >= 5)) return true; const n = Math.min(5, Math.floor(B.inv[k] / 5)); B.inv[k] -= n * 5; saveBiz(); invAdd(k, n); plSave(); showMsg(`${itxt(k, n)} を持ってきました`); }
+  else if (d.qtake) qAccept(d.qtake);
+  else if (d.qdrop) qDrop(d.qdrop);
+  else if (d.qtruck) { const q = PL.q.find((x) => x.id === d.qtruck); if (q) { qTruck(q, true); showMsg('🚚 レンタルトラックを近くに出しました'); } }
+  else if (d.qgive) { const q = PL.q.find((x) => x.id === d.qgive); if (q && invN(q.k) >= q.n) { invAdd(q.k, -q.n); qDone(q, `${itxt(q.k, q.n)} をとどけました`); } }
+  else if (d.buyi) { const I = ITM[d.buyi]; if (!I.buy || wallet.p < I.buy) return true; addPoints(-I.buy); invAdd(d.buyi, 1); plSave(); showMsg(`${itxt(d.buyi)} を買いました（${fmtP(I.buy)}）`); }
+  else if (d.selli) { if (!invN(d.selli)) return true; invAdd(d.selli, -1); addPoints(ITM[d.selli].sell); plSave(); showMsg(`${itxt(d.selli)} を売りました（+${fmtP(ITM[d.selli].sell)}）`); }
+  else return false;
+  return true;
+}
+el('shopBtn').addEventListener('click', () => { if (!PL.shop) return; if (!shopOpen(PL.shop)) { showMsg('🏚 モンスターにこわされて、休んでいます（ゲームの 24 時間で直ります）'); return; } el('shopDlg').hidden = false; renderShop(); });
+el('shopX').addEventListener('click', () => { el('shopDlg').hidden = true; });
+el('shopBody').addEventListener('click', (e) => { if (itemClick(e, true)) renderShop(); });
+el('plHeal').addEventListener('click', plQuickHeal);
+// 地図：アイテム屋とクエストの行き先
+function drawPlOnMap(g, P) {
+  g.font = '800 12px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const o of TOWN.itemShops || []) { const [x, y] = P(o.x, o.z); g.fillStyle = 'rgba(42,111,181,.9)'; g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillText('🧪', x, y + 1); }
+  for (const q of PL.q) if (q.t === 'haul') { const T = q.st ? q.b : q.a, [x, y] = P(T[0], T[1]); g.fillStyle = 'rgba(42,157,85,.95)'; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillText(q.st ? '📦' : '🚚', x, y + 1); }
+}
+window.__items = { ITM, invAdd, qOffers, qAccept, plUse, wildDrops };   // テスト用
 /* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
    みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
    道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
@@ -20412,7 +20679,8 @@ function wildReward(k, killer, nm) {
   WILD.paid.add(k); wildSave();
   addPoints(pay);
   plXp(WILD_XP[P.ci] * share + (killer ? WILD_XP[P.ci] * 0.2 : 0));
-  wildBanner(`🏆 ${nm} を討伐！ ほうしゅう +${pay.toLocaleString()}P（削った分 ${Math.round(share * 100)}%${killer ? '・とどめ +10%' : ''}）`, 8);
+  const drop = qHunt(P.ci, share, killer);   // ドロップ・討伐クエスト
+  wildBanner(`🏆 ${nm} を討伐！ ほうしゅう +${pay.toLocaleString()}P（削った分 ${Math.round(share * 100)}%${killer ? '・とどめ +10%' : ''}）${drop ? `　ドロップ：${drop}` : ''}`, 9);
   return true;
 }
 // 知らせ（赤い帯。タップすると ☰ の一覧）
@@ -20759,7 +21027,7 @@ function frame() {
   stepCouple(dt);   // 連結した車・置物を引っぱる・つり上げる
   stepBundle(dt);   // 2026-11-16：エフェクト・弾・ローター・ギア・重さ
   stepMonsters(dt);   // 2026-11-18：モンスター
-  stepWild0(dt); stepPl(dt);   // 2026-11-30：野良モンスター・プレイヤーの HP と武器
+  stepWild0(dt); stepPl(dt); stepQuests(dt);   // 2026-11-30：野良モンスター・プレイヤーの HP と武器
   stepPvp(dt);   // 2026-11-19：プレイヤーどうしの対戦
   stepBuildings(dt);
   stepTown();
@@ -21585,7 +21853,7 @@ function drawWmap() {
   }
   drawTownOnMap(g, P, sc, det);   // 家・畑・会社（2026-11-02）
   drawBizOnMap(g, P, sc, det);   // 自分の土地・売っている土地
-  drawWildOnMap(g, P, sc, det);   // 2026-11-30：野良モンスター
+  drawWildOnMap(g, P, sc, det); drawPlOnMap(g, P);   // 2026-11-30：野良モンスター
   // 高速道路の IC・PA・JCT の名前
   g.font = `800 ${det ? 13 : 11}px ` + getComputedStyle(document.body).fontFamily; g.textAlign = 'left'; g.textBaseline = 'middle';
   const hwLabel = (t, x, z) => { const [X, Y] = P(x, z); if (X < -50 || Y < -20 || X > W + 50 || Y > H + 20) return; g.fillStyle = '#1f6b3a'; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(t, X + 6, Y); g.fillText(t, X + 6, Y); };
