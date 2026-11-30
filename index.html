@@ -100,6 +100,11 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #wildList .none { margin: 0; font: 600 12px var(--font-ui); color: var(--ink-dim); }
 #wildBtn b { color: #c8261c; }
 #wildAlert { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(74px + env(safe-area-inset-top, 0px)); width: max-content; max-width: min(460px, calc(100vw - 32px)); box-sizing: border-box; font: 800 13px var(--font-ui); color: #fff; background: rgba(176, 30, 22, .94); border-radius: 10px; padding: 7px 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
+#dmgLayer { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.dmgp { position: absolute; left: 0; top: 0; font: 900 20px var(--font-ui); color: #ff9a1f; white-space: nowrap; will-change: transform, opacity; text-shadow: 0 0 3px #3a1a00, 0 2px 0 #3a1a00, 1px 1px 0 #3a1a00, -1px -1px 0 #3a1a00, 1px -1px 0 #3a1a00, -1px 1px 0 #3a1a00; }
+.dmgp.c { color: #ff2a2a; font-size: 27px; text-shadow: 0 0 4px #fff2, 0 2px 0 #4a0000, 1px 1px 0 #4a0000, -1px -1px 0 #4a0000, 1px -1px 0 #4a0000, -1px 1px 0 #4a0000; }
+.dmgp.h { color: #c06bff; text-shadow: 0 2px 0 #2a0a40, 1px 1px 0 #2a0a40, -1px -1px 0 #2a0a40, 1px -1px 0 #2a0a40, -1px 1px 0 #2a0a40; }
+.dmgp.m { color: #e8eef4; font-size: 15px; text-shadow: 0 1px 0 #223, 1px 1px 0 #223, -1px -1px 0 #223; }
 #plHp[hidden], #plFire[hidden], #plList[hidden], #plHeal[hidden], #shopBtn[hidden], #qHud[hidden], #shopDlg[hidden] { display: none; }
 #plHeal { position: fixed; right: calc(100px + env(safe-area-inset-right, 0px)); bottom: calc(200px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 52px; height: 52px; border-radius: 50%; font: 800 22px var(--font-ui); background: rgba(255,255,255,.9); border: 2px solid #3fc35f; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
 #shopBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 4; font: 800 14px var(--font-ui); color: #fff; background: #2a6fb5; border: 2px solid rgba(255,255,255,.8); border-radius: 999px; padding: 9px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
@@ -692,6 +697,7 @@ body.jetOn #map { display: none !important; }
 <div id="wildAlert" role="alert" hidden></div>
 <button type="button" id="plFire" hidden>🔫 攻撃</button>
 <div id="plHit" hidden></div>
+<div id="dmgLayer" aria-hidden="true"></div>
 <button type="button" id="plHeal" hidden aria-label="回復アイテムを使う">💊</button>
 <button type="button" id="shopBtn" hidden>🏪 アイテム屋</button>
 <div id="shopDlg" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden><div class="shead"><p class="ptitle" id="shopT">アイテム屋</p><button type="button" id="shopX" aria-label="閉じる">✕</button></div><div id="shopBody"></div></div>
@@ -18597,7 +18603,8 @@ function monFire(m, i, t, real, n) {
   const aim = t ? monCenter(t, new THREE.Vector3()) : from.clone().add(new THREE.Vector3(Math.sin(m.h) * 30, 0, Math.cos(m.h) * 30));
   if (t && m.aimY) aim.y += m.aimY;   // 体が物かげ：見えている上のほうをねらう
   // 遠くでは威力が落ちる（射程の 4 割までは そのまま、射程のはしで半分）
-  const dmg = (w.dmg || 1) * (T.melee ? 1 : 1 - 0.5 * ss(w.R * 0.4, w.R, from.distanceTo(aim))) * (t ? elemK(elOf(m), elOf(t)) : 1);   // 属性：得意 1.5 倍・苦手 0.7 倍
+  const crit = !!(real && t && Math.random() < critP(m));   // クリティカル：1.8 倍
+  const dmg = (w.dmg || 1) * (T.melee ? 1 : 1 - 0.5 * ss(w.R * 0.4, w.R, from.distanceTo(aim))) * (t ? elemK(elOf(m), elOf(t)) : 1) * (crit ? CRIT_K : 1);   // 属性：得意 1.5 倍・苦手 0.7 倍
   if (T.melee) {
     w.swing = 0.0001;   // 振る
     if (t) setTimeout(() => {
@@ -18606,14 +18613,14 @@ function monFire(m, i, t, real, n) {
       monCenter(t, _mc).lerp(m.pos, 0.3);
       for (let k = 0; k < 14; k++) fxEmit(true, _mc.x, _mc.y, _mc.z, rnd(5), rnd(4) + 2, rnd(5), 1, 0.9, 0.5, 0.18, 0, 0.35, 1, 9.8, 0.5);
       monSnd('clang', _mc.x, _mc.y, _mc.z);
-      if (real) monHit(t, dmg, false, m.pos);
+      if (real) monHit(t, dmg, false, m.pos, crit);
     }, 220);
     return;
   }
   if (T.flame) {
     const dir = _md.subVectors(aim, from).normalize();
     for (let k = 0; k < 6; k++) { const sp = 16 + Math.random() * 8; fxEmit(true, from.x, from.y, from.z, dir.x * sp + rnd(2), dir.y * sp + rnd(2), dir.z * sp + rnd(2), 1, 0.45 + Math.random() * 0.3, 0.1, 0.5, 2.5, 0.7, 0.9, -1, 0.6); }
-    if (real && t && from.distanceTo(aim) < w.R + monRad(t)) monHit(t, dmg, true, m.pos);
+    if (real && t && from.distanceTo(aim) < w.R + monRad(t)) monHit(t, dmg, true, m.pos, crit);
     return;
   }
   const dist0 = from.distanceTo(aim), miss = rangeSpread(w.R) * dist0 * 1.6 / (1 + 0.5 * (w.hold || 0));   // 射程が長い武器ほどずれる（大きい相手ほど当たる）。ためるほど よく当たる
@@ -18631,7 +18638,7 @@ function monFire(m, i, t, real, n) {
     const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x7ff6ff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
       scene.add(line); MBEAMS.push({ line, t: 0.18 });
       for (let k = 0; k < 10; k++) fxEmit(true, aim.x, aim.y, aim.z, rnd(3), rnd(3), rnd(3), 0.5, 1, 1, 0.3, 0, 0.3, 1, 0, 1);
-      if (real && t && monAlive(t) && !cb && monHitBox(t, aim, 0.4)) monHit(t, dmg, false, from);
+      if (real && t && monAlive(t) && !cb && monHitBox(t, aim, 0.4)) monHit(t, dmg, false, from, crit);
       if (real && cb) obsHit(cb.o, dmg, _dxV.subVectors(aim, from));
     }, T.charge * 1000);
     return;
@@ -18645,17 +18652,18 @@ function monFire(m, i, t, real, n) {
   }
   else if (T.homing && w.o && w.dl) muzzleDir(w, v).setLength(T.sp * 0.6);   // ミサイル：銃口の向きに出てから追いかける
   else v.setLength(T.sp);
-  MSH.push({ n, p: from, p0: from.clone(), v: v.clone(), w: T, from: m, tgt: t, t: 0, life: T.homing ? Math.max(3, (w.R * 1.6) / T.sp) : Math.max(1.5, (w.R * 1.4) / T.sp), real, dmg, turn: 2.2 * THREE.MathUtils.clamp(Math.sqrt(140 / w.R), 0.6, 1.6) });
+  MSH.push({ n, p: from, p0: from.clone(), v: v.clone(), w: T, from: m, tgt: t, t: 0, life: T.homing ? Math.max(3, (w.R * 1.6) / T.sp) : Math.max(1.5, (w.R * 1.4) / T.sp), real, dmg, turn: 2.2 * THREE.MathUtils.clamp(Math.sqrt(140 / w.R), 0.6, 1.6), crit });
   while (MSH.length > 200) MSH.shift();
   fxEmit(true, from.x, from.y, from.z, 0, 0, 0, 1, 0.85, 0.5, T.homing ? 1 : 0.5, 2, 0.1, 1, 0, 0);
 }
-function monHit(t, dmg, noDodge, fromPos) {
+function monHit(t, dmg, noDodge, fromPos, crit) {
   dmg *= t.item.mon.armor || 1;   // 地属性：−10%
   if (t.isPl) { plHurt(dmg, fromPos); return; }   // 2026-11-30：プレイヤー（歩いている自分）
-  if (t.wild) { if (!noDodge && Math.random() < t.item.mon.dodge * 0.5) return; wildHit(t, dmg); return; }   // 2026-11-30：野良モンスター
+  if (t.wild) { if (!noDodge && Math.random() < t.item.mon.dodge * 0.5) { dmgMiss(t); return; } dmgPop(t, dmg, crit ? 'c' : 'n'); wildHit(t, dmg); return; }   // 2026-11-30：野良モンスター
   const wf = t.pvp ? !(t.bt && t.bt.pair && t.bt.pair.on) && t.wf && t.mine : !!(t.mine && t.wt && !mbIn(t));   // 野良と戦っている自分のモンスター・乗り物
   if (!wf && (t.pvp ? !(t.bt && t.bt.pair && t.bt.pair.on) : !mbIn(t))) return;
   if (!noDodge && Math.random() < t.item.mon.dodge) {   // よけた
+    dmgMiss(t);
     monCenter(t, _mc);
     for (let k = 0; k < 6; k++) fxEmit(false, _mc.x, _mc.y, _mc.z, rnd(2), 1, rnd(2), 0.9, 0.9, 0.9, 0.4, 1, 0.5, 0.5, 0, 1);
     return;
@@ -18668,6 +18676,7 @@ function monHit(t, dmg, noDodge, fromPos) {
       monCenter(t, _mc); for (let k = 0; k < 8; k++) fxEmit(true, _mc.x + Math.sin(a + t.h) * monRad(t) * 0.7, _mc.y, _mc.z + Math.cos(a + t.h) * monRad(t) * 0.7, rnd(3), rnd(3), rnd(3), 0.6, 0.8, 1, 0.25, 0, 0.3, 1, 0, 1);
     }
   }
+  dmgPop(t, Math.max(0.5, dmg), t.mine || (t.copyOf && t.copyOf.mine) ? 'h' : crit ? 'c' : 'n');   // ダメージの数字
   if (t.pvp) { if (wf) wildVehHit(t, Math.max(0.5, dmg)); else pvpDamage(t, Math.max(0.5, dmg)); return; }   // プレイヤーの乗り物：当たったことを持ち主へ
   if (wf) { t.hp -= Math.max(0.5, dmg); msndHit(t); if (t.hp <= 0) { t.hp = 0; wildMyLost(t); } return; }
   t.hp -= Math.max(0.5, dmg); msndHit(t);
@@ -19098,11 +19107,11 @@ function stepMonShots(dt) {
       if (T.splash && (hit || ground)) {
         monBoom(s.p.x, s.p.y + 0.2, s.p.z, T.splash / 4, null);
         const q = s.tgt;
-        if (s.real && q && monAlive(q)) { monCenter(q, _mc); const d = Math.max(0, _mc.distanceTo(s.p) - monRad(q)); if (d < T.splash) monHit(q, s.dmg * (1 - (d / T.splash) * 0.6) * (covSeg(s.p, _mc, 0.8) ? 0.25 : 1), true, s.from.pos); }   // 物のかげなら爆風は 1/4
+        if (s.real && q && monAlive(q)) { monCenter(q, _mc); const d = Math.max(0, _mc.distanceTo(s.p) - monRad(q)); if (d < T.splash) monHit(q, s.dmg * (1 - (d / T.splash) * 0.6) * (covSeg(s.p, _mc, 0.8) ? 0.25 : 1), true, s.from.pos, s.crit); }   // 物のかげなら爆風は 1/4
       } else if (hit) {
         if (T.homing) monBoom(s.p.x, s.p.y, s.p.z, 0.6, null);
         else for (let k = 0; k < 8; k++) fxEmit(true, s.p.x, s.p.y, s.p.z, rnd(4), rnd(4), rnd(4), 1, 0.8, 0.3, 0.15, 0, 0.25, 1, 9.8, 0.5);
-        if (s.real) monHit(hit, s.dmg, true, s.from.pos);
+        if (s.real) monHit(hit, s.dmg, true, s.from.pos, s.crit);
       } else if (ground && T.homing) monBoom(s.p.x, s.p.y, s.p.z, 0.5, null);
       else if (wall) for (let k = 0; k < 6; k++) fxEmit(true, s.p.x, s.p.y, s.p.z, rnd(3), rnd(3) + 1, rnd(3), 1, 0.75, 0.35, 0.12, 0, 0.2, 1, 9.8, 0.5);   // 火花
       if (s.real && (hit || ground)) { if (T.splash) { bfDxSplash(s.p, T.splash + 1, s.dmg, s.v); obsSplash(s.p, T.splash + 1, s.dmg); } else if (wall) obsHit(wall, s.dmg, s.v); }   // こわれる物かげ
@@ -19942,7 +19951,7 @@ function onPvpNet(p) {
     return;
   }
   const P0 = (id) => { const q = pvpById(id); return q && q.bt && q.bt.pair && q.bt.pair.on ? q : null; };
-  if (d.t === 'hit') { const q = P0(d.id); if (q && q.mine) { q.hp = Math.max(0, q.hp - num(d.d, 0, 1e5)); PVP.hpT = 0; if (q.hp <= 0) pvpKo(q, true); } return; }
+  if (d.t === 'hit') { const q = P0(d.id); if (q && q.mine) { q.hp = Math.max(0, q.hp - num(d.d, 0, 1e5)); dmgPop(q, num(d.d, 0, 1e5), 'h'); PVP.hpT = 0; if (q.hp <= 0) pvpKo(q, true); } return; }
   if (d.t === 'hp') { const q = P0(d.id); if (q && !q.mine) q.hp = num(d.hp, 0, q.item.mon.hpMax, q.hp); return; }
   if (d.t === 'ko') { const q = P0(d.id); if (q) pvpKo(q, false); return; }
   if (d.t === 'end') { const q = P0(d.a) || P0(d.b); if (q) pvpEnd(q.bt.pair, null, null); }
@@ -19978,6 +19987,35 @@ el('pvpBtn').addEventListener('click', openPvpDlg);
 { const f = el('pvpFire'), on = (e) => { e.preventDefault(); PVP.fire = true; }, off = () => { PVP.fire = false; };
   f.addEventListener('pointerdown', on); f.addEventListener('pointerup', off); f.addEventListener('pointercancel', off); f.addEventListener('pointerleave', off); }
 window.__pvp = PVP; window.__pvpStart = pvpStart; window.__pvpNet = onPvpNet; window.__spec = SPEC; window.__mons = () => MONS; window.__monDown = () => MON_DOWN; window.__bf = BF; window.__bfDxHit = bfDxHit; window.__bfDxReset = bfDxReset; window.__openLoad = openMonLoad; window.__battleEnd = battleEnd; window.__monReg = monSetReg; window.__monMenu = () => { el("monList").hidden = false; renderMonMenu(); return el("monList").innerText; }; window.__mb = MB; window.__cov = COV; window.__covSeg = covSeg; window.__battle = battleStart; window.__addMon = addMonsterFromBuffer; window.__monSpec = monSpec; window.__openBattle = () => { monNearMe = MONS.find((m) => m.mine && !m.copyOf) || null; openBattleDlg(); };   // テスト用
+/* ================= ダメージの数字とクリティカル（2026-11-30 わんみゃさんの案） =================
+   当たると、その場所に数字が出て、すばやく上がりながら約 1 秒で消える。クリティカル＝赤、ふつう＝オレンジ、受けたダメージ（自分・自分のモンスター）＝むらさき。
+   クリティカル：ダメージ 1.8 倍。自分の攻撃（自分・自分のモンスター）はレベルで出やすくなる：5%＋レベルごとに 0.5%（30% まで）。ほかは 5% */
+const CRIT_K = 1.8;
+const critP = (m) => (m && (m.isPl || m.mine || (m.copyOf && m.copyOf.mine)) ? Math.min(0.3, 0.05 + 0.005 * (plLv() - 1)) : 0.05);
+const DMGP = [], _dpV = new THREE.Vector3();
+function dmgPopAt(x, y, z, n, kind, txt) {
+  if (Math.hypot(x - camera.position.x, z - camera.position.z) > 450) return;
+  const L = el('dmgLayer'), d = document.createElement('div');
+  d.className = 'dmgp ' + kind; d.textContent = txt || (Math.max(1, Math.round(n)).toLocaleString() + (kind === 'c' ? '!' : ''));
+  L.appendChild(d);
+  DMGP.push({ d, x: x + rnd(0.6), y, z: z + rnd(0.6), t0: performance.now(), dx: rnd(14) });
+  while (DMGP.length > 40) { const q = DMGP.shift(); q.d.remove(); }
+}
+function dmgPop(t, n, kind) { if (!t || !t.pos) return; const S = t.item && t.item.mon; dmgPopAt(t.pos.x, t.pos.y + (S ? S.size.y * 0.9 : 2), t.pos.z, n, kind); }
+function dmgMiss(t) { if (!t || !t.pos) return; const S = t.item && t.item.mon; dmgPopAt(t.pos.x, t.pos.y + (S ? S.size.y * 0.9 : 2), t.pos.z, 0, 'm', 'MISS'); }
+function stepDmgPops(dt) {
+  const W = innerWidth, H = innerHeight, now = performance.now();   // 画面がおそくても 1 秒で消える
+  for (let i = DMGP.length - 1; i >= 0; i--) {
+    const q = DMGP[i]; q.t = (now - q.t0) / 1000;
+    if (q.t >= 1) { q.d.remove(); DMGP.splice(i, 1); continue; }
+    _dpV.set(q.x, q.y, q.z).project(camera);
+    if (_dpV.z > 1) { q.d.style.opacity = '0'; continue; }
+    const k = q.t, up = 46 * (1 - Math.pow(1 - Math.min(1, k / 0.35), 2)) + 14 * k;   // すばやく上がって、ゆっくり
+    const sc = q.d.classList.contains('c') ? (k < 0.12 ? 1.6 - k * 5 : 1) : 1;
+    q.d.style.transform = `translate(${((_dpV.x + 1) / 2) * W + q.dx * k}px, ${((1 - _dpV.y) / 2) * H - up}px) translate(-50%, -50%) scale(${sc})`;
+    q.d.style.opacity = String(k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.45));
+  }
+}
 /* ================= プレイヤーの HP・レベル・武器（2026-11-30 わんみゃさんの案） =================
    歩いているとき（乗り物に乗っていないとき）、近くの野良モンスターを自分の武器で撃てる（🔫 ボタン・J キー。いちばん近い相手を自動でねらう）。
    野良モンスターは、ほかに相手（モンスター・武器つきの乗り物）がいないと、歩いているプレイヤーも撃ってくる。HP が 0 になると はじめの浜にもどる（なくす物はない）。
@@ -20031,6 +20069,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return;
   PL.hp = Math.max(0, PL.hp - dmg * 0.5); PL.hurtT = clock.elapsedTime; PL.uiT = 0;
+  dmgPopAt(player.pos.x, player.pos.y + 2, player.pos.z, dmg * 0.5, 'h');
   const f = el('plHit'); f.hidden = false; f.style.opacity = '1'; clearTimeout(plHurt.t); plHurt.t = setTimeout(() => { f.style.opacity = '0'; }, 120);
   if (PL.hp <= 0) plDown();
 }
@@ -20061,7 +20100,8 @@ function plShoot(t, now) {
   player.face = Math.atan2(aim.x - from.x, aim.z - from.z);
   from.x += Math.sin(player.face) * 0.6; from.z += Math.cos(player.face) * 0.6;
   const dist = from.distanceTo(aim), ek = elemK(w.el, elOf(t)), c = PL_ELC[w.el] || PL_ELC.n;
-  const dmg = W.dmg * plAtkK() * ek * (w.k === 'sw' ? 1 : 1 - 0.4 * ss(W.R * 0.5, W.R, Math.max(0, dist - monRad(t))));
+  const crit = Math.random() < critP(P);   // クリティカル（レベルが上がるほど出やすい）
+  const dmg = W.dmg * plAtkK() * ek * (crit ? CRIT_K : 1) * (w.k === 'sw' ? 1 : 1 - 0.4 * ss(W.R * 0.5, W.R, Math.max(0, dist - monRad(t))));
   for (let k = 0; k < 6; k++) fxEmit(true, from.x, from.y, from.z, rnd(1), rnd(1), rnd(1), c[0], c[1], c[2], 0.25, 0, 0.12, 1, 0, 0);
   if (w.k === 'sw') {   // 剣：届けば切る
     monSnd('swing', from.x, from.y, from.z);
@@ -20069,20 +20109,20 @@ function plShoot(t, now) {
     const p = aim.clone().lerp(from, 0.6);
     for (let k = 0; k < 16; k++) fxEmit(true, p.x, p.y, p.z, rnd(5), rnd(4) + 1, rnd(5), c[0], c[1], c[2], 0.22, 0, 0.35, 1, 9.8, 0.5);
     monSnd('clang', p.x, p.y, p.z);
-    monHit(t, dmg, false, from);
+    monHit(t, dmg, false, from, crit);
     return;
   }
   if (w.k === 'bz') {   // ロケット：追いかけて爆発
     monSnd('missile', from.x, from.y, from.z);
     const v = new THREE.Vector3().subVectors(aim, from).setLength(28); v.y += 6;
-    MSH.push({ n: 0, p: from, p0: from.clone(), v, w: { homing: true, sp: 55, splash: 3.5 }, from: P, tgt: t, t: 0, life: 5, real: true, dmg, turn: 3 });
+    MSH.push({ n: 0, p: from, p0: from.clone(), v, w: { homing: true, sp: 55, splash: 3.5 }, from: P, tgt: t, t: 0, life: 5, real: true, dmg, turn: 3, crit });
     return;
   }
   monSnd('gun', from.x, from.y, from.z);
   const n = w.k === 'sg' ? 5 : 1, spread = (w.k === 'sg' ? 0.07 : w.k === 'ar' ? 0.006 : 0.025) * dist;
   for (let i = 0; i < n; i++) {
     const a = aim.clone(); a.x += rnd(1) * spread; a.y += rnd(1) * spread * 0.6; a.z += rnd(1) * spread;
-    MSH.push({ n: 0, p: from.clone(), p0: from.clone(), v: a.sub(from).setLength(180), w: { sp: 180 }, from: P, tgt: t, t: 0, life: Math.max(0.4, (W.R * 1.4) / 180), real: true, dmg: dmg / n, turn: 0 });
+    MSH.push({ n: 0, p: from.clone(), p0: from.clone(), v: a.sub(from).setLength(180), w: { sp: 180 }, from: P, tgt: t, t: 0, life: Math.max(0.4, (W.R * 1.4) / 180), real: true, dmg: dmg / n, turn: 0, crit });
   }
 }
 function stepPl(dt) {
@@ -21027,7 +21067,7 @@ function frame() {
   stepCouple(dt);   // 連結した車・置物を引っぱる・つり上げる
   stepBundle(dt);   // 2026-11-16：エフェクト・弾・ローター・ギア・重さ
   stepMonsters(dt);   // 2026-11-18：モンスター
-  stepWild0(dt); stepPl(dt); stepQuests(dt);   // 2026-11-30：野良モンスター・プレイヤーの HP と武器
+  stepWild0(dt); stepPl(dt); stepQuests(dt); stepDmgPops(dt);   // 2026-11-30：野良モンスター・プレイヤーの HP と武器
   stepPvp(dt);   // 2026-11-19：プレイヤーどうしの対戦
   stepBuildings(dt);
   stepTown();
