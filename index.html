@@ -64,8 +64,8 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #menu .mine span { font: 700 12px var(--font-ui); color: var(--ink-dim); }
 #menu .mine i { margin-left: auto; font-style: normal; transition: transform .15s; }
 #menu .mine[aria-expanded="true"] i { transform: rotate(90deg); }
-#myList, #moveList, #monList { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; padding: 2px 2px 2px 6px; }
-#myList[hidden], #moveList[hidden], #monList[hidden] { display: none; }
+#myList, #moveList, #monList, #wildList { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; padding: 2px 2px 2px 6px; }
+#myList[hidden], #moveList[hidden], #monList[hidden], #wildList[hidden] { display: none; }
 #aiMenu, #aiStart { display: flex; flex-direction: column; gap: 6px; }
 #aiMenu[hidden], #aiStart[hidden] { display: none; }
 #menu .aibtns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -93,6 +93,19 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #moveList .row.now span, #monList .row.now span { color: #2f7a46; }
 #moveList .none, #monList .none { margin: 0; }
 #monList .row { flex-wrap: wrap; row-gap: 4px; }
+#wildList .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font: 700 13px var(--font-ui); color: var(--ink); }
+#wildList .row span { flex-basis: 100%; color: #8a1a12; }
+#wildList .row button { font: 800 12px var(--font-ui); border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
+#wildList .row button:disabled { opacity: .5; cursor: default; }
+#wildList .none { margin: 0; font: 600 12px var(--font-ui); color: var(--ink-dim); }
+#wildBtn b { color: #c8261c; }
+#wildAlert { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(74px + env(safe-area-inset-top, 0px)); width: max-content; max-width: min(460px, calc(100vw - 32px)); box-sizing: border-box; font: 800 13px var(--font-ui); color: #fff; background: rgba(176, 30, 22, .94); border-radius: 10px; padding: 7px 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
+#wildHud { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(42px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); box-sizing: border-box; font: 800 12px var(--font-ui); color: #fff; background: rgba(60, 10, 8, .8); border-radius: 999px; padding: 4px 12px; pointer-events: none; }
+#wildHud span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+#wildHud i { flex: none; display: block; width: 80px; height: 8px; border-radius: 4px; background: rgba(0,0,0,.5); overflow: hidden; }
+#wildHud i b { display: block; height: 100%; width: 100%; }
+#wildHud small { font: 800 11px var(--font-ui); white-space: nowrap; }
+#wildAlert[hidden], #wildHud[hidden] { display: none; }
 #monList .row span { flex-basis: 100%; }
 #msg { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: max(110px, 22vh); max-width: min(400px, calc(100vw - 32px)); font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel); border-radius: 8px; padding: 6px 10px; text-align: center; pointer-events: none; }
 body.mapOn #msg { top: max(145px, 30vh); }
@@ -576,6 +589,7 @@ body.jetOn #map { display: none !important; }
   <div class="mgrid">
     <button class="mi mine" id="moveBtn" type="button" aria-expanded="false" aria-controls="moveList">🚗 移動<i aria-hidden="true">▸</i></button>
     <button class="mi mine" id="monBtn" type="button" hidden aria-expanded="false" aria-controls="monList">👾 モンスター<i aria-hidden="true">▸</i></button>
+    <button class="mi mine" id="wildBtn" type="button" hidden aria-expanded="false" aria-controls="wildList">🚨 モンスター警報 <b></b><i aria-hidden="true">▸</i></button>
     <button class="mi" id="mapBtn" type="button">🗺️ 地図<small>M</small></button>
     <button class="mi" id="paperBtn" type="button">📰 新聞<span class="dot" id="paperDot" hidden></span></button>
     <button class="mi" id="townBtn" type="button">📈 街と株</button>
@@ -587,6 +601,7 @@ body.jetOn #map { display: none !important; }
   </div>
   <div id="moveList" hidden></div>
   <div id="monList" hidden></div>
+  <div id="wildList" hidden></div>
   <button class="mi" id="seacatBtn" type="button" hidden>シーキャット（潜水艦）を出す</button>
   <button class="mi" id="autoBtn" type="button" hidden>🚗 自動運転（地図で行き先をえらぶ）</button>
   <button class="mi" id="semiBtn" type="button" hidden>🚙 半自動運転（行き先なしで道なりに）</button>
@@ -649,6 +664,8 @@ body.jetOn #map { display: none !important; }
   <div id="myList" hidden></div>
 </div>
 <div id="msg" hidden></div>
+<div id="wildAlert" role="alert" hidden></div>
+<div id="wildHud" hidden><span id="wildHudTxt"></span><i><b id="wildHudBar"></b></i><small id="wildHudMe"></small></div>
 <div id="gpws" hidden aria-live="assertive"></div>
 <div id="atcStrip" hidden aria-live="polite"><div class="atop"><b id="atcWho"></b><button type="button" id="atcRep" aria-label="もう一度聞く">🔁</button><button type="button" id="atcSet" hidden>AP にセット</button></div><p id="atcTxt"></p><p id="atcGuide"></p></div>
 <canvas id="adi" hidden role="img" aria-label="姿勢指示器"></canvas>
@@ -12725,6 +12742,17 @@ async function startNet() {
   sb.channel('world-biz').on('postgres_changes', { event: '*', schema: 'public', table: 'biz_lots' }, (m) => bizNetEvent('lot', m))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, (m) => bizNetEvent('co', m))
     .subscribe((status) => { if (status === 'SUBSCRIBED') loadBiz(); });
+  // 2026-11-30：野良モンスターを倒した記録（supabase-update-16.sql の wild_kills。なければ この端末と、いまいる人どうしだけ）
+  net.wild = {
+    async add(row) { const r = await sb.from('wild_kills').insert(row); if (r.error && !/duplicate|unique/i.test(String(r.error.message || ''))) throw r.error; },
+  };
+  async function loadWild() {
+    const r = await sb.from('wild_kills').select('slot,t,by,name').order('slot', { ascending: false }).limit(3000);
+    if (r.error || !Array.isArray(r.data)) { console.warn('wild_kills', r.error); return; }
+    wildKillsIn(r.data);
+  }
+  sb.channel('world-wild').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wild_kills' }, (m) => wildKillsIn([m.new]))
+    .subscribe((status) => { if (status === 'SUBSCRIBED') loadWild(); });
   // 今ある物を全部読む。つなぎ直したときは、いないあいだに消えた物も消す
   async function loadAll() {
     let r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share,kind,snd').order('created_at').limit(300);
@@ -15336,6 +15364,7 @@ function fieldStage(f, n) {   // 0：土だけ、0〜1：育っている、1：�
   return { st: Math.min(1, best / crop.days), crop, harvest: best >= crop.days };
 }
 function fieldColor(f, n, out) {
+  if (f.wd) return out.setRGB(0.16, 0.12, 0.09);   // 野良モンスターに荒らされた（黒こげ）
   const { st, crop } = fieldStage(f, n);
   if (st <= 0) return out.copy(SOIL);
   out.copy(SOIL).lerp(GREEN, Math.min(1, st * 1.6));
@@ -15694,14 +15723,15 @@ const ECON = (() => {
   const T = TOWN, farmers = T.jobN[4], fishers = T.jobN[5];
   let rentU = 0; for (const h of T.hh) { const o = T.homes[h.home]; if (o.kind === 'apt' || hash(h.home, 61) < 0.3) rentU++; }
   // その日のようす（会社の売り上げを決める）
-  function ctx(n, S) {
+  function ctx(n, S, noWild) {
     const c = calOf(n), w = wxDay(n), wn = wxDay(n + 1), mi = c.m - 1;
+    const wl = noWild || typeof WILD_OK === 'undefined' || !WILD_OK ? null : wildEconDay(n);   // 2026-11-30：野良モンスターにこわされた物
     const rainF = w.rainH / 24, sunF = w.sun / 24, storm = w.stormH >= 3, snow = w.snowH >= 3;
     // 畑：季節 × 天気（日照・雨・霜・台風）× 日照り
     let wf = 0.85 + 0.03 * Math.min(10, w.sun) - (storm ? 0.45 : 0) - (snow ? 0.3 : 0) - (w.tMin < 0 ? 0.12 : 0);
     if (S.dry > 4) wf *= Math.max(0.6, 1 - 0.05 * (S.dry - 4));
     wf = Math.max(0.3, wf);
-    const vNorm = farmers * 40 * VEG_SEASON[mi], vKg = Math.round(vNorm * wf * (0.92 + 0.16 * hash(n, 501)));
+    const vNorm = farmers * 40 * VEG_SEASON[mi], vKg = Math.round(vNorm * wf * (0.92 + 0.16 * hash(n, 501)) * (1 - (wl ? wl.fieldF : 0)));
     const vPrice = Math.round(VEG_PRICE[mi] * Math.sqrt(vNorm / Math.max(1, vKg)) * (0.96 + 0.08 * hash(n, 502)));
     // 漁：台風・大雨の日は船が出ない
     const out = !(w.stormH >= 2 || w.rainSum > 10);
@@ -15713,12 +15743,12 @@ const ECON = (() => {
       veg: { kg: vKg, price: vPrice, value: vKg * vPrice, wf, names: VEG[c.m], norm: vNorm }, fish: { kg: fKg, price: fPrice, value: fKg * fPrice, out, names: FISH[c.m], norm: fNorm },
       fishIdx: fPrice / FISH_PRICE[mi], travel: (c.holiday ? 1.4 : 1) * (sunF > 0.5 ? 1.1 : 1) * (storm ? 0.4 : 1),
       farmInc: Math.round(vKg * vPrice * 0.72 / Math.max(1, farmers)), fishInc: Math.round(fKg * fPrice * 0.7 / Math.max(1, fishers)),
-      pa, store: 1 - pa - 0.1, vegIdx: vPrice / VEG_PRICE[mi], mood: S.mood, fuel: S.fuel, feed: S.feed, dep: S.dep, lpi: S.lpi, rentU, gym: S.gym };
+      pa, store: 1 - pa - 0.1, vegIdx: vPrice / VEG_PRICE[mi], mood: S.mood, fuel: S.fuel, feed: S.feed, dep: S.dep, lpi: S.lpi, rentU, gym: S.gym, wild: wl };
   }
   const startState = () => ({ xs: new Map(), d: -1, dry: 0, mood: 0.5, fuel: 1, feed: 1, dep: 80e9, lpi: 1, gym: 2400, co: {}, hist: [], index: 1000 });
   // ふつうの売り上げ（B）：はじめの 1 年（365 日）の平均。利益率 m になるように費用を決める
   const B = {};
-  { const S = startState(); const sum = {}; for (let n = 0; n < CAL_YEAR; n++) { const x = ctx(n, S); for (const k in ECON_CO) sum[k] = (sum[k] || 0) + ECON_CO[k].rev(x); } for (const k in ECON_CO) B[k] = sum[k] / CAL_YEAR; }
+  { const S = startState(); const sum = {}; for (let n = 0; n < CAL_YEAR; n++) { const x = ctx(n, S, true); for (const k in ECON_CO) sum[k] = (sum[k] || 0) + ECON_CO[k].rev(x); } for (const k in ECON_CO) B[k] = sum[k] / CAL_YEAR; }
   const PER = {};
   for (const c of COMPANIES) PER[c.code] = c.p0 * c.shares / (B[c.code] * ECON_CO[c.code].m * 365);
   const S = startState();
@@ -15736,6 +15766,13 @@ const ECON = (() => {
       let rev = Math.round(E.rev(x));
       const ev = hash(n, c.code + 99) < 0.012 ? EVENTS[Math.floor(hash(n, c.code + 98) * EVENTS.length)] : null;
       if (ev) rev = Math.round(rev * (1 + 0.15 * ev[1]));
+      if (x.wild) {   // 2026-11-30：モンスターの被害。こわれた会社の建物・運ぶ仕事・PA・スーパー。はじめ建設には直す工事の注文
+        const W = x.wild; let k = 1 - Math.min(0.8, (W.co[c.code] || 0) * 0.9);
+        if (c.code === 9064 || c.code === 9001) k *= 1 - W.road;
+        if (c.code === 3091) k *= 1 - Math.min(0.6, W.h * 0.1);
+        if (c.code === 8201) k *= 1 - Math.min(0.2, W.b * 0.002);
+        rev = Math.round(rev * k + (c.code === 1801 ? W.repair * 0.25 : 0));
+      }
       const cost = Math.round(b * (1 - E.m) * (0.6 + 0.4 * rev / b) + rev * (E.cost ? E.cost(x) : 0));
       const prof = rev - cost;
       st.rev = rev; st.prof = prof; st.eq += prof; st.avgP = st.avgP * 0.9 + prof * 0.1;
@@ -15757,7 +15794,7 @@ const ECON = (() => {
     }
     // まち全体：景気・預金・地価・燃料・えさ代・スポーツクラブの会員
     const ratio = revSum / bSum;
-    S.mood = Math.min(1, Math.max(0, S.mood * 0.9 + 0.1 * (0.15 + vn1(n / 7, 601) * 0.7 + (ratio - 1) * 0.6)));
+    S.mood = Math.min(1, Math.max(0, S.mood * 0.9 + 0.1 * (0.15 + vn1(n / 7, 601) * 0.7 + (ratio - 1) * 0.6) - (x.wild ? Math.min(0.06, (x.wild.b + x.wild.f + x.wild.r + x.wild.h * 3 + x.wild.a * 5) * 0.0006) : 0)));
     S.dep = Math.round(S.dep + POP_N * 900 * (0.8 + 0.4 * S.mood) - lossSum * 0.5);
     S.lpi = Math.round(S.lpi * (1 + 0.0006 * (S.mood - 0.45) + 0.0004 * (hash(n, 602) - 0.5)) * 1e5) / 1e5;
     S.fuel = 0.85 + 0.3 * vn1(n / 10, 603); S.feed = 0.9 + 0.2 * vn1(n / 12, 604);
@@ -15884,6 +15921,13 @@ function makePaper(n) {
       else if (poor) add(52, `${x.fish.names[0]}が不漁　魚の値段が上がる`, `水あげは${yen(x.fish.kg)}kgと少なく、魚は1kg${yen(x.fish.price)}円。漁師1人あたりの手取りは${yen(x.fishInc)}円でした。みなと水産加工は仕入れ値が上がり、利益は${man(y.co[2877].prof)}でした。`, 2877);
       if (!big && !poor && x.fish.kg && Math.abs(fp) >= 25) add(40 + Math.abs(fp) / 3, fp > 0 ? `${x.fish.names[0]}が大漁　水あげ${yen(x.fish.kg)}kg` : `${x.fish.names[0]}が不漁　水あげ${yen(x.fish.kg)}kg`,
         `なか海水産によると、きのうの水あげは${yen(x.fish.kg)}kg（前の日${yen(yy.x.fish.kg)}kg）。魚の値段は1kg${yen(x.fish.price)}円${fp > 0 ? 'に下がりました' : 'に上がりました'}。`, 1332);
+    }
+    // 2026-11-30：野良モンスターの被害
+    if (x.wild && x.wild.any) {
+      const W = x.wild, C = W.cnt, parts = [C.b && `家・マンション ${C.b}けん`, C.c && `会社の建物 ${C.c}か所`, C.f && `畑 ${C.f}まい`, C.l && `プレイヤーの建物・畑 ${C.l}か所`, C.r && `道路 ${C.r}か所`, C.h && `高速道路 ${C.h}か所`, C.a && `空港の滑走路 ${C.a}か所`].filter(Boolean);
+      const top = Object.entries(W.dist).sort((a, b) => b[1] - a[1]).slice(0, 2).map((q) => q[0]);
+      if (parts.length || W.n) add(90, W.n ? `モンスター ${W.n}体があらわれる${top.length ? `　${top.join('・')}に被害` : ''}` : 'モンスターの被害　修理つづく',
+        `${W.n ? `きのうは野良モンスターが${W.n}体（規模 ${W.cls.join('・')}）あらわれ、` : ''}${parts.length ? parts.join('・') + 'がこわされました。' : ''}${C.h || C.r ? 'はじめ運輸のトラックは遠回りになり、運ぶ量が減りました。' : ''}${C.a ? '空港は滑走路の修理のため、定期便が欠航しました。' : ''}${C.f ? `畑が荒らされ、野菜の出荷が${Math.round(W.fieldF * 100)}%減りました。` : ''}こわれた所はおよそ1日で元にもどります。はじめ建設には修理の注文が${man(W.repair * 0.25)}入りました。`, 1801);
     }
     // 会社
     for (const co of COMPANIES) {
@@ -16393,6 +16437,9 @@ function bizDay(b, n, x, G) {
   const live = b.lots.filter((m) => m.bld && m.bld.done <= n), kindOf = (m) => BIZ_BLD[m.bld.t].kind;
   const shops = live.filter((m) => kindOf(m) === 'shop'), diners = live.filter((m) => kindOf(m) === 'diner'), wares = live.filter((m) => kindOf(m) === 'ware');
   const farms = live.filter((m) => kindOf(m) === 'farm'), apts = live.filter((m) => kindOf(m) === 'apt');
+  // 2026-11-30：野良モンスターにこわされた建物・畑・田んぼは、こわれていた時間のぶん休み（修理代もかかる）
+  const WL = x && x.wild, lotK = (m) => 1 - Math.min(1, (WL && WL.l.get(m.id)) || 0);
+  if (WL) for (const m of live) { const f = 1 - lotK(m); if (f > 0) { R.notes.push(`${BIZ_BLD[m.bld.t].name}：モンスターにこわされて 修理中（${Math.round(f * 24)} 時間 休み）`); aC('建物の修理（モンスター）', bldCost(m) * 0.04 * f); } }
   const base = (shops[0] || diners[0] || wares[0] || farms[0]) || null, baseL = base && bizLot(base.id);
   // 人手：建物ごとにいる人数＋トラックの運転手＋卸の荷さばき（1500kg に 1 人）。社長（自分）も 1 人に数える
   let supKg = 0; for (const s of BIZ_SUP) supKg += b.sup[supKey(s)] || 0;
@@ -16437,6 +16484,7 @@ function bizDay(b, n, x, G) {
     }
     else { const kg = L.area * 0.05 * VEG_SEASON[x.c.m - 1] * x.veg.wf * sf * tk; inv.veg += kg; aK('収穫', kg); }
   }
+  if (WL) for (const m of farms) { const f = 1 - lotK(m); if (f > 0) { const B = BIZ_BLD[m.bld.t], g = B.crop === 'rice' ? 'rice' : B.crop === 'fruit' ? 'fruit' : 'veg'; inv[g] = Math.max(0, inv[g] - bizLot(m.id).area * 0.06 * f); } }   // 荒らされた畑・田んぼ
   // 加工工場：えらんだ加工を上から順に（材料は自分の在庫）。ほかの会社から受けた加工は 受託の枠（半分）でする
   const facs = live.filter((m) => kindOf(m) === 'factory');
   if (facs.length) {
@@ -16489,7 +16537,7 @@ function bizDay(b, n, x, G) {
     const priceF = Math.pow(1.3 / b.markup, 2.5), comp = 1 / (1 + 0.35 * bizRivals(L, 'shop'));
     const draw = (crowd(L) + spillIn(m)) * wx * (x.hol ? 1.3 : 1);
     const want = ((bizNearPop(L) * 0.1 + (L.road >= 14 ? 120 : 45)) * comp * wx * (x.hol ? 1.15 : 1) * att * (B.big ? 2.4 : 1) + draw) * mood * priceF;
-    const cap = B.cap * (m.bld.scale || 1) * sf, cust = Math.round(Math.min(want, cap)); R.cust = (R.cust || 0) + cust; R.draw = (R.draw || 0) + Math.round(Math.min(draw, cust)); spillOut(L, cust);
+    const cap = B.cap * (m.bld.scale || 1) * sf * lotK(m), cust = Math.round(Math.min(want, cap)); R.cust = (R.cust || 0) + cust; R.draw = (R.draw || 0) + Math.round(Math.min(draw, cust)); spillOut(L, cust);
     if (want > cap * 1.05) R.notes.push(`${B.name}：お客さんが入りきらない（人手か、大きい店を）`);
     aR('お店（日用品）', cust * 1000); aC('日用品の仕入れ', cust * 750);
     for (const g in BIZ_G) { const kg = Math.min(inv[g], cust * BIZ_G[g].basket); inv[g] -= kg; aR(`お店（${BIZ_G[g].name}）`, kg * bizMkt(g, x) * b.markup); aK('お店で売った', kg); }
@@ -16500,7 +16548,7 @@ function bizDay(b, n, x, G) {
     const priceF = Math.pow(950 / b.meal, 2), comp = Math.pow(0.75, bizRivals(L, 'diner'));
     const draw = (crowd(L) + spillIn(m)) * 0.6 * wx * (x.hol ? 1.3 : 1);
     const want = ((bizNearPop(L) * 0.035 + (L.road >= 14 ? 80 : 30)) * comp * wx * (x.hol ? 1.25 : 1) + draw) * mood * priceF;
-    const meals = Math.round(Math.min(want, B.cap * (m.bld.scale || 1) * sf)); R.meals = (R.meals || 0) + meals; R.draw = (R.draw || 0) + Math.round(Math.min(draw, meals)); spillOut(L, meals);
+    const meals = Math.round(Math.min(want, B.cap * (m.bld.scale || 1) * sf * lotK(m))); R.meals = (R.meals || 0) + meals; R.draw = (R.draw || 0) + Math.round(Math.min(draw, meals)); spillOut(L, meals);
     aR('飲食店', meals * b.meal); aC('材料（米・調味料など）', meals * 260);
     for (const [g, per] of [['veg', 0.15], ['fish', 0.06]]) { const kg = meals * per, use = Math.min(inv[g], kg); inv[g] -= use; if (kg > use) aC('材料をマートで買い足し', (kg - use) * bizMkt(g, x) * 1.25); }
   }
@@ -16526,7 +16574,9 @@ function bizDay(b, n, x, G) {
   }
   if (lost > 0) R.lost = Math.round(lost);
   // 運送：自分のトラックで運べるだけ運び、残りは たのんだ運送会社（自分の別会社・ほかのプレイヤー）へ。それでも残れば はじめ運輸に（1kg 8円 ＋ 1km 1.5円）
-  let cap = Math.max(0, fleetKg(b) * Math.min(1, sf * 1.0001) * (x.snow || x.storm ? 0.7 : 1) - hauledForOthers), own = 0, out = 0;
+  let cap = Math.max(0, fleetKg(b) * Math.min(1, sf * 1.0001) * (x.snow || x.storm ? 0.7 : 1) * (1 - (WL ? WL.road : 0)) - hauledForOthers), own = 0, out = 0;
+  if (WL && WL.road > 0.05 && b.fleet.length) R.notes.push('モンスターに道路・高速道路がこわされて、トラックが遠回り（運べる量が減った）');
+  if (WL && b.fleet.length && hash(n, hash32(String(b.id)) % 9973) < Math.min(0.35, WL.cnt.r * 0.02 + WL.cnt.h * 0.06)) { aC('トラックの修理（モンスター）', 250000); R.notes.push('トラックが モンスターの近くで まきこまれ、修理に出しました'); }
   const car = b.carrier ? bizCarrier(b.carrier, b) : null, cu = { amt: 0, cost: 0, kg: 0 };
   if (b.carrier && !car) R.notes.push('たのんだ運送会社が見つからないので、はじめ運輸に運んでもらいました');
   let selfCap = (b.selfKg && b.selfKg[n]) || 0, selfUsed = 0;   // その日にプレイヤーが自分で運転して運んだ分
@@ -16552,7 +16602,7 @@ function bizDay(b, n, x, G) {
   // アパート
   for (const m of apts) {
     const L = bizLot(m.id), zf = { urban: 1.4, suburb: 1, village: 0.8, rural: 0.6 }[L.zone] || 1;
-    const occ = Math.min(1, 0.55 + 0.3 * x.mood + (L.zone === 'urban' ? 0.1 : 0) + (bizNearPop(L) > 2500 ? 0.05 : 0)), rooms = Math.round(8 * (m.bld.scale || 1) * occ);
+    const occ = Math.min(1, 0.55 + 0.3 * x.mood + (L.zone === 'urban' ? 0.1 : 0) + (bizNearPop(L) > 2500 ? 0.05 : 0)), rooms = Math.round(8 * (m.bld.scale || 1) * occ * lotK(m));
     aR('家賃（アパート）', rooms * 5500 * zf * x.lpi); aC('管理費', rooms * 5500 * zf * x.lpi * 0.05); R.rooms = (R.rooms || 0) + rooms;
   }
   // 土地と建物
@@ -17908,7 +17958,7 @@ function showMonStats(m) {
 }
 // 名前と HP の札
 function monLabel(m) {
-  const S = m.item.mon, f = Math.max(0, m.hp / S.hpMax), fight = !!m.bt, lost = fight && m.track === false, key = `${m.name}|${Math.ceil(f * 20)}|${fight ? 1 : 0}|${lost ? 1 : 0}`;
+  const S = m.item.mon, f = Math.max(0, m.hp / S.hpMax), fight = !!m.bt || !!m.wild || !!m.wt, lost = fight && m.track === false, key = `${m.name}|${Math.ceil(f * 20)}|${fight ? 1 : 0}|${lost ? 1 : 0}`;
   if (m.labelKey === key) return;
   m.labelKey = key;
   let sp = m.label;
@@ -17922,7 +17972,7 @@ function monLabel(m) {
   const c = sp.userData.cv, g = c.getContext('2d');
   g.clearRect(0, 0, 256, 80);
   g.font = '800 26px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif';
-  const txt = (lost ? '❓ ' : fight ? '⚔ ' : '') + m.name;   // ❓：相手を見失っている
+  const txt = (m.wild ? '🚨 ' : lost ? '❓ ' : fight ? '⚔ ' : '') + m.name;   // ❓：相手を見失っている
   const w = Math.min(248, g.measureText(txt).width + 28);
   g.fillStyle = fight ? 'rgba(255,232,214,0.94)' : 'rgba(255,255,255,0.9)';
   g.beginPath(); g.roundRect(128 - w / 2, 4, w, 40, 20); g.fill();
@@ -18008,7 +18058,7 @@ function monAimOff(m, now, t) {
 const _ma = new THREE.Vector3();
 function stepMyMonster(m, dt, now) {
   const S = m.item.mon;
-  const t = mbIn(m) ? mbFoe(m, now) : null;
+  const t = mbIn(m) ? mbFoe(m, now) : m.wt && MONS.includes(m.wt) ? m.wt : null;   // 2026-11-30：野良モンスターと戦う
   let goal = null, face = null, stop = 0.5;
   if (t) {   // 戦い方（攻撃型・バランス・防御型）で動く。まわりこむ・物かげにかくれる
     monLos(m, t, now);
@@ -18184,7 +18234,7 @@ function monWeapons(m, t, now, noAttack) {
       m.chg = null; m.chgVis = null;
       const n = ++monShotN;
       monAttack(m, C.i, t, true, n);
-      if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: C.i, tg: t.id || t.cid || '', n });
+      if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: C.i, tg: t.id || t.cid || t.wid || '', n });
     }
   }
   S.weapons.forEach((w, i) => {
@@ -18210,7 +18260,7 @@ function monWeapons(m, t, now, noAttack) {
       w.last = now + Math.random() * T.cd * 0.15;
       const n = ++monShotN;
       monAttack(m, i, tg, true, n);
-      if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: i, tg: tg.id || tg.cid || '', n });
+      if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: i, tg: tg.id || tg.cid || tg.wid || '', n });
       return;
     }
     if (w.hold > 0) {   // ためてから撃つ（1 つずつ）
@@ -18223,7 +18273,7 @@ function monWeapons(m, t, now, noAttack) {
     w.last = now + Math.random() * T.cd * 0.15;
     const n = ++monShotN;
     monAttack(m, i, t, true, n);
-    if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: i, tg: t.id || t.cid || '', n });
+    if ((m.shared && m.id) || m.cid) monEmit({ t: 'fire', id: m.id || m.cid, w: i, tg: t.id || t.cid || t.wid || '', n });
   });
 }
 // 1 回撃つ（real：ダメージを決める画面＝バトルを始めた人。ほかの人の画面では見た目だけ）
@@ -18560,7 +18610,9 @@ function monFire(m, i, t, real, n) {
   fxEmit(true, from.x, from.y, from.z, 0, 0, 0, 1, 0.85, 0.5, T.homing ? 1 : 0.5, 2, 0.1, 1, 0, 0);
 }
 function monHit(t, dmg, noDodge, fromPos) {
-  if (t.pvp ? !(t.bt && t.bt.pair && t.bt.pair.on) : !mbIn(t)) return;
+  if (t.wild) { if (!noDodge && Math.random() < t.item.mon.dodge * 0.5) return; wildHit(t, dmg); return; }   // 2026-11-30：野良モンスター
+  const wf = t.pvp ? !(t.bt && t.bt.pair && t.bt.pair.on) && t.wf && t.mine : !!(t.mine && t.wt && !mbIn(t));   // 野良と戦っている自分のモンスター・乗り物
+  if (!wf && (t.pvp ? !(t.bt && t.bt.pair && t.bt.pair.on) : !mbIn(t))) return;
   if (!noDodge && Math.random() < t.item.mon.dodge) {   // よけた
     monCenter(t, _mc);
     for (let k = 0; k < 6; k++) fxEmit(false, _mc.x, _mc.y, _mc.z, rnd(2), 1, rnd(2), 0.9, 0.9, 0.9, 0.4, 1, 0.5, 0.5, 0, 1);
@@ -18574,7 +18626,8 @@ function monHit(t, dmg, noDodge, fromPos) {
       monCenter(t, _mc); for (let k = 0; k < 8; k++) fxEmit(true, _mc.x + Math.sin(a + t.h) * monRad(t) * 0.7, _mc.y, _mc.z + Math.cos(a + t.h) * monRad(t) * 0.7, rnd(3), rnd(3), rnd(3), 0.6, 0.8, 1, 0.25, 0, 0.3, 1, 0, 1);
     }
   }
-  if (t.pvp) { pvpDamage(t, Math.max(0.5, dmg)); return; }   // プレイヤーの乗り物：当たったことを持ち主へ
+  if (t.pvp) { if (wf) wildVehHit(t, Math.max(0.5, dmg)); else pvpDamage(t, Math.max(0.5, dmg)); return; }   // プレイヤーの乗り物：当たったことを持ち主へ
+  if (wf) { t.hp -= Math.max(0.5, dmg); msndHit(t); if (t.hp <= 0) { t.hp = 0; wildMyLost(t); } return; }
   t.hp -= Math.max(0.5, dmg); msndHit(t);
   if (fromPos && t.know) for (const q of mbTeam(3 - mbSide(t))) if (q.pos.distanceTo(fromPos) < monRad(q) + 4) { const k = t.know.get(q); if (k) { k.t = clock.elapsedTime; k.p.copy(q.pos); } }   // 撃たれた：撃ってきた所がわかる
   if (t.hp <= 0) { t.hp = 0; monDown(t); }
@@ -18663,7 +18716,7 @@ function covUpdate(dt) {
   const pts = [];
   for (const P of PVP.pairs) if (P.on) pts.push(P.a.pos, P.b.pos);
   if (MB.on) for (const q of [...MB.A, ...MB.B]) if (MONS.includes(q)) pts.push(q.pos);
-  else { for (const m of MONS) if (m.bt || m.preview) pts.push(m.pos); if (MSH.length) pts.push(MSH[0].p, MSH[MSH.length - 1].p); }
+  else { for (const m of MONS) if (m.bt || m.preview || m.wt || (m.wild && m.pos.distanceTo(camera.position) < 300)) pts.push(m.pos); if (WILD.veh) pts.push(WILD.veh.pos); if (MSH.length) pts.push(MSH[0].p, MSH[MSH.length - 1].p); }
   if (!pts.length) { if (COV.on) { COV.on = false; COV.st.length = 0; COV.dyn.length = 0; COV.grid.clear(); COV.tS = 0; } return; }
   let sx = 0, sz = 0;
   for (const p of pts) { sx += p.x; sz += p.z; }
@@ -18858,7 +18911,7 @@ function monLos(m, t, now) {
   const K = m.know || (m.know = new Map());
   let k = K.get(t); if (!k) K.set(t, k = { t: now, p: t.pos.clone() });   // バトルの始めは、相手の場所を知っている
   const ang = Math.abs(wrapA(Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z) - m.h)), d = Math.hypot(t.pos.x - m.pos.x, t.pos.z - m.pos.z);
-  if (m.los !== false && (ang < 2.1 || d < 8 + monRad(m) + monRad(t))) { k.t = now; k.p.copy(t.pos); }
+  if (m.los !== false && (ang < 2.1 || d < 8 + monRad(m) + monRad(t) || ((t.wild || m.wild) && d < 400))) { k.t = now; k.p.copy(t.pos); }   // 野良は大きくて目立つ：近くなら見失わない
   for (const q of mbTeam(mbSide(m))) { const o = q !== m && q.know && q.know.get(t); if (o && o.t > k.t) { k.t = o.t; k.p.copy(o.p); } }   // なかまが見ていれば、その場所を教えてもらえる
   m.track = now - k.t < MON_LOSE; m.lastP = k.p;
 }
@@ -18961,7 +19014,8 @@ function stepMonShots(dt) {
       monCenter(s.tgt, _mc);
       if (COV.on && (s.blkAt == null || s.t > s.blkAt)) { s.blkAt = s.t + 0.3; s.blk = !!covSeg(s.p, _mc, 2); }
       if (s.blk && Math.hypot(_mc.x - s.p.x, _mc.z - s.p.z) > 10) _mc.y += 14 + Math.hypot(_mc.x - s.p.x, _mc.z - s.p.z) * 0.15;   // 間に物：上にあがって、上から落ちる
-      s.v.lerp(_md.subVectors(_mc, s.p).setLength(T.sp), Math.min(1, dt * s.turn)).setLength(T.sp);
+      const dd = _mc.distanceTo(s.p), tk = dd < (T.sp / s.turn) * 1.6 ? 3 : 1;   // 近い：大きく曲がる（大きな相手のまわりを回りつづけない）
+      s.v.lerp(_md.subVectors(_mc, s.p).setLength(T.sp), Math.min(1, dt * s.turn * tk)).setLength(T.sp);
     }
     if (T.grav) s.v.y -= 9.8 * dt;
     const n = Math.max(1, Math.ceil((s.v.length() * dt) / 1.5));
@@ -19071,7 +19125,7 @@ function poseMonster(m, dt, T) {
   if (m.label) {
     monLabel(m);
     const far = camera.position.distanceTo(root.position);
-    m.label.visible = far < 250;
+    m.label.visible = far < (m.wild ? 700 : 250);
     const k = Math.max(1, far / 25) * Math.max(1, S.s * 0.35);
     m.label.scale.set(2.4 * k, 0.75 * k, 1);
     m.label.position.set(m.pos.x, m.pos.y + bob + S.size.y + 0.5 * k, m.pos.z);
@@ -19100,7 +19154,7 @@ function stepMonsters(dt) {
   stepMinesRepair(dt);   // 2026-11-29：地雷と修理
   for (const m of [...MONS]) {
     if (!MONS.includes(m)) continue;
-    if (monCtl(m)) stepMyMonster(m, dt, now); else stepRemoteMonster(m, dt);
+    if (m.wild) stepWild(m, dt, now); else if (monCtl(m)) stepMyMonster(m, dt, now); else stepRemoteMonster(m, dt);
     if (MONS.includes(m)) poseMonster(m, dt, now);
   }
   stepMonShots(dt);
@@ -19123,7 +19177,8 @@ function stepMonsters(dt) {
 function monEmit(d) { if (net.room) net.room.emit('mon', d).catch(() => {}); }
 function onMonNet(p) {
   const d = p && p.data; if (!d || typeof d.t !== 'string') return;
-  const byId = (id) => (typeof id === 'string' && OK_ID.test(id) ? MONS.find((m) => m.id === id || m.cid === id) || pvpById(id) : null);
+  const byId = (id) => (typeof id === 'string' && OK_ID.test(id) ? MONS.find((m) => m.id === id || m.cid === id || m.wid === id) || pvpById(id) : null);
+  if (d.t === 'wd' || d.t === 'wk' || d.t === 'wh') { wildNet(d); return; }   // 2026-11-30：野良モンスター
   if (d.t === 'st' && Array.isArray(d.l)) {
     for (const a of d.l.slice(0, 40)) {
       if (!Array.isArray(a)) continue;
@@ -19374,9 +19429,9 @@ function monGoHome(q, H, save) {
 }
 // 画面：自分のモンスターの近くで「⚔ バトル」・バトル中の残り時間と HP
 function battleCands(m) {
-  const near = MONS.filter((q) => q !== m && !q.bt && q.pos.distanceTo(m.pos) < MON_NEAR).sort((x, y) => x.pos.distanceTo(m.pos) - y.pos.distanceTo(m.pos)).slice(0, 6);
+  const near = MONS.filter((q) => q !== m && !q.bt && !q.wild && q.pos.distanceTo(m.pos) < MON_NEAR).sort((x, y) => x.pos.distanceTo(m.pos) - y.pos.distanceTo(m.pos)).slice(0, 6);
   // 🏅登録モンスター：どこにいても・ダウン中でも えらべる
-  const reg = MONS.filter((q) => q !== m && q.reg && !q.bt && !q.copyOf && !near.includes(q)).sort((x, y) => x.pos.distanceTo(m.pos) - y.pos.distanceTo(m.pos));
+  const reg = MONS.filter((q) => q !== m && !q.wild && q.reg && !q.bt && !q.copyOf && !near.includes(q)).sort((x, y) => x.pos.distanceTo(m.pos) - y.pos.distanceTo(m.pos));
   return [...near, ...reg, ...MON_DOWN.filter((q) => q !== m && q.reg)].slice(0, 20);
 }
 let monNearMe = null;
@@ -19683,7 +19738,7 @@ function stepSpectate(dt) {
    当たったかどうかは撃った人の画面が決めて、当たった人の画面が HP を減らす。HP 0：爆発して、乗り物ごと始めた場所にもどる（消えない）。時間切れは引き分け。
    対戦中は位置を 1 秒に 10 回送る */
 const PVP = { px: new Map(), pairs: [], mine: null, ask: null, uiT: 0, hpT: 0, near: null, fire: false };
-const monAlive = (q) => !!q && (q.pvp ? PVP.px.get(q.veh) === q && vehicles.includes(q.veh) : MONS.includes(q));
+const monAlive = (q) => !!q && (q.fake ? true : q.pvp ? PVP.px.get(q.veh) === q && vehicles.includes(q.veh) : MONS.includes(q));
 const pvpById = (id) => { for (const P of PVP.px.values()) if (P.id === id) return P; return null; };
 // 乗り物の武器（はじめて使うときに、モンスターと同じ計算をする）
 function vehArms(v) {
@@ -19857,6 +19912,619 @@ el('pvpBtn').addEventListener('click', openPvpDlg);
 { const f = el('pvpFire'), on = (e) => { e.preventDefault(); PVP.fire = true; }, off = () => { PVP.fire = false; };
   f.addEventListener('pointerdown', on); f.addEventListener('pointerup', off); f.addEventListener('pointercancel', off); f.addEventListener('pointerleave', off); }
 window.__pvp = PVP; window.__pvpStart = pvpStart; window.__pvpNet = onPvpNet; window.__spec = SPEC; window.__mons = () => MONS; window.__monDown = () => MON_DOWN; window.__bf = BF; window.__bfDxHit = bfDxHit; window.__bfDxReset = bfDxReset; window.__openLoad = openMonLoad; window.__battleEnd = battleEnd; window.__monReg = monSetReg; window.__monMenu = () => { el("monList").hidden = false; renderMonMenu(); return el("monList").innerText; }; window.__mb = MB; window.__cov = COV; window.__covSeg = covSeg; window.__battle = battleStart; window.__addMon = addMonsterFromBuffer; window.__monSpec = monSpec; window.__openBattle = () => { monNearMe = MONS.find((m) => m.mine && !m.copyOf) || null; openBattleDlg(); };   // テスト用
+/* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
+   みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
+   道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
+   出てから 24 時間（ゲームの時間）で自然に消え、こわれた物は 24 時間で元にもどる。こわれている間は経済（ECON）に入る。
+   どのモンスターになるかは、置いてあるモンスターの id から決める（足したり消したりしても、ほかの回は変わりにくい）。
+   動き方・こわす物は規模と時計だけで決まる（モンスターの形・読みこみ待ちによらない。経済の計算がどの画面でも同じになる）。
+   戦う：自分のモンスター（近くに来ると自動で戦う・☰「🚨 モンスター警報」から向かわせる）、武器のある乗り物（🔫 攻撃）。制限時間なし。
+   HP：だれがどれだけ削ったか（その人の合計）を送りあう（'wd'）。倒した人が 'wk' と wild_kills 表（supabase-update-16.sql）に書く。報酬は削った割合で P */
+const WILD_EPOCH = Date.UTC(2026, 10, 30, 12), WILD_SLOT = DAY_MS / 6, WILD_LIFE = DAY_MS, WILD_FIX = DAY_MS, WILD_P = 0.75, WILD_WIN = 12;
+const WILD_CLS = [   // h：高さ（m）、sp：歩く速さ（m/s）、R：体で ふみつぶす はば、atkR：止まってこわす半径、hits：1 回に こわす数、cr：歩いて1本で ふみつぶす数、pay：報酬（P）
+  { n: '小', h: 7, sp: 3.5, R: 4, atkR: 30, hits: 1, cr: 1, pay: 20000, w: 0.42 },
+  { n: '中', h: 13, sp: 4.5, R: 7, atkR: 40, hits: 2, cr: 1, pay: 60000, w: 0.33 },
+  { n: '大', h: 22, sp: 5.5, R: 11, atkR: 55, hits: 2, cr: 2, pay: 150000, w: 0.2 },
+  { n: '超大', h: 34, sp: 6.5, R: 16, atkR: 70, hits: 4, cr: 3, pay: 400000, w: 0.05 },
+];
+const WILD_HPK = 0.6, WILD_ATK = 0.35;   // 野良は街をこわすのにいそがしい：HP 0.6 倍・攻撃 0.35 倍
+const WILD = { plans: new Map(), kills: new Map(), dealt: new Map(), hpOf: new Map(), ms: new Map(), loading: new Set(), told: new Set(), paid: new Set(), dirty: new Set(),
+  state: new Map(), stT: 0, tick: 0, sendT: 0, whT: 0, foeT: 0, T: null, rub: null, cra: null, smk: [], hid: new Set(), cr: [], veh: null, uiT: 0, fresh: false };
+try {
+  const o = JSON.parse(localStorage.getItem('world.wild') || '{}') || {};
+  for (const [k, v] of Object.entries(o.kills || {})) if (Array.isArray(v)) WILD.kills.set(+k, { t: +v[0] || 0, by: String(v[1] || ''), n: String(v[2] || '') });
+  for (const k of o.paid || []) WILD.paid.add(+k);
+} catch (e) { /* 覚えられなくても遊べる */ }
+function wildSave() {
+  try {
+    const kNow = wildK(Date.now()), kills = {};
+    for (const [k, v] of WILD.kills) if (k > kNow - 400) kills[k] = [v.t, v.by, v.n];
+    localStorage.setItem('world.wild', JSON.stringify({ kills, paid: [...WILD.paid].filter((k) => k > kNow - 400) }));
+  } catch (e) { /* 覚えられなくても遊べる */ }
+}
+const wildK = (t) => Math.floor((t - WILD_EPOCH) / WILD_SLOT);
+const wildKillT = (k) => { const q = WILD.kills.get(k); return q ? q.t : Infinity; };
+const wildAlive = (P, t) => !!P && t >= P.t0 && t < P.t1 && t < wildKillT(P.k);
+function wildRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// 行き先の候補（400m のます目）と、こわせる道路・高速道路・空港の点（60m のます目）
+function wildTargets() {
+  if (WILD.T) return WILD.T;
+  const G = new Map(), RG = new Map(), C = 400, RC = 60;
+  const put = (M, c, o) => { const k = Math.floor(o.x / c) * 65536 + Math.floor(o.z / c); let a = M.get(k); if (!a) M.set(k, a = []); a.push(o); };
+  for (const o of TOWN.homes) put(G, C, { x: o.x, z: o.z, k: 'b' });
+  for (const o of TOWN.companies) put(G, C, { x: o.x, z: o.z, k: 'c' });
+  for (const o of TOWN.fields) put(G, C, { x: o.x, z: o.z, k: 'f' });
+  const q = {};
+  roadNet.edges.forEach((e, ei) => {
+    if (e.inPlaza) return;
+    for (let s = 20, j = 0; s < e.L - 5; s += 40, j++) {
+      edgeAt(e, s, q);
+      const p = { x: q.x, z: q.z, y: q.y, rd: e.hw ? 'h' : 'r', w: e.w || 8, id: `${ei}:${j}` };
+      put(RG, RC, p);
+      if (e.hw === 'main' && hash(ei * 31 + j, 811) < 0.25) put(G, C, { x: p.x, z: p.z, k: 'h' });
+    }
+  });
+  AIRPORTS.forEach((A, ai) => {
+    for (let u = A.xw + 100, j = 0; u < A.xe - 100; u += 160, j++) for (const dv of [-20, 20]) {
+      const [x, z] = A.toWorld(u, A.zc + dv), p = { x, z, y: A.y, rd: 'a', w: 30, apt: A, id: `a${ai}:${j}:${dv}` };
+      put(RG, RC, p); if (dv < 0 && j % 3 === 0) put(G, C, { x, z, k: 'a' });
+    }
+  });
+  return (WILD.T = { G, C, RG, RC });
+}
+const WILD_KW = { b: 0.68, c: 0.12, f: 0.08, h: 0.08, a: 0.04 };
+// 次の行き先：150〜750m 先の建物（たまに高速道路・畑・空港）
+function wildNext(x, z, r) {
+  const T = wildTargets(), C = T.C, L = [];
+  for (let gx = Math.floor((x - 800) / C); gx <= Math.floor((x + 800) / C); gx++) for (let gz = Math.floor((z - 800) / C); gz <= Math.floor((z + 800) / C); gz++) {
+    const a = T.G.get(gx * 65536 + gz); if (!a) continue;
+    for (const o of a) { const d = Math.hypot(o.x - x, o.z - z); if (d > 150 && d < 750) L.push(o); }
+  }
+  if (!L.length) {   // まわりに何もない：いちばん近い家へ
+    let best = null, bd = Infinity; for (let i = 0; i < 60; i++) { const o = TOWN.homes[Math.floor(r() * TOWN.homes.length)]; const d = Math.hypot(o.x - x, o.z - z); if (d < bd && d > 50) { bd = d; best = o; } }
+    return best ? { x: best.x, z: best.z } : { x: clampX(x + (r() - 0.5) * 600, 50), z: clampZ(z + (r() - 0.5) * 600, 50) };
+  }
+  let sum = 0; for (const o of L) sum += WILD_KW[o.k] || 0.1;
+  let u = r() * sum; for (const o of L) { u -= WILD_KW[o.k] || 0.1; if (u <= 0) return o; }
+  return L[L.length - 1];
+}
+const wildKind = (o) => (o.rd ? o.rd : o.c ? 'c' : o.kind === 'field' ? 'f' : o.kind === 'lot' ? 'l' : 'b');
+// 止まって こわす物：半径 R の中（近い物から、少しばらつかせて）
+function wildNear(x, z, R, used, r, n) {
+  const L = [], G = TOWN.OCC, T = wildTargets();
+  for (let gx = Math.floor((x - R) / G); gx <= Math.floor((x + R) / G); gx++) for (let gz = Math.floor((z - R) / G); gz <= Math.floor((z + R) / G); gz++) {
+    const a = TOWN.occ.get(gx * 65536 + gz); if (!a) continue;
+    for (const o of a) { if (used.has(o) || o.kind === 'park') continue; const d = Math.hypot(o.x - x, o.z - z); if (d < R) L.push([d * (0.5 + r()), o]); }
+  }
+  for (let gx = Math.floor((x - R) / T.RC); gx <= Math.floor((x + R) / T.RC); gx++) for (let gz = Math.floor((z - R) / T.RC); gz <= Math.floor((z + R) / T.RC); gz++) {
+    const a = T.RG.get(gx * 65536 + gz); if (!a) continue;
+    for (const o of a) { if (used.has(o)) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < R) L.push([d * (0.8 + r()) + 6, o]); }
+  }
+  L.sort((p, q) => p[0] - q[0]);
+  const out = [];
+  for (const [, o] of L) { if (out.length >= n) break; if (o.rd && out.some((q) => q.rd && Math.hypot(q.x - o.x, q.z - o.z) < 60)) continue; out.push(o); used.add(o); }
+  return out;
+}
+// 歩いた道すじで ふみつぶす物（1 本で n 個まで）
+function wildCrush(x0, z0, x1, z1, R, used, n) {
+  const G = TOWN.OCC, out = [], dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1, M = R + 12;
+  for (let gx = Math.floor((Math.min(x0, x1) - M) / G); gx <= Math.floor((Math.max(x0, x1) + M) / G); gx++) for (let gz = Math.floor((Math.min(z0, z1) - M) / G); gz <= Math.floor((Math.max(z0, z1) + M) / G); gz++) {
+    const a = TOWN.occ.get(gx * 65536 + gz); if (!a) continue;
+    for (const o of a) {
+      if (used.has(o) || o.kind === 'park') continue;
+      const f = Math.min(1, Math.max(0, ((o.x - x0) * dx + (o.z - z0) * dz) / l2)), d = Math.hypot(o.x - x0 - dx * f, o.z - z0 - dz * f);
+      if (d < R + Math.min(o.r || 5, 10) * 0.5) out.push([f, o]);
+    }
+  }
+  out.sort((p, q) => p[0] - q[0]);
+  const keep = out.length > n ? out.filter((_, i) => i % Math.ceil(out.length / n) === 0).slice(0, n) : out;
+  for (const [, o] of keep) used.add(o);
+  return keep;
+}
+// 1 回分（k 番目の 4 時間）の予定：出るか・規模・歩く道すじ・こわす物と時刻
+function wildMake(k) {
+  if (k < 0 || !TOWN.homes.length) return null;
+  const r = wildRng(hash32('wild:' + k));
+  if (r() >= WILD_P) return null;
+  let u = r(), ci = 0; while (ci < WILD_CLS.length - 1 && u > WILD_CLS[ci].w) { u -= WILD_CLS[ci].w; ci++; }
+  const cls = WILD_CLS[ci], t0 = WILD_EPOCH + k * WILD_SLOT, t1 = t0 + WILD_LIFE;
+  const s = TOWN.homes[Math.floor(r() * TOWN.homes.length)];
+  let x = s.x, z = s.z, t = t0, dir = r() * Math.PI * 2;
+  const legs = [], ev = [], used = new Set();
+  const hitAt = (list, ta, tb) => list.forEach((o, i) => ev.push({ t: ta + (tb - ta) * (i + 1) / (list.length + 1), o, k: wildKind(o) }));
+  for (let n = 0; t < t1 && n < 80; n++) {
+    // その場で暴れる（はじめは必ず）
+    const dw = (n === 0 ? 40 : 45 + r() * 35) * 1000;
+    if (n === 0 || r() < 0.6) { const list = wildNear(x, z, cls.atkR, used, r, cls.hits); hitAt(list, t, t + dw); legs.push({ x0: x, z0: z, x1: x, z1: z, ta: t, tb: t, td: t + dw, dir }); t += dw; }
+    const nx = wildNext(x, z, r), d = Math.hypot(nx.x - x, nx.z - z), tt = d / cls.sp * 1000;
+    if (d > 1) dir = Math.atan2(nx.x - x, nx.z - z);
+    for (const [f, o] of wildCrush(x, z, nx.x, nx.z, cls.R, used, cls.cr)) ev.push({ t: t + tt * f, o, k: wildKind(o), cr: 1 });
+    legs.push({ x0: x, z0: z, x1: nx.x, z1: nx.z, ta: t, tb: t + tt, td: t + tt, dir });
+    x = nx.x; z = nx.z; t += tt;
+  }
+  ev.sort((a, b) => a.t - b.t);
+  return { k, ci, cls, t0, t1, legs, ev: ev.filter((e) => e.t < t1), sx: s.x, sz: s.z };
+}
+function wildPlan(k) {
+  if (WILD.plans.has(k)) return WILD.plans.get(k);
+  const P = wildMake(k); WILD.plans.set(k, P);
+  if (WILD.plans.size > 120) for (const q of WILD.plans.keys()) { if (Math.abs(q - wildK(Date.now())) > WILD_WIN + 2) { WILD.plans.delete(q); if (WILD.plans.size <= 100) break; } }
+  return P;
+}
+// 時刻 t の場所と向き（mv：歩いている）
+const _wa = { x: 0, z: 0, dir: 0, mv: false, L: null };
+function wildAt(P, t, out = _wa) {
+  let L = P.legs[P.legs.length - 1];
+  for (const q of P.legs) if (t <= q.td) { L = q; break; }
+  out.L = L; out.dir = L.dir;
+  if (t < L.tb && L.tb > L.ta) { const f = Math.max(0, (t - L.ta) / (L.tb - L.ta)); out.x = L.x0 + (L.x1 - L.x0) * f; out.z = L.z0 + (L.z1 - L.z0) * f; out.mv = true; }
+  else { out.x = L.x1; out.z = L.z1; out.mv = false; }
+  return out;
+}
+// どのモンスターになるか：みんなが置いたモンスターの中から（id と回の番号のハッシュがいちばん大きいもの）
+function wildPool() { return [...MONS, ...MON_DOWN].filter((m) => m.shared && m.id && !m.copyOf && !m.wild && m.item.def && m.item.def.source && m.item.def.source.buffer && m.item.mon); }
+function wildBase(P) { let best = null, bs = -1; for (const m of wildPool()) { const h = hash32(m.id + ':' + P.k); if (h > bs) { bs = h; best = m; } } return best; }
+const wildDealt = (k) => { let D = WILD.dealt.get(k); if (!D) WILD.dealt.set(k, D = new Map()); return D; };
+const wildLoss = (k) => { const D = WILD.dealt.get(k); let s = 0; if (D) for (const v of D.values()) s += v; return s; };
+const wildMe = () => net.myId || 'me';
+function wildPlaceTxt(x, z) { try { const p = placeAt(x, z); return p.city ? `${p.city} ${p.name}` : p.name; } catch (e) { return ''; } }
+function wildDirTxt(x, z) {
+  ownerAt(_mo); const dx = x - _mo.x, dz = z - _mo.z, d = Math.hypot(dx, dz);
+  const b = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360, n = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(b / 45) % 8];   // 地図は上が北（−z）
+  return `${d < 1000 ? Math.round(d / 10) * 10 + 'm' : (d / 1000).toFixed(1) + 'km'} ${n}`;
+}
+// こわしている建物（まとにする見えない箱）
+function wildFake(e) {
+  if (e.fk) return e.fk;
+  const o = e.o, w = o.w || o.r || 6, d = o.d || o.r || 6, h = o.rd ? 1 : Math.max(2, o.h || 3), y = o.rd ? o.y : heightAt(o.x, o.z);
+  const size = new THREE.Vector3(w, h, d), lb = new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2));
+  return (e.fk = { fake: true, pos: new THREE.Vector3(o.x, y, o.z), h: 0, hp: 1, item: { mon: { size, lb, dodge: 0, shieldDirs: [], hpMax: 1 } } });
+}
+// 野良モンスターを出す（同じ .glb から形を作り、規模の高さまで大きくする）
+async function wildSpawn(P) {
+  const B = wildBase(P); if (!B) return;
+  WILD.loading.add(P.k);
+  try {
+    const it = await buildThing(B.item.def.source.buffer, B.name, 'prop');
+    const S0 = B.item.mon, f = THREE.MathUtils.clamp(P.cls.h / Math.max(0.3, S0.size.y), 0.4, 14);
+    it.root.scale.setScalar(f);
+    rigMonster(it, S0.move, S0.cfg);
+    const S = it.mon;
+    S.hpMax = Math.max(50, Math.round(S.hpMax * WILD_HPK));
+    for (const w of S.weapons) { w.dmg *= WILD_ATK; w.dmg0 = w.dmg; }
+    const now = Date.now();
+    if (!wildAlive(P, now) || WILD.ms.has(P.k)) return;
+    wildAt(P, now);
+    const m = makeMonster(it, `${B.name}（${P.cls.n}）`, _wa.x, _wa.z, _wa.dir, { mine: false });
+    Object.assign(m, { wild: P, wid: 'w' + P.k, snd: B.snd || null, baseId: B.id });
+    WILD.hpOf.set(P.k, S.hpMax);
+    m.hp = Math.max(1, S.hpMax - wildLoss(P.k));
+    WILD.ms.set(P.k, m);
+    if (m.hp <= 1 && wildLoss(P.k) >= S.hpMax) wildKill(P.k, '', '', now, false);
+  } catch (e) { console.warn('wild spawn', e); }
+  finally { WILD.loading.delete(P.k); }
+}
+function wildDrop(k, why) {
+  const m = WILD.ms.get(k); if (!m) return;
+  WILD.ms.delete(k);
+  if (why === 'gone' && m.pos.distanceTo(camera.position) < 800) for (let i = 0; i < 40; i++) fxEmit(false, m.pos.x + rnd(monRad(m)), m.pos.y + m.item.mon.size.y * Math.random(), m.pos.z + rnd(monRad(m)), rnd(1), 1 + Math.random(), rnd(1), 0.8, 0.8, 0.85, 2 + monRad(m) * 0.3, 2, 3, 0.7, -0.2, 1);
+  removeMonster(m);
+}
+// 戦う相手：近くのプレイヤーのモンスター（バトル中でないもの）・武器のある乗り物（運転中）
+function wildFoe(m, now) {
+  if (m.wfT > now && m.wf0 && (m.wf0.pvp ? monAlive(m.wf0) : MONS.includes(m.wf0))) return m.wf0;
+  m.wfT = now + 0.5;
+  const S = m.item.mon, reach = S.range + monRad(m) + 25;
+  let best = null, bd = Infinity;
+  for (const q of MONS) {
+    if (q.wild || q.bt || q.copyOf || q.down || mbIn(q)) continue;
+    const d = Math.hypot(q.pos.x - m.pos.x, q.pos.z - m.pos.z) - monRad(q); if (d < reach && d < bd) { bd = d; best = q; }
+  }
+  for (const u of vehicles) {
+    if (!(u === ride ? driving : u.remote) || !vehArms(u)) continue;
+    const d = Math.hypot(u.pos.x - m.pos.x, u.pos.y - m.pos.z); if (d >= reach || d >= bd) continue;
+    const P = pvpProxy(u); if (!P || (P.bt && P.bt.pair)) continue;
+    pvpSync(P, 0); bd = d; best = P;
+  }
+  m.wf0 = best;
+  return best;
+}
+function stepWild(m, dt, now) {
+  const P = m.wild, S = m.item.mon, T = Date.now();
+  if (!wildAlive(P, T)) { wildDrop(P.k, 'gone'); return; }
+  wildAt(P, T);
+  const px = m.pos.x, pz = m.pos.z;
+  m.pos.x = _wa.x; m.pos.z = _wa.z;
+  if (dt > 0) m.vel.set((m.pos.x - px) / dt, 0, (m.pos.z - pz) / dt);
+  m.speedNow = Math.min(30, Math.hypot(m.vel.x, m.vel.z));
+  if (S.move === 'plane') m.airborne = true;
+  let t = wildFoe(m, now);
+  if (t && t.pvp) pvpSync(t, 0);
+  if (!t) {   // 建物をこわしているところ：こわす 6 秒前から撃つ
+    for (const e of P.ev) { if (e.t > T + 6000) break; if (e.t >= T - 800 && !e.cr) { t = wildFake(e); break; } }
+    m.los = true; m.aimY = 0;
+  } else monLos(m, t, now);
+  let face = _wa.dir;
+  if (t) face = Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z) - monAimOff(m, now, t);
+  m.h += THREE.MathUtils.clamp(wrapA(face - m.h), -S.turn * 1.5 * dt, S.turn * 1.5 * dt);
+  m.bank = (m.bank || 0) * Math.exp(-dt * 3);
+  const fy = monFloor(m, m.pos.x, m.pos.z, m.pos.y + 1.5);
+  if (!m.wy) { m.wy = 1; m.pos.y = fy; } else m.pos.y += (fy - m.pos.y) * Math.min(1, dt * (monFlies(S) ? 1.5 : 10));
+  if (t && (!t.fake || m.pos.distanceTo(camera.position) < 900)) monWeapons(m, t, now, false);   // 遠くで建物をこわすところは撃たない（こわれ方は決まっている）
+}
+// 当たった（自分の画面で当てた分）
+function wildHit(W, dmg) {
+  const k = W.wild.k, D = wildDealt(k), me = wildMe();
+  D.set(me, (D.get(me) || 0) + dmg);
+  W.hp = Math.max(0, W.item.mon.hpMax - wildLoss(k)); msndHit(W);
+  WILD.dirty.add(k);
+  if (W.hp <= 0) wildKill(k, me, myName || '', Date.now(), true);
+}
+// 自分のモンスターが野良にやられた：燃えて、元の立ち位置へ帰る（消えない）。1 分は戦わない
+function wildMyLost(m) {
+  monCenter(m, _mc); monWreck(m, false); msndKo(m);
+  m.wt = null; m.wcool = clock.elapsedTime + 60; m.hp = m.item.mon.hpMax; m.chg = null; m.chgVis = null;
+  monGoHome(m, m.home, false); m.mode = 'stay';
+  monSendNow = true;
+  showMsg(`💥 ${m.name} がやられました…元の立ち位置にもどります（1 分休み）`);
+}
+// 自分の乗り物（武器つき）が野良にやられた：30 秒は撃てない
+function wildVehHit(P, dmg) {
+  if (!P.mine) return;
+  if (P.brk > clock.elapsedTime) return;
+  P.hp = Math.max(0, P.hp - dmg);
+  if (P.hp <= 0) { P.brk = clock.elapsedTime + 30; monCenter(P, _mc); monBoom(_mc.x, _mc.y, _mc.z, Math.min(4, 1 + P.item.mon.s * 0.5), null); showMsg('💥 乗り物がこわれました…30 秒たつと直って、また撃てます'); }
+}
+// 倒した（t：倒した時刻。経済とこわれた物は、ここで止まる）
+function wildKill(k, by, name, t, mine) {
+  const old = WILD.kills.get(k);
+  if (old) { if (t < old.t) { old.t = t; WILD.stT = 0; wildSave(); } return; }
+  WILD.kills.set(k, { t, by: String(by || ''), n: cleanName(name) }); wildSave(); WILD.stT = 0;
+  const P = wildPlan(k), W = WILD.ms.get(k), nm = W ? W.name : P ? `モンスター（${P.cls.n}）` : 'モンスター';
+  if (W) { WILD.ms.delete(k); monCenter(W, _mc); monWreck(W, false); msndKo(W); removeMonster(W); }
+  if (mine) {
+    monEmit({ t: 'wk', k, b: wildMe(), n: myName || '', at: t, d: Math.round(wildDealt(k).get(wildMe()) || 0) });
+    if (net.wild) net.wild.add({ slot: k, t, by: wildMe(), name: (myName || '').slice(0, 24) }).catch((e) => console.warn('wild kill', e));
+  }
+  const near = W && W.pos.distanceTo(camera.position) < 3000;
+  const paid = wildReward(k, mine, nm);
+  if (!paid && (near || mine)) wildBanner(`🏆 ${nm} が倒されました${name && !mine ? `（${cleanName(name)}さん）` : ''}`, 6);
+  renderWildList();
+}
+function wildReward(k, killer, nm) {
+  if (WILD.paid.has(k)) return false;
+  const P = wildPlan(k); if (!P) return false;
+  const mine = wildDealt(k).get(wildMe()) || 0, H = Math.max(WILD.hpOf.get(k) || 0, wildLoss(k), 1), share = Math.min(1, mine / H);
+  if (share < 0.03 && !killer) return false;
+  const pay = Math.round(P.cls.pay * share / 100) * 100 + (killer ? Math.round(P.cls.pay * 0.1 / 100) * 100 : 0);
+  if (pay <= 0) return false;
+  WILD.paid.add(k); wildSave();
+  addPoints(pay);
+  wildBanner(`🏆 ${nm} を討伐！ ほうしゅう +${pay.toLocaleString()}P（削った分 ${Math.round(share * 100)}%${killer ? '・とどめ +10%' : ''}）`, 8);
+  return true;
+}
+// 知らせ（赤い帯。タップすると ☰ の一覧）
+let wildBannerT = 0;
+function wildBanner(t, sec = 9) {
+  const b = el('wildAlert'); b.textContent = t; b.hidden = false;
+  clearTimeout(wildBannerT); wildBannerT = setTimeout(() => { b.hidden = true; }, sec * 1000);
+}
+el('wildAlert').addEventListener('click', () => { el('wildAlert').hidden = true; setMenu(true); el('wildList').hidden = false; el('wildBtn').setAttribute('aria-expanded', 'true'); renderWildList(); });
+/* ---- こわれた物：建物はがれきの山、道路・高速道路・空港は穴（車はよけて通れない＝見えなくする）、畑は黒こげ ---- */
+function wildMeshes() {
+  if (WILD.rub) return;
+  const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setXYZ(i, p.getX(i) * (0.85 + 0.3 * hash(i, 901)), Math.max(0, y) * (0.6 + 0.8 * hash(i, 902)), p.getZ(i) * (0.85 + 0.3 * hash(i, 903))); }
+  g.computeVertexNormals();
+  WILD.rub = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0x77706a }), 1600); WILD.rub.count = 0; WILD.rub.frustumCulled = false; WILD.rub.receiveShadow = true;
+  WILD.rub.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(1600 * 3), 3);
+  const c = new THREE.CylinderGeometry(1, 0.6, 0.5, 12); c.translate(0, -0.2, 0);
+  WILD.cra = new THREE.InstancedMesh(c, new THREE.MeshLambertMaterial({ color: 0x2b2622, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), 800); WILD.cra.count = 0; WILD.cra.frustumCulled = false;
+  scene.add(WILD.rub, WILD.cra);
+}
+const _wlM4 = new THREE.Matrix4(), _wlQ = new THREE.Quaternion(), _wlV = new THREE.Vector3(), _wlS = new THREE.Vector3(), _wlC = new THREE.Color(), _wlUp = new THREE.Vector3(0, 1, 0);
+function wildDrawWrecks() {
+  wildMeshes();
+  let n = 0, m = 0; WILD.cr = [];
+  const R = WILD.rub, C = WILD.cra;
+  const rub = (x, y, z, rot, w, h, d, shade) => {
+    if (n >= 1600) return;
+    _wlQ.setFromAxisAngle(_wlUp, rot); _wlV.set(x, y, z); _wlS.set(w, h, d); _wlM4.compose(_wlV, _wlQ, _wlS); R.setMatrixAt(n, _wlM4);
+    _wlC.setRGB(0.55 * shade, 0.52 * shade, 0.49 * shade); R.setColorAt(n, _wlC); n++;
+  };
+  for (const [o, s] of WILD.state) {
+    const k = s.e.k;
+    if (k === 'b' || k === 'c' || (k === 'l' && bizG.has(o.id))) {
+      const y = o.g ? o.y : k === 'l' ? o.y : (o.yy != null ? o.yy : townMeshes.yOf(o));
+      rub(o.x, y, o.z, o.rot || 0, o.w * 0.95, Math.min(Math.max(1.5, (o.h || 6) * 0.35), 7), o.d * 0.95, 0.8 + 0.4 * hash(Math.round(o.x), Math.round(o.z)));
+      rub(o.x + o.w * 0.2, y, o.z - o.d * 0.15, (o.rot || 0) + 0.7, o.w * 0.5, Math.min(Math.max(1, (o.h || 6) * 0.25), 5), o.d * 0.5, 0.7);
+    } else if (k === 'r' || k === 'h' || k === 'a') {
+      if (m >= 800) continue;
+      const r = k === 'a' ? 9 : k === 'h' ? 6 : Math.min(5, (o.w || 8) * 0.45);
+      _wlQ.identity(); _wlV.set(o.x, o.y + 0.08, o.z); _wlS.set(r, 1, r); _wlM4.compose(_wlV, _wlQ, _wlS); C.setMatrixAt(m++, _wlM4);
+      rub(o.x + r * 0.9, o.y, o.z - r * 0.3, hash(Math.round(o.x), 905) * 6, r * 0.9, r * 0.35, r * 0.7, 0.75);
+      WILD.cr.push(o);
+    }
+  }
+  R.count = n; C.count = m;
+  R.instanceMatrix.needsUpdate = true; if (R.instanceColor) R.instanceColor.needsUpdate = true; C.instanceMatrix.needsUpdate = true;
+}
+function wildApply(o, e, on) {
+  const k = e.k;
+  o.wd = on;
+  if (k === 'b' || k === 'c') o.smash = on || OBS.list.some((q) => q.o === o);
+  else if (k === 'l') { const E = bizG.get(o.id); if (E) { E.g.visible = !on; if (E.ob) E.ob.smash = on; } }
+  else if (k === 'a') o.apt.wildDown = (o.apt.wildDown || 0) + (on ? 1 : -1);
+}
+// 1 秒ごと：いま こわれている物（出た回 × こわれた時刻 ＋ 24 時間）
+function wildState(T) {
+  const want = new Map(), kNow = wildK(T);
+  for (let k = kNow - WILD_WIN; k <= kNow; k++) {
+    const P = wildPlan(k); if (!P) continue;
+    const kt = wildKillT(k);
+    for (const e of P.ev) {
+      if (e.t > T || e.t > kt) break;
+      if (T >= e.t + WILD_FIX) continue;
+      const c = want.get(e.o); if (!c || c.e.t < e.t) want.set(e.o, { e });
+    }
+  }
+  let town = false, ch = false;
+  for (const [o, s] of WILD.state) if (!want.has(o)) { wildApply(o, s.e, false); ch = true; if (s.e.k !== 'r' && s.e.k !== 'h' && s.e.k !== 'a') town = true; }
+  for (const [o, s] of want) {
+    if (WILD.state.has(o)) { if (s.e.k === 'l') { const E = bizG.get(o.id); if (E && E.g.visible) E.g.visible = false; } continue; }
+    wildApply(o, s.e, true); ch = true; if (s.e.k !== 'r' && s.e.k !== 'h' && s.e.k !== 'a') town = true;
+    if (!WILD.fresh && T - s.e.t < 4000) wildBoomFx(o, s.e);   // いま こわれた
+  }
+  WILD.state = want; WILD.fresh = false;
+  if (town) townMeshes.update(true);
+  if (ch) { wildDrawWrecks(); if (COV.on) { covStatic(); covDynamic(); } }
+}
+function wildBoomFx(o, e) {
+  const y = e.k === 'r' || e.k === 'h' || e.k === 'a' ? o.y : heightAt(o.x, o.z), h = o.h || 4;
+  if (Math.hypot(o.x - camera.position.x, o.z - camera.position.z) > 900) return;
+  const r = Math.max(o.w || 6, o.d || 6) * 0.5;
+  monBoom(o.x, y + h * 0.4, o.z, THREE.MathUtils.clamp(r / 3, 0.8, 4), null);
+  for (let i = 0; i < Math.min(40, 10 + r * 2); i++) fxEmit(false, o.x + rnd(r), y + Math.random() * h * 0.7, o.z + rnd(r), rnd(3), 2 + Math.random() * 3, rnd(3), 0.45, 0.42, 0.38, 1.5 + r * 0.25, 2.5, 3, 0.8, -0.3, 1);
+  WILD.smk.push({ x: o.x, y, z: o.z, r, until: clock.elapsedTime + 90 });
+  if (WILD.smk.length > 40) WILD.smk.shift();
+}
+// 町の車・バス：こわれた道路のそば（25m）と、モンスターの足もとでは見えなくする（よけて通った）
+function wildTraffic() {
+  const cr = WILD.cr, ms = [...WILD.ms.values()];
+  const near = (x, z) => { for (const o of cr) if (Math.abs(o.x - x) < 25 && Math.abs(o.z - z) < 25) return true; for (const m of ms) { const R = m.wild.cls.R + 8; if (Math.abs(m.pos.x - x) < R && Math.abs(m.pos.z - z) < R) return true; } return false; };
+  for (const arr of [traffic, HWT.vs]) for (const v of arr) {
+    if (v.x == null) continue;
+    const hide = (cr.length || ms.length) && near(v.x, v.z);
+    if (hide && !v.smash) { v.smash = true; WILD.hid.add(v); }
+    else if (!hide && WILD.hid.has(v)) { WILD.hid.delete(v); if (!OBS.list.some((q) => q.o === v)) v.smash = false; }
+  }
+}
+// 置いた置物：モンスターが通った所はこわれる（24 時間後にもどる。だれの画面でも同じ）
+function wildProps(T) {
+  const kNow = wildK(T), Ps = [];
+  for (let k = kNow - WILD_WIN; k <= kNow; k++) { const P = wildPlan(k); if (P && P.t0 <= T) Ps.push(P); }
+  for (const pr of props) {
+    if (!pr.box || !pr.item || !pr.item.root) continue;
+    const b = pr.wbox || pr.box; if (b.isEmpty()) { if (pr.wsm && T >= pr.wsm) wildPropFix(pr); continue; }
+    const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+    let until = 0;
+    for (const P of Ps) {
+      const kt = Math.min(wildKillT(P.k), T);
+      for (const L of P.legs) {
+        if (L.ta > kt) break;
+        if (L.ta + WILD_FIX < T && L.tb + WILD_FIX < T) continue;
+        const dx = L.x1 - L.x0, dz = L.z1 - L.z0, l2 = dx * dx + dz * dz || 1, f = Math.min(1, Math.max(0, ((x - L.x0) * dx + (z - L.z0) * dz) / l2));
+        if (Math.hypot(x - L.x0 - dx * f, z - L.z0 - dz * f) > P.cls.R + r) continue;
+        const tp = L.ta + (L.tb - L.ta) * f; if (tp > kt || tp + WILD_FIX <= T) continue;
+        until = Math.max(until, tp + WILD_FIX);
+      }
+    }
+    if (until && !pr.wsm) {
+      pr.wsm = until; pr.wbox = pr.box.clone();
+      if (Math.hypot(x - camera.position.x, z - camera.position.z) < 500) shatterItem(pr.item.root, new THREE.Vector3(x, (b.min.y + b.max.y) / 2, z), Math.max(0.5, r * 2));
+      pr.item.root.visible = false; pr.box.makeEmpty();
+    } else if (pr.wsm && (!until || T >= pr.wsm)) wildPropFix(pr);
+  }
+}
+function wildPropFix(pr) { if (!pr.wbox) return; pr.item.root.visible = true; pr.box.copy(pr.wbox); pr.wbox = null; pr.wsm = 0; }
+// 毎フレーム
+function stepWild0(dt) {
+  if (!trafficReady) return;
+  const T = Date.now(), now = clock.elapsedTime;
+  if ((WILD.stT -= dt) <= 0) {
+    WILD.stT = 1;
+    const kNow = wildK(T);
+    wildState(T);
+    for (let k = kNow - 6; k <= kNow; k++) {   // 生きている回：近ければ出す、遠い・終わったら消す
+      const P = wildPlan(k);
+      if (!wildAlive(P, T)) { if (WILD.ms.has(k)) wildDrop(k, T >= (P ? P.t1 : 0) ? 'gone' : 'kill'); continue; }
+      wildAt(P, T, _wb); const d = Math.hypot(_wb.x - camera.position.x, _wb.z - camera.position.z);
+      if (!WILD.ms.has(k) && !WILD.loading.has(k) && d < 5000) wildSpawn(P);
+      else if (WILD.ms.has(k) && d > 6500) wildDrop(k, 'far');
+      if (!WILD.told.has(k) && T - P.t0 < 6 * 60000) {   // 出た知らせ
+        const B = wildBase(P); if (!B && T - P.t0 < 120000) continue;
+        WILD.told.add(k);
+        wildBanner(`🚨 モンスター出現！ ${B ? B.name : 'なぞのモンスター'}（規模：${P.cls.n}）— ${wildPlaceTxt(P.sx, P.sz)} 付近（ここから ${wildDirTxt(P.sx, P.sz)}）`, 12);
+        audioCtx(); monSnd('charge', camera.position.x, camera.position.y, camera.position.z, 1.2);
+      }
+      if (T >= P.t1 - 1500 && T < P.t1 && WILD.ms.has(k) && !WILD.told.has('g' + k)) { WILD.told.add('g' + k); wildBanner(`${WILD.ms.get(k).name} は去っていきました`, 5); }
+    }
+    if ((WILD.tick += 1) % 2 === 0) wildProps(T);
+    renderWildBtn();
+  }
+  if ((WILD.foeT -= dt) <= 0) {   // 自分のモンスター：野良が近いと戦う
+    WILD.foeT = 0.5; wildTraffic();
+    for (const m of MONS) {
+      if (!m.mine || m.wild || m.bt || m.copyOf || m.down || mbIn(m)) continue;
+      if (m.wt && (!MONS.includes(m.wt) || m.wt.pos.distanceTo(m.pos) > 1500)) { m.wt = null; m.chg = null; if (m.mode !== 'follow') monGoHome(m, m.home, false); monSendNow = true; continue; }
+      if (m.wt || (m.wcool || 0) > now) continue;
+      for (const W of WILD.ms.values()) { const d = Math.hypot(W.pos.x - m.pos.x, W.pos.z - m.pos.z) - monRad(W) - monRad(m); if (d < W.item.mon.range + 55) { m.wt = W; m.ai = null; m.know = null; showMsg(`⚔ ${m.name} が ${W.name} と戦いはじめました`); break; } }
+    }
+  }
+  // 煙（こわれた所）
+  for (let i = WILD.smk.length - 1; i >= 0; i--) {
+    const s = WILD.smk[i]; if (now > s.until) { WILD.smk.splice(i, 1); continue; }
+    if (Math.random() < dt * 6 && Math.hypot(s.x - camera.position.x, s.z - camera.position.z) < 700) fxEmit(false, s.x + rnd(s.r * 0.6), s.y + 1, s.z + rnd(s.r * 0.6), rnd(0.5), 2 + Math.random() * 1.5, rnd(0.5), 0.25, 0.24, 0.23, 2 + s.r * 0.2, 2.2, 5, 0.55, -0.3, 1);
+  }
+  stepWildVeh(dt, now);
+  // 削った分をみんなに（0.3 秒ごと）。8 秒ごとに知っている分をまとめて（あとから来た人用）
+  if ((WILD.sendT -= dt) <= 0 && WILD.dirty.size) { WILD.sendT = 0.3; for (const k of WILD.dirty) monEmit({ t: 'wd', k, b: wildMe(), d: Math.round((wildDealt(k).get(wildMe()) || 0) * 10) / 10 }); WILD.dirty.clear(); }
+  if ((WILD.whT -= dt) <= 0) {
+    WILD.whT = 8;
+    if (net.room && others.size) for (const k of WILD.ms.keys()) { const D = WILD.dealt.get(k); if (D && D.size) monEmit({ t: 'wh', k, a: [...D].slice(0, 20).map(([b, d]) => [b, Math.round(d)]) }); }
+  }
+  stepWildUi(dt);
+}
+const _wb = { x: 0, z: 0, dir: 0, mv: false, L: null };
+// 武器のある乗り物を運転中：近くの野良を「🔫 攻撃」で撃つ
+function stepWildVeh(dt, now) {
+  const v = ride && driving ? ride : null, S = v && !PVP.mine ? vehArms(v) : null;
+  let W = null;
+  if (S) { let bd = S.range + 150; for (const q of WILD.ms.values()) { const d = Math.hypot(q.pos.x - v.pos.x, q.pos.z - v.pos.y) - monRad(q); if (d < bd) { bd = d; W = q; } } }
+  if (!W) { if (WILD.veh) { WILD.veh.wf = false; WILD.veh = null; if (!PVP.mine) el('pvpFire').hidden = true; } return; }
+  const P = pvpProxy(v); if (!P) return;
+  pvpSync(P, dt); P.wf = true; WILD.veh = P;
+  if (P.brk && P.brk <= now) { P.brk = 0; P.hp = P.item.mon.hpMax; showMsg('🔧 乗り物が直りました'); }
+  el('pvpFire').hidden = !!P.brk;
+  if (P.brk) return;
+  monLos(P, W, now);
+  monWeapons(P, W, now, !(PVP.fire || keys.KeyJ));
+  if (P.item.mon.seqParts.length) { stepSeqs(P, dt); if (v.item.moves) v.item.moves.dirty = true; }
+}
+// 画面の上：近くの野良の HP（自分の乗り物で戦っているときは自分の HP も）
+function stepWildUi(dt) {
+  if ((WILD.uiT -= dt) > 0) return;
+  WILD.uiT = 0.25;
+  ownerAt(_mo);
+  let W = null, bd = 450;
+  for (const q of WILD.ms.values()) { const d = Math.hypot(q.pos.x - _mo.x, q.pos.z - _mo.z) - monRad(q); if (d < bd) { bd = d; W = q; } }
+  const box = el('wildHud');
+  if (!W || MB.on || PVP.mine || SPEC.on) { box.hidden = true; return; }
+  const f = Math.max(0, W.hp / W.item.mon.hpMax), P = WILD.veh;
+  el('wildHudTxt').textContent = `🚨 ${W.name}`;
+  el('wildHudBar').style.width = `${Math.round(f * 100)}%`;
+  el('wildHudBar').style.background = f > 0.5 ? '#3fc35f' : f > 0.25 ? '#f2c12e' : '#e5483a';
+  el('wildHudMe').textContent = P && P.mine ? (P.brk ? '🔧 修理中' : `自分 ${Math.ceil(P.hp)}/${P.item.mon.hpMax}`) : `${Math.ceil(f * 100)}%`;
+  box.hidden = false;
+}
+// ☰「🚨 モンスター警報」
+function wildActive() {
+  const T = Date.now(), kNow = wildK(T), out = [];
+  for (let k = kNow - 6; k <= kNow; k++) { const P = wildPlan(k); if (wildAlive(P, T)) out.push(P); }
+  return out;
+}
+function renderWildBtn() {
+  const b = el('wildBtn'), n = wildActive().length;
+  b.hidden = !n; b.querySelector('b').textContent = n ? String(n) : '';
+  if (!el('wildList').hidden) renderWildList();
+}
+function renderWildList() {
+  const box = el('wildList'); if (box.hidden) return;
+  const T = Date.now(), L = wildActive();
+  box.textContent = '';
+  const mine = MONS.filter((m) => m.mine && !m.copyOf && !m.wild);
+  for (const P of L) {
+    const W = WILD.ms.get(P.k), B = W ? null : wildBase(P);
+    wildAt(P, T, _wb);
+    const r = document.createElement('div'); r.className = 'row';
+    const s = document.createElement('span');
+    const hp = W ? `HP ${Math.ceil(W.hp / W.item.mon.hpMax * 100)}%` : '';
+    const left = (P.t1 - T) / DAY_MS * 24;
+    s.textContent = `🚨 ${W ? W.name : `${B ? B.name : 'なぞのモンスター'}（${P.cls.n}）`}　${wildPlaceTxt(_wb.x, _wb.z)}・${wildDirTxt(_wb.x, _wb.z)}${hp ? '・' + hp : ''}・あと ${left >= 1 ? Math.floor(left) + ' 時間' : Math.max(1, Math.round(left * 60)) + ' 分'}`;
+    r.appendChild(s);
+    const add = (t, fn, dis) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.disabled = !!dis; x.addEventListener('click', fn); r.appendChild(x); };
+    add('🗺 地図', () => { setMenu(false); openWmap(false); WILD.mapK = P.k; });
+    if (mine.length) add('⚔ 自分のモンスターを向かわせる', () => wildSend(P), !W);
+    box.appendChild(r);
+  }
+  const p = document.createElement('p'); p.className = 'none';
+  p.textContent = L.length ? '自分のモンスターは近くの野良と自動で戦います。武器のある乗り物を運転して近づくと「🔫 攻撃」。倒すと削った分だけ報酬（P）。24 時間（ゲーム）で消え、こわれた物も 24 時間で元にもどります' : 'いまは野良モンスターはいません';
+  box.appendChild(p);
+}
+function wildSend(P) {
+  const W = WILD.ms.get(P.k); if (!W) { showMsg('モンスターが遠すぎます（近づくと見えます）'); return; }
+  let n = 0;
+  for (const m of MONS) {
+    if (!m.mine || m.copyOf || m.wild || m.bt || m.down || mbIn(m)) continue;
+    if ((m.wcool || 0) > clock.elapsedTime) continue;
+    const a = Math.random() * Math.PI * 2, d = monRad(W) + m.item.mon.range * 0.8 + 15 + n * 6;
+    monTeleport(m, new THREE.Vector3(W.pos.x + Math.sin(a) * d, W.pos.y, W.pos.z + Math.cos(a) * d), wrapA(a + Math.PI));
+    m.pos.x += Math.sin(a + Math.PI) * 0; m.wt = W; m.ai = null; m.know = null; m.preview = null; n++;
+  }
+  setMenu(false);
+  monSendNow = true;
+  showMsg(n ? `⚔ 自分のモンスター ${n} 体を ${W.name} のところへ向かわせました` : '向かわせられるモンスターがいません（バトル中・休み中）');
+}
+el('wildBtn').addEventListener('click', () => {
+  const L = el('wildList'), open = L.hidden; L.hidden = !open; el('wildBtn').setAttribute('aria-expanded', String(open)); renderWildList();
+});
+// 地図：いる場所と、こわれた所
+function drawWildOnMap(g, P, sc, det) {
+  const T = Date.now();
+  if (det) { g.fillStyle = 'rgba(40,30,25,.8)'; for (const [o] of WILD.state) { const [x, y] = P(o.x, o.z); g.fillRect(x - 2.5, y - 2.5, 5, 5); } }
+  g.font = '800 12px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center';
+  for (const Q of wildActive()) {
+    wildAt(Q, T, _wb); const [x, y] = P(_wb.x, _wb.z), W = WILD.ms.get(Q.k), pulse = 9 + ((T / 600) % 1) * 8;
+    g.strokeStyle = 'rgba(220,30,30,.9)'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, pulse, 0, 7); g.stroke();
+    g.fillStyle = '#d0201a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke();
+    const t = `👾 ${W ? W.name : `モンスター（${Q.cls.n}）`}`;
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeText(t, x, y - 14); g.fillStyle = '#9a1010'; g.fillText(t, x, y - 14);
+  }
+}
+/* ---- 経済：その日（ゲームの日 n）に こわれていた物。こわれていた時間の割合（0〜1）で数える。倒した回はそこまで ---- */
+const wildDayMs = (n) => CLOCK_SW + (n - CLOCK_SW_DAY) * DAY_MS;
+const WILD_ECON = new Map();
+function wildEconDay(n) {
+  if (WILD_ECON.has(n)) return WILD_ECON.get(n);
+  const a = wildDayMs(n), b = a + DAY_MS;
+  if (b <= WILD_EPOCH) { WILD_ECON.set(n, null); return null; }
+  const W = { b: 0, f: 0, r: 0, h: 0, a: 0, l: new Map(), co: {}, cnt: { b: 0, c: 0, f: 0, l: 0, r: 0, h: 0, a: 0 }, n: 0, cls: [], dist: {} };
+  for (let k = Math.max(0, wildK(a - WILD_LIFE - WILD_FIX)); k <= wildK(b); k++) {
+    const P = wildPlan(k); if (!P) continue;
+    const kt = wildKillT(k);
+    if (P.t0 >= a && P.t0 < b) { W.n++; W.cls.push(P.cls.n); }
+    for (const e of P.ev) {
+      if (e.t > kt) break;
+      const f = Math.max(0, Math.min(b, e.t + WILD_FIX) - Math.max(a, e.t)) / DAY_MS; if (f <= 0) continue;
+      if (e.t >= a && e.t < b) { W.cnt[e.k]++; const dn = e.o.dist && e.o.dist.name; if (dn) W.dist[dn] = (W.dist[dn] || 0) + 1; }
+      if (e.k === 'c') { const code = e.o.c.code; W.co[code] = (W.co[code] || 0) + f / (1 + (e.o.c.shops ? e.o.c.shops.length : 0)); }
+      else if (e.k === 'l') W.l.set(e.o.id, Math.max(W.l.get(e.o.id) || 0, f));
+      else W[e.k] = (W[e.k] || 0) + f;
+    }
+  }
+  if (WILD_ECON.size > 800) WILD_ECON.delete(WILD_ECON.keys().next().value);
+  W.any = W.n || Object.values(W.cnt).some((v) => v > 0) || W.b || W.f || W.r || W.h || W.a;
+  W.repair = Math.round((W.cnt.b * 3e6 + W.cnt.c * 3e7 + W.cnt.f * 5e5 + W.cnt.l * 5e6 + W.cnt.r * 5e6 + W.cnt.h * 2e7 + W.cnt.a * 5e7));   // 直す工事（はじめ建設の注文になる）
+  W.fieldF = TOWN.fields.length ? Math.min(0.6, W.f / TOWN.fields.length * 4) : 0;   // 畑：こわれた畑のぶん（まわりの畑にも灰がかかる）
+  W.road = Math.min(0.5, W.h * 0.08 + W.r * 0.02);   // 運ぶ仕事への影響
+  WILD_ECON.set(n, W.any ? W : null);
+  return WILD_ECON.get(n);
+}
+// ほかの人から：削った分（その人の合計）・倒した・まとめ
+function wildNet(d) {
+  const k = d.k | 0, T = Date.now(); if (!(k >= 0) || Math.abs(k - wildK(T)) > WILD_WIN + 2) return;
+  const upd = () => {
+    const W = WILD.ms.get(k); if (!W) return;
+    W.hp = Math.max(0, W.item.mon.hpMax - wildLoss(k));
+    if (W.hp <= 0 && !WILD.kills.has(k)) setTimeout(() => { if (!WILD.kills.has(k)) wildKill(k, '', '', Date.now(), false); }, 2500);   // 倒した人の知らせを少し待つ
+  };
+  const put = (b, v) => { if (typeof b !== 'string' || !OK_ID.test(b.replace(/-/g, '')) || b === wildMe()) return; const D = wildDealt(k), x = num(v, 0, 1e8, 0); if (x > (D.get(b) || 0)) D.set(b, x); };
+  if (d.t === 'wd') { put(d.b, d.d); upd(); return; }
+  if (d.t === 'wh' && Array.isArray(d.a)) { for (const q of d.a.slice(0, 20)) if (Array.isArray(q)) put(q[0], q[1]); upd(); return; }
+  if (d.t === 'wk') { put(d.b, d.d); const t = num(d.at, WILD_EPOCH, T + 60000, T); wildKill(k, typeof d.b === 'string' ? d.b : '', typeof d.n === 'string' ? d.n : '', Math.min(t, T), false); }
+}
+// みんなの倒した記録（wild_kills 表）が届いた
+function wildKillsIn(rows) {
+  let ch = false;
+  for (const r of rows || []) {
+    const k = r && Number.isInteger(r.slot) ? r.slot : null, t = r && Number(r.t); if (k == null || !(t > WILD_EPOCH)) continue;
+    const o = WILD.kills.get(k);
+    if (!o || t < o.t) { WILD.kills.set(k, { t, by: String(r.by || ''), n: cleanName(r.name) }); ch = true; const W = WILD.ms.get(k); if (W && t <= Date.now()) { WILD.ms.delete(k); monWreck(W, false); removeMonster(W); } }
+  }
+  if (ch) { wildSave(); WILD.stT = 0; WILD_ECON.clear(); }
+}
+var WILD_OK = true;
+window.__wild = WILD; window.__wildPlan = wildPlan; window.__wildK = wildK; window.__wildEcon = wildEconDay; window.__wildKill = wildKill; window.__wildSpawn = wildSpawn; window.__wildState = wildState;   // テスト用
 /* ================= ループ ================= */
 const clock = new THREE.Clock();
 let netTick = 0, firstFrame = true;
@@ -19879,6 +20547,7 @@ function frame() {
   stepCouple(dt);   // 連結した車・置物を引っぱる・つり上げる
   stepBundle(dt);   // 2026-11-16：エフェクト・弾・ローター・ギア・重さ
   stepMonsters(dt);   // 2026-11-18：モンスター
+  stepWild0(dt);   // 2026-11-30：野良モンスター
   stepPvp(dt);   // 2026-11-19：プレイヤーどうしの対戦
   stepBuildings(dt);
   stepTown();
@@ -20704,6 +21373,7 @@ function drawWmap() {
   }
   drawTownOnMap(g, P, sc, det);   // 家・畑・会社（2026-11-02）
   drawBizOnMap(g, P, sc, det);   // 自分の土地・売っている土地
+  drawWildOnMap(g, P, sc, det);   // 2026-11-30：野良モンスター
   // 高速道路の IC・PA・JCT の名前
   g.font = `800 ${det ? 13 : 11}px ` + getComputedStyle(document.body).fontFamily; g.textAlign = 'left'; g.textBaseline = 'middle';
   const hwLabel = (t, x, z) => { const [X, Y] = P(x, z); if (X < -50 || Y < -20 || X > W + 50 || Y > H + 20) return; g.fillStyle = '#1f6b3a'; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(t, X + 6, Y); g.fillText(t, X + 6, Y); };
@@ -21587,6 +22257,8 @@ function stepAir() {
   let snd = 0, sndD = 0;
   for (const a of AIR.planes) {
     if (!a.item) continue;
+    if (a.apt.wildDown > 0) { a.root.visible = false; if (a.tug) a.tug.visible = false; a.wildOff = true; continue; }   // 2026-11-30：滑走路がモンスターにこわされて欠航
+    if (a.wildOff) { a.wildOff = false; a.root.visible = true; if (a.tug) a.tug.visible = true; }
     const C = aiCycle(a, sec), T = C.tr, f = Math.max(0, Math.min(T.n - 1.001, C.tc / 0.5)), i = Math.floor(f), u = f - i, j = i + 1;
     const L = (k) => T[k][i] + (T[k][j] - T[k][i]) * u;
     const x = L('x'), z = L('z'), y = L('y'), h = lerpAngle(T.h[i], T.h[j], u), m = T.m[i];
@@ -22506,7 +23178,7 @@ function obsReset() {
   if (!OBS.list.length) return;
   let town = false;
   for (const { k, o } of OBS.list) {
-    o.smash = false;
+    o.smash = !!(o.wd && (k === 't')) || WILD.hid.has(o);   // 野良モンスターにこわされた物は、そのまま
     if (k === 't') town = true;
     else if (k === 'p') { if (o.item.brk) propFix(o, false); else { o.item.root.visible = true; o.item.root.updateMatrixWorld(true); o.box.setFromObject(o.item.root); } }
     else if (k === 'v') { if (!o.wrecked) o.item.root.visible = true; }
