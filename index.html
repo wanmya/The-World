@@ -585,6 +585,14 @@ body.jetOn #map { display: none !important; }
 #specDlg .mpnote { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
 #specDlg button { justify-self: end; font: 800 13px var(--font-ui); border-radius: 999px; padding: 8px 16px; color: #fff; background: var(--go); border: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* 2026-12-01：べつの世界では、もとの世界のための表示・ボタンをかくす */
+body.ow #map, body.ow #prompt, body.ow #viewBtn, body.ow #moveBtn, body.ow #monBtn, body.ow #wildBtn, body.ow #mapBtn, body.ow #bizBtn, body.ow #addItem,
+body.ow #seacatBtn, body.ow #autoBtn, body.ow #semiBtn, body.ow #myBtn, body.ow #myList, body.ow #moveList, body.ow #monList, body.ow #wildList,
+body.ow #plFire, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
+#owBackBtn { width: 100%; margin-bottom: 6px; }
+#owFade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 60;
+  background: radial-gradient(circle at 50% 50%, #f4e8ff 0%, #9b6bff 45%, #241046 100%); }
+#owFade.on { opacity: 1; transition: none; }
 </style>
 </head>
 <body>
@@ -614,6 +622,7 @@ body.jetOn #map { display: none !important; }
 </div>
 <div id="menu" hidden>
   <p class="who" id="who" aria-live="polite">ひとりで遊んでいます</p>
+  <button class="mi" id="owBackBtn" type="button" hidden>🌀 もとの世界（井戸）へもどる</button>
   <div class="mgrid">
     <button class="mi mine" id="moveBtn" type="button" aria-expanded="false" aria-controls="moveList">🚗 移動<i aria-hidden="true">▸</i></button>
     <button class="mi mine" id="monBtn" type="button" hidden aria-expanded="false" aria-controls="monList">👾 モンスター<i aria-hidden="true">▸</i></button>
@@ -920,6 +929,7 @@ body.jetOn #map { display: none !important; }
   <small>ほかの人の画面で、あなたの頭の上に出ます。</small>
   <button type="submit">はじめる</button>
 </form></div>
+<div id="owFade" aria-hidden="true"></div>
 <div id="loading">読み込み中…</div>
 <div id="drop" hidden>ここに .glb を放すと、目の前に置きます</div>
 
@@ -5937,7 +5947,7 @@ function makeAvatar(color) {
 // はじめの浜バスターミナルの広場のまん中（バスはまわりのロータリーを回る）で、海を向いて始める。人ごとに少しずらす
 function spawnPoint() {
   const n = roadNet.nodeOf.BB;
-  const x = n.x - 2 + (Math.random() - 0.5) * 3, z = n.z + (Math.random() - 0.5) * 3;
+  const x = n.x - 4.5 + (Math.random() - 0.5) * 1.5, z = n.z + (Math.random() - 0.5) * 3;   // 2026-12-01：まん中の井戸からはなす
   const face = Math.atan2(BAY.x - x, BAY.z - z);
   return { x, z, face };
 }
@@ -6622,9 +6632,11 @@ function placeProp(item, name, cat, x, z, rot, id) {
   props.push(pr);
   looseInit(pr);   // 置物は押したり持ち上げたりできる
   if (cat === 'building') setupBuilding(pr);
+  regClimbs(pr, 0);   // はしご・ロープの部品
   return pr;
 }
 function removeProp(pr) {
+  for (let i = CLIMBS.length - 1; i >= 0; i--) if (CLIMBS[i].pr === pr) CLIMBS.splice(i, 1);
   if (pr.bld) removeBuilding(pr);
   if (pr.pad) { const i = PADS.indexOf(pr.pad); if (i >= 0) PADS.splice(i, 1); refreshPadArea(pr.pad); pr.pad = null; }
   scene.remove(pr.item.root);
@@ -6638,6 +6650,11 @@ function removeProp(pr) {
      ガラス：透ける（当たり判定はある）  スイッチ：その建物のライトを点ける・消す  イス_1…：座れる（前は +Z） */
 const BLD_STEP = 0.45, BLD_CELL = 2;
 const blds = [];
+/* 2026-12-01：はしご・ロープ（どの世界でも）と、べつの世界（井戸のポータルの先）の状態。関数は frame() の前の「べつの世界」のところ */
+const CLIMB_RE = /^(はしご|梯子|ハシゴ|ロープ|縄|なわ|ladder|rope)/i;
+const CLIMBS = [];   // { x, z, y0, y1, thin, r, w: 0 もとの世界・1 べつの世界, rope, top: 'portal'|null, pr }
+const CLIMB = { on: null, ang: 0, dist: 0.5, cool: 0, lock: false, told: 0 };
+const OW = { on: false, scene: null, ret: null, well: null, rope: null, swirl: null, t: 0, sky: null };
 function bldRole(name) {
   const s = String(name || '').toLowerCase();
   if (/^(ドア|とびら|扉|door|引き戸|引戸|ひきど|sliding)/.test(s)) return 'door';
@@ -6645,13 +6662,14 @@ function bldRole(name) {
   if (/^(ガラス|窓ガラス|glass)/.test(s)) return 'glass';
   if (/^(スイッチ|switch)/.test(s)) return 'switch';
   if (/^(イス|いす|椅子|chair|seat)/.test(s)) return 'chair';
+  if (CLIMB_RE.test(s)) return 'climb';   // はしご・ロープ：床や壁にしない（つかまって上り下りする）
   return null;
 }
 const propOf = (o, keys) => { for (let p = o; p; p = p.parent) { const u = p.userData || {}; for (const k of keys) if (u[k] != null) return u[k]; } return null; };
 function setupBuilding(pr) {
   const root = pr.item.root;
   root.updateMatrixWorld(true);
-  const parts = { door: [], light: [], glass: [], switch: [], chair: [] };
+  const parts = { door: [], light: [], glass: [], switch: [], chair: [], climb: [] };
   const roleOf = new Map();
   (function walk(o, role) {
     const r = role || bldRole(o.name);
@@ -7624,6 +7642,11 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || !placeEl.hidden || TP.open || !document.getElementById('mpDlg').hidden) return;
   keys[e.code] = true;
+  if (OW.on) {   // べつの世界：歩く・上り下り・ひとことだけ
+    if (e.code === 'KeyT' || e.code === 'Enter') { e.preventDefault(); keys[e.code] = false; openChat(); return; }
+    if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+    return;
+  }
   if (!e.repeat && jetKey(e.code)) { e.preventDefault(); return; }   // 旅客機：G ギア・, . フラップ・/ スピードブレーキ・U AP・Y オートスロットル
   if (e.code === 'KeyE' || e.code === 'KeyF') toggleRide();
   if (e.code === 'Tab' && pickNext()) e.preventDefault();
@@ -7828,6 +7851,7 @@ window.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.hidden =
 window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropEl.hidden = true; });
 window.addEventListener('drop', (e) => {
   e.preventDefault(); dropEl.hidden = true;
+  if (OW.on) { showMsg('べつの世界にはまだ置けません'); return; }
   const f = [...e.dataTransfer.files].find((x) => /\.(glb|gltf)$/i.test(x.name));
   if (f) tryAddProp(f); else showMsg('.glb のファイルを放してください');
 });
@@ -10523,6 +10547,7 @@ function stepPlayer(dt) {
     else { const ch = bldSeat.ch; player.pos.set(ch.at.x, ch.seatY - 0.4, ch.at.z); player.vy = 0; player.onGround = true; player.moving = false; player.mode = 'walk';
       player.face += ((keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0)) * 2 * dt; return; }
   }
+  if (stepClimb(dt)) return;   // はしご・ロープにつかまっている
   const ox = player.pos.x, oz = player.pos.z, oy = player.pos.y, wasG = player.onGround;
   const pGround = (x, z) => { const g = groundAt(x, z, player.pos.y), s = surfTop(x, z, player.pos.y + P_H, null); return s && s.y > g ? s.y : g; };   // 乗り物の面も段差
   // ↑↓ で向いている方へ進む・下がる、←→ で向きを変える（カメラの向きとは関係なし）
@@ -10590,10 +10615,12 @@ function stepPlayer(dt) {
     const dx = player.pos.x - pm.x, dz = player.pos.z - pm.z, d = Math.hypot(dx, dz), R = P_R + 0.3;
     if (d < R && d > 1e-4 && player.pos.y < pm.y + 5) { player.pos.x += (dx / d) * (R - d); player.pos.z += (dz / d) * (R - d); }
   }
+  wellPush();   // はじめの浜の井戸のかべ
   let g2 = groundAt(player.pos.x, player.pos.z, player.pos.y);
   const roof = archTop(player.pos.x, player.pos.z);   // トンネルの屋根の上は歩ける（下をくぐるときは関係ない）
   if (roof > g2 && player.pos.y > roof - 1.2) g2 = roof;
   if (blds.length) { const bf = bldFloor(player.pos.x, player.pos.z, player.pos.y - Math.min(0, player.vy * dt)); if (bf > g2) g2 = bf; }   // 建物の床・階段
+  g2 = wellFloor(g2);   // 井戸のふちの上・井戸の中（ワープまで落ちる）
   // 乗り物の上（荷台・屋根・フォーク）：落ちてきたか、歩いて上がれる高さなら立つ
   const vs = surfTop(player.pos.x, player.pos.z, Math.max(player.pos.y, oy) + (wasG ? (player.base ? VEH_STEP : MAN_STEP) : 0.05), null);
   let vb = vs && vs.y > g2 ? { v: vs.v, P: vs.P } : null;
@@ -10605,6 +10632,8 @@ function stepPlayer(dt) {
   }
   if (player.pos.y <= g2) { player.pos.y = g2; player.vy = Math.max(0, player.vy); player.onGround = true; if (!inWater) player.mode = 'walk'; setBase(player, vb); }
   else if (!onVehStill()) player.base = null;   // 乗り物の中・上でジャンプした・少しうき上がった：その乗り物の面が下にあるあいだは、いっしょに運ばれる（速く飛んでもふり落とされない）
+  if (wellTouch()) return;   // 井戸の中のワープにさわった：べつの世界へ
+  climbTry(0, ox, oz);   // はしご・ロープへ歩いていった・とびついた
 
   // 車にめり込まない（車の高さより上なら乗り越えられる）。自分の車も、ほかの人の車も
   for (const a of AIR.planes) if (a.v && a.onGround && !driving) jetPushPlayer(a.v, ox, oz);
@@ -12447,6 +12476,7 @@ function syncPeers(peers) {
     o.tc = Array.isArray(pr.c) ? { x: num(pr.c[0], X0, X1), y: num(pr.c[1], Y_BOTTOM, Y_AIR), z: num(pr.c[2], Z0, Z1), h: num(pr.c[3], -100, 100), pitch: num(pr.c[4], -1, 1), roll: num(pr.c[5], -1, 1) } : null;
     o.t.v = typeof pr.v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(pr.v) ? pr.v : null;
     o.t.vc = o.t.v && Array.isArray(pr.vc) ? { x: num(pr.vc[0], X0, X1), y: num(pr.vc[1], Y_BOTTOM, Y_AIR), z: num(pr.vc[2], Z0, Z1), h: num(pr.vc[3], -100, 100), pitch: num(pr.vc[4], -1, 1), roll: num(pr.vc[5], -1, 1) } : null;
+    o.t.w = pr.w === 1 ? 1 : 0;
     if (o.first) { o.pos.set(o.t.x, o.t.y, o.t.z); o.face = o.t.f; o.first = false; }
     const nm = net.names.get(p.by);
     setLabel(o, (nm || 'だれか') + (p.isMe ? '（別のタブ）' : ''));
@@ -12529,6 +12559,7 @@ function sendPresence() {
     cp: ride && ride.shared ? cpEncode() : null,   // 連結している車・置物
     fx: ride && ride.shared && ride.item.fx ? fxBits(ride) : 0,   // 出しているエフェクト（ボタン）
     c: myCar ? pose(myCar) : null,
+    w: OW.on ? 1 : undefined,   // 2026-12-01：べつの世界にいる（同じ世界の人にだけ見える）
     v: ride && ride.shared ? ride.id : runShown ? runShown.id : null,       // みんなの車を運転中なら、その車の番号と位置（運転していないときは、配達中の自分のトラック）
     vc: ride && ride.shared ? pose(ride) : runShown ? pose(runShown) : null,
   };
@@ -12561,7 +12592,9 @@ function stepOthers(dt) {
       o.pos.copy(busLocalToWorld(bb, o.bl[0], bb.D.floor - (t.bl[2] ? 0.45 : 0), o.bl[1]));
       if (t.bl[2]) o.face = bb.h;   // 座っている人は前を向く
     } else o.bl = null;
-    o.avatar.visible = t.m !== 'drive' && !(pv && (vtype(pv) === 'sub' || vtype(pv) === 'car'));   // 潜水艦と車の中の人は見せない
+    const sameW = (t.w === 1) === OW.on, par = t.w === 1 ? OW.scene : scene;   // べつの世界の人は、べつの世界にいるときだけ見える
+    if (par && o.avatar.parent !== par) par.add(o.avatar);
+    o.avatar.visible = sameW && t.m !== 'drive' && !(pv && (vtype(pv) === 'sub' || vtype(pv) === 'car'));   // 潜水艦と車の中の人は見せない
     o.avatar.position.copy(o.pos);
     o.avatar.rotation.y = o.face;
     o.avatar.rotation.x = t.m === 'dive' ? 0.9 : 0;
@@ -12581,7 +12614,7 @@ function stepOthers(dt) {
     const sv = t.v ? vehicles.find((v) => v.id === t.v) : null;
     const holder = t.m === 'drive' ? (sv ? sv.item.root : o.carObj) : null;
     placeTags(o, !!holder, holder || o.avatar);
-    o.hid = !!((t.m === 'drive' && sv && sv.hidden) || (pv && pv.hidden));
+    o.hid = !sameW || !!((t.m === 'drive' && sv && sv.hidden) || (pv && pv.hidden));
     if (o.label) o.label.visible = !o.hid;
     if (o.bubble) o.bubble.visible = !o.hid;
   }
@@ -14833,7 +14866,8 @@ function goHome() {
 el('homeBtn').addEventListener('click', goHome);
 // いる場所を覚えておく（次に開いたとき、そこから始める）
 function savePos() {
-  try { localStorage.setItem('world.pos', JSON.stringify({ x: +player.pos.x.toFixed(1), y: +player.pos.y.toFixed(1), z: +player.pos.z.toFixed(1), f: +player.face.toFixed(2) })); } catch (e) { /* 覚えられなくても遊べる */ }
+  const P = OW.on && OW.ret ? OW.ret : { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // べつの世界にいるときは、井戸の横を覚える
+  try { localStorage.setItem('world.pos', JSON.stringify({ x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), f: +P.f.toFixed(2) })); } catch (e) { /* 覚えられなくても遊べる */ }
 }
 setInterval(savePos, 3000);
 window.addEventListener('pagehide', savePos);
@@ -21061,8 +21095,321 @@ window.__wild = WILD; window.__wildPlan = wildPlan; window.__wildK = wildK; wind
 /* ================= ループ ================= */
 const clock = new THREE.Clock();
 let netTick = 0, firstFrame = true;
+/* ================= はしご・ロープ（2026-12-01） =================
+   部品の名前が はしご／ロープ（梯子・縄・ladder・rope）で始まると、つかまって上り下りできる（置いた物・建物の .glb どれでも）。
+   歩いて近づく・とびつくと つかまる。↑↓（スティックの上下）で上り下り、ロープは ←→ で まわりを回る。ジャンプ（はなす）で手をはなす。
+   はしごの上で、上に床があれば そこへ上がる。下で地面に足がつけば ↓ で おりる */
+function regClimbs(pr, w) {
+  const root = pr.item.root, got = [];
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!CLIMB_RE.test(String(o.name || ''))) return;
+    for (let p = o.parent; p; p = p.parent) if (got.includes(p)) return;   // 子の部品は親といっしょ
+    got.push(o);
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.isEmpty() || b.max.y - b.min.y < 0.5) return;
+    const hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2, rope = /^(ロープ|縄|なわ|rope)/i.test(o.name);
+    CLIMBS.push({ x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, y0: b.min.y, y1: b.max.y, thin: Math.min(hx, hz), ax: hx < hz ? 'x' : 'z', r: Math.max(rope ? 0.9 : 0, Math.max(hx, hz) + 0.55), w, rope, top: null, pr });
+  });
+}
+const climbGround = (w, x, z, y) => w ? owGround(x, z, y) : Math.max(groundAt(x, z, y + 0.3), blds.length ? bldFloor(x, z, y + 0.3) : -Infinity);
+function climbNear(w, x, z, y) {
+  let best = null, bd = Infinity;
+  for (const c of CLIMBS) {
+    if (c.w !== w) continue;
+    const d = Math.hypot(x - c.x, z - c.z);
+    if (d < c.r && d < bd && y > c.y0 - 1.7 && y < c.y1 - (c.top ? 2 : 0.4)) { bd = d; best = c; }
+  }
+  return best;
+}
+function climbGrab(c, ang) {
+  let a = ang != null ? ang : Math.atan2(player.pos.x - c.x, player.pos.z - c.z);
+  if (!c.rope) {   // はしごは、うすい向きの前か後ろ
+    const n = c.ax === 'z' ? 0 : Math.PI / 2;
+    a = Math.cos(a - n) >= 0 ? n : n + Math.PI;
+  }
+  CLIMB.on = c; CLIMB.ang = a; CLIMB.dist = c.thin + P_R + 0.05; CLIMB.lock = true;
+  player.vy = 0; player.base = null;
+  if (CLIMB.told < 2) { CLIMB.told++; showMsg(`${c.rope ? 'ロープ' : 'はしご'}につかまりました：↑↓（スティックの上下）で上り下り、「はなす」で手をはなす`); }
+}
+function climbLet(jump) {
+  const c = CLIMB.on; CLIMB.on = null; CLIMB.cool = 0.5;
+  if (!c) return;
+  if (jump) {   // 少し後ろへ とびのく
+    player.vy = 3;
+    player.pos.x += Math.sin(CLIMB.ang) * 0.8; player.pos.z += Math.cos(CLIMB.ang) * 0.8;
+  }
+  player.onGround = false;
+}
+function climbTry(w, ox, oz) {
+  if (CLIMB.on || CLIMB.cool > 0 || !CLIMBS.length) return;
+  const c = climbNear(w, player.pos.x, player.pos.z, player.pos.y);
+  if (!c) return;
+  const tx = c.x - player.pos.x, tz = c.z - player.pos.z, mx = player.pos.x - ox, mz = player.pos.z - oz;
+  if (!player.onGround || mx * tx + mz * tz > 1e-4) climbGrab(c);   // 近づいた・とんでいる
+}
+function climbTopOut(c) {   // はしごの上に床があれば、そこへ上がる
+  const d = c.thin + 0.6, x = c.x - Math.sin(CLIMB.ang) * d, z = c.z - Math.cos(CLIMB.ang) * d;
+  const g = climbGround(c.w, x, z, c.y1 + 0.6);
+  if (!(g > c.y1 - 1.2 && g < c.y1 + 0.7)) return false;
+  CLIMB.on = null; CLIMB.cool = 0.6;
+  player.pos.set(x, g, z); player.vy = 0; player.onGround = true;
+  return true;
+}
+function stepClimb(dt) {
+  const c = CLIMB.on;
+  if (!c) { CLIMB.cool = Math.max(0, CLIMB.cool - dt); return false; }
+  const want = (a) => new THREE.Vector3(c.x + Math.sin(a) * CLIMB.dist, 0, c.z + Math.cos(a) * CLIMB.dist);
+  if (!CLIMBS.includes(c) || c.w !== (OW.on ? 1 : 0) || Math.hypot(player.pos.x - want(CLIMB.ang).x, player.pos.z - want(CLIMB.ang).z) > 2) { CLIMB.on = null; return false; }   // 消えた・ワープした
+  let ud = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  let tr = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+  if (touch.stickId !== null) {
+    if (Math.abs(touch.y) > 0.25) ud = -Math.sign(touch.y) * Math.min(1, Math.abs(touch.y) * 1.3);
+    if (Math.abs(touch.x) > 0.4) tr = -Math.sign(touch.x);
+  }
+  const jump = keys.Space || touch.act;
+  if (CLIMB.lock) { if (!ud && !jump) CLIMB.lock = false; ud = 0; }   // つかまったとき押していたキーは、いちど はなすまで使わない
+  else if (jump) { climbLet(true); return false; }
+  const sp = keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.6;
+  let y = player.pos.y + ud * sp * dt;
+  if (c.rope) CLIMB.ang += tr * 1.6 * dt;
+  const top = c.y1 - (c.top ? 1.6 : 0.3);   // 足の高さ。ポータルは頭が入ったら
+  if (y > top) {
+    if (c.top === 'portal') { owLeave(); return true; }
+    if (ud > 0 && climbTopOut(c)) return true;
+    y = top;
+  }
+  y = Math.max(y, c.y0 - 1.5);   // 下のはしでぶら下がる
+  const g = climbGround(c.w, player.pos.x, player.pos.z, y);
+  if (y <= g) {
+    y = g;
+    if (ud < 0) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.y = g; player.vy = 0; player.onGround = true; return false; }   // 足がついた
+  }
+  const p = want(CLIMB.ang);
+  player.pos.set(p.x, y, p.z);
+  player.face = CLIMB.ang + Math.PI; player.vy = 0; player.onGround = false; player.mode = 'walk'; player.base = null;
+  player.moving = !!(ud || tr);
+  return true;
+}
+
+/* ================= はじめの浜の井戸（2026-12-01） =================
+   models/portal.glb：部品「井戸」と「ワープ」。バスターミナルの広場のまん中。
+   ふちは 1.35m（ジャンプで上がれる）。中に落ちてワープにさわると、べつの世界へ。
+   地面の中まである井戸なので、井戸の口から見える所だけ ステンシルで地面をぬいて、中のかべとワープを描く */
+function makeSwirlMat() {
+  return new THREE.ShaderMaterial({
+    uniforms: { t: { value: 0 } }, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float t; varying vec2 vUv;
+      void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p); if (r > 1.0) discard;
+        float a = atan(p.y, p.x); float s = sin(a * 3.0 + r * 9.0 - t * 2.4) * 0.5 + 0.5; float s2 = sin(a * 5.0 - r * 14.0 + t * 1.7) * 0.5 + 0.5;
+        vec3 c = mix(vec3(0.10, 0.02, 0.22), vec3(0.55, 0.30, 1.0), s * (1.0 - r * 0.6)); c = mix(c, vec3(0.45, 0.95, 1.0), s2 * 0.35 * (1.0 - r));
+        c += vec3(1.0, 0.95, 1.0) * smoothstep(0.35, 0.0, r) * 0.8;
+        gl_FragColor = vec4(c, smoothstep(1.0, 0.86, r)); }`,
+  });
+}
+OW.swirl = makeSwirlMat();
+function buildWell() {
+  const n = roadNet.nodeOf.BB, x = n.x, z = n.z;
+  loader.load('models/portal.glb', (g) => {
+    const root = g.scene, y = groundAt(x, z, (n.y || 0) + 3);
+    root.position.set(x, y, z);
+    let warp = null;
+    root.traverse((o) => {
+      if (/^ワープ/.test(o.name || '')) warp = o;
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.geometry && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); }
+    });
+    scene.add(root); root.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(root), R = (bb.max.x - bb.min.x) / 2, rim = bb.max.y - y;
+    let wTop = -0.93;
+    if (warp) { const wb = new THREE.Box3().setFromObject(warp); wTop = wb.max.y - y; warp.visible = false; }   // ワープは中の絵（下）で描く
+    const r = R * 0.69;   // 井戸の口（石の内がわ）
+    OW.well = { x, z, y, R, r, rim, wTop, root };
+    // 井戸の口：ここだけステンシル 1
+    const mask = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    mask.rotation.x = -Math.PI / 2; mask.position.set(x, y + rim - 0.06, z); mask.renderOrder = 10;
+    const sten = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, depthTest: false, depthWrite: false };
+    const h = rim - wTop;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, h, 32, 1, true), new THREE.MeshLambertMaterial(Object.assign({ color: 0x6b6b6b, emissive: 0x2a1f40, side: THREE.BackSide }, sten)));
+    wall.position.set(x, y + wTop + h / 2, z); wall.renderOrder = 11;
+    const sm = makeSwirlMat(); Object.assign(sm, sten); sm.transparent = false; sm.uniforms = OW.swirl.uniforms;
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r * 1.02, 40), sm);
+    disc.rotation.x = -Math.PI / 2; disc.position.set(x, y + wTop + 0.01, z); disc.renderOrder = 12;
+    for (const m of [mask, wall, disc]) { m.frustumCulled = false; scene.add(m); }
+  }, undefined, (e) => console.warn('portal.glb', e));
+}
+buildWell();
+const wellD = () => { const W = OW.well; return W ? Math.hypot(player.pos.x - W.x, player.pos.z - W.z) : Infinity; };
+function wellPush() {   // ふちより低いときは、井戸のかべにぶつかる（井戸の中に落ちたあとは そのまま）
+  const W = OW.well, d = wellD();
+  if (!W || d >= W.R + P_R || player.pos.y >= W.y + W.rim - 0.4) return;
+  if (d < W.r) {   // 井戸の口から中へ落ちている：中のかべの内がわに
+    const m = W.r - P_R;
+    if (d > m) { player.pos.x = W.x + (player.pos.x - W.x) / d * m; player.pos.z = W.z + (player.pos.z - W.z) / d * m; }
+    return;
+  }
+  if (player.pos.y < W.y - 0.3) return;
+  const R = W.R + P_R, dx = player.pos.x - W.x, dz = player.pos.z - W.z;
+  if (d < 1e-4) { player.pos.x = W.x + R; return; }
+  player.pos.x = W.x + dx / d * R; player.pos.z = W.z + dz / d * R;
+}
+function wellFloor(g) {   // ふちの上は歩ける。口の上は、ワープまで落ちる
+  const W = OW.well, d = wellD();
+  if (!W || d >= W.R) return g;
+  if (d >= W.r) return player.pos.y >= W.y + W.rim - 0.45 ? Math.max(g, W.y + W.rim) : g;
+  return player.pos.y >= W.y + W.rim - 0.45 || player.pos.y < W.y ? W.y + W.wTop : g;
+}
+function wellTouch() {
+  const W = OW.well;
+  if (!W || OW.on || wellD() >= W.r || player.pos.y > W.y + W.wTop + 0.25) return false;
+  owEnter(); return true;
+}
+
+/* ================= べつの世界（2026-12-01） =================
+   井戸のワープの先。もとの世界とはべつの THREE.Scene（もとの世界は描かない・動かさないので軽い）。
+   ひろい平らな地面（高さ 0m）。上空 500m に ワームホールのポータルがあり、10m のロープがたれている。
+   来たときはロープにつかまっている。ロープを上までのぼるとポータルを通って井戸の横にもどる（☰ からも もどれる）。
+   ロープの下（490m〜0m）は、あとで塔などを置く予定（いまは何もない） */
+const OW_PORTAL_Y = 500, OW_ROPE = 10, OW_HALF = 9000;
+const owGround = () => 0;
+function owBuild() {
+  const S = new THREE.Scene(); OW.scene = S;
+  S.fog = new THREE.Fog(0xc7b3e6, 600, 9000);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 24, 12), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vP; void main(){ float h = normalize(vP).y;
+      vec3 top = vec3(0.16, 0.10, 0.42), mid = vec3(0.55, 0.45, 0.85), bot = vec3(0.92, 0.76, 0.88);
+      vec3 c = h > 0.15 ? mix(mid, top, smoothstep(0.15, 0.8, h)) : mix(bot, mid, smoothstep(-0.05, 0.15, h));
+      gl_FragColor = vec4(c, 1.0); }`,
+  }));
+  sky.renderOrder = -1; OW.sky = sky; S.add(sky);
+  S.add(new THREE.HemisphereLight(0xe4dcff, 0x3e5a46, 1.25));
+  const sunL = new THREE.DirectionalLight(0xfff1dc, 1.7); sunL.position.set(0.5, 1, 0.3); S.add(sunL);
+  // 地面：草のもよう（くり返し）
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#5f9a6a'; cx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 900; i++) { const l = 38 + Math.random() * 18; cx.fillStyle = `hsl(${135 + Math.random() * 25},32%,${l}%)`; cx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1500, 1500); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(OW_HALF * 2 + 6000, OW_HALF * 2 + 6000), new THREE.MeshLambertMaterial({ map: tex }));
+  ground.rotation.x = -Math.PI / 2; S.add(ground);
+  // 遠くの山なみ（ひとつの形）
+  const pos = [], N = 64, R0 = OW_HALF + 1500;
+  for (let k = 0; k < N; k++) {
+    const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, am = (a0 + a1) / 2, hgt = 500 + 900 * Math.abs(Math.sin(k * 2.3) * Math.cos(k * 0.7));
+    const P = (a, r, h) => [Math.cos(a) * r, h, Math.sin(a) * r];
+    pos.push(...P(a0, R0, 0), ...P(am, R0 + 400, hgt), ...P(a1, R0, 0));
+  }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.computeVertexNormals();
+  S.add(new THREE.Mesh(mg, new THREE.MeshLambertMaterial({ color: 0x6d6a9c, side: THREE.DoubleSide, flatShading: true })));
+  // 空のポータル（ワームホール）とロープ
+  const pg = new THREE.Group(); pg.position.set(0, OW_PORTAL_Y, 0);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), OW.swirl); disc.rotation.x = Math.PI / 2; pg.add(disc);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.22, 10, 64), new THREE.MeshBasicMaterial({ color: 0xd7b8ff, fog: false })); ring.rotation.x = Math.PI / 2; pg.add(ring);
+  const halo = new THREE.Mesh(new THREE.RingGeometry(3.5, 5.5, 48), new THREE.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false, fog: false })); halo.rotation.x = Math.PI / 2; pg.add(halo);
+  OW.portal = pg; S.add(pg);
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3e, roughness: 0.9 });
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, OW_ROPE, 8), ropeMat); rope.position.set(0, OW_PORTAL_Y - OW_ROPE / 2, 0); S.add(rope);
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), ropeMat); knot.position.set(0, OW_PORTAL_Y - OW_ROPE, 0); S.add(knot);
+  OW.rope = { x: 0, z: 0, y0: OW_PORTAL_Y - OW_ROPE, y1: OW_PORTAL_Y, thin: 0.045, ax: 'x', r: 0.9, w: 1, rope: true, top: 'portal', pr: null };
+  CLIMBS.push(OW.rope);
+}
+function owFlash() { const f = el('owFade'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }
+function owEnter() {
+  const W = OW.well;
+  if (OW.on || !W) return;
+  if (!OW.scene) owBuild();
+  const f = Math.atan2(BAY.x - W.x, BAY.z - W.z), rd = W.R + 1;   // もどる所：井戸の海がわの横
+  const rx = W.x + Math.sin(f) * rd, rz = W.z + Math.cos(f) * rd;
+  OW.ret = { x: rx, z: rz, y: groundAt(rx, rz, W.y + 2), f };
+  OW.on = true; document.body.classList.add('ow'); el('owBackBtn').hidden = false;
+  setMenu(false);
+  OW.scene.add(avatar);
+  const a = Math.random() * Math.PI * 2;
+  player.pos.set(Math.sin(a) * 0.5, OW_PORTAL_Y - 3.2, Math.cos(a) * 0.5); player.vy = 0; player.onGround = false; player.base = null;
+  climbGrab(OW.rope, a);
+  camYaw = a; camPitch = 0.25; camDist = Math.max(camDist, 8);
+  tAct.hidden = false; tAct.textContent = 'はなす';
+  el('keys').innerHTML = K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
+  owFlash(); netTick = 1;
+  showMsg('べつの世界の空に出ました。ロープを上までのぼると井戸にもどれます');
+}
+function owLeave() {
+  if (!OW.on) return;
+  const R = OW.ret;
+  OW.on = false; document.body.classList.remove('ow'); el('owBackBtn').hidden = true;
+  setMenu(false);
+  CLIMB.on = null; CLIMB.cool = 0.6;
+  scene.add(avatar);
+  player.pos.set(R.x, R.y, R.z); player.vy = 0; player.onGround = true; player.face = R.f; player.base = null;
+  camYaw = R.f + Math.PI; camPitch = 0.35;
+  lastUi = ''; owFlash(); netTick = 1;
+  showMsg('はじめの浜の井戸にもどりました');
+}
+el('owBackBtn').addEventListener('click', owLeave);
+window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
+function owStepPlayer(dt) {
+  if (stepClimb(dt)) return;
+  const ox = player.pos.x, oz = player.pos.z;
+  let fwdIn = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const turnIn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+  const run = keys.ShiftLeft || keys.ShiftRight;
+  player.moving = false;
+  if (touch.stickId !== null) {   // スマホ：なぞった方向（カメラから見た向き）へ
+    const mx = -touch.x, mz = -touch.y, mag = Math.min(1, Math.hypot(mx, mz));
+    if (mag > 0.05) {
+      const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), lx = fz, lz = -fx, n = Math.hypot(mx, mz);
+      const dx = (fx * mz + lx * mx) / n, dz = (fz * mz + lz * mx) / n, sp = RUN * 0.8 * mag * (player.onGround ? 1 : 0.6);
+      player.pos.x += dx * sp * dt; player.pos.z += dz * sp * dt;
+      let d = Math.atan2(dx, dz) - player.face; d = Math.atan2(Math.sin(d), Math.cos(d));
+      player.face += d * Math.min(1, dt * 12); player.moving = true;
+    }
+  } else {
+    player.face += turnIn * 2.6 * dt;
+    const mag = Math.min(1, Math.abs(fwdIn)) * (fwdIn < 0 ? 0.55 : 1), sp = (run ? RUN : WALK) * (player.onGround ? 1 : 0.6);
+    if (mag > 0.05) { const sg = Math.sign(fwdIn); player.pos.x += Math.sin(player.face) * sg * sp * mag * dt; player.pos.z += Math.cos(player.face) * sg * sp * mag * dt; }
+    player.moving = mag > 0.05 || Math.abs(turnIn) > 0.05;
+  }
+  if ((keys.Space || touch.act) && player.onGround) { player.vy = JUMP; player.onGround = false; }
+  player.vy = Math.max(-55, player.vy - GRAVITY * dt);   // 高い所から落ちても 55m/s まで
+  player.pos.y += player.vy * dt;
+  player.pos.x = Math.max(-OW_HALF, Math.min(OW_HALF, player.pos.x)); player.pos.z = Math.max(-OW_HALF, Math.min(OW_HALF, player.pos.z));
+  const g = owGround(player.pos.x, player.pos.z, player.pos.y);
+  player.onGround = false;
+  if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
+  player.mode = 'walk';
+  climbTry(1, ox, oz);
+}
+function owFrame(dt) {
+  OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
+  try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
+  owStepPlayer(dt);
+  avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
+  stepOthers(dt);
+  // カメラ（自分のまわりを回る。歩くと後ろへ）
+  camTarget.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
+  if (player.moving && !CLIMB.on && clock.elapsedTime - camDrag.last > 1.2) { let d = player.face + Math.PI - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * Math.min(1, dt * 2.5); }
+  camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist).add(camTarget);
+  camPos.y = Math.max(owGround() + 0.4, camPos.y);
+  if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
+  camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
+  camera.lookAt(camTarget);
+  if (camera.far < 12000) { camera.far = 12000; camera.updateProjectionMatrix(); }
+  avatar.visible = camera.position.distanceTo(camTarget) > 0.9;
+  OW.sky.position.copy(camera.position);
+  OW.portal.rotation.y += dt * 0.15;
+  if (tAct.hidden || tAct.textContent !== (CLIMB.on ? 'はなす' : 'ジャンプ')) { tAct.hidden = false; tAct.textContent = CLIMB.on ? 'はなす' : 'ジャンプ'; }
+  el('alt').textContent = `高さ ${Math.round(player.pos.y)}m`;
+  updateAtmosphere();   // 時計（もとの世界の空は描かない）
+  netTick += dt;
+  if (netTick > 0.25) { netTick = 0; sendPresence(); }
+  renderer.render(OW.scene, camera);
+}
+
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
+  OW.swirl.uniforms.t.value = clock.elapsedTime;   // ワープのうずまき
+  if (OW.on) { owFrame(dt); requestAnimationFrame(frame); return; }   // べつの世界：もとの世界は描かず、動かさない（時計・経済だけ進める）
   if (aboard && !vehicles.includes(aboard.v)) getOff();
   stepTraffic(dt);
   stepSignals();
@@ -21099,6 +21446,7 @@ function frame() {
   updateTerrain(firstFrame); firstFrame = false;
   updateAtmosphere();
   updateUi();
+  if (CLIMB.on) { if (tAct.textContent !== 'はなす') { tAct.hidden = false; tAct.textContent = 'はなす'; } } else if (tAct.textContent === 'はなす') lastUi = '';
   jetHud(); atcStep(dt); stepPapi(); stepFarLand(); stepAir(); stepFarCull();
   updateMap(dt);
   updateHelm();
@@ -22015,7 +22363,7 @@ function wmapPressed() {
 function myPose() { return ride ? { x: ride.pos.x, z: ride.pos.y, h: visYaw(ride) } : busRide ? { x: busRide.b.x, z: busRide.b.z, h: busRide.b.h } : { x: player.pos.x, z: player.pos.z, h: player.face }; }
 // 左上の時計の横に、いまいる地名を出す
 let lastPlace = '';
-setInterval(() => { try { const me = myPose(), p = placeAt(me.x, me.z), t = p.city ? `${p.city} ${p.name}` : p.name;
+setInterval(() => { try { const me = myPose(), p = OW.on ? { name: 'べつの世界' } : placeAt(me.x, me.z), t = p.city ? `${p.city} ${p.name}` : p.name;
   if (t !== lastPlace) { lastPlace = t; el('placeLabel').textContent = '・' + t; } } catch (e) { /* 読みこみ中 */ } }, 600);
 function closeWmap() { WMAP.open = false; wmapEl.hidden = true; WMAP.pick = null; WMAP.fly = null; el('wmapGoBox').hidden = true; el('wmapGo').hidden = false; el('wmapFly').hidden = true; cv.focus(); }
 // バス停の近くでは、止まっているバスの発車時刻と、次に来るバスを出す
@@ -22254,7 +22602,7 @@ function wmapPan(dx, dy) {   // キャンバスのドットで
   }, { passive: false });
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && WMAP.open) closeWmap();
-  if (WMAP.open && e.target.tagName !== 'INPUT' && (e.key === '+' || e.key === '=' || e.key === ';' || e.key === '-')) wmapZoom(e.key === '-' ? 1.6 : 1 / 1.6); if (e.code === 'KeyM' && e.target.tagName !== 'INPUT') { if (WMAP.open) closeWmap(); else openWmap(false); } });
+  if (WMAP.open && e.target.tagName !== 'INPUT' && (e.key === '+' || e.key === '=' || e.key === ';' || e.key === '-')) wmapZoom(e.key === '-' ? 1.6 : 1 / 1.6); if (e.code === 'KeyM' && e.target.tagName !== 'INPUT' && !OW.on) { if (WMAP.open) closeWmap(); else openWmap(false); } });
 {
   const lg = el('wmapLegend'), seen = new Set();
   for (const ln of LINES) {
