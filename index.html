@@ -15808,7 +15808,7 @@ const ECON = (() => {
     let revSum = 0, bSum = 0, lossSum = 0;
     for (const c of COMPANIES) {
       const E = ECON_CO[c.code], st = S.co[c.code], b = B[c.code];
-      let rev = Math.round(E.rev(x));
+      let rev = Math.round(E.rev(x)), rep = 0;
       const ev = hash(n, c.code + 99) < 0.012 ? EVENTS[Math.floor(hash(n, c.code + 98) * EVENTS.length)] : null;
       if (ev) rev = Math.round(rev * (1 + 0.15 * ev[1]));
       if (x.wild) {   // 2026-11-30：モンスターの被害。こわれた会社の建物・運ぶ仕事・PA・スーパー。はじめ建設には直す工事の注文
@@ -15816,9 +15816,13 @@ const ECON = (() => {
         if (c.code === 9064 || c.code === 9001) k *= 1 - W.road;
         if (c.code === 3091) k *= 1 - Math.min(0.6, W.h * 0.1);
         if (c.code === 8201) k *= 1 - Math.min(0.2, W.b * 0.002);
-        rev = Math.round(rev * k + (c.code === 1801 ? W.repair * 0.25 : 0));
+        rev = Math.round(rev * k);
+        // 2026-12-01：直す工事は はじめ建設の人手（90人）でこなせる分だけ。ふつうの売り上げの 5 割まで（なだらかに頭打ち）。
+        // 工事の材料・外注で 9 割は費用になる（利益率 10%）。前は被害額の 1/4 をそのまま売り上げに足していて、利益が何十倍にもなり株価が跳ね上がっていた
+        if (c.code === 1801) rep = Math.round(b * 0.5 * Math.tanh(W.repair * 0.25 / (b * 4)));
       }
-      const cost = Math.round(b * (1 - E.m) * (0.6 + 0.4 * rev / b) + rev * (E.cost ? E.cost(x) : 0));
+      const cost = Math.round(b * (1 - E.m) * (0.6 + 0.4 * rev / b) + rev * (E.cost ? E.cost(x) : 0) + rep * 0.9);
+      rev += rep;
       const prof = rev - cost;
       st.rev = rev; st.prof = prof; st.eq += prof; st.avgP = st.avgP * 0.9 + prof * 0.1;
       if (prof < 0) lossSum -= prof;
@@ -15835,7 +15839,7 @@ const ECON = (() => {
       st.prev = st.price; st.price = Math.max(1, Math.round(p));
       st.hist.push(st.price); if (st.hist.length > 60) st.hist.shift();
       st.event = ev ? ev[0] : null; st.evSign = ev ? ev[1] : 0;
-      day.co[c.code] = { rev, prof, price: st.price, prev: st.prev, ev: st.event, evSign: st.evSign, why, rr: rev / Math.max(1, b) };
+      day.co[c.code] = { rev, rep, prof, price: st.price, prev: st.prev, ev: st.event, evSign: st.evSign, why, rr: rev / Math.max(1, b) };
     }
     // まち全体：景気・預金・地価・燃料・えさ代・スポーツクラブの会員
     const ratio = revSum / bSum;
@@ -15879,6 +15883,15 @@ const resName = (p) => `${TOWN.hh[TOWN.hhOf[p]].fam} ${TOWN.GIVEN[TOWN.given[p]]
 const STOCKS_KEY = 'world.stocks';
 let myStocks = {}; try { myStocks = JSON.parse(localStorage.getItem(STOCKS_KEY) || '{}') || {}; } catch (e) { myStocks = {}; }
 const saveStocks = () => { try { localStorage.setItem(STOCKS_KEY, JSON.stringify(myStocks)); } catch (e) {} };
+// 2026-12-01：はじめ建設の株価がモンスターの修理工事で異常に高くなっていた（数十万円）。そのあいだに高く買った分は、ふつうの株価（はじめの株価）との差を 1 回だけ返す
+try {
+  const h = myStocks[1801], c0 = COMPANIES.find((c) => c.code === 1801);
+  if (!localStorage.getItem('world.fix1801') && h && h.n > 0 && c0 && h.cost / h.n > c0.p0 * 20) {
+    const back = Math.round(h.cost - h.n * c0.p0); h.cost = h.n * c0.p0; saveStocks(); addPoints(back);
+    setTimeout(() => showMsg(`はじめ建設の株価のまちがいを直しました。高すぎる値段で買った分 ${back.toLocaleString('ja-JP')}P を返しました`), 4000);
+  }
+  localStorage.setItem('world.fix1801', '1');
+} catch (e) { /* そのまま */ }
 // 天気予報の文
 function wxDayText(n) { const w = wxDay(n), k = WX_KIND[w.kind]; return { icon: k[0], name: k[1], tMax: w.tMax, tMin: w.tMin, pop: Math.min(100, Math.round(w.rainH / 24 * 100 / 10) * 10 + (w.rainH ? 10 : 0)), w }; }
 /* ---- 新聞（n 日目の朝 6 時に出る。前の日のできごと） ---- */
@@ -15972,7 +15985,7 @@ function makePaper(n) {
       const W = x.wild, C = W.cnt, parts = [C.b && `家・マンション ${C.b}けん`, C.c && `会社の建物 ${C.c}か所`, C.f && `畑 ${C.f}まい`, C.l && `プレイヤーの建物・畑 ${C.l}か所`, C.r && `道路 ${C.r}か所`, C.h && `高速道路 ${C.h}か所`, C.a && `空港の滑走路 ${C.a}か所`].filter(Boolean);
       const top = Object.entries(W.dist).sort((a, b) => b[1] - a[1]).slice(0, 2).map((q) => q[0]);
       if (parts.length || W.n) add(90, W.n ? `モンスター ${W.n}体があらわれる${top.length ? `　${top.join('・')}に被害` : ''}` : 'モンスターの被害　修理つづく',
-        `${W.n ? `きのうは野良モンスターが${W.n}体（規模 ${W.cls.join('・')}）あらわれ、` : ''}${parts.length ? parts.join('・') + 'がこわされました。' : ''}${C.h || C.r ? 'はじめ運輸のトラックは遠回りになり、運ぶ量が減りました。' : ''}${C.a ? '空港は滑走路の修理のため、定期便が欠航しました。' : ''}${C.f ? `畑が荒らされ、野菜の出荷が${Math.round(W.fieldF * 100)}%減りました。` : ''}こわれた所はおよそ1日で元にもどります。はじめ建設には修理の注文が${man(W.repair * 0.25)}入りました。`, 1801);
+        `${W.n ? `きのうは野良モンスターが${W.n}体（規模 ${W.cls.join('・')}）あらわれ、` : ''}${parts.length ? parts.join('・') + 'がこわされました。' : ''}${C.h || C.r ? 'はじめ運輸のトラックは遠回りになり、運ぶ量が減りました。' : ''}${C.a ? '空港は滑走路の修理のため、定期便が欠航しました。' : ''}${C.f ? `畑が荒らされ、野菜の出荷が${Math.round(W.fieldF * 100)}%減りました。` : ''}こわれた所はおよそ1日で元にもどります。${y.co[1801] && y.co[1801].rep ? `はじめ建設には修理の工事が${man(y.co[1801].rep)}入りました（人手が足りず、残りは少しずつ進めます）。` : ''}`, 1801);
     }
     // 会社
     for (const co of COMPANIES) {
