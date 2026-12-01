@@ -295,6 +295,24 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #hello small { color: var(--ink-dim); font-size: 12px; line-height: 1.5; }
 #hello input { font: 500 16px var(--font-ui); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; -webkit-user-select: text; user-select: text; }
 #hello input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+#lookDlg { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(22, 50, 79, 0.35); z-index: 7; padding: 12px; }
+#lookDlg[hidden] { display: none; }
+#lookDlg .lkBox { display: grid; gap: 10px; width: min(620px, 100%); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); grid-template-rows: auto minmax(0, 1fr) auto; }
+#lookDlg .lkTitle { margin: 0; font-weight: 800; font-size: 16px; }
+#lookDlg .lkMain { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; min-height: 0; }
+#lookDlg .lkView { width: 190px; height: 260px; border-radius: 12px; background: linear-gradient(#cfe6f7, #eef5ea); overflow: hidden; touch-action: none; }
+#lookDlg .lkView canvas { display: block; width: 100%; height: 100%; }
+#lookDlg .lkOpts { overflow-y: auto; display: grid; gap: 8px; align-content: start; }
+#lookDlg .lkRow b { display: block; font-size: 12px; color: var(--ink-dim); margin-bottom: 4px; }
+#lookDlg .lkRow div { display: flex; flex-wrap: wrap; gap: 5px; }
+#lookDlg .lkRow button { font: 700 12px var(--font-ui); color: var(--ink); background: #f3f6f9; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
+#lookDlg .lkRow button.sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; }
+#lookDlg .lkRow button[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; background: #e4f0fb; }
+#lookDlg .lkBtns { display: flex; justify-content: flex-end; gap: 8px; }
+#lookDlg .lkBtns button { font: 800 14px var(--font-ui); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+#lookDlg .lkOk { color: #fff; background: var(--go); border: 0; }
+#lookDlg .lkNo { color: var(--ink); background: transparent; border: 1px solid var(--line); }
+@media (max-width: 520px) { #lookDlg .lkMain { grid-template-columns: 1fr; } #lookDlg .lkView { width: 100%; height: 190px; } }
 #hello button { justify-self: end; font: 800 14px var(--font-ui); color: #fff; background: var(--go); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
 #place .perr ul { margin: 6px 0; padding-left: 20px; }
 #place .pcancel { justify-self: end; font: 800 13px var(--font-ui); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
@@ -635,6 +653,7 @@ body.ow #plFire, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow 
     <button class="mi" id="chatBtn" type="button">💬 ひとこと</button>
     <button class="mi" id="addItem" type="button">📦 glTF を置く</button>
     <button class="mi" id="renameBtn" type="button" hidden>なまえ</button>
+    <button class="mi" id="lookBtn" type="button" title="目・肌・髪型・服を選ぶ">🧑 キャラクター設定</button>
     <button class="mi" id="dayBtn" type="button" aria-pressed="false" title="自分の画面だけ、いつも昼の明るさで見る（時計・経済はそのまま）">🌞 いつも昼</button>
   </div>
   <div id="moveList" hidden></div>
@@ -929,6 +948,11 @@ body.ow #plFire, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow 
   <small>ほかの人の画面で、あなたの頭の上に出ます。</small>
   <button type="submit">はじめる</button>
 </form></div>
+<div id="lookDlg" hidden><div class="lkBox" role="dialog" aria-label="キャラクター設定">
+  <p class="lkTitle">キャラクター設定</p>
+  <div class="lkMain"><div class="lkView" id="lkView"></div><div class="lkOpts" id="lkOpts"></div></div>
+  <div class="lkBtns"><button type="button" class="lkNo" id="lkNo">やめる</button><button type="button" class="lkOk" id="lkOk">これにする</button></div>
+</div></div>
 <div id="owFade" aria-hidden="true"></div>
 <div id="loading">読み込み中…</div>
 <div id="drop" hidden>ここに .glb を放すと、目の前に置きます</div>
@@ -5933,15 +5957,230 @@ const PALETTE = ['#ff7a3d', '#3d8bff', '#2bb673', '#b05cff', '#ffbf1f', '#ff4f8b
 let myColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
 try { const s = localStorage.getItem('world.color'); if (PALETTE.includes(s)) myColor = s; else localStorage.setItem('world.color', myColor); } catch (e) { /* 保存できなくても遊べる */ }
 
-function makeAvatar(color) {
-  const g = new THREE.Group();
-  g.rotation.order = 'YXZ';
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(P_R, P_H - P_R * 2, 6, 12), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
-  body.position.y = P_H / 2;
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.2), new THREE.MeshStandardMaterial({ color: 0x16324f, roughness: 0.3 }));
-  visor.position.set(0, P_H - 0.42, P_R - 0.05);
-  for (const m of [body, visor]) { m.castShadow = true; g.add(m); }
+/* ================= 人型のキャラクター（2026-12-01） =================
+   3 頭身・大きな耳。体（目・肌・髪）と、着せかえできる服（上・下・足の装備）に分ける。コードで作る（.glb なし）。
+   体の部品は関節ごとに 1 つのメッシュにまとめる（色は頂点の色。材質はみんなで 1 つ）。同じ見た目の人どうしは形も使い回す。
+   関節：腰（hips）、上半身（torso）、頭、腕 L/R（肩）、脚 L/R（股）、足 L/R。背の高さは P_H（1.7m）のまま。 */
+const AV_SKINS = ['#f6d6b8', '#f2c9a0', '#d9a477', '#a8714a'];   // 明るめ・ふつう・小麦・褐色
+const AV_SKIN_N = ['明るめ', 'ふつう', '小麦', '褐色'];
+const AV_EYES = ['半目', 'ふつう', '見開き', '糸目'];
+const AV_HAIRS = ['スキンヘッド', 'ぼうず', 'みじかめ', 'おかっぱ', 'ツンツン', 'モヒカン', 'アフロ', '3本毛'];
+const AV_HAIR_COLS = ['#2a2320', '#4a3020', '#8a5a32', '#e0b84a', '#b5442e', '#3d6ad6'];
+const AV_WEAR_COLS = ['#ffffff', '#3a4150', '#22252b', '#8b9099', '#ff7a3d', '#3d8bff', '#2bb673', '#b05cff', '#ffbf1f', '#ff4f8b', '#20b8c8', '#7a5236'];
+// 着せかえの装備（上・下・足）。いまは最初の装備だけ。あとで服を増やすときは、ここに足す（形を作る関数と名前）
+const WEAR = {
+  tshirt: { slot: 'top', n: 'Tシャツ', ic: '👕' },
+  shorts: { slot: 'bottom', n: '短パン', ic: '🩳' },
+  sandals: { slot: 'feet', n: 'サンダル', ic: '🩴' },
+  barefoot: { slot: 'feet', n: 'はだし', ic: '🦶' },
+};
+const WEAR_SLOTS = [['top', '上'], ['bottom', '下'], ['feet', '足']];
+function defaultLook(col) { return { eye: 0, skin: 1, hair: 0, hc: 0, top: ['tshirt', col || '#3d8bff'], bottom: ['shorts', '#3a4150'], feet: ['sandals', '#7a5236'] }; }
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+// 送る・覚えるときの形（配列）と、読むとき（どこから来ても安全な値にする）
+const lookPack = (L) => [L.eye, L.skin, L.hair, L.hc, L.top[0], L.top[1], L.bottom[0], L.bottom[1], L.feet[0], L.feet[1]];
+function lookUnpack(a, col) {
+  const L = defaultLook(col);
+  if (!Array.isArray(a)) return L;
+  const int = (v, n, d) => (Number.isInteger(v) && v >= 0 && v < n ? v : d);
+  L.eye = int(a[0], AV_EYES.length, 0); L.skin = int(a[1], AV_SKINS.length, 1); L.hair = int(a[2], AV_HAIRS.length, 0); L.hc = int(a[3], AV_HAIR_COLS.length, 0);
+  WEAR_SLOTS.forEach(([s], i) => { const id = a[4 + i * 2], c = a[5 + i * 2]; if (WEAR[id] && WEAR[id].slot === s) L[s] = [id, HEX_RE.test(c) ? c.toLowerCase() : L[s][1]]; });
+  return L;
+}
+const lookKey = (L) => lookPack(L).join(',');
+
+const AV = { base: null, mat: null, faces: new Map(), sets: new Map() };
+function avFaceTex(eye, skin) {   // 顔の絵（目・まぶた・鼻の点）。頭の前にかぶせる薄い殻に貼る
+  const key = eye + '|' + skin;
+  if (AV.faces.has(key)) return AV.faces.get(key);
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), SK = AV_SKINS[skin];
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#2a1d16';
+  const pupil = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = '#2b2018'; g.fill(); g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.25, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); };
+  const eyeDraw = (cx, flip) => {
+    const cy = 126;
+    if (eye === 3) {   // 糸目：ゆるい山なりの線
+      g.lineWidth = 8; g.beginPath(); g.ellipse(cx, cy + 18, 64, 26, 0, Math.PI + 0.35, Math.PI * 2 - 0.35); g.stroke();
+      return;
+    }
+    const ew = eye === 2 ? 70 : 78, eh = eye === 2 ? 62 : eye === 1 ? 50 : 50;
+    g.save(); g.beginPath(); g.ellipse(cx, cy, ew, eh, 0, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); g.clip();
+    if (eye === 0) {   // 半目：黒目は下の方、上まぶたが目の上半分をおおう
+      pupil(cx + flip * 10, cy + 16, 27);
+      g.beginPath(); g.moveTo(cx - ew - 4, cy - 2 + flip * 3); g.lineTo(cx + ew + 4, cy - 2 - flip * 3); g.lineTo(cx + ew + 4, cy - eh - 4); g.lineTo(cx - ew - 4, cy - eh - 4); g.closePath();
+      g.fillStyle = SK; g.fill();
+    } else if (eye === 1) pupil(cx + flip * 6, cy + 4, 28);
+    else pupil(cx + flip * 4, cy, 20);   // 見開き：小さな黒目のまわりが白い
+    g.restore();
+    if (eye === 0) {
+      g.lineWidth = 7; g.beginPath(); g.moveTo(cx - ew - 6, cy - 2 + flip * 3); g.lineTo(cx + ew + 6, cy - 2 - flip * 3); g.stroke();
+      g.lineWidth = 5; g.beginPath(); g.ellipse(cx, cy, ew, eh, 0, 0.05, Math.PI - 0.05); g.stroke();
+      g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy - 8, ew + 4, eh + 14, 0, Math.PI + 0.35, Math.PI * 2 - 0.35); g.stroke();   // まぶたのしわ
+      g.lineWidth = 3.5; g.beginPath(); g.ellipse(cx - flip * 6, cy + 4, ew + 4, eh + 12, 0, 0.5, Math.PI - 0.5); g.stroke();   // 目の下
+    } else {
+      g.lineWidth = 6; g.beginPath(); g.ellipse(cx, cy, ew, eh, 0, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 8; g.beginPath(); g.ellipse(cx, cy, ew, eh, 0, Math.PI + 0.25, Math.PI * 2 - 0.25); g.stroke();   // 上のふちは太く
+      if (eye === 2) { g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy - 6, ew + 6, eh + 14, 0, Math.PI + 0.5, Math.PI * 2 - 0.5); g.stroke(); }
+    }
+  };
+  eyeDraw(W / 2 - 118, 1); eyeDraw(W / 2 + 118, -1);
+  g.beginPath(); g.arc(W / 2, 218, 7, 0, Math.PI * 2); g.fillStyle = '#5a3a28'; g.fill();   // 鼻の点
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.05, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  AV.faces.set(key, m);
+  return m;
+}
+function avBase() {   // もとになる形（みんなで 1 つ）
+  if (AV.base) return AV.base;
+  const cyl = (r0, r1, h, s = 10) => { const q = new THREE.CylinderGeometry(r0, r1, h, s); q.translate(0, -h / 2, 0); return q; };   // 上のはしが関節
+  const B = {};
+  B.head = new THREE.SphereGeometry(0.26, 20, 16); B.head.scale(1, 1.06, 0.98); B.head.translate(0, 0.27, 0);
+  // 顔の殻：頭の前の一部だけ（横 ±62°、上下 53°〜127°）
+  B.face = new THREE.SphereGeometry(0.2625, 16, 10, Math.PI / 2 - 1.08, 2.16, 0.92, 1.3); B.face.scale(1, 1.06, 0.98); B.face.translate(0, 0.27, 0);
+  B.ears = [-1, 1].map((s) => { const e = new THREE.SphereGeometry(0.1, 10, 8); e.scale(0.95, 1.05, 0.38); e.rotateY(s * 0.55); e.translate(s * 0.27, 0.265, -0.03); return e; });
+  B.torso = new THREE.CylinderGeometry(0.19, 0.205, 0.5, 12); B.torso.scale(1, 1, 0.68); B.torso.translate(0, 0.19, 0);
+  B.shoulder = new THREE.SphereGeometry(0.185, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); B.shoulder.scale(1.03, 0.3, 0.7); B.shoulder.translate(0, 0.43, 0);
+  B.neck = cyl(0.058, 0.062, 0.12, 8); B.neck.translate(0, 0.56, 0);
+  B.sleeve = cyl(0.072, 0.085, 0.18);
+  B.arm = cyl(0.04, 0.038, 0.34, 8); B.arm.translate(0, -0.1, 0);
+  B.hand = new THREE.SphereGeometry(0.062, 10, 8); B.hand.scale(0.85, 1.05, 0.95); B.hand.translate(0, -0.46, 0.01);
+  B.pelvis = new THREE.CylinderGeometry(0.2, 0.19, 0.12, 12); B.pelvis.scale(1, 1, 0.66); B.pelvis.translate(0, -0.03, 0);
+  B.shortLeg = cyl(0.095, 0.1, 0.24, 10);
+  B.leg = cyl(0.042, 0.04, 0.38, 8); B.leg.translate(0, -0.18, 0);
+  B.sole = new THREE.CylinderGeometry(1, 1, 0.035, 14); B.sole.scale(0.062, 1, 0.12); B.sole.translate(0, 0.0175, 0.04);
+  B.strap = new THREE.TorusGeometry(0.05, 0.016, 5, 10, Math.PI); B.strap.scale(1, 0.7, 1.2); B.strap.translate(0, 0.03, 0.06);
+  B.foot = new THREE.SphereGeometry(0.06, 10, 6); B.foot.scale(0.85, 0.45, 1.7); B.foot.translate(0, 0.025, 0.035);
+  // 髪型（頭の中心 y=0.27 のまわり）。殻＝てっぺん（全部）＋うしろ（顔の前をあける）
+  const shell = (r, capT, backT, gap, oy = 0, oz = 0, sy = 1.06) => {
+    const a = new THREE.SphereGeometry(r, 20, 8, 0, Math.PI * 2, 0, capT), b = new THREE.SphereGeometry(r, 16, 8, Math.PI / 2 + gap / 2, Math.PI * 2 - gap, capT, backT - capT);
+    for (const q of [a, b]) { q.scale(1, sy, 0.98); q.translate(0, 0.27 + oy, oz); }
+    return [a, b];
+  };
+  const spikes = [];
+  for (let i = 0; i < 11; i++) {
+    const th = i < 3 ? 0.25 : 0.75, ph = i < 3 ? (i / 3) * Math.PI * 2 : ((i - 3) / 8) * Math.PI * 2 + 0.3;
+    const q = new THREE.ConeGeometry(0.055, 0.15, 6); q.translate(0, 0.25 + 0.07, 0);
+    q.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(th * Math.cos(ph), 0, -th * Math.sin(ph))));
+    q.translate(0, 0.27 - 0.02, 0);
+    spikes.push(q);
+  }
+  const mohawk = new THREE.SphereGeometry(1, 12, 8); mohawk.scale(0.05, 0.13, 0.28); mohawk.translate(0, 0.27 + 0.2, -0.03);
+  const afro = new THREE.SphereGeometry(0.34, 20, 14); afro.scale(1.05, 0.95, 1); afro.translate(0, 0.27 + 0.12, -0.1);
+  const three = [-1, 0, 1].map((k) => { const q = new THREE.TorusGeometry(0.075, 0.01, 4, 12, Math.PI * 0.9); q.rotateY(Math.PI / 2); q.rotateX(k * 0.35); q.translate(0, 0.27 + 0.26, k * 0.05); return q; });
+  B.hairs = [
+    [],
+    shell(0.266, 1.0, 1.85, 2.2),
+    shell(0.276, 1.1, 1.95, 2.0),
+    shell(0.282, 1.32, 2.15, 2.35),
+    [...shell(0.27, 1.05, 1.9, 2.1), ...spikes],
+    [mohawk],
+    [afro],
+    three,
+  ];
+  return (AV.base = B);
+}
+function avMat() { return AV.mat || (AV.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })); }
+// 部品（形と色）をまとめて 1 つの形にする
+function avMerge(parts) {
+  return mergeGeometries(parts.map(([geo, hex]) => {
+    const q = new THREE.BufferGeometry(), n = geo.attributes.position.count, col = new THREE.Color(hex), arr = new Float32Array(n * 3);
+    q.setIndex(geo.index); q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal);
+    for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+    q.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    return q;
+  }));
+}
+const shade = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+function avSet(L) {   // この見た目の、関節ごとの形
+  const key = lookKey(L);
+  let S = AV.sets.get(key);
+  if (S) return S;
+  const B = avBase(), SK = AV_SKINS[L.skin], HC = AV_HAIR_COLS[L.hc];
+  const top = L.top[1], bot = L.bottom[1], ft = L.feet[1];
+  const hips = [[B.pelvis, bot]], torso = [[B.torso, top], [B.shoulder, top], [B.neck, SK]];
+  const head = [[B.head, SK], ...B.ears.map((e) => [e, SK]), ...B.hairs[L.hair].map((h) => [h, HC])];
+  const arm = [[B.sleeve, top], [B.arm, SK], [B.hand, SK]];
+  const leg = [[B.shortLeg, bot], [B.leg, SK]];
+  const foot = L.feet[0] === 'sandals' ? [[B.sole, shade(ft, 0.6)], [B.strap, ft]] : [[B.foot, SK]];
+  S = { hips: avMerge(hips), torso: avMerge(torso), head: avMerge(head), arm: avMerge(arm), leg: avMerge(leg), foot: avMerge(foot) };
+  if (AV.sets.size > 40) AV.sets.delete(AV.sets.keys().next().value);   // 形はほかの人と共有しているので捨てない（使い回しの表から外すだけ）
+  AV.sets.set(key, S);
+  return S;
+}
+// 体を作る（g を渡すと、その中身を作りなおす。名前や吹き出しはそのまま）
+function makeAvatar(color, look, g) {
+  const L = look || defaultLook(color), S = avSet(L), M = avMat();
+  const mesh = (geo, parent, x = 0, y = 0, z = 0, mat = M) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
+  if (!g) { g = new THREE.Group(); g.rotation.order = 'YXZ'; }
+  const old = g.userData.av;
+  if (old) g.remove(old.hips);
+  const hips = new THREE.Group(); hips.position.y = 0.58; g.add(hips);
+  mesh(S.hips, hips);
+  const torso = new THREE.Group(); torso.position.y = 0.06; hips.add(torso);
+  mesh(S.torso, torso);
+  const head = new THREE.Group(); head.position.y = 0.52; torso.add(head);
+  mesh(S.head, head);
+  const face = mesh(avBase().face, head, 0, 0, 0, avFaceTex(L.eye, L.skin)); face.castShadow = false; face.renderOrder = 2;
+  const arms = [], legs = [], feet = [];
+  for (const s of [-1, 1]) {
+    const a = new THREE.Group(); a.position.set(s * 0.22, 0.41, 0); a.rotation.z = s * 0.08; torso.add(a);
+    mesh(S.arm, a); arms.push(a);
+    const l = new THREE.Group(); l.position.set(s * 0.095, -0.02, 0); hips.add(l);
+    mesh(S.leg, l);
+    const foot = new THREE.Group(); foot.position.y = -0.56; l.add(foot);
+    mesh(S.foot, foot); feet.push(foot);
+    legs.push(l);
+  }
+  g.userData.av = Object.assign(old || { ph: 0, amp: 0, t: 0 }, { hips, torso, head, arms, legs, foot: feet, key: lookKey(L) });
   return g;
+}
+// 動き：st＝'walk'（ふつう）|'swim'|'dive'|'climb'|'sit'|'air'、spd＝横の速さ m/s
+function animAvatar(g, st, spd, dt) {
+  const a = g.userData.av;
+  if (!a || !g.visible) return;
+  const k = 1 - Math.exp(-12 * dt), L = (cur, to) => cur + (to - cur) * k;
+  const mv = st === 'walk' || st === 'air' ? Math.min(1, spd / 4) : 0;
+  a.amp = L(a.amp, mv);
+  const rate = st === 'climb' ? 5 : st === 'swim' || st === 'dive' ? 4.5 : 3.2 + spd * 0.9;
+  a.ph = (a.ph + dt * (st === 'climb' ? (spd > 0.05 ? rate : 0) : st === 'walk' ? (spd > 0.1 ? rate : 0) : rate)) % (Math.PI * 200);
+  a.t += dt;
+  const s = Math.sin(a.ph), c = Math.cos(a.ph), br = Math.sin(a.t * 1.8) * 0.012;   // 息
+  let hy = 0.58, tx = 0, lx = [0, 0], ax = [0, 0], az = [0.08, 0.08], hx = 0;
+  if (st === 'walk' || st === 'air') {
+    const A = a.amp;
+    lx = [s * 0.75 * A, -s * 0.75 * A]; ax = [-s * 0.7 * A, s * 0.7 * A];
+    hy = 0.58 + Math.abs(c) * 0.035 * A - 0.012 * A; tx = 0.08 * A; hx = -0.06 * A;
+    az = [0.08 + br, 0.08 + br];
+    if (st === 'air') { lx = [-0.5, 0.25]; ax = [-0.6, -0.6]; az = [0.6, 0.6]; }
+  } else if (st === 'swim' || st === 'dive') {   // 足をばたばた、腕で水をかく
+    lx = [s * 0.35, -s * 0.35]; ax = [-1.6 + s * 1.1, -1.6 - s * 1.1]; az = [0.35, 0.35]; hx = st === 'dive' ? -0.5 : -0.2;
+    if (st === 'swim') tx = 0.25;
+  } else if (st === 'climb') {   // 手と足をこうごに
+    ax = [-2.6 + s * 0.35, -2.6 - s * 0.35]; az = [0.15, 0.15]; lx = [-0.5 - s * 0.35, -0.5 + s * 0.35]; hx = -0.25;
+  } else if (st === 'sit') {
+    lx = [-1.45, -1.45]; ax = [-0.35, -0.35]; az = [0.12, 0.12]; hy = 0.45;   // 足もとは座面の 40cm 下
+  }
+  a.hips.position.y = L(a.hips.position.y, hy);
+  a.torso.rotation.x = L(a.torso.rotation.x, tx); a.torso.position.y = 0.06 + br;
+  a.head.rotation.x = L(a.head.rotation.x, hx);
+  for (let i = 0; i < 2; i++) {
+    a.legs[i].rotation.x = L(a.legs[i].rotation.x, lx[i]);
+    a.arms[i].rotation.x = L(a.arms[i].rotation.x, ax[i]);
+    a.arms[i].rotation.z = L(a.arms[i].rotation.z, (i ? 1 : -1) * az[i]);
+    a.foot[i].rotation.x = L(a.foot[i].rotation.x, st === 'sit' ? 1.45 : st === 'swim' || st === 'dive' ? 0.9 : Math.max(0, -lx[i]) * 0.4);
+  }
+}
+// 自分の体の動き：つかまる・座る・泳ぐ・空中・歩く（実際に動いた速さで足をふる。乗り物ごと動いているだけなら立ったまま）
+const AVL = { p: new THREE.Vector3(), ok: false };
+function myAnimState() { return CLIMB.on ? 1 : vehSit || bldSeat ? 2 : 0; }   // まわりの人にも送る（1 つかまる・2 座る）
+function stepMyAvatar(dt) {
+  const an = myAnimState();
+  const st = an === 1 ? 'climb' : an === 2 ? 'sit' : player.mode === 'swim' || player.mode === 'dive' ? player.mode : !player.onGround && !aboard ? 'air' : 'walk';
+  let spd = 0;
+  if (AVL.ok && dt > 0) spd = st === 'climb' ? Math.abs(player.pos.y - AVL.p.y) / dt : Math.hypot(player.pos.x - AVL.p.x, player.pos.z - AVL.p.z) / dt;
+  if (!player.moving || aboard || spd > 20) spd = 0;
+  AVL.p.copy(player.pos); AVL.ok = true;
+  animAvatar(avatar, st, Math.min(spd, 9), dt);
 }
 
 // はじめの浜バスターミナルの広場のまん中（バスはまわりのロータリーを回る）で、海を向いて始める。人ごとに少しずらす
@@ -5963,7 +6202,10 @@ const SAVED_POS = (() => {
 const SPAWN = SAVED_POS || HOME;
 const spawnY = (p) => { const g = p.y != null ? groundAt(p.x, p.z, p.y + 0.5) : heightAt(p.x, p.z); return g < SEA - 1.35 ? SEA - 1.35 : g; };   // 海の中なら水面に浮かぶ
 const player = { pos: new THREE.Vector3(SPAWN.x, spawnY(SPAWN), SPAWN.z), vy: 0, face: SPAWN.face, onGround: true, mode: 'walk' };
-const avatar = makeAvatar(myColor);
+// 自分の見た目（キャラクター設定）。最初は、なければ設定の画面を出す
+let myLook = defaultLook(myColor), lookSaved = false;
+try { const a = JSON.parse(localStorage.getItem('world.look') || 'null'); if (Array.isArray(a)) { myLook = lookUnpack(a, myColor); lookSaved = true; } } catch (e) { /* 覚えていなければ最初の見た目 */ }
+const avatar = makeAvatar(myColor, myLook);
 scene.add(avatar);
 
 /* ================= 乗り物 =================
@@ -7640,7 +7882,7 @@ document.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') pgTryQuit();
     return;
   }
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || !placeEl.hidden || TP.open || !document.getElementById('mpDlg').hidden) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || !placeEl.hidden || TP.open || !document.getElementById('mpDlg').hidden || !document.getElementById('lookDlg').hidden) return;
   keys[e.code] = true;
   if (OW.on) {   // べつの世界：歩く・上り下り・ひとことだけ
     if (e.code === 'KeyT' || e.code === 'Enter') { e.preventDefault(); keys[e.code] = false; openChat(); return; }
@@ -12451,13 +12693,14 @@ function syncPeers(peers) {
     seen.add(p.peer);
     let o = net.others.get(p.peer);
     const col = typeof pr.col === 'string' && /^#[0-9a-f]{6}$/i.test(pr.col) ? pr.col : '#888888';
+    const look = lookUnpack(pr.lk, col), lk = lookKey(look);
     if (!o || o.col !== col) {
       if (o) { scene.remove(o.avatar); dropSprite(o.label); }
-      const av = makeAvatar(col);
-      o = Object.assign(o || { carObj: null, bubble: null, bubbleUntil: 0, pos: new THREE.Vector3(), face: 0, first: true }, { avatar: av, col, label: null, labelText: '' });
+      const av = makeAvatar(col, look);
+      o = Object.assign(o || { carObj: null, bubble: null, bubbleUntil: 0, pos: new THREE.Vector3(), face: 0, first: true }, { avatar: av, col, label: null, labelText: '', lk });
       scene.add(av);
       net.others.set(p.peer, o);
-    }
+    } else if (o.lk !== lk) { makeAvatar(col, look, o.avatar); o.lk = lk; }   // 着がえた・設定を変えた
     o.by = p.by;
     o.t = { x: num(pr.p[0], X0, X1), y: num(pr.p[1], Y_BOTTOM, Y_AIR), z: num(pr.p[2], Z0, Z1), f: num(pr.f, -100, 100), m: ['walk', 'swim', 'dive', 'drive', 'ride', 'bus'].includes(pr.m) ? pr.m : 'walk' };
     o.t.rv = Array.isArray(pr.rv) && typeof pr.rv[0] === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(pr.rv[0]) ? [pr.rv[0], num(pr.rv[1], -300, 300), num(pr.rv[2], -300, 300), num(pr.rv[3], -300, 300), num(pr.rv[4], -7, 7)] : null;   // 乗り物の中・上に立っている
@@ -12477,6 +12720,7 @@ function syncPeers(peers) {
     o.t.v = typeof pr.v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(pr.v) ? pr.v : null;
     o.t.vc = o.t.v && Array.isArray(pr.vc) ? { x: num(pr.vc[0], X0, X1), y: num(pr.vc[1], Y_BOTTOM, Y_AIR), z: num(pr.vc[2], Z0, Z1), h: num(pr.vc[3], -100, 100), pitch: num(pr.vc[4], -1, 1), roll: num(pr.vc[5], -1, 1) } : null;
     o.t.w = pr.w === 1 ? 1 : 0;
+    o.t.an = pr.an === 1 || pr.an === 2 ? pr.an : 0;
     if (o.first) { o.pos.set(o.t.x, o.t.y, o.t.z); o.face = o.t.f; o.first = false; }
     const nm = net.names.get(p.by);
     setLabel(o, (nm || 'だれか') + (p.isMe ? '（別のタブ）' : ''));
@@ -12548,6 +12792,8 @@ function sendPresence() {
     bb: busRide ? busRide.b.id : null, bl: busRide ? [r(busRide.lx), r(busRide.lz), busRide.seat ? 1 : 0] : null,   // 乗っている路線バスと、車内の位置
     pv: aboard && aboard.v.shared ? aboard.v.id : null, ps: aboard ? aboard.seat : null,   // 相乗りしている船と、立っている場所
     rv: onVehMsg(r),
+    lk: lookPack(myLook),   // 2026-12-01：見た目（目・肌・髪・服）
+    an: myAnimState() || undefined,   // 2026-12-01：体の動き（1 はしご・ロープ・2 イス）
     pb: brokenMine(),   // 自分がこわした置物（あとから来た人にも、こわれて見える）   // 乗り物の中・上に立っている：その乗り物と、乗り物から見た位置・向き
     lt: ride && ride.item.light && ride.item.light.on ? 1 : 0, py: ride && ride.item.periscope ? r(periYaw) : 0,   // 潜水艦のライトと潜望鏡の向き
     ns: ride && isBoat(ride) && (vtype(ride) === 'sub' || ride.item.def.vehicle.aegis ? subNoisy(ride) : Math.abs(ride.vF) > 0.3) ? 1 : 0,   // スクリューの音
@@ -12568,6 +12814,7 @@ function sendPresence() {
   net.lastSent = key; net.sentAt = clock.elapsedTime;
   net.room.presence(msg).catch(() => {});
 }
+const _avRef = new THREE.Vector3();
 function stepOthers(dt) {
   const k = 1 - Math.exp(-10 * dt);
   for (const o of net.others.values()) {
@@ -12589,7 +12836,7 @@ function stepOthers(dt) {
       const bb = buses[t.bb];
       if (!o.bl) o.bl = t.bl.slice();
       o.bl[0] += (t.bl[0] - o.bl[0]) * k; o.bl[1] += (t.bl[1] - o.bl[1]) * k;
-      o.pos.copy(busLocalToWorld(bb, o.bl[0], bb.D.floor - (t.bl[2] ? 0.45 : 0), o.bl[1]));
+      o.pos.copy(busLocalToWorld(bb, o.bl[0], bb.D.floor - (t.bl[2] ? 0.05 : 0), o.bl[1]));
       if (t.bl[2]) o.face = bb.h;   // 座っている人は前を向く
     } else o.bl = null;
     const sameW = (t.w === 1) === OW.on, par = t.w === 1 ? OW.scene : scene;   // べつの世界の人は、べつの世界にいるときだけ見える
@@ -12598,6 +12845,15 @@ function stepOthers(dt) {
     o.avatar.position.copy(o.pos);
     o.avatar.rotation.y = o.face;
     o.avatar.rotation.x = t.m === 'dive' ? 0.9 : 0;
+    if (o.avatar.visible) {   // 2026-12-01：体の動き。乗り物・バスの中なら、その中で動いた分だけ
+      const sit = t.an === 2 || !!(t.bl && t.bl[2]), ref = pv ? null : rv ? o.rl : o.bl ? _avRef.set(o.bl[0], 0, o.bl[1]) : o.pos;
+      const st = t.an === 1 ? 'climb' : sit ? 'sit' : t.m === 'swim' || t.m === 'dive' ? t.m : 'walk';
+      let spd = 0;
+      if (ref && o.avp && o.avpOn === (rv || o.bl || null) && dt > 0) spd = st === 'climb' ? Math.abs(ref.y - o.avp.y) / dt : Math.hypot(ref.x - o.avp.x, ref.z - o.avp.z) / dt;
+      if (ref) { (o.avp || (o.avp = new THREE.Vector3())).copy(ref); o.avpOn = rv || o.bl || null; } else o.avp = null;
+      o.avs = (o.avs || 0) + ((spd > 20 ? 0 : spd) - (o.avs || 0)) * Math.min(1, dt * 8);   // 送られてくる位置はとびとびなので、速さをならす
+      animAvatar(o.avatar, st, Math.min(o.avs, 9), dt);
+    }
     if (!o.tc && o.carObj) { scene.remove(o.carObj); o.carObj = null; }
     if (o.tc) {
       if (!o.carObj) {
@@ -12686,7 +12942,89 @@ $id('helloForm').addEventListener('submit', (e) => {
   $id('renameBtn').textContent = n;
   net.lastSent = '';   // すぐ知らせる
   cv.focus();
+  if (!lookSaved) openLook();   // はじめての人は、つづけてキャラクター設定
 });
+/* ===== キャラクター設定（2026-12-01）：目・肌・髪型・髪の色と、着ている服（上・下・足の装備と色）。自分の画面で見本を回して見せる ===== */
+const LOOKUI = { d: null, r: null, sc: null, cam: null, av: null, raf: 0, yaw: 0.5, drag: null };
+function openLook() {
+  LOOKUI.d = lookUnpack(lookPack(myLook), myColor);
+  for (const k in keys) keys[k] = false;
+  $id('lookDlg').hidden = false;
+  const box = $id('lkView');
+  try {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace;
+    box.textContent = ''; box.appendChild(r.domElement);
+    const sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xeef6ff, 0x8a8a70, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); sc.add(sun);
+    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+    Object.assign(LOOKUI, { r, sc, cam, av: makeAvatar(null, LOOKUI.d) });
+    sc.add(LOOKUI.av);
+    const loop = () => {
+      if ($id('lookDlg').hidden) return;
+      LOOKUI.raf = requestAnimationFrame(loop);
+      const w = box.clientWidth, h = box.clientHeight;
+      if (w && h && (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio()))) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      if (!LOOKUI.drag) LOOKUI.yaw += 0.006;
+      LOOKUI.av.rotation.y = LOOKUI.yaw;
+      animAvatar(LOOKUI.av, 'walk', 0, 1 / 60);
+      const near = h > w;   // たて長：体ぜんぶ、横長：上半身まで
+      cam.position.set(0, near ? 1.0 : 1.25, near ? 5.2 : 3.4); cam.lookAt(0, near ? 0.88 : 1.12, 0);
+      r.render(sc, cam);
+    };
+    loop();
+  } catch (e) { box.textContent = '見本を表示できません'; }
+  renderLookOpts();
+}
+function closeLook(ok) {
+  if (ok) {
+    myLook = LOOKUI.d;
+    try { localStorage.setItem('world.look', JSON.stringify(lookPack(myLook))); } catch (e) { /* 次回また聞く */ }
+    lookSaved = true;
+    makeAvatar(myColor, myLook, avatar);
+    net.lastSent = '';   // すぐ知らせる
+  } else if (!lookSaved) {   // はじめてで「やめる」：いまの見た目のまま覚える（毎回は聞かない）
+    try { localStorage.setItem('world.look', JSON.stringify(lookPack(myLook))); } catch (e) { /* そのまま */ }
+    lookSaved = true;
+  }
+  $id('lookDlg').hidden = true;
+  cancelAnimationFrame(LOOKUI.raf);
+  if (LOOKUI.r) { LOOKUI.r.dispose(); LOOKUI.r.forceContextLoss(); LOOKUI.r.domElement.remove(); }
+  Object.assign(LOOKUI, { r: null, sc: null, av: null });
+  cv.focus();
+}
+function renderLookOpts() {
+  const D = LOOKUI.d, box = $id('lkOpts');
+  const row = (title, items) => `<div class="lkRow"><b>${title}</b><div>${items.join('')}</div></div>`;
+  const btn = (k, v, on, label, color) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}"${color ? ` class="sw" style="background:${color}" title="${label}" aria-label="${label}"` : ''}>${color ? '' : label}</button>`;
+  let h = '';
+  h += row('目', AV_EYES.map((n, i) => btn('eye', i, D.eye === i, n)));
+  h += row('肌の色', AV_SKINS.map((c, i) => btn('skin', i, D.skin === i, AV_SKIN_N[i], c)));
+  h += row('髪型', AV_HAIRS.map((n, i) => btn('hair', i, D.hair === i, n)));
+  if (D.hair) h += row('髪の色', AV_HAIR_COLS.map((c, i) => btn('hc', i, D.hc === i, '髪の色 ' + (i + 1), c)));
+  for (const [slot, sn] of WEAR_SLOTS) {
+    const ids = Object.keys(WEAR).filter((id) => WEAR[id].slot === slot);
+    h += row(`服・${sn}`, ids.map((id) => btn('w:' + slot, id, D[slot][0] === id, WEAR[id].ic + ' ' + WEAR[id].n)));
+    if (slot !== 'feet' || D.feet[0] !== 'barefoot') h += row(`${WEAR[D[slot][0]].n}の色`, AV_WEAR_COLS.map((c) => btn('c:' + slot, c, D[slot][1] === c, c, c)));
+  }
+  box.innerHTML = h;
+}
+$id('lkOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const D = LOOKUI.d, k = b.dataset.k, v = b.dataset.v;
+  if (k.startsWith('w:')) D[k.slice(2)] = [v, D[k.slice(2)][1]];
+  else if (k.startsWith('c:')) D[k.slice(2)] = [D[k.slice(2)][0], v];
+  else D[k] = +v;
+  if (LOOKUI.av) makeAvatar(null, D, LOOKUI.av);
+  const top = $id('lkOpts').scrollTop; renderLookOpts(); $id('lkOpts').scrollTop = top;
+});
+$id('lkView').addEventListener('pointerdown', (e) => { LOOKUI.drag = { x: e.clientX, yaw: LOOKUI.yaw }; e.currentTarget.setPointerCapture(e.pointerId); });
+$id('lkView').addEventListener('pointermove', (e) => { if (LOOKUI.drag) LOOKUI.yaw = LOOKUI.drag.yaw + (e.clientX - LOOKUI.drag.x) * 0.02; });
+for (const ev of ['pointerup', 'pointercancel']) $id('lkView').addEventListener(ev, () => { LOOKUI.drag = null; });
+$id('lkOk').addEventListener('click', () => closeLook(true));
+$id('lkNo').addEventListener('click', () => closeLook(false));
+$id('lookDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLook(false); });
 $id('renameBtn').addEventListener('click', askName);
 
 const others = new Map();   // tab → { by, presence, at }
@@ -12702,7 +13040,7 @@ async function startNet() {
   const cfg = window.WORLD_CONFIG || {};
   if (!cfg.supabaseUrl || !cfg.supabaseKey) return;   // 設定がなければひとりで遊ぶ
   $id('renameBtn').hidden = false;
-  if (myName) $id('renameBtn').textContent = myName; else askName();
+  if (myName) { $id('renameBtn').textContent = myName; if (!lookSaved) openLook(); } else askName();
   let sb;
   try {
     const { createClient } = await import(SB_LIB);
@@ -16222,6 +16560,7 @@ el('townBody').addEventListener('click', (e) => {
     renderTown(); el('townBody').scrollTop = a === 'register' ? 0 : st;
   }
 });
+el('lookBtn').addEventListener('click', () => { setMenu(false); openLook(); });   // 2026-12-01：キャラクター設定
 el('paperBtn').addEventListener('click', () => { setMenu(false); openTown('paper'); });
 { const db = el('dayBtn'); db.setAttribute('aria-pressed', String(alwaysDay));
   db.addEventListener('click', () => {
@@ -21498,6 +21837,7 @@ function owFrame(dt) {
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
   avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
+  stepMyAvatar(dt);
   stepOthers(dt);
   // カメラ（自分のまわりを回る。歩くと後ろへ）
   camTarget.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
@@ -21560,6 +21900,7 @@ function frame() {
   avatar.position.copy(player.pos);
   avatar.rotation.y = player.face;
   avatar.rotation.x = player.mode === 'dive' ? 0.9 : 0;
+  stepMyAvatar(dt);
   stepOthers(dt);
   waterTex.offset.x = (clock.elapsedTime * 0.02) % 1; waterTex.offset.y = (clock.elapsedTime * 0.013) % 1;
   updateCamera(dt);
