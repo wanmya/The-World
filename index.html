@@ -6178,7 +6178,7 @@ function stepMyAvatar(dt) {
   const st = an === 1 ? 'climb' : an === 2 ? 'sit' : player.mode === 'swim' || player.mode === 'dive' ? player.mode : !player.onGround && !aboard ? 'air' : 'walk';
   let spd = 0;
   if (AVL.ok && dt > 0) spd = st === 'climb' ? Math.abs(player.pos.y - AVL.p.y) / dt : Math.hypot(player.pos.x - AVL.p.x, player.pos.z - AVL.p.z) / dt;
-  if (!player.moving || aboard || spd > 20) spd = 0;
+  if (!(player.moving || player.walkIn) || aboard || spd > 20) spd = 0;
   AVL.p.copy(player.pos); AVL.ok = true;
   animAvatar(avatar, st, Math.min(spd, 9), dt);
 }
@@ -10782,6 +10782,7 @@ function pushFromCar(V, cx, cz, cy, h) {
   }
 }
 function stepPlayer(dt) {
+  player.walkIn = false;   // 2026-12-02：スマホのスティックで歩いている（player.moving はカメラを後ろへもどす合図なので、スティックでは使わない）
   if (stepVehSit()) return;   // 乗り物のイスに座っている
   if (bldSeat) {   // イスに座っている：動こうとしたら立つ
     const mv = !PG.open && (keys.KeyW || keys.ArrowUp || keys.KeyS || keys.ArrowDown || keys.Space || touch.act || (touch.stickId !== null && Math.hypot(touch.x, touch.y) > 0.3));
@@ -10810,7 +10811,7 @@ function stepPlayer(dt) {
 
   if (stick) {   // スマホ：なぞった方向（カメラから見た向き）へ歩く。カメラは自分で回す
     const mx = -touch.x, mz = -touch.y, mag = Math.min(1, Math.hypot(mx, mz));
-    player.moving = false;
+    player.moving = false; player.walkIn = mag > 0.05;
     if (mag > 0.05) {
       const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), lx = fz, lz = -fx, n = Math.hypot(mx, mz);
       const dx = (fx * mz + lx * mx) / n, dz = (fz * mz + lz * mx) / n;
