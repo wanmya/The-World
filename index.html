@@ -340,6 +340,10 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
   font: 800 14px var(--font-ui); touch-action: none; padding: 0; }
 .tbtn.big { width: 84px; height: 84px; }
 .tbtn.on { background: var(--accent); color: #fff; }
+.tclimb { display: flex; flex-direction: column; gap: 10px; }   /* 2026-12-02：塔の中のロープ・はしご（触れているときだけ使える） */
+.tclimb[hidden] { display: none; }
+.tclimb .tbtn { width: 62px; height: 62px; }
+.tclimb .tbtn.off { opacity: .35; }
 .subbtns { z-index: 3; position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; }
 @media (pointer: coarse) { .subbtns { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); } }
 .subbtns button.eject { background: #d9473a; color: #fff; border-color: #b8362b; }
@@ -876,6 +880,7 @@ body.ow #plFire, body.ow #plSwap, body.ow #monBattle, body.ow #pvpBtn, body.ow #
 <div class="touch">
   <button class="tbtn" id="tWork" type="button" hidden title="K キー">作業</button>
   <button class="tbtn" id="tDive" type="button" hidden>もぐる</button>
+  <div class="tclimb" id="tClimb" hidden><button class="tbtn" id="tUp" type="button">登る</button><button class="tbtn" id="tDn" type="button">降りる</button></div>
   <button class="tbtn big" id="tAct" type="button">ジャンプ</button>
 </div>
 <div class="stick" id="stick" hidden><i id="knob"></i></div>
@@ -8023,7 +8028,7 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
 
 // 画面ぜんぶで見回すとき（スティックを出さない）：自動運転中・バスの車外視点
 const freeLook = () => (driving && AUTO.on) || (!!busRide && busRide.out);
-const touch = { stickId: null, sx: 0, sy: 0, x: 0, y: 0, act: false, dive: false };
+const touch = { stickId: null, sx: 0, sy: 0, x: 0, y: 0, act: false, dive: false, cu: false, cd: false };
 const camDrag = { id: null, lx: 0, ly: 0, last: -10 };
 const stickEl = document.getElementById('stick'), knobEl = document.getElementById('knob');
 let camYaw = SPAWN.face + Math.PI, camPitch = 0.35, camDist = 7;
@@ -8157,6 +8162,7 @@ function holdButton(btn, field) {
 }
 const tAct = document.getElementById('tAct'), tDive = document.getElementById('tDive');
 holdButton(tAct, 'act'); holdButton(tDive, 'dive');
+holdButton(document.getElementById('tUp'), 'cu'); holdButton(document.getElementById('tDn'), 'cd');   // 2026-12-02：塔の中の 登る・降りる
 const releaseStick = () => { touch.stickId = null; touch.x = touch.y = 0; stickEl.hidden = true; };
 // 指を全部離した・操作が取り消された・画面を離れたときは、スティックもボタンも視点の指もぜんぶ戻す
 function releaseAllControls() {
@@ -21707,7 +21713,7 @@ function climbGrab(c, ang) {
   if (c.w === 1 && OW.tower.on2d) a = Math.PI / 2;   // 塔の中（横から見る）：ロープの手前（カメラの側）
   CLIMB.on = c; CLIMB.ang = a; CLIMB.dist = c.thin + P_R + 0.05; CLIMB.lock = true;
   player.vy = 0; player.base = null;
-  if (CLIMB.told < 2) { CLIMB.told++; showMsg(`${c.rope ? 'ロープ' : 'はしご'}につかまりました：↑↓（スティックの上下）で上り下り、「はなす」で手をはなす`); }
+  if (CLIMB.told < 2) { CLIMB.told++; showMsg(`${c.rope ? 'ロープ' : 'はしご'}につかまりました：${c.w === 1 && OW.tower.on2d ? (coarse ? '「登る」「降りる」' : '↑↓') : '↑↓（スティックの上下）'}で上り下り、「はなす」で手をはなす`); }
 }
 function climbLet(jump) {
   const c = CLIMB.on; CLIMB.on = null; CLIMB.cool = 0.5;
@@ -21733,11 +21739,13 @@ function climbTopOut(c) {   // はしごの上に床があれば、そこへ上�
   player.pos.set(x, g, z); player.vy = 0; player.onGround = true;
   return true;
 }
-function climbTopOut2d(c) {   // 塔の中：ロープ・はしごの上で、左右どちらかの床へ上がる
-  const T = OW.tower;
-  for (const dz of [1.6, -1.6, 2.4, -2.4, 3.2, -3.2]) {
-    const z = c.z + dz, g = owGround(T.planeX, z, c.y1 + 0.6);
-    if (g > c.y1 - 1.2 && g < c.y1 + 0.7) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.set(T.planeX, g, z); player.vy = 0; player.onGround = true; player.face = dz > 0 ? 0 : Math.PI; return true; }
+function climbTopOut2d(c) {   // 塔の中：ロープ・はしごの上で、左右・奥のどこかの床へ上がる
+  const px = player.pos.x, v = new THREE.Vector3();
+  for (const [dx, dz] of [[0, 1.6], [0, -1.6], [-1.6, 0], [0, 2.4], [0, -2.4], [-2.4, 0], [0, 3.2], [0, -3.2], [0.8, 0]]) {
+    v.set(px + dx, 0, c.z + dz);
+    if (!ow2dInside(v.x, v.z)) continue;
+    const g = owGround(v.x, v.z, c.y1 + 0.6);
+    if (g > c.y1 - 1.2 && g < c.y1 + 0.7) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.set(v.x, g, v.z); player.vy = 0; player.onGround = true; player.face = Math.atan2(dx, dz); return true; }
   }
   return false;
 }
@@ -21752,6 +21760,7 @@ function stepClimb(dt) {
     if (Math.abs(touch.y) > 0.25) ud = -Math.sign(touch.y) * Math.min(1, Math.abs(touch.y) * 1.3);
     if (Math.abs(touch.x) > 0.4) tr = -Math.sign(touch.x);
   }
+  if (touch.cu !== touch.cd) ud = touch.cu ? 1 : -1;   // 2026-12-02：スマホの 登る・降りる ボタン
   const jump = keys.Space || touch.act;
   if (CLIMB.lock) { if (!ud && !jump) CLIMB.lock = false; ud = 0; }   // つかまったとき押していたキーは、いちど はなすまで使わない
   else if (jump) { climbLet(true); return false; }
@@ -21771,6 +21780,7 @@ function stepClimb(dt) {
     y = g;
     if (ud < 0) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.y = g; player.vy = 0; player.onGround = true; return false; }   // 足がついた
   }
+  else if (ud < 0 && y <= c.y0 - 1.5 + 1e-3 && y - g < 1.2) { CLIMB.on = null; CLIMB.cool = 0.6; player.vy = 0; player.onGround = false; return false; }   // 2026-12-02：下のはしで床が近ければ、そのまま下りる
   const p = want(CLIMB.ang);
   player.pos.set(p.x, y, p.z);
   player.face = CLIMB.ang + Math.PI; player.vy = 0; player.onGround = false; player.mode = 'walk'; player.base = null;
@@ -21859,10 +21869,12 @@ function wellTouch() {
 const OW_PORTAL_Y = 500, OW_ROPE = 10, OW_HALF = 9000;
 /* 2026-12-01：べつの世界の塔。ブロックごとの .glb を上から順に積む（下のブロックは、上のブロックのいちばん下にくっつく。原点の x・z はそろえる）。
    1 番上のブロックの屋上が ロープの下のはしの 1m 下。部品「断面壁」（断面…）は、どちらの面から見ても いつも透明（描かない・当たり判定もない）。ロープ・はしごは上り下りできる。ほかは床と壁。
-   塔の中（塔の上下・左右の範囲）では 2D の横スクロール：カメラは断面の手前・やや上から。キャラは塔のまん中の 1 枚の面（ロープの位置）の上だけ。←→ で左右、↑↓ でロープ・はしご */
+   塔の中（塔の上下・左右の範囲）では 2D の横スクロール：カメラは断面の手前・やや上から（向きは固定）。←→ で左右。
+   2026-12-02：↑↓ で奥・手前にも動ける（塔の中だけ。断面の側には見えないかべがあって落ちない。段差・かべは 3D と同じにぶつかる）。
+   ロープ・はしごに触れているときだけ ↑↓ で上り下り（スマホは 登る・降りる ボタンが使えるようになり、押すとしがみつく） */
 const OW_TOWER = ['models/tower1.glb'];   // ブロックを足すときは、ここに下へ向かって順に
 const OW_TOP_Y = OW_PORTAL_Y - OW_ROPE - 1;
-OW.tower = { col: [], cut: [], box: null, planeX: 0, on2d: false, told: false };
+OW.tower = { col: [], cut: [], box: null, planeX: 0, on2d: false, told: false, cutX: 0, cx: 0, cz: 0, R: 0, touch: null };
 const owRC = new THREE.Raycaster(), owN = new THREE.Vector3();
 const owNy = (h) => owN.copy(h.face.normal).transformDirection(h.object.matrixWorld).y;
 async function owLoadTower() {
@@ -21896,6 +21908,17 @@ async function owLoadTower() {
     T.col.push(...col); T.cut.push(...cut);
     regClimbs({ item: { root } }, 1);
   }
+  if (T.box) {   // 2026-12-02：半円柱の形（断面 = いちばん手前の x、円のまん中は断面の上）
+    const B = T.box; T.cutX = B.max.x; T.R = (B.max.z - B.min.z) / 2; T.cz = (B.max.z + B.min.z) / 2; T.cx = Math.min(B.max.x, B.min.x + T.R);
+  }
+}
+function ow2dInside(x, z) { const T = OW.tower; return x <= T.cutX - P_R + 0.01 && Math.hypot(x - T.cx, z - T.cz) <= T.R - P_R + 0.01; }
+function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えないかべ）
+  const T = OW.tower;
+  if (!T.box) return;
+  if (p.x > T.cutX - P_R) p.x = T.cutX - P_R;
+  const dx = p.x - T.cx, dz = p.z - T.cz, d = Math.hypot(dx, dz), m = T.R - P_R;
+  if (d > m) { p.x = T.cx + dx / d * m; p.z = T.cz + dz / d * m; if (p.x > T.cutX - P_R) p.x = T.cutX - P_R; }
 }
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
   const T = OW.tower, B = T.box;
@@ -21904,11 +21927,11 @@ function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0
   for (const h of owRC.intersectObjects(T.col, false)) if (owNy(h) > 0.5) return h.point.y;
   return 0;
 }
-function owWallZ(x, y, z, dz) {   // 塔の中：左右に動ける量（かべの手前まで）
+function owWallZ(x, y, z, dz, ax) {   // 塔の中：左右（ax='x' なら奥・手前）に動ける量（かべの手前まで）。0.7m より低い段差は のぼれる
   if (!dz) return 0;
   const s = Math.sign(dz); let d = Math.abs(dz);
   for (const hh of [0.7, 1.1, 1.55]) {
-    owRC.set(new THREE.Vector3(x, y + hh, z), new THREE.Vector3(0, 0, s)); owRC.far = d + P_R;
+    owRC.set(new THREE.Vector3(x, y + hh, z), ax === 'x' ? new THREE.Vector3(s, 0, 0) : new THREE.Vector3(0, 0, s)); owRC.far = d + P_R;
     const h = owRC.intersectObjects(OW.tower.col, false).find((q) => Math.abs(owNy(q)) < 0.6);
     if (h) d = Math.max(0, Math.min(d, h.distance - P_R));
   }
@@ -21919,16 +21942,27 @@ function owCeil(x, y, z, up) {   // 頭の上の天井（ジャンプ）
   const h = owRC.intersectObjects(OW.tower.col, false)[0];
   return h ? h.point.y - P_H : null;
 }
-function ow2dGrab(ud) {   // 塔の中：↑↓ を押したときだけ、目の前のロープ・はしごにつかまる
-  if (!ud || CLIMB.on || CLIMB.cool > 0) return;
-  const y = player.pos.y;
+function ow2dTouch() {   // 塔の中：いま触れているロープ・はしご（up = 上へ登れる、dn = 下へ降りられる）
+  const P = player.pos; let best = null, bd = Infinity;
   for (const c of CLIMBS) {
-    if (c.w !== 1 || Math.abs(player.pos.z - c.z) > Math.max(0.7, c.thin + 0.5) || Math.abs(c.x - OW.tower.planeX) > 2.5) continue;
-    if (ud > 0 ? y > c.y0 - 2.1 && y < c.y1 - (c.top ? 2 : 0.3) : y > c.y0 - 1 && y < c.y1 + 0.4) {
-      if (ud < 0 && y > c.y1 - 0.4) player.pos.y = c.y1 - 0.4;   // 上のはしから下りはじめる
-      climbGrab(c); return;
-    }
+    if (c.w !== 1) continue;
+    const d = Math.hypot(P.x - c.x, P.z - c.z);
+    if (d >= c.r || d >= bd) continue;
+    const up = P.y > c.y0 - 2.1 && P.y < c.y1 - (c.top ? 2 : 0.3);
+    const dn = P.y < c.y1 + 0.4 && P.y > c.y0 + 0.3 && (P.y > c.y1 - 0.6 || !player.onGround);   // 床に立っているときは、上のはしからだけ
+    if (!up && !dn) continue;
+    bd = d; best = { c, up, dn };
   }
+  return best;
+}
+function ow2dGrab(c, ud) {   // 塔の中：触れているロープ・はしごに しがみつく
+  if (ud < 0 && player.pos.y > c.y1 - 0.4) player.pos.y = c.y1 - 0.4;   // 上のはしから下りはじめる
+  climbGrab(c); CLIMB.lock = false;   // 押したまま上り下りを続ける
+}
+function ow2dKeys(on) {
+  el('keys').innerHTML = on
+    ? K(['←', '→'], '左右') + K(['↑', '↓'], '奥・手前／ロープ・はしごに触れているときは上り下り') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>'
+    : K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
 }
 function owBuild() {
   const S = new THREE.Scene(); OW.scene = S;
@@ -21989,7 +22023,7 @@ function owEnter() {
   climbGrab(OW.rope, a);
   camYaw = a; camPitch = 0.25; camDist = Math.max(camDist, 8);
   tAct.hidden = false; tAct.textContent = 'はなす';
-  el('keys').innerHTML = K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
+  OW.tower.on2d = false; ow2dKeys(false);
   owFlash(); netTick = 1;
   showMsg('べつの世界の空に出ました。ロープを上までのぼると井戸にもどれます');
 }
@@ -21997,6 +22031,7 @@ function owLeave() {
   if (!OW.on) return;
   const R = OW.ret;
   OW.on = false; document.body.classList.remove('ow'); el('owBackBtn').hidden = true;
+  el('tClimb').hidden = true; OW.tower.on2d = false;
   setMenu(false);
   CLIMB.on = null; CLIMB.cool = 0.6;
   scene.add(avatar);
@@ -22006,15 +22041,15 @@ function owLeave() {
   showMsg('はじめの浜の井戸にもどりました');
 }
 el('owBackBtn').addEventListener('click', owLeave);
-window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
+window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
 function ow2dCheck() {   // 塔の範囲にいれば 2D
   const T = OW.tower, B = T.box, P = player.pos;
-  const on = !!(B && P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && Math.abs(P.x - T.planeX) < 14);
+  const on = !!(B && P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && (P.x > T.cx ? P.x - T.cutX < 14 : Math.hypot(P.x - T.cx, P.z - T.cz) < T.R + 0.3));
   if (on === T.on2d) return;
-  T.on2d = on;
+  T.on2d = on; ow2dKeys(on);
   if (on) {
-    if (!CLIMB.on) { P.x = T.planeX; player.face = Math.abs(Math.sin(player.face)) > 0.7 ? 0 : (Math.cos(player.face) >= 0 ? 0 : Math.PI); }
-    if (!T.told) { T.told = true; showMsg('塔に着きました：←→（スティックの左右）で歩く、ロープ・はしごは ↑↓ で上り下り'); }
+    if (!CLIMB.on) ow2dClamp(P);
+    if (!T.told) { T.told = true; showMsg(coarse ? '塔に着きました：スティックで左右・奥と手前へ。ロープ・はしごに触れたら「登る」「降りる」でしがみつく' : '塔に着きました：←→ で左右、↑↓ で奥・手前。ロープ・はしごに触れているときは ↑↓ で上り下り'); }
   }
 }
 function owStepPlayer(dt) {
@@ -22026,12 +22061,22 @@ function owStepPlayer(dt) {
   const run = keys.ShiftLeft || keys.ShiftRight;
   player.moving = false;
   if (T.on2d) {   // 塔の中：横スクロール。画面の右 = -z（カメラは +x から -x を見る）
-    let lr = turnIn, ud = fwdIn;
-    if (touch.stickId !== null) { lr = Math.abs(touch.x) > 0.2 ? -Math.max(-1, Math.min(1, touch.x * 1.3)) : 0; ud = Math.abs(touch.y) > 0.45 ? -Math.sign(touch.y) : 0; }
-    const sp = (run ? RUN : WALK) * (player.onGround ? 1 : 0.7);
-    const dz = owWallZ(T.planeX, player.pos.y, player.pos.z, lr * sp * dt);
-    player.pos.x = T.planeX; player.pos.z += dz;
-    if (Math.abs(lr) > 0.05) { player.face = lr > 0 ? 0 : Math.PI; player.moving = true; }
+    let lr = turnIn, ud = fwdIn;   // ud：+ = 奥（-x）
+    if (touch.stickId !== null) { const f = (v) => Math.abs(v) > 0.2 ? -Math.max(-1, Math.min(1, v * 1.3)) : 0; lr = f(touch.x); ud = f(touch.y); }
+    // ロープ・はしご：触れているときだけ。PC は ↑↓、スマホは 登る・降りる ボタン（スティックの上下は奥・手前）
+    const tc = ow2dTouch(); T.touch = tc;
+    const cud = touch.cu !== touch.cd ? (touch.cu ? 1 : -1) : (touch.stickId === null ? fwdIn : 0);
+    if (tc && cud && CLIMB.cool <= 0 && (cud > 0 ? tc.up : tc.dn)) { ow2dGrab(tc.c, cud); T.touch = null; return; }
+    const sp = (run ? RUN : WALK) * (player.onGround ? 1 : 0.7), n = Math.max(1, Math.hypot(lr, ud));
+    const dz = owWallZ(player.pos.x, player.pos.y, player.pos.z, lr / n * sp * dt);
+    player.pos.z += dz;
+    const dx = owWallZ(player.pos.x, player.pos.y, player.pos.z, -ud / n * sp * 0.85 * dt, 'x');
+    player.pos.x += dx;
+    ow2dClamp(player.pos);
+    if (Math.hypot(lr, ud) > 0.05) {
+      let d = Math.atan2(-ud, lr) - player.face; d = Math.atan2(Math.sin(d), Math.cos(d));
+      player.face += d * Math.min(1, dt * 14); player.moving = true;
+    }
     if ((keys.Space || touch.act) && player.onGround) { player.vy = JUMP; player.onGround = false; }
     player.vy = Math.max(-55, player.vy - GRAVITY * dt);
     if (player.vy > 0) { const c = owCeil(player.pos.x, player.pos.y, player.pos.z, player.vy * dt); if (c != null && player.pos.y + player.vy * dt > c) { player.pos.y = Math.max(player.pos.y, c); player.vy = 0; } }
@@ -22040,7 +22085,6 @@ function owStepPlayer(dt) {
     player.onGround = false;
     if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
     player.mode = 'walk';
-    ow2dGrab(ud);
     return;
   }
   if (touch.stickId !== null) {   // スマホ：なぞった方向（カメラから見た向き）へ
@@ -22079,8 +22123,9 @@ function owFrame(dt) {
   camTarget.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
   if (OW.tower.on2d) {   // 塔の中：断面の手前・やや上から（ピンチ・ホイールで遠く／近く）
     const D = THREE.MathUtils.clamp(camDist * 3, 12, 70);
-    camTarget.set(OW.tower.planeX, player.pos.y + 1.2, player.pos.z);
-    camPos.set(OW.tower.planeX + D, player.pos.y + 1.2 + D * 0.28, player.pos.z);
+    const tx = OW.tower.cutX - 4;   // 2026-12-02：奥・手前に動いてもカメラは動かさない（奥へ行くと画面の上へ、小さく）
+    camTarget.set(tx, player.pos.y + 1.2, player.pos.z);
+    camPos.set(tx + D, player.pos.y + 1.2 + D * 0.28, player.pos.z);
     camera.position.lerp(camPos, 1 - Math.exp(-6 * dt));
     camera.lookAt(camTarget);
     camYaw = Math.PI / 2;   // 3D にもどったときも、この向きから
@@ -22097,6 +22142,9 @@ function owFrame(dt) {
   OW.sky.position.copy(camera.position);
   OW.portal.rotation.y += dt * 0.15;
   if (tAct.hidden || tAct.textContent !== (CLIMB.on ? 'はなす' : 'ジャンプ')) { tAct.hidden = false; tAct.textContent = CLIMB.on ? 'はなす' : 'ジャンプ'; }
+  { const T = OW.tower, tc = T.on2d && !CLIMB.on ? T.touch : null, onC = !!CLIMB.on, tcl = el('tClimb');   // 2026-12-02：塔の中の 登る・降りる
+    if (tcl.hidden === T.on2d) tcl.hidden = !T.on2d;
+    if (T.on2d) { el('tUp').classList.toggle('off', !(onC || (tc && tc.up))); el('tDn').classList.toggle('off', !(onC || (tc && tc.dn))); } }
   el('alt').textContent = `高さ ${Math.round(player.pos.y)}m`;
   updateAtmosphere();   // 時計（もとの世界の空は描かない）
   netTick += dt;
