@@ -21622,7 +21622,7 @@ function wellTouch() {
    ロープの下（490m〜0m）は、あとで塔などを置く予定（いまは何もない） */
 const OW_PORTAL_Y = 500, OW_ROPE = 10, OW_HALF = 9000;
 /* 2026-12-01：べつの世界の塔。ブロックごとの .glb を上から順に積む（下のブロックは、上のブロックのいちばん下にくっつく。原点の x・z はそろえる）。
-   1 番上のブロックの屋上が ロープの下のはしの 1m 下。部品「断面壁」（断面…）は、塔の中で横から見るときだけ消す。ロープ・はしごは上り下りできる。ほかは床と壁。
+   1 番上のブロックの屋上が ロープの下のはしの 1m 下。部品「断面壁」（断面…）は、どちらの面から見ても いつも透明（描かない・当たり判定もない）。ロープ・はしごは上り下りできる。ほかは床と壁。
    塔の中（塔の上下・左右の範囲）では 2D の横スクロール：カメラは断面の手前・やや上から。キャラは塔のまん中の 1 枚の面（ロープの位置）の上だけ。←→ で左右、↑↓ でロープ・はしご */
 const OW_TOWER = ['models/tower1.glb'];   // ブロックを足すときは、ここに下へ向かって順に
 const OW_TOP_Y = OW_PORTAL_Y - OW_ROPE - 1;
@@ -21639,7 +21639,7 @@ async function owLoadTower() {
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       const nm = String(o.name || '');
-      if (/^断面/.test(nm)) { cut.push(o); return; }
+      if (/^断面/.test(nm)) { o.visible = false; cut.push(o); return; }   // 2026-12-02：断面壁は面の向きに関係なく、いつも透明（描かない）
       for (let q = o; q; q = q.parent) { if (/^断面/.test(q.name || '')) return; if (CLIMB_RE.test(q.name || '')) { if (q === o) climbs.push(o); return; } }
       if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; col.push(o); }   // 断面から中が見えるように両面
     });
@@ -21771,12 +21771,11 @@ function owLeave() {
 }
 el('owBackBtn').addEventListener('click', owLeave);
 window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
-function ow2dCheck() {   // 塔の範囲にいれば 2D（断面壁を消す）
+function ow2dCheck() {   // 塔の範囲にいれば 2D
   const T = OW.tower, B = T.box, P = player.pos;
   const on = !!(B && P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && Math.abs(P.x - T.planeX) < 14);
   if (on === T.on2d) return;
   T.on2d = on;
-  for (const o of T.cut) o.visible = !on;
   if (on) {
     if (!CLIMB.on) { P.x = T.planeX; player.face = Math.abs(Math.sin(player.face)) > 0.7 ? 0 : (Math.cos(player.face) >= 0 ? 0 : Math.PI); }
     if (!T.told) { T.told = true; showMsg('塔に着きました：←→（スティックの左右）で歩く、ロープ・はしごは ↑↓ で上り下り'); }
