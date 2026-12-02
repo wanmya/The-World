@@ -119,6 +119,9 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #plHp i { display: block; width: 80px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.25); overflow: hidden; } #plHp b { display: block; height: 100%; background: #3fc35f; }
 #plFire { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(190px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 76px; height: 76px; border-radius: 50%; font: 800 13px var(--font-ui); color: #fff; background: rgba(200, 40, 20, .88); border: 3px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.3); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 #plFire.far { background: rgba(90, 90, 90, .7); } #plFire:active { background: #ff3b1f; }
+#plFire.tool { background: rgba(140, 92, 48, .9); } #plFire.tool:active { background: #a8703a; }
+#plSwap { position: fixed; right: calc(34px + env(safe-area-inset-right, 0px)); bottom: calc(272px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 40px; height: 40px; border-radius: 50%; font: 800 18px var(--font-ui); color: #fff; background: rgba(30, 40, 55, .72); border: 2px solid rgba(255,255,255,.7); touch-action: manipulation; cursor: pointer; padding: 0; }
+#plSwap[hidden] { display: none; }
 #plHit { position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px rgba(220, 20, 10, .7); opacity: 0; transition: opacity .35s; }
 #plList .plw[aria-pressed="true"] { border-color: #e08a3c; background: #fff1e6; }
 #plList .mi small { display: block; font-weight: 500; font-size: 11px; opacity: .8; }
@@ -606,7 +609,7 @@ body.jetOn #map { display: none !important; }
 /* 2026-12-01：べつの世界では、もとの世界のための表示・ボタンをかくす */
 body.ow #map, body.ow #prompt, body.ow #viewBtn, body.ow #moveBtn, body.ow #monBtn, body.ow #wildBtn, body.ow #mapBtn, body.ow #bizBtn, body.ow #addItem,
 body.ow #seacatBtn, body.ow #autoBtn, body.ow #semiBtn, body.ow #myBtn, body.ow #myList, body.ow #moveList, body.ow #monList, body.ow #wildList,
-body.ow #plFire, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
+body.ow #plFire, body.ow #plSwap, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
 #owBackBtn { width: 100%; margin-bottom: 6px; }
 #owFade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 60;
   background: radial-gradient(circle at 50% 50%, #f4e8ff 0%, #9b6bff 45%, #241046 100%); }
@@ -724,6 +727,7 @@ body.ow #plFire, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow 
 <div id="msg" hidden></div>
 <div id="wildAlert" role="alert" hidden></div>
 <button type="button" id="plFire" hidden>🔫 攻撃</button>
+<button type="button" id="plSwap" hidden aria-label="武器・道具を持ちかえる（X キー）">⇄</button>
 <div id="plHit" hidden></div>
 <div id="dmgLayer" aria-hidden="true"></div>
 <button type="button" id="plHeal" hidden aria-label="回復アイテムを使う">💊</button>
@@ -4390,6 +4394,30 @@ function refreshPadArea(p) {   // その場所の地形を作り直す
   }
   lastCK = null; lastCD = null;
 }
+/* ================= 掘った・盛った地面（2026-12-02 わんみゃさんの案） =================
+   スコップで 2m 格子の点を 25cm ずつ下げる（掘る）・上げる（盛る）。もとの地面からの差だけを覚える（DIG.m：点の番号 → 差 m）。
+   みんなで同じ形：すぐに 'dig' で知らせ、digs 表（supabase-update-17.sql）にも書く。あとから来た人は表から読む */
+const DIG = { m: new Map(), ch: new Set(), MIN: -6, MAX: 4, STEP: 0.25 };
+const digKey = (gi, gj) => gi * 32768 + gj;
+function digChunksOf(gi, gj, f) {   // その点が入っている区画（ふちの点は となりの区画にも入っている）
+  const ci = Math.floor(gi / 64), cj = Math.floor(gj / 64);
+  for (const a of gi % 64 === 0 && ci > 0 ? [ci, ci - 1] : [ci]) for (const b of gj % 64 === 0 && cj > 0 ? [cj, cj - 1] : [cj]) f(a, b);
+}
+// 差を決める（どこから来た値でも、ここで範囲にする）。地形を作り直すのは、その区画だけ
+function digApply(key, d) {
+  if (!Number.isInteger(key) || key < 0 || !Number.isFinite(d)) return false;
+  const gi = Math.floor(key / 32768), gj = key % 32768;
+  if (gi > (X1 - X0) / CELL || gj > (Z1 - Z0) / CELL) return false;
+  d = Math.round(THREE.MathUtils.clamp(d, DIG.MIN, DIG.MAX) * 100) / 100;
+  if ((DIG.m.get(key) || 0) === d) return false;
+  if (Math.abs(d) < 0.005) DIG.m.delete(key); else DIG.m.set(key, d);
+  digChunksOf(gi, gj, (ci, cj) => {
+    const k = ci * 4096 + cj; DIG.ch.add(k); chunkCache.delete(k);
+    const t = tiles.get(k); if (t) t.lod = -1;
+  });
+  lastCK = null; lastCD = null;
+  return true;
+}
 /* 高さは 128m 四方の区画ごとに、使うときに作って覚えておく（2m 格子）。古い区画から忘れる */
 const CH = 64, CHM = CH * CELL, CHN = CH + 1;   // 区画 = 64 マス = 128m
 const chunkCache = new Map();
@@ -4402,6 +4430,7 @@ function chunkData(ci, cj) {
     d = new Float32Array(CHN * CHN);
     const x0 = X0 + ci * CHM, z0 = Z0 + cj * CHM;
     for (let j = 0; j < CHN; j++) for (let i = 0; i < CHN; i++) d[j * CHN + i] = rawHeight(x0 + i * CELL, z0 + j * CELL);
+    if (DIG.ch.has(key)) for (let j = 0; j < CHN; j++) for (let i = 0; i < CHN; i++) { const q = DIG.m.get(digKey(ci * CH + i, cj * CH + j)); if (q) d[j * CHN + i] += q; }   // 掘った・盛った所
     chunkCache.set(key, d);
     if (chunkCache.size > 700) chunkCache.delete(chunkCache.keys().next().value);
   }
@@ -4583,6 +4612,7 @@ function surfaceColor(cx, cy, cz, ny, out) {
 /* ---- 地形を描く：カメラのまわりの区画だけ。近いほど細かく（2m）、遠いほど粗く（4・8・16m）。
    区画のふちに下へのびる「すそ」をつけて、細かさのちがう区画のすき間を隠す ---- */
 const TERRAIN_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+const DIG_DIRT = new THREE.Color(0x7a5534);
 /* ================= こよみと天気（2026-11-02） =================
    ゲームの 1 日 = 実際の 40 分（実際の 1 日で 36 日すすむ）。1 年 = 365 日（ふつうのこよみ。実際の約 10 日）。1 年目は 11 月からはじまる。
    天気は「決まった種のノイズ」から時刻で決まるので、だれの画面でも同じ。経済の計算にも使う（足し算・かけ算だけで、どの端末でも同じ答え） */
@@ -4740,6 +4770,8 @@ function buildTile(ci, cj, s) {
   const H = new Float32Array((n + 1) * (n + 1));
   if (s === 1) H.set(chunkData(ci, cj));
   else for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) H[j * (n + 1) + i] = rawHeight(x0 + i * st, z0 + j * st);
+  const dug = DIG.ch.has(ci * 4096 + cj);
+  if (dug && s !== 1) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const q = DIG.m.get(digKey(ci * CH + i * s, cj * CH + j * s)); if (q) H[j * (n + 1) + i] += q; }
   const tris = n * n * 2 + n * 4 * 2;
   const pos = new Float32Array(tris * 9), col = new Float32Array(tris * 9);
   let k = 0;
@@ -4748,6 +4780,11 @@ function buildTile(ci, cj, s) {
   const tri = (ny) => {
     e1.subVectors(b, a); e2.subVectors(c, a); e1.cross(e2).normalize();
     surfaceColor((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3, ny ?? e1.y, tmpC);
+    if (dug) {   // 掘った・盛った所は土の色
+      const mx = (a.x + b.x + c.x) / 3, mz = (a.z + b.z + c.z) / 3, gi = Math.round((mx - X0) / CELL), gj = Math.round((mz - Z0) / CELL);
+      const q = Math.abs(DIG.m.get(digKey(gi, gj)) || 0) + 0.5 * Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([u, v]) => Math.abs(DIG.m.get(digKey(gi + u, gj + v)) || 0)));
+      if (q > 0.01 && (a.y + b.y + c.y) / 3 > -1.5) tmpC.lerp(DIG_DIRT, Math.min(0.85, 0.35 + q * 0.5));
+    }
     for (const p of [a, b, c]) { pos[k] = p.x; pos[k + 1] = p.y; pos[k + 2] = p.z; col[k] = tmpC.r; col[k + 1] = tmpC.g; col[k + 2] = tmpC.b; k += 3; }
   };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -6131,9 +6168,32 @@ function makeAvatar(color, look, g) {
     mesh(S.foot, foot); feet.push(foot);
     legs.push(l);
   }
-  g.userData.av = Object.assign(old || { ph: 0, amp: 0, t: 0 }, { hips, torso, head, arms, legs, foot: feet, key: lookKey(L) });
+  g.userData.av = Object.assign(old || { ph: 0, amp: 0, t: 0, wp: null, act: null }, { hips, torso, head, arms, legs, foot: feet, key: lookKey(L), grip: null, gripK: null });
   return g;
 }
+/* ---- 手に持つ武器・道具（2026-12-02）：剣・銃・スコップ。右手（arms[0]）の先の「にぎり」につける。武器は にぎりの +Z の向きにのびる ---- */
+const AV_WP = { sw: 'sw', hg: 'hg', sg: 'sg', ar: 'ar', bz: 'bz', sv: 'sv' };
+const AV_GUNS = new Set(['hg', 'sg', 'ar', 'bz']), AV_TWO = new Set(['sg', 'ar', 'bz', 'sv']);
+const AV_WPGEO = new Map();
+function avWpGeo(k) {
+  if (AV_WPGEO.has(k)) return AV_WPGEO.get(k);
+  const box = (w, h, d, x, y, z, rx = 0) => { const q = new THREE.BoxGeometry(w, h, d); if (rx) q.rotateX(rx); q.translate(x, y, z); return q; };
+  const tube = (r0, r1, len, z0, x = 0, y = 0, n = 10) => { const q = new THREE.CylinderGeometry(r1, r0, len, n); q.rotateX(Math.PI / 2); q.translate(x, y, z0 + len / 2); return q; };
+  const STEEL = '#c9d2dc', DARK = '#2b2f36', WOOD = '#8a5a32', GOLD = '#d8a632', OLIVE = '#56643a';
+  let P;
+  if (k === 'sw') P = [[tube(0.02, 0.02, 0.16, -0.12), '#3a2a20'], [box(0.17, 0.03, 0.035, 0, 0, 0.045), GOLD], [box(0.05, 0.012, 0.66, 0, 0, 0.39), STEEL], [(() => { const q = new THREE.ConeGeometry(0.025, 0.09, 4); q.rotateX(Math.PI / 2); q.rotateZ(Math.PI / 4); q.scale(1, 0.25, 1); q.translate(0, 0, 0.765); return q; })(), STEEL]];
+  else if (k === 'hg') P = [[box(0.035, 0.05, 0.2, 0, 0.055, 0.05), DARK], [box(0.03, 0.1, 0.045, 0, 0, -0.01, -0.25), '#40444c']];
+  else if (k === 'sg') P = [[tube(0.02, 0.02, 0.62, 0.0, 0, 0.05), DARK], [box(0.05, 0.06, 0.26, 0, 0.03, -0.05), WOOD], [box(0.04, 0.1, 0.2, 0, -0.01, -0.28), WOOD]];
+  else if (k === 'ar') P = [[tube(0.014, 0.014, 0.82, 0.0, 0, 0.05), DARK], [box(0.05, 0.07, 0.36, 0, 0.03, 0.0), '#3a3f2c'], [box(0.04, 0.1, 0.22, 0, 0, -0.28), '#3a3f2c'], [tube(0.022, 0.022, 0.18, 0.0, 0, 0.11), DARK]];
+  else if (k === 'bz') P = [[tube(0.07, 0.07, 1.05, -0.45, 0, 0.09, 12), OLIVE], [tube(0.085, 0.085, 0.08, 0.55, 0, 0.09, 12), DARK], [box(0.03, 0.09, 0.05, 0, 0, 0), DARK]];
+  else P = [[tube(0.018, 0.018, 1.05, -0.3), WOOD], [box(0.12, 0.03, 0.03, 0, 0, -0.31), DARK], [box(0.2, 0.014, 0.24, 0, 0.015, 0.86, -0.25), STEEL]];   // スコップ
+  const geo = avMerge(P);
+  AV_WPGEO.set(k, geo);
+  return geo;
+}
+// 持たせる武器（null で持たない）。ふる・撃つ・掘る：avAct
+function avWeapon(g, k) { const a = g.userData.av; if (a) a.wp = AV_WP[k] || null; }
+function avAct(g, kind, dur) { const a = g.userData.av; if (a) a.act = { k: kind, t: 0, dur: dur || (kind === 'sw' ? 0.42 : kind === 'gun' ? 0.55 : 0.7) }; }
 // 動き：st＝'walk'（ふつう）|'swim'|'dive'|'climb'|'sit'|'air'、spd＝横の速さ m/s
 function animAvatar(g, st, spd, dt) {
   const a = g.userData.av;
@@ -6145,12 +6205,12 @@ function animAvatar(g, st, spd, dt) {
   a.ph = (a.ph + dt * (st === 'climb' ? (spd > 0.05 ? rate : 0) : st === 'walk' ? (spd > 0.1 ? rate : 0) : rate)) % (Math.PI * 200);
   a.t += dt;
   const s = Math.sin(a.ph), c = Math.cos(a.ph), br = Math.sin(a.t * 1.8) * 0.012;   // 息
-  let hy = 0.58, tx = 0, lx = [0, 0], ax = [0, 0], az = [0.08, 0.08], hx = 0;
+  let hy = 0.58, tx = 0, lx = [0, 0], ax = [0, 0], az = [0.08, 0.08], hx = 0, ty = 0;
   if (st === 'walk' || st === 'air') {
-    const A = a.amp;
-    lx = [s * 0.75 * A, -s * 0.75 * A]; ax = [-s * 0.7 * A, s * 0.7 * A];
-    hy = 0.58 + Math.abs(c) * 0.035 * A - 0.012 * A; tx = 0.08 * A; hx = -0.06 * A;
-    az = [0.08 + br, 0.08 + br];
+    const A = a.amp, R = st === 'walk' ? ss(5.4, 7.5, spd) * A : 0;   // 2026-12-02：走る（大きなまた・前かがみ・ひじを曲げたように前で腕をふる）
+    lx = [s * (0.75 + 0.35 * R) * A, -s * (0.75 + 0.35 * R) * A]; ax = [-s * (0.7 + 0.3 * R) * A - 0.35 * R, s * (0.7 + 0.3 * R) * A - 0.35 * R];
+    hy = 0.58 + Math.abs(c) * (0.035 + 0.04 * R) * A - 0.012 * A; tx = 0.08 * A + 0.2 * R; hx = -0.06 * A - 0.08 * R;
+    az = [0.08 + br + 0.1 * R, 0.08 + br + 0.1 * R];
     if (st === 'air') { lx = [-0.5, 0.25]; ax = [-0.6, -0.6]; az = [0.6, 0.6]; }
   } else if (st === 'swim' || st === 'dive') {   // 足をばたばた、腕で水をかく
     lx = [s * 0.35, -s * 0.35]; ax = [-1.6 + s * 1.1, -1.6 - s * 1.1]; az = [0.35, 0.35]; hx = st === 'dive' ? -0.5 : -0.2;
@@ -6160,15 +6220,64 @@ function animAvatar(g, st, spd, dt) {
   } else if (st === 'sit') {
     lx = [-1.45, -1.45]; ax = [-0.35, -0.35]; az = [0.12, 0.12]; hy = 0.45;   // 足もとは座面の 40cm 下
   }
+  // 手に持つ武器：歩く・空中のときだけ見せる。持ち方（ふだんの腕の位置）と、ふる・撃つ・掘るの動き
+  const hold = (st === 'walk' || st === 'air') && a.wp, wk = hold ? a.wp : null;
+  if (a.gripK !== wk) {
+    if (a.grip) { a.grip.parent && a.grip.parent.remove(a.grip); a.grip = null; }
+    if (wk) { const gr = new THREE.Group(); gr.position.set(0, -0.46, 0.01); const m = new THREE.Mesh(avWpGeo(wk), avMat()); m.castShadow = true; gr.add(m); a.arms[0].add(gr); a.grip = gr; }
+    a.gripK = wk;
+  }
+  let kk = k;
+  if (wk && st === 'walk') {   // ふだんの持ち方
+    const sw = a.amp * 0.3;
+    if (AV_GUNS.has(wk)) { ax[0] = ax[0] * sw - (wk === 'hg' ? 0.35 : 0.6); if (AV_TWO.has(wk)) { ax[1] = ax[0]; az[1] = -0.32; } }
+    else if (wk === 'sv') { ax[0] = ax[0] * sw - 0.3; ax[1] = ax[0] - 0.1; az[1] = -0.3; }
+    else ax[0] = ax[0] * 0.6 - 0.2;
+  }
+  const A2 = a.act;
+  if (A2) {
+    A2.t += dt;
+    const p = A2.t / A2.dur, e = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, mix = (x, y, u) => x + (y - x) * e(u);
+    if (p >= 1 || !hold) a.act = null;
+    else {
+      kk = 1 - Math.exp(-35 * dt);
+      if (A2.k === 'sw') {   // 剣：ふりかぶって、ななめに切りおろす
+        ax[0] = p < 0.35 ? mix(ax[0], -2.9, p / 0.35) : p < 0.6 ? mix(-2.9, -0.35, (p - 0.35) / 0.25) : mix(-0.35, ax[0], (p - 0.6) / 0.4);
+        az[0] = p < 0.35 ? mix(az[0], 0.45, p / 0.35) : p < 0.6 ? mix(0.45, -0.15, (p - 0.35) / 0.25) : mix(-0.15, az[0], (p - 0.6) / 0.4);
+        ty = p < 0.35 ? mix(0, 0.4, p / 0.35) : p < 0.6 ? mix(0.4, -0.5, (p - 0.35) / 0.25) : mix(-0.5, 0, (p - 0.6) / 0.4);
+        tx += p > 0.35 && p < 0.75 ? 0.15 : 0;
+      } else if (A2.k === 'gun') {   // 銃：前にかまえて撃つ（はね上がる）
+        const aim = -1.5 - (p < 0.14 ? 0.3 * (1 - p / 0.14) : 0), back = p > 0.7 ? (p - 0.7) / 0.3 : 0;
+        ax[0] = mix(aim, ax[0], back);
+        if (AV_TWO.has(wk)) { ax[1] = mix(aim + 0.05, ax[1], back); az[1] = -0.38; ty = 0.25 * (1 - back); }
+        tx += (p < 0.14 ? -0.06 : 0);
+      } else {   // スコップ：つきさして、すくい上げる
+        const arm = p < 0.38 ? mix(-0.95, -0.02, p / 0.38) : p < 0.72 ? mix(-0.02, -1.25, (p - 0.38) / 0.34) : mix(-1.25, ax[0], (p - 0.72) / 0.28);
+        ax[0] = arm; ax[1] = arm - 0.1; az[1] = -0.3;
+        tx += p < 0.38 ? mix(0.1, 0.5, p / 0.38) : p < 0.72 ? mix(0.5, 0.2, (p - 0.38) / 0.34) : mix(0.2, 0, (p - 0.72) / 0.28);
+        hy -= p < 0.72 ? 0.06 * Math.sin(Math.min(1, p / 0.72) * Math.PI) : 0;
+      }
+    }
+  }
+  const LK = (cur, to) => cur + (to - cur) * kk;
   a.hips.position.y = L(a.hips.position.y, hy);
-  a.torso.rotation.x = L(a.torso.rotation.x, tx); a.torso.position.y = 0.06 + br;
+  a.torso.rotation.x = LK(a.torso.rotation.x, tx); a.torso.position.y = 0.06 + br;
+  a.torso.rotation.y = LK(a.torso.rotation.y, ty);
   a.head.rotation.x = L(a.head.rotation.x, hx);
   for (let i = 0; i < 2; i++) {
     a.legs[i].rotation.x = L(a.legs[i].rotation.x, lx[i]);
-    a.arms[i].rotation.x = L(a.arms[i].rotation.x, ax[i]);
-    a.arms[i].rotation.z = L(a.arms[i].rotation.z, (i ? 1 : -1) * az[i]);
+    a.arms[i].rotation.x = LK(a.arms[i].rotation.x, ax[i]);
+    a.arms[i].rotation.z = LK(a.arms[i].rotation.z, (i ? 1 : -1) * az[i]);
     a.foot[i].rotation.x = L(a.foot[i].rotation.x, st === 'sit' ? 1.45 : st === 'swim' || st === 'dive' ? 0.9 : Math.max(0, -lx[i]) * 0.4);
   }
+  if (a.grip) a.grip.rotation.x = AV_GUNS.has(wk) ? -(a.arms[0].rotation.x + a.torso.rotation.x) : wk === 'sv' ? 1.0 : 0.64;   // 銃はいつも前（水平）へ向ける
+}
+// 武器の先（銃口・剣先）の位置（世界の座標）
+function avTip(g, out) {
+  const a = g.userData.av;
+  if (!a || !a.grip) return out.set(g.position.x, g.position.y + 1.2, g.position.z);
+  a.grip.updateWorldMatrix(true, false);
+  return out.set(0, a.gripK === 'hg' ? 0.06 : 0.05, a.gripK === 'sw' ? 0.6 : a.gripK === 'hg' ? 0.16 : a.gripK === 'sv' ? 0.9 : 0.62).applyMatrix4(a.grip.matrixWorld);
 }
 // 自分の体の動き：つかまる・座る・泳ぐ・空中・歩く（実際に動いた速さで足をふる。乗り物ごと動いているだけなら立ったまま）
 const AVL = { p: new THREE.Vector3(), ok: false };
@@ -7905,6 +8014,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') loadTubes();
   if (e.code === 'KeyN') sendPing();
   if (e.code === 'KeyX' && ride && vtype(ride) === 'robot') ejectRobot();
+  if (e.code === 'KeyX' && !e.repeat && plCanAct()) plSwap();   // 2026-12-02：歩いているとき 武器・道具の持ちかえ
   if (e.code === 'KeyT' || e.code === 'Enter') { e.preventDefault(); keys[e.code] = false; openChat(); return; }
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
@@ -10815,9 +10925,11 @@ function stepPlayer(dt) {
     if (mag > 0.05) {
       const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), lx = fz, lz = -fx, n = Math.hypot(mx, mz);
       const dx = (fx * mz + lx * mx) / n, dz = (fz * mz + lz * mx) / n;
-      const nx = player.pos.x + dx * speed * mag * dt, nz = player.pos.z + dz * speed * mag * dt;
+      // 2026-12-02：スティックをいっぱいまで倒すと走る（時速 29km）。少し倒すと歩く
+      const sv = inWater ? speed * mag : (mag > 0.85 ? RUN : WALK * (mag / 0.85)) * (ground < SEA ? 0.65 : 1);
+      const nx = player.pos.x + dx * sv * dt, nz = player.pos.z + dz * sv * dt;
       const rise = pGround(nx, nz) - Math.max(player.pos.y, ground);
-      if (!(player.onGround && rise > speed * mag * dt * 1.6 + 0.02)) { player.pos.x = nx; player.pos.z = nz; }
+      if (!(player.onGround && rise > sv * dt * 1.6 + 0.02)) { player.pos.x = nx; player.pos.z = nz; }
       let d = Math.atan2(dx, dz) - player.face; d = Math.atan2(Math.sin(d), Math.cos(d));
       player.face += d * Math.min(1, dt * 12);
     }
@@ -12722,6 +12834,8 @@ function syncPeers(peers) {
     o.t.vc = o.t.v && Array.isArray(pr.vc) ? { x: num(pr.vc[0], X0, X1), y: num(pr.vc[1], Y_BOTTOM, Y_AIR), z: num(pr.vc[2], Z0, Z1), h: num(pr.vc[3], -100, 100), pitch: num(pr.vc[4], -1, 1), roll: num(pr.vc[5], -1, 1) } : null;
     o.t.w = pr.w === 1 ? 1 : 0;
     o.t.an = pr.an === 1 || pr.an === 2 ? pr.an : 0;
+    o.t.wp = typeof pr.wp === 'string' && AV_WP[pr.wp] ? pr.wp : null;
+    o.t.ac = Array.isArray(pr.ac) && Number.isInteger(pr.ac[0]) && ['sw', 'gun', 'dig'].includes(pr.ac[1]) ? [pr.ac[0], pr.ac[1]] : null;
     if (o.first) { o.pos.set(o.t.x, o.t.y, o.t.z); o.face = o.t.f; o.first = false; }
     const nm = net.names.get(p.by);
     setLabel(o, (nm || 'だれか') + (p.isMe ? '（別のタブ）' : ''));
@@ -12795,6 +12909,8 @@ function sendPresence() {
     rv: onVehMsg(r),
     lk: lookPack(myLook),   // 2026-12-01：見た目（目・肌・髪・服）
     an: myAnimState() || undefined,   // 2026-12-01：体の動き（1 はしご・ロープ・2 イス）
+    wp: !ride && plCanAct() ? plW().k : undefined, ac: PL.ac ? [PL.ac, PL.acK] : undefined,   // 2026-12-02：手に持っている武器・道具と、ふった・撃った・掘った回数
+
     pb: brokenMine(),   // 自分がこわした置物（あとから来た人にも、こわれて見える）   // 乗り物の中・上に立っている：その乗り物と、乗り物から見た位置・向き
     lt: ride && ride.item.light && ride.item.light.on ? 1 : 0, py: ride && ride.item.periscope ? r(periYaw) : 0,   // 潜水艦のライトと潜望鏡の向き
     ns: ride && isBoat(ride) && (vtype(ride) === 'sub' || ride.item.def.vehicle.aegis ? subNoisy(ride) : Math.abs(ride.vF) > 0.3) ? 1 : 0,   // スクリューの音
@@ -12853,6 +12969,15 @@ function stepOthers(dt) {
       if (ref && o.avp && o.avpOn === (rv || o.bl || null) && dt > 0) spd = st === 'climb' ? Math.abs(ref.y - o.avp.y) / dt : Math.hypot(ref.x - o.avp.x, ref.z - o.avp.z) / dt;
       if (ref) { (o.avp || (o.avp = new THREE.Vector3())).copy(ref); o.avpOn = rv || o.bl || null; } else o.avp = null;
       o.avs = (o.avs || 0) + ((spd > 20 ? 0 : spd) - (o.avs || 0)) * Math.min(1, dt * 8);   // 送られてくる位置はとびとびなので、速さをならす
+      avWeapon(o.avatar, st === 'walk' ? t.wp : null);
+      if (t.ac && o.ac0 !== t.ac[0]) {   // ふった・撃った・掘った
+        if (o.ac0 != null && t.wp) {
+          avAct(o.avatar, t.ac[1]);
+          if (t.ac[1] === 'gun') setTimeout(() => { const q = avTip(o.avatar, new THREE.Vector3()); for (let k = 0; k < 6; k++) fxEmit(true, q.x, q.y, q.z, rnd(1), rnd(1), rnd(1), 1, 0.85, 0.4, 0.22, 0, 0.1, 1, 0, 0); monSnd(t.wp === 'bz' ? 'missile' : 'gun', q.x, q.y, q.z, 0.7); }, 30);
+          else if (t.ac[1] === 'sw') monSnd('swing', o.pos.x, o.pos.y + 1.2, o.pos.z, 0.7);
+        }
+        o.ac0 = t.ac[0];
+      }
       animAvatar(o.avatar, st, Math.min(o.avs, 9), dt);
     }
     if (!o.tc && o.carObj) { scene.remove(o.carObj); o.carObj = null; }
@@ -13163,6 +13288,23 @@ async function startNet() {
   }
   sb.channel('world-wild').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wild_kills' }, (m) => wildKillsIn([m.new]))
     .subscribe((status) => { if (status === 'SUBSCRIBED') loadWild(); });
+  // 2026-12-02：掘った・盛った地面（supabase-update-17.sql の digs。なければ いまいる人どうしだけ）
+  net.dig = {
+    async put(rows) {
+      const at = new Date().toISOString(), r = await sb.from('digs').upsert(rows.map(([cell, d]) => ({ cell, d, by: net.myId, updated_at: at })));
+      if (r.error) throw r.error;
+    },
+  };
+  async function loadDigs() {
+    for (let pg = 0; pg < 60; pg++) {
+      const r = await sb.from('digs').select('cell,d').order('cell').range(pg * 1000, pg * 1000 + 999);
+      if (r.error || !Array.isArray(r.data)) { console.warn('digs', r.error); return; }
+      for (const row of r.data) digApply(row.cell, row.d);
+      if (r.data.length < 1000) return;
+    }
+  }
+  sb.channel('world-dig').on('postgres_changes', { event: '*', schema: 'public', table: 'digs' }, (m) => { const row = m.new; if (row && row.by !== net.myId && !PL.digDb.has(row.cell)) digApply(row.cell, row.d); })
+    .subscribe((status) => { if (status === 'SUBSCRIBED') loadDigs(); });
   // 今ある物を全部読む。つなぎ直したときは、いないあいだに消えた物も消す
   async function loadAll() {
     let r = await sb.from('props').select('id,name,cat,x,z,rot,bytes,by,share,kind,snd').order('created_at').limit(300);
@@ -13201,7 +13343,8 @@ async function startNet() {
   ch.on('broadcast', { event: 'bld' }, ({ payload }) => { const p = heard(payload); if (p) onBldMsg(p); });
   ch.on('broadcast', { event: 'vfx' }, ({ payload }) => { const p = heard(payload); if (p) onVfx(p); });
   ch.on('broadcast', { event: 'pvp' }, ({ payload }) => { const p = heard(payload); if (p) onPvpNet(p); });   // プレイヤーどうしの対戦
-  ch.on('broadcast', { event: 'mon' }, ({ payload }) => { const p = heard(payload); if (p) onMonNet(p); });   // モンスターの位置・HP・攻撃   // 発射・切り離し・1 回のエフェクト・乗り物のドア
+  ch.on('broadcast', { event: 'mon' }, ({ payload }) => { const p = heard(payload); if (p) onMonNet(p); });
+  ch.on('broadcast', { event: 'dig' }, ({ payload }) => { const p = heard(payload); if (p) onDigNet(p); });   // 2026-12-02：だれかが地面を掘った・盛った   // モンスターの位置・HP・攻撃   // 発射・切り離し・1 回のエフェクト・乗り物のドア
   ch.on('presence', { event: 'leave' }, ({ key }) => { if (others.delete(key)) syncPeers(peerList()); });
   // 置いた物の知らせは別の通り道にする（こちらがうまくいかなくても、みんなの姿は見える）
   sb.channel('world-props').on('postgres_changes', { event: '*', schema: 'public', table: 'props' }, (m) => {
@@ -13418,7 +13561,7 @@ const KEYS_HTML = {
   robot: K(['W'], '加速') + K(['S'], 'ブレーキ／バック') + K(['A', 'D'], '向き') + K(['Space'], 'ブレーキ') + K(['X'], '脱出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
   aegis: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点・ホイールで距離</span>',
   wet: K(['W'], '前へ') + K(['A', 'D'], '向きを変える') + K(['Space'], 'うく') + K(['C'], 'もぐる') + '<span>ドラッグで視点・ホイールで遠く／近く</span>',
-  walk: K(['W'], '前へ') + K(['S'], '後ろへ') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ') + K(['E'], '乗る') + K(['T'], 'ひとこと') + '<span>ドラッグで視点・ホイールで遠く／近く</span><span>.glb をドロップで置ける</span>',
+  walk: K(['W'], '前へ') + K(['S'], '後ろへ') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ') + K(['J'], '切る・撃つ・掘る') + K(['X'], '持ちかえ') + K(['E'], '乗る') + K(['T'], 'ひとこと') + '<span>ドラッグで視点・ホイールで遠く／近く</span><span>.glb をドロップで置ける</span>',
 };
 const HINT = {
   car: '下半分をなぞって運転（上でアクセル・下でブレーキ）、上半分をなぞって視点',
@@ -13430,7 +13573,7 @@ const HINT = {
   bus: '下半分をなぞって車内を歩く、上半分をなぞって見回す。「車外視点」で外から見る。座席の近くで「座る」。止まってドアがあいたら「降りる」',
   robot: '下半分をなぞって操縦（上で加速・下でブレーキ）。足のスキーですべって進む。「脱出」でコックピットごと飛び出す',
   wet: '下半分をなぞって泳ぐ。「もぐる」で下へ、「うく」で上へ。2 本指でズーム',
-  walk: '下半分をなぞって移動、上半分をなぞって視点、2 本指でズーム',
+  walk: '下半分をなぞって移動（いっぱいまで倒すと走る）、上半分をなぞって視点、2 本指でズーム',
   auto: '自動運転中。画面をなぞって見回す、2 本指でズーム。やめるときは ☰「自動運転をやめる」',
   semi: '半自動運転中。画面をなぞって見回す、2 本指でズーム。「■停止」で止まって手動にもどる',
   busOut: '車外視点。画面をなぞって見回す、2 本指でズーム。「車内視点」で車内にもどる',
@@ -20413,15 +20556,17 @@ const PL_WP = {
   sg: { n: 'ショットガン', ic: '💥', R: 28, dmg: 120, cd: 1.0, price: 20000, d: '近いと強い。5 発ずつ広がる' },
   ar: { n: 'ライフル', ic: '🎯', R: 160, dmg: 95, cd: 1.3, price: 40000, d: '遠くから撃てる' },
   bz: { n: 'バズーカ', ic: '🚀', R: 120, dmg: 460, cd: 4.5, price: 90000, d: '追いかけるロケット。まわりもまきこむ' },
-  sw: { n: '剣', ic: '🗡️', R: 6, dmg: 170, cd: 0.8, price: 15000, d: 'すぐそばまで近づいて切る。いちばん強い' },
+  sw: { n: '剣', ic: '🗡️', R: 6, dmg: 170, cd: 0.8, price: 0, d: 'すぐそばまで近づいて切る。いちばん強い' },   // 2026-12-02：はじめから持っている（属性つきは買う）
+  sv: { n: 'スコップ', ic: '⛏️', R: 0, dmg: 0, cd: 0.6, price: 0, tool: true, d: '地面を掘る・盛る（みんなの地面も変わる）' },
 };
 const PL_ELC = { n: [1, 0.88, 0.5], f: [1, 0.45, 0.15], w: [0.3, 0.7, 1], t: [1, 0.95, 0.3], g: [0.45, 0.9, 0.35], e: [0.75, 0.55, 0.3] };
-const PL = { xp: 0, own: [{ k: 'hg', el: 'n' }], cur: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
+const PL = { xp: 0, own: [{ k: 'hg', el: 'n' }, { k: 'sw', el: 'n' }, { k: 'sv', el: 'n' }], cur: 0, ac: 0, acK: 'sw', svUp: false, digQ: new Map(), digDb: new Map(), digT: 0, digDbT: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
 try {
   const o = JSON.parse(localStorage.getItem('world.pl') || 'null');
   if (o) {
     PL.xp = Math.max(0, Number(o.xp) || 0);
     if (Array.isArray(o.own)) { const L = o.own.filter((w) => w && PL_WP[w.k]).map((w) => ({ k: w.k, el: MON_EL_KEYS.includes(w.el) ? w.el : 'n' })); if (L.length) PL.own = L; }
+    for (const k of ['sw', 'sv']) if (!PL.own.some((w) => w.k === k && w.el === 'n')) PL.own.push({ k, el: 'n' });   // 2026-12-02：剣とスコップは みんな持っている
     PL.cur = THREE.MathUtils.clamp(Math.floor(Number(o.cur) || 0), 0, PL.own.length - 1);
     PL.hp = Number.isFinite(o.hp) && o.hp > 0 ? o.hp : 1e9;
   } else PL.hp = 1e9;
@@ -20470,6 +20615,7 @@ function plDown() {
 }
 // 撃つ（いちばん近い野良。前にいるほうを先に）
 function plPick(W) {
+  if (W.tool) return null;
   let best = null, bs = Infinity;
   for (const m of WILD.ms.values()) {
     if (!MONS.includes(m)) continue;
@@ -20489,6 +20635,7 @@ function plShoot(t, now) {
   const dist = from.distanceTo(aim), ek = elemK(w.el, elOf(t)), c = PL_ELC[w.el] || PL_ELC.n;
   const crit = Math.random() < critP(P);   // クリティカル（レベルが上がるほど出やすい）
   const dmg = W.dmg * plAtkK() * ek * (crit ? CRIT_K : 1) * (w.k === 'sw' ? 1 : 1 - 0.4 * ss(W.R * 0.5, W.R, Math.max(0, dist - monRad(t))));
+  plActAnim(w.k === 'sw' ? 'sw' : 'gun');
   for (let k = 0; k < 6; k++) fxEmit(true, from.x, from.y, from.z, rnd(1), rnd(1), rnd(1), c[0], c[1], c[2], 0.25, 0, 0.12, 1, 0, 0);
   if (w.k === 'sw') {   // 剣：届けば切る
     monSnd('swing', from.x, from.y, from.z);
@@ -20512,22 +20659,110 @@ function plShoot(t, now) {
     MSH.push({ n: 0, p: from.clone(), p0: from.clone(), v: a.sub(from).setLength(180), w: { sp: 180 }, from: P, tgt: t, t: 0, life: Math.max(0.4, (W.R * 1.4) / 180), real: true, dmg: dmg / n, turn: 0, crit });
   }
 }
+/* ---- 2026-12-02：武器はいつも手に持つ。歩いているときなら、相手がいなくても ふる・撃つ。スコップで地面を掘る・盛る ---- */
+function plCanAct() { return plOnFoot() && PL.hp > 0 && !OW.on && !aboard && !CLIMB.on && !vehSit && !bldSeat && player.mode === 'walk' && !PG.open; }
+function plActAnim(kind) { avAct(avatar, kind); PL.ac = (PL.ac + 1) % 1000; PL.acK = kind; }
+// 持ちかえ（スコップは「掘る」→「盛る」→ 次の武器）
+function plSwap() {
+  const W = PL_WP[plW().k];
+  if (W.tool && !PL.svUp) PL.svUp = true;
+  else { PL.svUp = false; PL.cur = (PL.cur + 1) % PL.own.length; }
+  plSave(); PL.uiT = 0; PL.cdT = Math.min(PL.cdT, clock.elapsedTime + 0.15);
+  const w = plW(), N = PL_WP[w.k];
+  showMsg(`${N.tool ? (PL.svUp ? '⛰️ スコップ（盛る）' : '⛏️ スコップ（掘る）') : N.ic + ' ' + N.n}${w.el !== 'n' ? `（${MON_EL[w.el].n}属性）` : ''} に持ちかえました`);
+  if (!el('plList').hidden) renderPlList();
+}
+const _plV = new THREE.Vector3();
+function plSwingFree(now) {
+  const w = plW(), W = PL_WP[w.k], c = PL_ELC[w.el] || PL_ELC.n;
+  PL.cdT = now + W.cd;
+  const fx = Math.sin(player.face), fz = Math.cos(player.face), x = player.pos.x, y = player.pos.y, z = player.pos.z;
+  if (w.k === 'sw') {
+    plActAnim('sw'); monSnd('swing', x, y + 1.2, z);
+    setTimeout(() => { for (let k = 0; k < 14; k++) { const a = -0.9 + (k / 13) * 1.8; fxEmit(true, x + Math.sin(player.face + a) * 1.1, y + 1.5 - k * 0.07, z + Math.cos(player.face + a) * 1.1, 0, 0, 0, c[0], c[1], c[2], 0.18, 0, 0.18, 0.9, 0, 0); } }, 160);
+    return;
+  }
+  plActAnim('gun'); monSnd(w.k === 'bz' ? 'missile' : 'gun', x, y + 1.3, z);
+  const o = avTip(avatar, _plV), R = Math.min(W.R, 80);
+  for (let k = 0; k < 6; k++) fxEmit(true, o.x + fx * 0.1, o.y, o.z + fz * 0.1, rnd(1) + fx * 2, rnd(1), rnd(1) + fz * 2, 1, 0.85, 0.4, 0.22, 0, 0.1, 1, 0, 0);
+  const n = w.k === 'sg' ? 5 : 1;
+  for (let i = 0; i < n; i++) {   // 弾のすじ（どこにも当たらない）
+    const sp = w.k === 'sg' ? 0.08 : 0.01, dx = fx + rnd(1) * sp, dz = fz + rnd(1) * sp, sv = w.k === 'bz' ? 40 : 160;
+    fxEmit(true, o.x, o.y, o.z, dx * sv, rnd(1) * sp * sv, dz * sv, c[0], c[1], c[2], w.k === 'bz' ? 0.35 : 0.12, 0, R / sv, 1, 0, 0);
+    if (w.k === 'bz') for (let k = 0; k < 10; k++) fxEmit(false, o.x - fx * k * 0.1, o.y, o.z - fz * k * 0.1, rnd(0.5) - fx * 2, rnd(0.5), rnd(0.5) - fz * 2, 0.85, 0.85, 0.85, 0.4, 1.2, 0.9, 0.6, -0.3, 1);
+  }
+}
+// スコップ：前の地面（いちばん近い 2m 格子の点）を 25cm 掘る・盛る
+function plDig(now) {
+  PL.cdT = now + PL_WP.sv.cd;
+  const up = PL.svUp, x = player.pos.x + Math.sin(player.face) * 1.3, z = player.pos.z + Math.cos(player.face) * 1.3;
+  plActAnim('dig');
+  const gi = Math.round((x - X0) / CELL), gj = Math.round((z - Z0) / CELL), px = X0 + gi * CELL, pz = Z0 + gj * CELL, key = digKey(gi, gj);
+  const why = digBlocked(px, pz);
+  if (why) { showMsg(why); return; }
+  const cur = DIG.m.get(key) || 0, nd = cur + (up ? DIG.STEP : -DIG.STEP);
+  if (nd < DIG.MIN - 0.001 || nd > DIG.MAX + 0.001) { showMsg(up ? 'これ以上は高く盛れません（4m まで）' : 'これ以上は深く掘れません（6m まで）'); return; }
+  setTimeout(() => {
+    if (!digApply(key, nd)) return;
+    PL.digQ.set(key, DIG.m.get(key) || 0); PL.digDb.set(key, DIG.m.get(key) || 0);
+    digFx(x, z, up);
+  }, 260);
+  monSnd('swing', x, player.pos.y + 0.5, z, 0.6);
+}
+function digBlocked(x, z) {
+  const r = roadNear(x, z);
+  if (r && r.d < r.w / 2 + 3) return '道は掘れません';
+  for (const p of PADS) if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) return '建物の近くは掘れません';
+  if (heightAt(x, z) < SEA - 1.5) return '水の中は掘れません';
+  if (Math.hypot(x - roadNet.nodeOf.BB.x, z - roadNet.nodeOf.BB.z) < 14) return 'ターミナルの広場は掘れません';
+  return null;
+}
+function digFx(x, z, up) {
+  const y = heightAt(x, z) + 0.2;
+  for (let k = 0; k < 18; k++) fxEmit(false, x + rnd(0.6), y, z + rnd(0.6), rnd(1.5), 2 + Math.random() * 2.5, rnd(1.5), 0.48, 0.33, 0.2, 0.22, 0.2, 0.9, 1, 9.8, 0.3);
+}
+// 掘った所を知らせる（いまいる人へはすぐ、表へは少しまとめて）
+function digFlush(dt) {
+  if ((PL.digT -= dt) <= 0 && PL.digQ.size) {
+    PL.digT = 0.3;
+    const rows = [...PL.digQ].slice(0, 200); PL.digQ.clear();
+    if (net.room) net.room.emit('dig', rows).catch(() => {});
+  }
+  if ((PL.digDbT -= dt) <= 0 && PL.digDb.size) {
+    PL.digDbT = 1.5;
+    const rows = [...PL.digDb]; PL.digDb.clear();
+    if (net.dig) net.dig.put(rows).catch((e) => { console.warn('digs', e); if (!digFlush.warned) { digFlush.warned = true; showMsg('掘った地面を保存できませんでした（supabase-update-17.sql を実行すると、あとから来た人にも残ります）'); } });
+  }
+}
+// ほかの人が掘った
+function onDigNet(p) {
+  const d = p && p.data;
+  if (!Array.isArray(d)) return;
+  for (const e of d.slice(0, 200)) if (Array.isArray(e) && digApply(e[0], e[1]) && Math.hypot(X0 + Math.floor(e[0] / 32768) * CELL - camera.position.x, Z0 + (e[0] % 32768) * CELL - camera.position.z) < 120) digFx(X0 + Math.floor(e[0] / 32768) * CELL, Z0 + (e[0] % 32768) * CELL, e[1] > 0);
+}
 function stepPl(dt) {
   const now = clock.elapsedTime, foot = plOnFoot();
   if (PL.px) { PL.px.pos.copy(player.pos); PL.px.h = player.face; PL.px.hp = PL.hp; }
   const mx = plHpMax();
   if (PL.hp > 0 && PL.hp < mx && now - PL.hurtT > 8) PL.hp = Math.min(mx, PL.hp + mx * 0.02 * dt);   // 8 秒 撃たれなければ、少しずつ回復
-  const W = PL_WP[plW().k];
-  PL.tgt = foot && PL.hp > 0 && WILD.ms.size ? plPick(W) : null;
-  if (PL.tgt && (PL.fire || keys.KeyJ) && now >= PL.cdT) plShoot(PL.tgt, now);
+  const W = PL_WP[plW().k], can = plCanAct();
+  avWeapon(avatar, can ? plW().k : null);
+  PL.tgt = can && WILD.ms.size ? plPick(W) : null;
+  if (can && (PL.fire || keys.KeyJ) && now >= PL.cdT) {   // 2026-12-02：いつでも使える。相手がいなければ、ふるだけ・前へ撃つだけ
+    if (W.tool) plDig(now);
+    else if (PL.tgt) plShoot(PL.tgt, now);
+    else plSwingFree(now);
+  }
+  digFlush(dt);
   if ((PL.uiT -= dt) > 0) return;
   PL.uiT = 0.25;
   let near = false;
   if (foot && WILD.ms.size) for (const m of WILD.ms.values()) if (Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) < 260) { near = true; break; }
   PL.near = near;
-  el('plFire').hidden = !near;
-  el('plFire').textContent = `${W.ic} ${PL.tgt ? '攻撃' : '遠い'}`;
-  el('plFire').classList.toggle('far', !PL.tgt);
+  el('plFire').hidden = el('plSwap').hidden = !can;
+  el('plFire').textContent = `${W.tool ? (PL.svUp ? '⛰️' : W.ic) : W.ic} ${W.tool ? (PL.svUp ? '盛る' : '掘る') : PL.tgt ? '攻撃' : plW().k === 'sw' ? '切る' : '撃つ'}`;
+  el('plFire').classList.toggle('far', false);
+  el('plFire').classList.toggle('tool', !!W.tool);
   const L = plLvOf(PL.xp);
   el('plLabel').textContent = `・Lv${L.lv}`;
   const hb = el('plHp'), show = near || PL.hp < mx - 0.5;
@@ -20542,13 +20777,13 @@ function renderPlList() {
   L.dataset.xp = String(Math.floor(PL.xp));
   const own = PL.own.map((w, i) => { const W = PL_WP[w.k], E = MON_EL[w.el]; return `<button type="button" class="mi plw" data-eq="${i}" aria-pressed="${i === PL.cur}">${W.ic} ${W.n}${w.el !== 'n' ? `（${E.ic}${E.n}）` : ''}<small>${i === PL.cur ? '使っている' : '使う'}</small></button>`; }).join('');
   const els = MON_EL_KEYS.map((k) => `<button type="button" data-bel="${k}" aria-pressed="${k === PL.buyEl}">${MON_EL[k].ic}${MON_EL[k].n}</button>`).join('');
-  const shop = Object.entries(PL_WP).filter(([, W]) => W.price > 0 || PL.buyEl !== 'n').map(([k, W]) => {
+  const shop = Object.entries(PL_WP).filter(([, W]) => !W.tool && (W.price > 0 || PL.buyEl !== 'n')).map(([k, W]) => {
     const has = PL.own.some((w) => w.k === k && w.el === PL.buyEl), price = W.price + (PL.buyEl !== 'n' ? 10000 : 0);
     return `<button type="button" class="mi plb" data-buy="${k}" ${has || wallet.p < price ? 'disabled' : ''}>${W.ic} ${W.n}<small>${has ? '持っている' : fmtP(price)}・${W.d}</small></button>`;
   }).join('');
   L.innerHTML = `<p class="mh">Lv${lv.lv}　❤ ${Math.ceil(PL.hp)}/${mx}　攻撃 +${Math.round((plAtkK() - 1) * 100)}%</p>`
     + `<p class="plxp"><i><b style="width:${Math.round(((PL.xp - lv.b) / lv.need) * 100)}%"></b></i><small>経験値 ${Math.floor(PL.xp - lv.b)}/${lv.need}（次の Lv まで）</small></p>`
-    + `<p class="mh">持っている武器（歩いているとき 🔫 ボタン・J キーで撃つ）</p>${own}`
+    + `<p class="mh">持っている武器・道具（歩いているとき 攻撃ボタン・J キーで使う。⇄・X キーで持ちかえ）</p>${own}`
     + renderQuestHtml(false) + renderItemsHtml(false)
     + `<p class="mh">武器を買う（属性つきは +10,000P。得意な相手に 1.5 倍）</p><div class="plels">${els}</div><p class="plnote">${elemTxt(PL.buyEl)}</p>${shop}`;
 }
@@ -20556,7 +20791,7 @@ el('plBtn').addEventListener('click', () => { const L = el('plList'), open = L.h
 el('plList').addEventListener('click', (e) => {
   if (itemClick(e, false)) { renderPlList(); return; }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.eq != null) { PL.cur = +b.dataset.eq; plSave(); PL.uiT = 0; renderPlList(); return; }
+  if (b.dataset.eq != null) { PL.cur = +b.dataset.eq; PL.svUp = false; plSave(); PL.uiT = 0; renderPlList(); return; }
   if (b.dataset.bel) { PL.buyEl = b.dataset.bel; renderPlList(); return; }
   if (b.dataset.buy) {
     const k = b.dataset.buy, W = PL_WP[k], price = W.price + (PL.buyEl !== 'n' ? 10000 : 0);
@@ -20568,7 +20803,8 @@ el('plList').addEventListener('click', (e) => {
 });
 { const f = el('plFire'), on = (e) => { e.preventDefault(); PL.fire = true; }, off = () => { PL.fire = false; };
   f.addEventListener('pointerdown', on); f.addEventListener('pointerup', off); f.addEventListener('pointercancel', off); f.addEventListener('pointerleave', off); }
-window.__pl = PL; window.__plXp = plXp; window.__plHurt = plHurt;   // テスト用
+el('plSwap').addEventListener('click', (e) => { e.preventDefault(); plSwap(); });
+window.__pl = PL; window.__plXp = plXp; window.__plHurt = plHurt; window.__dig = DIG; window.__digApply = digApply; window.__digBlocked = digBlocked;   // テスト用
 /* ================= アイテム・クエスト・アイテム屋（2026-11-30 わんみゃさんの案） =================
    持ち物（PL.inv）：回復アイテム（使うと HP が回復）と、モンスターの素材・野菜・果物。
    手に入れ方：野良モンスターを討伐（削った割合が 3% 以上）するとドロップ／アイテム屋で買う／畑で野菜・果物を育てて つくる。
