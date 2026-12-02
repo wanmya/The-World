@@ -22588,8 +22588,32 @@ function frame() {
   netTick += dt;
   if (netTick > (PVP.mine ? 0.1 : 0.25)) { netTick = 0; sendPresence(); }   // 対戦中は 1 秒に 10 回
   if (window.__camOverride) { const c = window.__camOverride; camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz); camera.far = 3000; camera.updateProjectionMatrix(); }   // テスト用
-  if (!WMAP.open) renderer.render(scene, camera);   // 地図を開いている間は、うしろの 3D は描かない（見えないのに重いので）。動きの計算はつづける
+  if (!WMAP.open) { updateSceneMatrices(); renderer.render(scene, camera); stepAutoRes(); }   // 地図を開いている間は、うしろの 3D は描かない（見えないのに重いので）。動きの計算はつづける
   requestAnimationFrame(frame);
+}
+/* ===== 2026-12-02：軽くする =====
+   ① 見えていない物（しまってある車の予備など 1 万個ほど）の位置の計算を、毎フレームしない。見えたときに計算する
+   ② 1 フレームが重い（30 fps より遅い）ときだけ、画面の細かさを少しずつ下げる。下げても速くならなければ（計算が重いせい）もとにもどす */
+scene.matrixWorldAutoUpdate = false;
+function updateSceneMatrices() {
+  for (const o of scene.children) {
+    if (o.visible) o.updateMatrixWorld();
+    else if (o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorld.copy(o.matrix); }   // 自分の位置だけ（中の部品は見えたときに）
+  }
+}
+const AUTORES = { min: 0.75, last: 0, t: 0, n: 0, sum: 0, prev: 0, locked: false };
+function stepAutoRes() {
+  const A = AUTORES, now = performance.now(), dt = (now - A.last) / 1000; A.last = now;
+  if (A.locked || dt <= 0 || dt > 0.5 || document.hidden) return;   // 止まっていた直後・うら側のときは数えない
+  A.t += dt; A.n++; A.sum += dt;
+  if (A.t < 3) return;
+  const avg = A.sum / A.n; A.t = 0; A.n = 0; A.sum = 0;
+  const pr = renderer.getPixelRatio();
+  if (A.prev) {   // 前回さげた：速くなったか
+    if (avg > A.prev * 0.92) { renderer.setPixelRatio(pr + 0.25); renderer.setSize(window.innerWidth, window.innerHeight); A.locked = true; return; }
+    A.prev = 0;
+  }
+  if (avg > 1 / 30 && pr - 0.25 >= A.min - 1e-6) { A.prev = avg; renderer.setPixelRatio(pr - 0.25); renderer.setSize(window.innerWidth, window.innerHeight); }
 }
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
