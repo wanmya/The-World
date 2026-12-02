@@ -21740,8 +21740,10 @@ function climbTopOut(c) {   // はしごの上に床があれば、そこへ上�
   return true;
 }
 function climbTopOut2d(c) {   // 塔の中：ロープ・はしごの上で、左右・奥のどこかの床へ上がる
-  const px = player.pos.x, v = new THREE.Vector3();
-  for (const [dx, dz] of [[0, 1.6], [0, -1.6], [-1.6, 0], [0, 2.4], [0, -2.4], [-2.4, 0], [0, 3.2], [0, -3.2], [0.8, 0]]) {
+  const px = player.pos.x, v = new THREE.Vector3(), cand = [];
+  // 2026-12-02：上の階の床の穴から下がっているので、穴のまわりの いちばん近い床へ（左右 → 奥 → 手前の順）
+  for (const d of [1.0, 1.4, 1.8, 2.4, 3.0, 3.6]) for (const k of [0, 6, 3, 1, 5, 7, 11, 2, 4, 8, 10, 9]) { const t = k / 12 * Math.PI * 2; cand.push([-Math.sin(t) * d * (k === 9 ? 0.6 : 1), Math.cos(t) * d]); }
+  for (const [dx, dz] of cand) {
     v.set(px + dx, 0, c.z + dz);
     if (!ow2dInside(v.x, v.z)) continue;
     const g = owGround(v.x, v.z, c.y1 + 0.6);
@@ -21872,11 +21874,77 @@ const OW_PORTAL_Y = 500, OW_ROPE = 10, OW_HALF = 9000;
    塔の中（塔の上下・左右の範囲）では 2D の横スクロール：カメラは断面の手前・やや上から（向きは固定）。←→ で左右。
    2026-12-02：↑↓ で奥・手前にも動ける（塔の中だけ。断面の側には見えないかべがあって落ちない。段差・かべは 3D と同じにぶつかる）。
    ロープ・はしごに触れているときだけ ↑↓ で上り下り（スマホは 登る・降りる ボタンが使えるようになり、押すとしがみつく） */
-const OW_TOWER = ['models/tower1.glb'];   // ブロックを足すときは、ここに下へ向かって順に
+const OW_TOWER = ['models/tower-top.glb'];   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え）
 const OW_TOP_Y = OW_PORTAL_Y - OW_ROPE - 1;
 OW.tower = { col: [], cut: [], box: null, planeX: 0, on2d: false, told: false, cutX: 0, cx: 0, cz: 0, R: 0, touch: null };
 const owRC = new THREE.Raycaster(), owN = new THREE.Vector3();
 const owNy = (h) => owN.copy(h.face.normal).transformDirection(h.object.matrixWorld).y;
+/* 2026-12-02：塔を石のレンガに。テクスチャは画面の中で描く（ファイルは増えない）。
+   かべ = 石レンガ（円柱にそってまく）、床・階段の上 = 大きめの石だたみ。凹凸は bumpMap で */
+let owStoneMats = null;
+function owStoneTex(kind) {
+  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+  g.fillStyle = '#5d564d'; g.fillRect(0, 0, N, N);   // 目地
+  const stone = (x, y, w, h) => {
+    const l = rnd(46, 62), hue = rnd(28, 42), sat = rnd(6, 14);
+    g.fillStyle = `hsl(${hue},${sat}%,${l}%)`;
+    g.beginPath(); g.roundRect(x + 3, y + 3, w - 6, h - 6, 5); g.fill();
+    for (let i = 0; i < w * h / 60; i++) { g.fillStyle = `hsla(${hue},${sat}%,${l + rnd(-12, 10)}%,0.5)`; g.fillRect(x + 3 + Math.random() * (w - 8), y + 3 + Math.random() * (h - 8), rnd(1, 4), rnd(1, 3)); }
+    g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x + 4, y + 4, w - 8, 2);   // 上のふちに光
+    g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(x + 4, y + h - 6, w - 8, 2);
+  };
+  if (kind === 'wall') {   // 8 段 × 4 こ（512px = 2.4m → レンガ 60×30cm）、段ごとに半分ずらす
+    const rows = 8, cols = 4, h = N / rows, w = N / cols;
+    for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) { const x = c * w + (r % 2 ? w / 2 : 0); stone(x, r * h, w, h); if (x < 0) stone(x + N, r * h, w, h); }
+  } else {   // 石だたみ：4 × 4（1 まい 75cm）、列ごとに少しずらす
+    const n = 4, w = N / n;
+    for (let c = 0; c < n; c++) { const off = (c % 2) * w / 2; for (let r = -1; r < n; r++) { const y = r * w + off; stone(c * w, y, w, w); if (y < 0) stone(c * w, y + N, w, w); } }
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const b = new THREE.CanvasTexture(cv); b.wrapS = b.wrapT = THREE.RepeatWrapping;   // 明るさ = 高さ（目地がへこむ）
+  return [t, b];
+}
+function owStone(mesh, cx, cz) {   // 塔の形にそって UV をつけなおし、床とかべで材質を分ける
+  if (!owStoneMats) {
+    const [wt, wb] = owStoneTex('wall'), [ft, fb] = owStoneTex('floor');
+    owStoneMats = [
+      new THREE.MeshStandardMaterial({ map: ft, bumpMap: fb, bumpScale: 2.5, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({ map: wt, bumpMap: wb, bumpScale: 3, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }),
+    ];
+  }
+  mesh.updateMatrixWorld(true);
+  const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+  const P = src.attributes.position, M = mesh.matrixWorld, n = P.count / 3;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), fn = new THREE.Vector3();
+  const tris = [[], []];
+  for (let t = 0; t < n; t++) {
+    a.fromBufferAttribute(P, t * 3).applyMatrix4(M); b.fromBufferAttribute(P, t * 3 + 1).applyMatrix4(M); c.fromBufferAttribute(P, t * 3 + 2).applyMatrix4(M);
+    fn.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+    tris[Math.abs(fn.y) > 0.6 ? 0 : 1].push(t);
+  }
+  const L = new THREE.Matrix4().copy(M).invert(), pos = [], uv = [], S = 1 / 2.4, v = new THREE.Vector3();
+  const groups = [];
+  for (let k = 0; k < 2; k++) {
+    groups.push([pos.length / 3, tris[k].length * 3]);
+    for (const t of tris[k]) {
+      const vs = [0, 1, 2].map((i) => new THREE.Vector3().fromBufferAttribute(P, t * 3 + i).applyMatrix4(M));
+      fn.subVectors(vs[2], vs[1]).cross(vs[0].clone().sub(vs[1])).normalize();
+      for (const w of vs) {
+        if (k === 0) uv.push(w.x * S * 0.8, w.z * S * 0.8);   // 床：まい 75cm（4 まい = 3m）
+        else if (Math.abs(fn.x) > 0.9) uv.push(w.z * S, w.y * S);   // 断面のふち・まっすぐな面
+        else { const r = Math.hypot(w.x - cx, w.z - cz); uv.push(Math.atan2(w.z - cz, -(w.x - cx)) * Math.max(r, 0.5) * S, w.y * S); }   // 円柱のかべ：まわりにそって
+        v.copy(w).applyMatrix4(L); pos.push(v.x, v.y, v.z);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  for (let k = 0; k < 2; k++) if (groups[k][1]) geo.addGroup(groups[k][0], groups[k][1], k);
+  mesh.geometry = geo; mesh.material = owStoneMats;
+}
 async function owLoadTower() {
   const T = OW.tower;
   let below = null, x0 = 0;
@@ -21903,6 +21971,7 @@ async function owLoadTower() {
     } else root.position.set(x0, below - bx.max.y, 0);
     OW.scene.add(root); root.updateMatrixWorld(true);
     const wb = new THREE.Box3(); for (const m of col) wb.expandByObject(m);
+    { const R = (wb.max.z - wb.min.z) / 2; for (const m of col) owStone(m, Math.min(wb.max.x, wb.min.x + R), (wb.max.z + wb.min.z) / 2); }   // 石レンガ
     below = wb.min.y;
     T.box = T.box ? T.box.union(wb) : wb;
     T.col.push(...col); T.cut.push(...cut);
