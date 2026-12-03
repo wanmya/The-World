@@ -298,6 +298,27 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #hello small { color: var(--ink-dim); font-size: 12px; line-height: 1.5; }
 #hello input { font: 500 16px var(--font-ui); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; -webkit-user-select: text; user-select: text; }
 #hello input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+#invDlg { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+#invDlg[hidden] { display: none; }
+#invDlg .ivBox { pointer-events: auto; width: min(520px, 100%); max-height: min(66dvh, 560px); box-sizing: border-box; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 6px; padding: 10px 12px 12px; background: rgba(255,255,255,.97); border-radius: 16px; box-shadow: 0 10px 34px rgba(22,50,79,.3); color: var(--ink); font-family: var(--font-ui); }
+#invDlg .ivHead { display: flex; align-items: center; justify-content: space-between; } #invDlg .ivHead b { font-size: 15px; }
+#invDlg #ivX { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font: 800 15px var(--font-ui); cursor: pointer; }
+#invDlg .ivStat { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; font-weight: 700; color: var(--ink-dim); } #invDlg .ivStat b { color: #b07800; font-size: 14px; }
+#invDlg .ivTabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } #invDlg .ivTabs::-webkit-scrollbar { display: none; }
+#invDlg .ivTabs button { flex: 0 0 auto; font: 800 12px var(--font-ui); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; cursor: pointer; color: var(--ink); }
+#invDlg .ivTabs button small { margin-left: 4px; font-weight: 600; opacity: .6; } #invDlg .ivTabs button[aria-pressed="true"] { background: #eef6ff; border-color: #3c8ae0; }
+#invDlg .ivGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; overflow-y: auto; min-height: 70px; align-content: start; padding: 2px; }
+#invDlg .ivT { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 2px 4px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fb; cursor: pointer; color: var(--ink); font-family: var(--font-ui); min-width: 0; }
+#invDlg .ivT span { font-size: 24px; line-height: 1.1; } #invDlg .ivT small { font-size: 10px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#invDlg .ivT b { position: absolute; top: 2px; right: 4px; font-size: 11px; color: #fff; background: #3a4150; border-radius: 999px; padding: 0 5px; }
+#invDlg .ivT i { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 11px; font-weight: 800; color: #2a9d55; }
+#invDlg .ivT.on { background: #eefaf2; border-color: #7fd19b; } #invDlg .ivT[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: -1px; background: #e4f0fb; }
+#invDlg .ivNone { grid-column: 1 / -1; margin: 10px 0; font-size: 12px; color: var(--ink-dim); text-align: center; }
+#invDlg .ivInfo { border-top: 1px solid var(--line); padding-top: 6px; } #invDlg .ivInfo:empty { display: none; }
+#invDlg .ivName { margin: 0; font-weight: 800; font-size: 14px; } #invDlg .ivDesc { margin: 2px 0 6px; font-size: 11px; color: var(--ink-dim); line-height: 1.45; }
+#invDlg .ivBtns { display: flex; flex-wrap: wrap; gap: 5px; } #invDlg .ivBtns button { font: 800 12px var(--font-ui); border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+#invDlg .ivBtns button.go { background: #2a9d55; border-color: #2a9d55; color: #fff; } #invDlg .ivBtns button.warn { background: #d9534f; border-color: #d9534f; color: #fff; } #invDlg .ivBtns button.dim { color: #b44; }
+#invDlg .ivBtns button:disabled { opacity: .45; cursor: default; }
 #lookDlg { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(22, 50, 79, 0.35); z-index: 7; padding: 12px; }
 #lookDlg[hidden] { display: none; }
 #lookDlg .lkBox { display: grid; gap: 10px; width: min(620px, 100%); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -306,6 +327,10 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #lookDlg .lkView { width: 190px; height: 260px; border-radius: 12px; background: linear-gradient(#cfe6f7, #eef5ea); overflow: hidden; touch-action: none; }
 #lookDlg .lkView canvas { display: block; width: 100%; height: 100%; }
 #lookDlg .lkOpts { overflow-y: auto; display: grid; gap: 8px; align-content: start; }
+#lookDlg .lkWarn { margin: 0; font-size: 12px; font-weight: 700; color: #8a5a00; background: #fff6df; border: 1px solid #f0d28a; border-radius: 10px; padding: 6px 9px; }
+#lookDlg .lkWarn.hot { color: #fff; background: #d9534f; border-color: #d9534f; }
+#lookDlg .lkWarn.lkLock { color: var(--ink-dim); background: #f3f6f9; border-color: var(--line); }
+#lookDlg .lkRow button:disabled { cursor: default; opacity: 1; }
 #lookDlg .lkRow b { display: block; font-size: 12px; color: var(--ink-dim); margin-bottom: 4px; }
 #lookDlg .lkRow div { display: flex; flex-wrap: wrap; gap: 5px; }
 #lookDlg .lkRow button { font: 700 12px var(--font-ui); color: var(--ink); background: #f3f6f9; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
@@ -651,6 +676,7 @@ body.ow:not(.ow2d) #plFire, body.ow:not(.ow2d) #plSwap, body.ow #monBattle, body
   <div class="mgrid">
     <button class="mi mine" id="moveBtn" type="button" aria-expanded="false" aria-controls="moveList">🚗 移動<i aria-hidden="true">▸</i></button>
     <button class="mi mine" id="monBtn" type="button" hidden aria-expanded="false" aria-controls="monList">👾 モンスター<i aria-hidden="true">▸</i></button>
+    <button class="mi" id="invBtn" type="button" title="I キー">🎒 持ち物（P・アイテム・武器・服）<small>I</small></button>
     <button class="mi mine" id="plBtn" type="button" aria-expanded="false" aria-controls="plList">🧍 プレイヤー（Lv・武器）<i aria-hidden="true">▸</i></button>
     <button class="mi mine" id="wildBtn" type="button" hidden aria-expanded="false" aria-controls="wildList">🚨 モンスター警報 <b></b><i aria-hidden="true">▸</i></button>
     <button class="mi" id="mapBtn" type="button">🗺️ 地図<small>M</small></button>
@@ -957,8 +983,15 @@ body.ow:not(.ow2d) #plFire, body.ow:not(.ow2d) #plSwap, body.ow #monBattle, body
   <small>ほかの人の画面で、あなたの頭の上に出ます。</small>
   <button type="submit">はじめる</button>
 </form></div>
+<div id="invDlg" hidden><div class="ivBox" role="dialog" aria-label="持ち物">
+  <div class="ivHead"><b>🎒 持ち物</b><button type="button" id="ivX" aria-label="とじる">✕</button></div>
+  <div class="ivStat" id="ivStat"></div>
+  <div class="ivTabs" id="ivTabs"></div>
+  <div class="ivGrid" id="ivGrid"></div>
+  <div class="ivInfo" id="ivInfo"></div>
+</div></div>
 <div id="lookDlg" hidden><div class="lkBox" role="dialog" aria-label="キャラクター設定">
-  <p class="lkTitle">キャラクター設定</p>
+  <p class="lkTitle" id="lkTitle">キャラクター設定</p>
   <div class="lkMain"><div class="lkView" id="lkView"></div><div class="lkOpts" id="lkOpts"></div></div>
   <div class="lkBtns"><button type="button" class="lkNo" id="lkNo">やめる</button><button type="button" class="lkOk" id="lkOk">これにする</button></div>
 </div></div>
@@ -6010,13 +6043,18 @@ const AV_HAIRS = ['スキンヘッド', 'ぼうず', 'みじかめ', 'おかっ�
 const AV_HAIR_COLS = ['#2a2320', '#4a3020', '#8a5a32', '#e0b84a', '#b5442e', '#3d6ad6'];
 const AV_WEAR_COLS = ['#ffffff', '#3a4150', '#22252b', '#8b9099', '#ff7a3d', '#3d8bff', '#2bb673', '#b05cff', '#ffbf1f', '#ff4f8b', '#20b8c8', '#7a5236'];
 // 着せかえの装備（上・下・足）。いまは最初の装備だけ。あとで服を増やすときは、ここに足す（形を作る関数と名前）
+//  2026-12-03：def＝防御力（受けるダメージが 100/(100+合計) 倍になる）、price＝買う値段（0 はみんな持っている。値段つきは PL.wear に持っている物を覚える）
 const WEAR = {
-  tshirt: { slot: 'top', n: 'Tシャツ', ic: '👕' },
-  shorts: { slot: 'bottom', n: '短パン', ic: '🩳' },
-  sandals: { slot: 'feet', n: 'サンダル', ic: '🩴' },
-  barefoot: { slot: 'feet', n: 'はだし', ic: '🦶' },
+  tshirt: { slot: 'top', n: 'Tシャツ', ic: '👕', def: 0, price: 0, d: 'ふつうの Tシャツ' },
+  shorts: { slot: 'bottom', n: '短パン', ic: '🩳', def: 0, price: 0, d: 'ふつうの短パン' },
+  sandals: { slot: 'feet', n: 'サンダル', ic: '🩴', def: 0, price: 0, d: 'ふつうのサンダル' },
+  barefoot: { slot: 'feet', n: 'はだし', ic: '🦶', def: 0, price: 0, d: 'なにもはかない' },
 };
 const WEAR_SLOTS = [['top', '上'], ['bottom', '下'], ['feet', '足']];
+const wearOwned = (id) => !!WEAR[id] && (!WEAR[id].price || (PL.wear || []).includes(id));
+function plDef() { let d = 0; for (const [sl] of WEAR_SLOTS) { const W = WEAR[myLook[sl][0]]; if (W) d += W.def || 0; } return d; }
+// 2026-12-03：生まれつきの見た目（目・肌・髪型・髪の色）は、一度決めたら変えられない。これから 散髪屋（髪型・髪の色）・整形外科（目・肌）で変えられるようにする
+const LOOK_BODY = [['eye', '目'], ['skin', '肌の色'], ['hair', '髪型'], ['hc', '髪の色']];
 function defaultLook(col) { return { eye: 0, skin: 1, hair: 0, hc: 0, top: ['tshirt', col || '#3d8bff'], bottom: ['shorts', '#3a4150'], feet: ['sandals', '#7a5236'] }; }
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 // 送る・覚えるときの形（配列）と、読むとき（どこから来ても安全な値にする）
@@ -6317,8 +6355,10 @@ const SPAWN = SAVED_POS || HOME;
 const spawnY = (p) => { const g = p.y != null ? groundAt(p.x, p.z, p.y + 0.5) : heightAt(p.x, p.z); return g < SEA - 1.35 ? SEA - 1.35 : g; };   // 海の中なら水面に浮かぶ
 const player = { pos: new THREE.Vector3(SPAWN.x, spawnY(SPAWN), SPAWN.z), vy: 0, face: SPAWN.face, onGround: true, mode: 'walk' };
 // 自分の見た目（キャラクター設定）。最初は、なければ設定の画面を出す
-let myLook = defaultLook(myColor), lookSaved = false;
+let myLook = defaultLook(myColor), lookSaved = false, lookFixed = false;
 try { const a = JSON.parse(localStorage.getItem('world.look') || 'null'); if (Array.isArray(a)) { myLook = lookUnpack(a, myColor); lookSaved = true; } } catch (e) { /* 覚えていなければ最初の見た目 */ }
+try { lookFixed = localStorage.getItem('world.lookFix') === '1'; } catch (e) { /* そのまま */ }
+function lookStore() { try { localStorage.setItem('world.look', JSON.stringify(lookPack(myLook))); } catch (e) { /* 次回また聞く */ } }
 const avatar = makeAvatar(myColor, myLook);
 scene.add(avatar);
 
@@ -13078,9 +13118,15 @@ $id('helloForm').addEventListener('submit', (e) => {
   if (!lookSaved) openLook();   // はじめての人は、つづけてキャラクター設定
 });
 /* ===== キャラクター設定（2026-12-01）：目・肌・髪型・髪の色と、着ている服（上・下・足の装備と色）。自分の画面で見本を回して見せる ===== */
-const LOOKUI = { d: null, r: null, sc: null, cam: null, av: null, raf: 0, yaw: 0.5, drag: null };
-function openLook() {
+const LOOKUI = { d: null, r: null, sc: null, cam: null, av: null, raf: 0, yaw: 0.5, drag: null, edit: [], opt: {}, sure: false };
+// opt.edit：変えてよい生まれつきの部分（散髪屋なら ['hair','hc']、整形外科なら ['eye','skin']）。opt.title・opt.onOk(前, 後)（お金をはらう など。false を返すとやめる）
+function openLook(opt) {
+  opt = opt || {};
   LOOKUI.d = lookUnpack(lookPack(myLook), myColor);
+  LOOKUI.opt = opt; LOOKUI.sure = false;
+  LOOKUI.edit = opt.edit || (lookFixed ? [] : LOOK_BODY.map((b) => b[0]));
+  $id('lkTitle').textContent = opt.title || (lookFixed ? 'キャラクター設定（服を着がえる）' : 'キャラクター設定');
+  $id('lkOk').textContent = 'これにする';
   for (const k in keys) keys[k] = false;
   $id('lookDlg').hidden = false;
   const box = $id('lkView');
@@ -13112,13 +13158,23 @@ function openLook() {
 }
 function closeLook(ok) {
   if (ok) {
-    myLook = LOOKUI.d;
-    try { localStorage.setItem('world.look', JSON.stringify(lookPack(myLook))); } catch (e) { /* 次回また聞く */ }
+    const D = LOOKUI.d, O = LOOKUI.opt;
+    for (const [k] of LOOK_BODY) if (!LOOKUI.edit.includes(k)) D[k] = myLook[k];   // 決まっている所は変えない
+    for (const [sl] of WEAR_SLOTS) if (!wearOwned(D[sl][0])) D[sl] = myLook[sl];
+    const first = !lookFixed && !O.edit;
+    if (first && !LOOKUI.sure) {   // はじめて決めるときは、もう一度たしかめる
+      LOOKUI.sure = true; $id('lkOk').textContent = '本当にこれで決める';
+      $id('lkWarn').classList.add('hot'); return;
+    }
+    if (O.onOk && O.onOk(myLook, D) === false) return;
+    myLook = D;
+    lookStore();
     lookSaved = true;
+    if (first) { lookFixed = true; try { localStorage.setItem('world.lookFix', '1'); } catch (e) { /* そのまま */ } }
     makeAvatar(myColor, myLook, avatar);
     net.lastSent = '';   // すぐ知らせる
-  } else if (!lookSaved) {   // はじめてで「やめる」：いまの見た目のまま覚える（毎回は聞かない）
-    try { localStorage.setItem('world.look', JSON.stringify(lookPack(myLook))); } catch (e) { /* そのまま */ }
+  } else if (!lookSaved) {   // はじめてで「やめる」：いまの見た目のまま覚える（毎回は聞かない。まだ決まってはいない）
+    lookStore();
     lookSaved = true;
   }
   $id('lookDlg').hidden = true;
@@ -13131,13 +13187,20 @@ function renderLookOpts() {
   const D = LOOKUI.d, box = $id('lkOpts');
   const row = (title, items) => `<div class="lkRow"><b>${title}</b><div>${items.join('')}</div></div>`;
   const btn = (k, v, on, label, color) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}"${color ? ` class="sw" style="background:${color}" title="${label}" aria-label="${label}"` : ''}>${color ? '' : label}</button>`;
+  const E = LOOKUI.edit, can = (k) => E.includes(k);
+  const fixed = LOOK_BODY.filter(([k]) => !can(k)).map((b) => b[1]);
   let h = '';
-  h += row('目', AV_EYES.map((n, i) => btn('eye', i, D.eye === i, n)));
-  h += row('肌の色', AV_SKINS.map((c, i) => btn('skin', i, D.skin === i, AV_SKIN_N[i], c)));
-  h += row('髪型', AV_HAIRS.map((n, i) => btn('hair', i, D.hair === i, n)));
-  if (D.hair) h += row('髪の色', AV_HAIR_COLS.map((c, i) => btn('hc', i, D.hc === i, '髪の色 ' + (i + 1), c)));
+  if (!lookFixed && !LOOKUI.opt.edit) h += `<p class="lkWarn" id="lkWarn">⚠ 目・肌の色・髪型・髪の色は、「これにする」で決まり、あとから変えられません。よく選んでね（服はいつでも着がえられます）</p>`;
+  else if (fixed.length) h += `<p class="lkWarn lkLock" id="lkWarn">🔒 ${fixed.join('・')}は決まっています（散髪屋・整形外科で変えられるようになる予定）</p>`;
+  else h += '<p id="lkWarn" hidden></p>';
+  // 変えられない所は、いまの物だけ見せる
+  const brow = (k, title, items) => { if (can(k)) return row(title, items.map((x) => x[0])); const x = items.find((q) => q[1]); return row(title + ' 🔒', [x ? x[0].replace('<button ', '<button disabled ') : '']); };
+  h += brow('eye', '目', AV_EYES.map((n, i) => [btn('eye', i, D.eye === i, n), D.eye === i]));
+  h += brow('skin', '肌の色', AV_SKINS.map((c, i) => [btn('skin', i, D.skin === i, AV_SKIN_N[i], c), D.skin === i]));
+  h += brow('hair', '髪型', AV_HAIRS.map((n, i) => [btn('hair', i, D.hair === i, n), D.hair === i]));
+  if (D.hair) h += brow('hc', '髪の色', AV_HAIR_COLS.map((c, i) => [btn('hc', i, D.hc === i, '髪の色 ' + (i + 1), c), D.hc === i]));
   for (const [slot, sn] of WEAR_SLOTS) {
-    const ids = Object.keys(WEAR).filter((id) => WEAR[id].slot === slot);
+    const ids = Object.keys(WEAR).filter((id) => WEAR[id].slot === slot && wearOwned(id));
     h += row(`服・${sn}`, ids.map((id) => btn('w:' + slot, id, D[slot][0] === id, WEAR[id].ic + ' ' + WEAR[id].n)));
     if (slot !== 'feet' || D.feet[0] !== 'barefoot') h += row(`${WEAR[D[slot][0]].n}の色`, AV_WEAR_COLS.map((c) => btn('c:' + slot, c, D[slot][1] === c, c, c)));
   }
@@ -13148,7 +13211,8 @@ $id('lkOpts').addEventListener('click', (e) => {
   const D = LOOKUI.d, k = b.dataset.k, v = b.dataset.v;
   if (k.startsWith('w:')) D[k.slice(2)] = [v, D[k.slice(2)][1]];
   else if (k.startsWith('c:')) D[k.slice(2)] = [D[k.slice(2)][0], v];
-  else D[k] = +v;
+  else { if (!LOOKUI.edit.includes(k)) return; D[k] = +v; }
+  if (LOOKUI.sure) { LOOKUI.sure = false; $id('lkOk').textContent = 'これにする'; }
   if (LOOKUI.av) makeAvatar(null, D, LOOKUI.av);
   const top = $id('lkOpts').scrollTop; renderLookOpts(); $id('lkOpts').scrollTop = top;
 });
@@ -20607,6 +20671,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return;
+  dmg *= 100 / (100 + plDef());   // 2026-12-03：服・防具の防御力
   PL.hp = Math.max(0, PL.hp - dmg * 0.5); PL.hurtT = clock.elapsedTime; PL.uiT = 0;
   dmgPopAt(player.pos.x, player.pos.y + 2, player.pos.z, dmg * 0.5, 'h');
   const f = el('plHit'); f.hidden = false; f.style.opacity = '1'; clearTimeout(plHurt.t); plHurt.t = setTimeout(() => { f.style.opacity = '0'; }, 120);
@@ -20822,18 +20887,19 @@ window.__pl = PL; window.__plXp = plXp; window.__plHurt = plHurt; window.__dig =
    手に入れ方：野良モンスターを討伐（削った割合が 3% 以上）するとドロップ／アイテム屋で買う／畑で野菜・果物を育てて つくる。
    アイテム屋：街に 5 軒（中央・港町・はじめ町・北大通り・みずうみ町）。近くで「🏪 アイテム屋」。こわされている間は休み。
    クエスト：毎日（ゲームの 1 日）4 つ出る。討伐・運搬（レンタルトラックを用意）・収集（アイテム屋にとどける）。3 つまで受けられる */
+// c＝しゅるい（med 薬・food 食べ物・mat 素材）。2026-12-03 アイテムウインドウのタブ分け。新しいしゅるい（たとえば key 大事な物）も c で足せる
 const ITM = {
-  herb: { n: 'やくそう', ic: '🌿', heal: 30, buy: 300, sell: 100, d: 'HP 30 回復' },
-  potion: { n: '回復薬', ic: '🧪', heal: 80, buy: 1000, sell: 300, d: 'HP 80 回復' },
-  juice: { n: 'フルーツジュース', ic: '🧃', heal: 60, buy: 0, sell: 250, d: 'HP 60 回復（果物 2 こで つくる）' },
-  mix: { n: 'ミックスポーション', ic: '🍹', heal: 150, buy: 0, sell: 600, d: 'HP 150 回復（野菜 2・果物 2 で つくる）' },
-  hipotion: { n: 'ハイ回復薬', ic: '💊', heal: 200, buy: 3000, sell: 900, d: 'HP 200 回復' },
-  elixir: { n: 'エリクサー', ic: '✨', heal: 1e9, buy: 15000, sell: 4000, d: 'HP 全回復' },
-  veg: { n: '野菜', ic: '🥬', sell: 80, d: '畑で育てる。やくそう・ミックスポーションの材料' },
-  fruit: { n: '果物', ic: '🍎', sell: 120, d: '畑で育てる。ジュース・ミックスポーションの材料' },
-  scale: { n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
-  fang: { n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
-  core: { n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
+  herb: { c: 'med', n: 'やくそう', ic: '🌿', heal: 30, buy: 300, sell: 100, d: 'HP 30 回復' },
+  potion: { c: 'med', n: '回復薬', ic: '🧪', heal: 80, buy: 1000, sell: 300, d: 'HP 80 回復' },
+  juice: { c: 'med', n: 'フルーツジュース', ic: '🧃', heal: 60, buy: 0, sell: 250, d: 'HP 60 回復（果物 2 こで つくる）' },
+  mix: { c: 'med', n: 'ミックスポーション', ic: '🍹', heal: 150, buy: 0, sell: 600, d: 'HP 150 回復（野菜 2・果物 2 で つくる）' },
+  hipotion: { c: 'med', n: 'ハイ回復薬', ic: '💊', heal: 200, buy: 3000, sell: 900, d: 'HP 200 回復' },
+  elixir: { c: 'med', n: 'エリクサー', ic: '✨', heal: 1e9, buy: 15000, sell: 4000, d: 'HP 全回復' },
+  veg: { c: 'food', n: '野菜', ic: '🥬', sell: 80, d: '畑で育てる。やくそう・ミックスポーションの材料' },
+  fruit: { c: 'food', n: '果物', ic: '🍎', sell: 120, d: '畑で育てる。ジュース・ミックスポーションの材料' },
+  scale: { c: 'mat', n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
+  fang: { c: 'mat', n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
+  core: { c: 'mat', n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
 };
 const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
 const GARDEN = { veg: { n: '野菜', seed: 200, grow: 0.5, get: 3 }, fruit: { n: '果物', seed: 400, grow: 1, get: 3 } };   // grow：ゲームの日数
@@ -21011,7 +21077,7 @@ function nearField() {
 const gardenLeft = (g) => g.t + GARDEN[g.k].grow * DAY_MS - Date.now();
 function renderItemsHtml(atShop) {
   const own = Object.keys(ITM).filter((k) => invN(k));
-  let h = `<p class="mh">持ち物</p>` + (own.length ? own.map((k) => { const I = ITM[k]; return `<button type="button" class="mi" data-use="${k}" ${I.heal ? '' : 'disabled'}>${itxt(k, invN(k))}<small>${I.heal ? '使う・' : ''}${I.d}${atShop ? `・売ると ${fmtP(I.sell)}` : ''}</small></button>`; }).join('') : '<p class="plnote">まだ何もありません。野良モンスターを討伐する・アイテム屋で買う・畑で育てる と手に入ります</p>');
+  let h = `<p class="mh">持ち物</p><button type="button" class="mi" data-inv="1">🎒 持ち物をひらく（I キー）<small>${own.length ? own.map((k) => itxt(k, invN(k))).join('　') : 'まだ何もありません。野良モンスターを討伐する・アイテム屋で買う・畑で育てる と手に入ります'}</small></button>`;
   const rec = Object.entries(ITM_RECIPE).map(([k, R]) => { const ok = Object.entries(R).every(([m, n]) => invN(m) >= n); return `<button type="button" class="mi" data-craft="${k}" ${ok ? '' : 'disabled'}>${itxt(k)} をつくる<small>${Object.entries(R).map(([m, n]) => itxt(m, n)).join('＋')}・${ITM[k].d.split('（')[0]}</small></button>`; }).join('');
   h += `<p class="mh">つくる（畑の野菜・果物から）</p>${rec}`;
   const nf = nearField();
@@ -21037,7 +21103,8 @@ function renderShop() {
 function itemClick(e, atShop) {
   const b = e.target.closest('button'); if (!b) return false;
   const d = b.dataset;
-  if (d.use) { plUse(d.use); }
+  if (d.inv) { setMenu(false); invOpen(); }
+  else if (d.use) { plUse(d.use); }
   else if (d.craft) { const R = ITM_RECIPE[d.craft]; if (!Object.entries(R).every(([m, n]) => invN(m) >= n)) return true; for (const [m, n] of Object.entries(R)) invAdd(m, -n); invAdd(d.craft, 1); plSave(); showMsg(`${itxt(d.craft)} をつくりました`); }
   else if (d.seed) { const G = GARDEN[d.seed]; if (!nearField() || PL.garden.length >= GARDEN_MAX || wallet.p < G.seed) return true; addPoints(-G.seed); PL.garden.push({ k: d.seed, t: Date.now() }); plSave(); showMsg(`🌱 ${G.n}の種をまきました（ゲームの ${G.grow * 24} 時間で とれます）`); }
   else if (d.harv != null) { const g = PL.garden[+d.harv]; if (!g || gardenLeft(g) > 0) return true; PL.garden.splice(+d.harv, 1); invAdd(g.k, GARDEN[g.k].get); plSave(); showMsg(`${itxt(g.k, GARDEN[g.k].get)} がとれました`); }
@@ -21062,6 +21129,111 @@ function drawPlOnMap(g, P) {
   for (const q of PL.q) if (q.t === 'haul') { const T = q.st ? q.b : q.a, [x, y] = P(T[0], T[1]); g.fillStyle = 'rgba(42,157,85,.95)'; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillText(q.st ? '📦' : '🚚', x, y + 1); }
 }
 window.__items = { ITM, invAdd, qOffers, qAccept, plUse, wildDrops };   // テスト用
+/* ================= アイテムウインドウ（2026-12-03 わんみゃさんの案） =================
+   ☰ → 🎒 持ち物（I キー）。持っている P・拾った物・武器・薬・素材・服を一覧にして、使う／持つ／着る／売る／捨てる ができる。
+   売る：どこでも、アイテム屋と同じ値段。武器と値段つきの服は 買った値段の半分。はじめから持っている物（ハンドガン・剣・スコップ・ふつうの服）は売る・捨てるができない。
+   これから増える装備の入れ方：
+     武器 → PL_WP に { n, ic, dmg（攻撃力）, R, cd, price, d } を足す（持っている物は PL.own）。
+     服・防具 → WEAR に { slot, n, ic, def（防御力）, price, d } を足し、形を makeAvatar に足す（持っている物は PL.wear）。 */
+PL.wear = [];
+try { const o = JSON.parse(localStorage.getItem('world.pl') || 'null') || {}; if (Array.isArray(o.wear)) PL.wear = o.wear.filter((id) => WEAR[id]); } catch (e) { /* そのまま */ }
+{ const save1 = plSave; plSave = function () { save1(); try { const o = JSON.parse(localStorage.getItem('world.pl') || '{}') || {}; o.wear = PL.wear; localStorage.setItem('world.pl', JSON.stringify(o)); } catch (e) { /* そのまま */ } }; }
+const INV_TABS = [['all', 'すべて'], ['wp', '⚔ 武器'], ['med', '🧪 薬'], ['mat', '🐉 素材'], ['wear', '👕 服']];
+const INV = { tab: 'all', sel: null, sure: null, sig: '', st: '', iv: 0 };
+// 武器の値段（買った値段）と、売るときの値段
+const wpPrice = (w) => PL_WP[w.k].price + (w.el !== 'n' ? 10000 : 0);
+const wpSell = (w) => Math.floor(wpPrice(w) / 2 / 100) * 100;
+const wearSell = (id) => Math.floor((WEAR[id].price || 0) / 2 / 100) * 100;
+// いま持っている物を、ひとつの形のリストにする（kind：it アイテム・wp 武器・wear 服）
+function invEntries() {
+  const L = [];
+  PL.own.forEach((w, i) => { const W = PL_WP[w.k]; L.push({ id: `wp:${w.k}:${w.el}`, kind: 'wp', tab: 'wp', i, w, ic: W.ic, n: W.n + (w.el !== 'n' ? `（${MON_EL[w.el].n}）` : ''), cnt: 1, on: i === PL.cur, keep: !wpPrice(w) }); });
+  for (const k of Object.keys(ITM)) if (invN(k)) { const I = ITM[k]; L.push({ id: `it:${k}`, kind: 'it', tab: I.c === 'med' ? 'med' : 'mat', k, ic: I.ic, n: I.n, cnt: invN(k) }); }
+  for (const id of Object.keys(WEAR)) if (wearOwned(id)) { const Wr = WEAR[id]; L.push({ id: `wear:${id}`, kind: 'wear', tab: 'wear', wid: id, ic: Wr.ic, n: Wr.n, cnt: 1, on: myLook[Wr.slot][0] === id, keep: !Wr.price }); }
+  return L;
+}
+function invOpen() {
+  const D = el('invDlg'); if (!D.hidden) { invClose(); return; }
+  D.hidden = false; INV.sure = null; INV.sig = ''; INV.st = ''; invRender();
+  clearInterval(INV.iv); INV.iv = setInterval(() => { if (el('invDlg').hidden) { clearInterval(INV.iv); return; } invRender(); }, 600);   // 拾った・お金が変わったら書きなおす
+}
+function invClose() { el('invDlg').hidden = true; clearInterval(INV.iv); INV.sure = null; cv.focus(); }
+function invRender(force) {
+  const st = `<b>💰 ${fmtP(wallet.p)}</b><span>Lv${plLv()}</span><span>❤ ${Math.ceil(PL.hp)}/${plHpMax()}</span><span title="攻撃（レベル）">⚔ +${Math.round((plAtkK() - 1) * 100)}%</span><span title="防御（服・防具）">🛡 ${plDef()}</span>`;
+  if (st !== INV.st) { INV.st = st; el('ivStat').innerHTML = st; }   // P・HP は いつも書きなおす（ボタンはそのまま）
+  const sig = JSON.stringify([PL.inv, PL.own, PL.cur, PL.wear, myLook.top, myLook.bottom, myLook.feet, PL.hp <= 0 || PL.hp >= plHpMax(), plLv(), INV.tab, INV.sel, INV.sure]);
+  if (!force && sig === INV.sig) return; INV.sig = sig;
+  const all = invEntries();
+  el('ivTabs').innerHTML = INV_TABS.map(([k, n]) => { const c = k === 'all' ? all.length : all.filter((e) => e.tab === k).length; return `<button type="button" data-tab="${k}" aria-pressed="${INV.tab === k}">${n}<small>${c}</small></button>`; }).join('');
+  const L = INV.tab === 'all' ? all : all.filter((e) => e.tab === INV.tab);
+  if (!L.some((e) => e.id === INV.sel)) INV.sel = L.length ? L[0].id : null;
+  el('ivGrid').innerHTML = L.length ? L.map((e) => `<button type="button" class="ivT${e.on ? ' on' : ''}" data-sel="${e.id}" aria-pressed="${e.id === INV.sel}" title="${escH(e.n)}"><span>${e.ic}</span>${e.cnt > 1 ? `<b>${e.cnt}</b>` : ''}${e.on ? '<i>✓</i>' : ''}<small>${escH(e.n)}</small></button>`).join('') : '<p class="ivNone">ここには何もありません</p>';
+  const e = L.find((x) => x.id === INV.sel);
+  el('ivInfo').innerHTML = e ? invInfoHtml(e) : '';
+}
+function invInfoHtml(e) {
+  const btn = (act, label, cls, dis) => `<button type="button" data-act="${act}"${cls ? ` class="${cls}"` : ''}${dis ? ' disabled' : ''}>${label}</button>`;
+  let d = '', b = '';
+  if (e.kind === 'it') {
+    const I = ITM[e.k];
+    d = `${I.d}<br>売ると 1 こ ${fmtP(I.sell)}`;
+    if (I.heal) b += btn('use', '使う', 'go', PL.hp <= 0 || PL.hp >= plHpMax());
+    b += btn('sell1', `1 こ売る +${fmtP(I.sell)}`);
+    if (e.cnt > 1) b += btn('sellAll', `ぜんぶ売る +${fmtP(I.sell * e.cnt)}`);
+  } else if (e.kind === 'wp') {
+    const W = PL_WP[e.w.k];
+    d = `${W.d}${W.tool ? '' : `<br>攻撃力 ${Math.round(W.dmg * plAtkK())}（レベルこみ）・とどく ${W.R}m・${W.cd} 秒ごと`}${e.w.el !== 'n' ? `<br>${elemTxt(e.w.el)}` : ''}${e.keep ? '<br>はじめから持っている物（売る・捨てるはできません）' : `<br>売ると ${fmtP(wpSell(e.w))}（買った値段の半分）`}`;
+    b += btn('equip', e.on ? '持っている' : '持つ', 'go', e.on);
+    if (!e.keep) b += btn('sell1', `売る +${fmtP(wpSell(e.w))}`);
+  } else {
+    const Wr = WEAR[e.wid];
+    d = `${Wr.d || ''}<br>防御力 ${Wr.def || 0}・${({ top: '上', bottom: '下', feet: '足' })[Wr.slot]}${e.keep ? '<br>はじめから持っている物（売る・捨てるはできません）' : `<br>売ると ${fmtP(wearSell(e.wid))}`}`;
+    b += btn('wear', e.on ? '着ている' : '着る', 'go', e.on);
+    if (!e.keep) b += btn('sell1', `売る +${fmtP(wearSell(e.wid))}`, '', e.on);
+  }
+  if (!e.keep) b += INV.sure === e.id ? btn('drop', e.cnt > 1 ? '本当に 1 こ捨てる？' : '本当に捨てる？', 'warn') : btn('dropAsk', '捨てる', 'dim', e.on && e.kind === 'wear');
+  return `<p class="ivName">${e.ic} ${escH(e.n)}${e.cnt > 1 ? ` ×${e.cnt}` : ''}</p><p class="ivDesc">${d}</p><div class="ivBtns">${b}</div>`;
+}
+function invAct(act) {
+  const e = invEntries().find((x) => x.id === INV.sel); if (!e) return;
+  if (act === 'dropAsk') { INV.sure = e.id; return; }
+  INV.sure = null;
+  if (e.kind === 'it') {
+    const I = ITM[e.k];
+    if (act === 'use') plUse(e.k);
+    else if (act === 'sell1' || act === 'sellAll') { const n = act === 'sellAll' ? invN(e.k) : 1; if (!n) return; invAdd(e.k, -n); addPoints(I.sell * n); plSave(); showMsg(`${itxt(e.k, n)} を売りました（+${fmtP(I.sell * n)}）`); }
+    else if (act === 'drop') { invAdd(e.k, -1); plSave(); showMsg(`${itxt(e.k)} を捨てました`); }
+  } else if (e.kind === 'wp') {
+    if (act === 'equip') { PL.cur = e.i; PL.svUp = false; plSave(); PL.uiT = 0; showMsg(`${PL_WP[e.w.k].ic} ${PL_WP[e.w.k].n} を持ちました`); }
+    else if ((act === 'sell1' || act === 'drop') && !e.keep && PL.own.length > 1) {
+      const cur = PL.own[PL.cur]; PL.own.splice(e.i, 1);
+      PL.cur = Math.max(0, PL.own.indexOf(cur)); PL.svUp = false;
+      if (act === 'sell1') addPoints(wpSell(e.w));
+      plSave(); PL.uiT = 0; showMsg(`${e.ic} ${e.n} を${act === 'sell1' ? `売りました（+${fmtP(wpSell(e.w))}）` : '捨てました'}`);
+    }
+  } else {
+    const Wr = WEAR[e.wid];
+    if (act === 'wear') { myLook[Wr.slot] = [e.wid, myLook[Wr.slot][1]]; lookStore(); makeAvatar(myColor, myLook, avatar); net.lastSent = ''; showMsg(`${Wr.ic} ${Wr.n} を着ました`); }
+    else if ((act === 'sell1' || act === 'drop') && !e.keep && !e.on) {
+      PL.wear = PL.wear.filter((id) => id !== e.wid);
+      if (act === 'sell1') addPoints(wearSell(e.wid));
+      plSave(); showMsg(`${Wr.ic} ${Wr.n} を${act === 'sell1' ? '売りました' : '捨てました'}`);
+    }
+  }
+}
+el('invBtn').addEventListener('click', () => { setMenu(false); invOpen(); });
+el('ivX').addEventListener('click', invClose);
+el('ivTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (!b) return; INV.tab = b.dataset.tab; INV.sure = null; invRender(true); });
+el('ivGrid').addEventListener('click', (e) => { const b = e.target.closest('button[data-sel]'); if (!b) return; INV.sel = b.dataset.sel; INV.sure = null; invRender(true); });
+el('ivInfo').addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return; invAct(b.dataset.act); invRender(true); });
+el('invDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); invClose(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !el('invDlg').hidden) { invClose(); return; }
+  if (e.code !== 'KeyI' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || !el('lookDlg').hidden) return;
+  invOpen();
+});
+window.__inv = { INV, invOpen, invEntries, invAct };   // テスト用
 /* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
    みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
    道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
