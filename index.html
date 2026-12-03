@@ -20671,6 +20671,9 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return;
+  const now = clock.elapsedTime;
+  if (now < (PL.invT || 0)) return;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
+  PL.invT = now + 1.5;
   dmg *= 100 / (100 + plDef());   // 2026-12-03：服・防具の防御力
   PL.hp = Math.max(0, PL.hp - dmg * 0.5); PL.hurtT = clock.elapsedTime; PL.uiT = 0;
   dmgPopAt(player.pos.x, player.pos.y + 2, player.pos.z, dmg * 0.5, 'h');
@@ -21866,11 +21869,28 @@ function regClimbs(pr, w) {
     if (!CLIMB_RE.test(String(o.name || ''))) return;
     for (let p = o.parent; p; p = p.parent) if (got.includes(p)) return;   // 子の部品は親といっしょ
     got.push(o);
-    const b = new THREE.Box3().setFromObject(o);
-    if (b.isEmpty() || b.max.y - b.min.y < 0.5) return;
-    const hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2, rope = /^(ロープ|縄|なわ|rope)/i.test(o.name);
+    const rope = /^(ロープ|縄|なわ|rope)/i.test(o.name);
+    for (const b of climbBoxes(o)) {   // 2026-12-03：1 つの部品に はなれたロープが何本もあるときは 1 本ずつ
+    if (b.isEmpty() || b.max.y - b.min.y < 0.5) continue;
+    const hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2;
     CLIMBS.push({ x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, y0: b.min.y, y1: b.max.y, thin: Math.min(hx, hz), ax: hx < hz ? 'x' : 'z', r: Math.max(rope ? 0.9 : 0, Math.max(hx, hz) + 0.55), w, rope, top: null, pr });
+    }
   });
+}
+function climbBoxes(o) {   // 部品の中の、つながっていない形ごとの範囲（世界の座標）
+  const one = () => [new THREE.Box3().setFromObject(o)];
+  const g = o.isMesh && o.geometry, P = g && g.attributes.position;
+  if (!P || o.children.length || P.count > 60000) return one();
+  const n = P.count, par = new Int32Array(n).map((_, i) => i);
+  const f = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const u = (a, b) => { a = f(a); b = f(b); if (a !== b) par[a] = b; };
+  const I = g.index, key = new Map();
+  for (let t = 0, m = I ? I.count : n; t + 2 < m; t += 3) { const a = I ? I.getX(t) : t, b = I ? I.getX(t + 1) : t + 1, c = I ? I.getX(t + 2) : t + 2; u(a, b); u(b, c); }
+  for (let i = 0; i < n; i++) { const k = `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`; const j = key.get(k); if (j == null) key.set(k, i); else u(i, j); }
+  const box = new Map(), v = new THREE.Vector3();
+  o.updateMatrixWorld(true);
+  for (let i = 0; i < n; i++) { const r = f(i); let b = box.get(r); if (!b) box.set(r, (b = new THREE.Box3())); b.expandByPoint(v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld)); }
+  return box.size > 1 ? [...box.values()] : one();
 }
 const climbGround = (w, x, z, y) => w ? owGround(x, z, y) : Math.max(groundAt(x, z, y + 0.3), blds.length ? bldFloor(x, z, y + 0.3) : -Infinity);
 function climbNear(w, x, z, y) {
@@ -21917,15 +21937,15 @@ function climbTopOut(c) {   // はしごの上に床があれば、そこへ上�
   player.pos.set(x, g, z); player.vy = 0; player.onGround = true;
   return true;
 }
-function climbTopOut2d(c) {   // 塔の中：ロープ・はしごの上で、左右・奥のどこかの床へ上がる
-  const px = player.pos.x, v = new THREE.Vector3(), cand = [];
+function climbTopOut2d(c, yb) {   // 塔の中：ロープ・はしごの上で、左右・奥のどこかの床へ上がる（yb：下のはしで、穴のまわりの床へ下りる）
+  const px = player.pos.x, v = new THREE.Vector3(), cand = [], Y = yb != null ? yb : c.y1;
   // 2026-12-02：上の階の床の穴から下がっているので、穴のまわりの いちばん近い床へ（左右 → 奥 → 手前の順）
   for (const d of [1.0, 1.4, 1.8, 2.4, 3.0, 3.6]) for (const k of [0, 6, 3, 1, 5, 7, 11, 2, 4, 8, 10, 9]) { const t = k / 12 * Math.PI * 2; cand.push([-Math.sin(t) * d * (k === 9 ? 0.6 : 1), Math.cos(t) * d]); }
   for (const [dx, dz] of cand) {
     v.set(px + dx, 0, c.z + dz);
     if (!ow2dInside(v.x, v.z)) continue;
-    const g = owGround(v.x, v.z, c.y1 + 0.6);
-    if (g > c.y1 - 1.2 && g < c.y1 + 0.7) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.set(v.x, g, v.z); player.vy = 0; player.onGround = true; player.face = Math.atan2(dx, dz); return true; }
+    const g = owGround(v.x, v.z, Y + 0.6);
+    if (g > Y - 1.2 && g < Y + 0.7) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.set(v.x, g, v.z); player.vy = 0; player.onGround = true; player.face = Math.atan2(dx, dz); return true; }
   }
   return false;
 }
@@ -21961,6 +21981,7 @@ function stepClimb(dt) {
     if (ud < 0) { CLIMB.on = null; CLIMB.cool = 0.6; player.pos.y = g; player.vy = 0; player.onGround = true; return false; }   // 足がついた
   }
   else if (ud < 0 && y <= c.y0 - 1.5 + 1e-3 && y - g < 1.2) { CLIMB.on = null; CLIMB.cool = 0.6; player.vy = 0; player.onGround = false; return false; }   // 2026-12-02：下のはしで床が近ければ、そのまま下りる
+  else if (ud < 0 && in2d && y <= c.y0 - 1.5 + 1e-3 && climbTopOut2d(c, c.y0)) return true;   // 2026-12-03：下のはしが下の階の穴の上 → 穴のまわりの床へ
   const p = want(CLIMB.ang);
   player.pos.set(p.x, y, p.z);
   player.face = CLIMB.ang + Math.PI; player.vy = 0; player.onGround = false; player.mode = 'walk'; player.base = null;
@@ -22052,7 +22073,8 @@ const OW_PORTAL_Y = 500, OW_ROPE = 10, OW_HALF = 9000;
    塔の中（塔の上下・左右の範囲）では 2D の横スクロール：カメラは断面の手前・やや上から（向きは固定）。←→ で左右。
    2026-12-02：↑↓ で奥・手前にも動ける（塔の中だけ。断面の側には見えないかべがあって落ちない。段差・かべは 3D と同じにぶつかる）。
    ロープ・はしごに触れているときだけ ↑↓ で上り下り（スマホは 登る・降りる ボタンが使えるようになり、押すとしがみつく） */
-const OW_TOWER = ['models/tower-top.glb', 'models/tower-24.glb'];   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
+const OW_TOWER = ['models/tower-top.glb', { u: 'models/tower-24.glb', ropes: [[0.4, 0, -9, 20]] }, 'models/tower-23.glb'];
+// ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
 const OW_TOP_FL = 25;
@@ -22131,8 +22153,13 @@ async function owLoadTower() {
   let below = null, x0 = 0;
   for (let i = 0; i < OW_TOWER.length; i++) {
     let g;
-    try { g = await loader.loadAsync(OW_TOWER[i]); } catch (e) { console.warn(OW_TOWER[i], e); break; }
+    const B0 = typeof OW_TOWER[i] === 'string' ? { u: OW_TOWER[i] } : OW_TOWER[i];
+    try { g = await loader.loadAsync(B0.u); } catch (e) { console.warn(B0.u, e); break; }
     const root = g.scene, col = [], cut = [], climbs = [];
+    for (const [x, z, y, len] of B0.ropes || []) {   // 足すロープ
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 6), new THREE.MeshLambertMaterial({ color: 0x8a6a3a }));
+      r.name = 'ロープ_足す'; r.position.set(x, y - len / 2, z); root.add(r);
+    }
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       const nm = String(o.name || '');
