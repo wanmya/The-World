@@ -667,7 +667,7 @@ body.jetOn #map { display: none !important; }
 /* 2026-12-01：べつの世界では、もとの世界のための表示・ボタンをかくす */
 body.ow #map, body.ow #prompt, body.ow #viewBtn, body.ow #moveBtn, body.ow #monBtn, body.ow #wildBtn, body.ow #mapBtn, body.ow #bizBtn, body.ow #addItem,
 body.ow #seacatBtn, body.ow #autoBtn, body.ow #semiBtn, body.ow #myBtn, body.ow #myList, body.ow #moveList, body.ow #monList, body.ow #wildList,
-body.ow:not(.ow2d) #plFire, body.ow:not(.ow2d) #plSwap, body.ow:not(.ow2d) .skB, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
+body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
 #owBackBtn { width: 100%; margin-bottom: 6px; }
 #owFade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 60;
   background: radial-gradient(circle at 50% 50%, #f4e8ff 0%, #9b6bff 45%, #241046 100%); }
@@ -20919,7 +20919,7 @@ function plShoot(t, now, mul = 1, sure = false) {
   }
 }
 /* ---- 2026-12-02：武器はいつも手に持つ。歩いているときなら、相手がいなくても ふる・撃つ。スコップで地面を掘る・盛る ---- */
-function plCanAct() { return plOnFoot() && PL.hp > 0 && (!OW.on || OW.tower.on2d) && !aboard && !CLIMB.on && !vehSit && !bldSeat && player.mode === 'walk' && !PG.open; }
+function plCanAct() { return plOnFoot() && PL.hp > 0 && (!OW.on || owFight()) && !aboard && !CLIMB.on && !vehSit && !bldSeat && player.mode === 'walk' && !PG.open; }
 function plActAnim(kind) { avAct(avatar, kind); PL.ac = (PL.ac + 1) % 1000; PL.acK = kind; }
 // 持ちかえ（スコップは「掘る」→「盛る」→ 次の武器）
 function plSwap() {
@@ -21025,7 +21025,7 @@ function stepPl(dt) {
   PL.uiT = 0.25;
   let near = false;
   if (foot && WILD.ms.size && !OW.on) for (const m of WILD.ms.values()) if (Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) < 260) { near = true; break; }
-  if (OW.on && OW.tower.on2d && TW.list.length) near = true;   // 塔の中
+  if (OW.on && owFight() && TW.list.length) near = true;   // 塔の中（洞窟・地底の野原も）
   PL.near = near;
   el('plFire').hidden = el('plSwap').hidden = !can;
   el('plFire').textContent = `${W.tool ? (PL.svUp ? '⛰️' : W.ic) : W.ic} ${W.tool ? (PL.svUp ? '盛る' : '掘る') : PL.tgt ? '攻撃' : W.melee ? '切る' : '撃つ'}`;
@@ -21504,7 +21504,7 @@ function skFoes(R) {
   const out = [], P = player.pos;
   if (OW.on) {
     for (const m of TW.list) {
-      if (m.hp <= 0) continue;
+      if (m.hp <= 0 || m.digT > 0) continue;   // 土の中は当たらない
       const dy = m.pos.y + (m.K.fly || 0) - P.y; if (dy > 2.5 || dy < -1.5) continue;
       const d = Math.hypot(m.pos.x - P.x, m.pos.z - P.z) - m.K.r;
       if (d <= R && twSees(m)) out.push({ t: m, d, a: Math.abs(wrapA(Math.atan2(m.pos.x - P.x, m.pos.z - P.z) - player.face)) });
@@ -22620,12 +22620,18 @@ const OW_TOWER = ['models/tower-top.glb', { u: 'models/tower-24.glb', ropes: [[0
    1 階の床は地面（0m）の高さで、出口から 塔の外の野原へ出られる */
 const OW_TER_FL = [20, 15, 10, 5];
 for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
+/* 2026-12-04：地下 1〜5 階（わんみゃさんの案）。fl は -1〜-5。地下 1 階のよこの出口から 洞窟（地下 1 階を抜けた先）へ、床の穴から 地下 2 階へ（分かれ道）。
+   地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
+   地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
+const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30;
+for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
+const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
 // ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
 const OW_TOP_FL = 25;
 const OW_TOP_Y = OW_PORTAL_Y - OW_ROPE - 1;
-OW.tower = { col: [], cut: [], blocks: [], box: null, planeX: 0, on2d: false, told: false, cutX: 0, cx: 0, cz: 0, R: 0, touch: null };
+OW.tower = { col: [], cut: [], blocks: [], zones: [], gates: [], box: null, gb: null, planeX: 0, on2d: false, told: false, cutX: 0, cx: 0, cz: 0, R: 0, touch: null };
 const owRC = new THREE.Raycaster(), owN = new THREE.Vector3();
 const owNy = (h) => owN.copy(h.face.normal).transformDirection(h.object.matrixWorld).y;
 /* 2026-12-02：塔を石のレンガに。テクスチャは画面の中で描く（ファイルは増えない）。
@@ -22695,10 +22701,19 @@ function owStone(mesh, cx, cz) {   // 塔の形にそって UV をつけなお�
   mesh.geometry = geo; mesh.material = owStoneMats;
 }
 // ---- 22〜1 階をつくる（.glb と同じ向き：半円柱は断面 x=0 の +x がわ、円のまん中は原点。あとで 180° まわる） ----
-const OWG = { R0: 6, R1: 7, holeX: 1.15, holeZ: 0.75, door: 0.42, ter: 0.75, terR: 9.4 };
+const OWG = { R0: 6, R1: 7, holeX: 1.15, holeZ: 0.75, door: 0.42, doorC: 0.5, ter: 0.75, terR: 9.4 };
+function owSign(txt, pos, ry) {   // 2026-12-04：木の立てふだ（飾り）
+  const G = new THREE.Group(); G.name = '飾り_ふだ';
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80; const g = cv.getContext('2d');
+  g.fillStyle = '#8a5a2b'; g.fillRect(0, 0, 256, 80); g.fillStyle = '#6b4320'; for (let y = 8; y < 80; y += 18) g.fillRect(0, y, 256, 3);
+  g.font = '800 34px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3c8'; g.fillText(txt, 128, 42);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide })); G.add(b);
+  G.position.set(...pos); G.rotation.y = ry; return G;
+}
 function owGenBlock(fl) {
-  const r = wildRng(hash32('towerfl' + fl)), P = [], one = fl === 1, ter = OW_TER_FL.includes(fl);
-  const yF = one ? 1.2 : -9, yB = one ? -0.5 : yF - 1, door = ter || one;   // 1 階の床は 地面より 25cm 高い（地面とちらつかないように）
+  const r = wildRng(hash32('towerfl' + fl)), P = [], one = fl === 1, ter = OW_TER_FL.includes(fl), b1 = fl === -1, bot = fl === -OW_B_FL;
+  const yF = one ? 1.2 : -9, yB = one ? -0.5 : yF - 1, door = ter || one || b1 || bot;   // 地下 1 階：洞窟への出口、地下 5 階：地底の野原への出口   // 1 階の床は 地面より 25cm 高い（地面とちらつかないように）
   const tri = (a, b, c) => P.push(...a, ...b, ...c), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
   const at = (rr, t, y) => [rr * Math.sin(t), y, rr * Math.cos(t)];
   const wall = (rr, t0, t1, y0, y1) => { const n = Math.max(2, Math.ceil((t1 - t0) / 0.13)); for (let i = 0; i < n; i++) { const a = t0 + (t1 - t0) * i / n, b = t0 + (t1 - t0) * (i + 1) / n; quad(at(rr, a, y0), at(rr, b, y0), at(rr, b, y1), at(rr, a, y1)); } };
@@ -22711,13 +22726,13 @@ function owGenBlock(fl) {
     const a = g.attributes.position.array; for (let i = 0; i < a.length; i++) P.push(a[i]); g.dispose();
   };
   // かべ（出口の所は 3m の上だけ）
-  const dt = door ? OWG.door : 0, dh = yF + 3;
+  const dt = door ? (b1 ? OWG.doorC : OWG.door) : 0, dh = yF + 3;
   for (const rr of [OWG.R0, OWG.R1]) { wall(rr, dt, Math.PI, yB, 10); if (door) wall(rr, 0, dt, dh, 10); }
   ring(OWG.R0, OWG.R1, 0, Math.PI, 10, true);   // かべの上
   if (door) { radial(OWG.R0, OWG.R1, dt, yB, dh); ring(OWG.R0, OWG.R1, 0, dt, dh, false); }
   // 床（断面のはしに 下の階への穴。1 階は穴なし）
   const arc = (rr, t0, t1, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; o.push([rr * Math.sin(t), rr * Math.cos(t)]); } return o; };
-  ext(one ? arc(OWG.R1, 0, Math.PI, 24) : [...arc(OWG.R1, 0, Math.PI, 24), [0, -OWG.holeZ], [OWG.holeX, -OWG.holeZ], [OWG.holeX, OWG.holeZ], [0, OWG.holeZ]], yB, yF);
+  ext(bot ? arc(OWG.R1, 0, Math.PI, 24) : [...arc(OWG.R1, 0, Math.PI, 24), [0, -OWG.holeZ], [OWG.holeX, -OWG.holeZ], [OWG.holeX, OWG.holeZ], [0, OWG.holeZ]], yB, yF);
   // テラス（外がわ・手すり）
   if (ter) {
     ext([...arc(OWG.R1 - 0.1, 0, OWG.ter, 6), ...arc(OWG.terR, OWG.ter, 0, 6)], yB, yF);
@@ -22739,7 +22754,7 @@ function owGenBlock(fl) {
     const z = U.s === 0 ? (D ? D.s : 1) * 2.4 : -U.s * 1.4;
     ropes.push([1.0 + r() * 1.3, z, U.y, U.y - yd - 0.3]);
   }
-  if (!one) ropes.push([0.575, 0, yF, 4.2]);   // 床の穴から下の階の いちばん上の足場へ
+  if (!bot) ropes.push([0.575, 0, yF, one ? 4.9 : 4.2]);   // 床の穴から下の階の いちばん上の足場へ（2026-12-04：1 階にも穴。地下 1 階へ）
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   const root = new THREE.Group(), body = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); body.name = '搭'; root.add(body);
   const cut = new THREE.Mesh(new THREE.PlaneGeometry(14, 20)); cut.name = '断面壁'; cut.rotation.y = Math.PI / 2; root.add(cut);
@@ -22748,7 +22763,10 @@ function owGenBlock(fl) {
   // 飾り（当たり判定なし）：宝箱・テラスの人
   const deco = [], side = lv.filter((L) => L.s), L = side.length ? side[Math.floor(r() * side.length)] : lv[0];
   const cz = L.s ? L.s * 3.2 : 0, ch = twChestModel(); ch.position.set(Math.min(2.2, xr(cz) - 0.8), L.y, cz); ch.rotation.y = -Math.PI / 2; deco.push(ch);
-  const info = { fl, chest: ch, terr: null, npc: null, gate: one ? { t0: 0, t1: OWG.door } : null, yF };
+  const info = { fl, chest: ch, terr: null, npc: null, gate: one || bot ? { t0: 0, t1: OWG.door } : null, yF, door: b1 ? new THREE.Vector3(...at(OWG.R1, dt * 0.5, yF)) : null };
+  if (one) deco.push(owSign('⬇ 地下1階', [0.6, yF + 1.6, -1.25], -Math.PI / 2));
+  if (b1) { deco.push(owSign('⛏ 洞窟へ →', at(OWG.R0 - 0.5, dt + 0.12, yF + 2.6), -Math.PI / 2)); deco.push(owSign('⬇ 地下2階', [0.6, yF + 1.6, -1.25], -Math.PI / 2)); }
+  if (bot) { const n = twNpcModel(); n.position.set(...at(9.6, OWG.door * 0.95, yF - 0.25)); n.rotation.y = Math.atan2(-n.position.x, -n.position.z) + Math.PI; deco.push(n); info.npc = n; info.terr = new THREE.Vector3(...at(8.6, OWG.door * 0.5, yF - 0.25)); }
   if (ter) { const n = twNpcModel(); n.position.set(...at(8.3, OWG.ter * 0.55, yF)); n.rotation.y = Math.atan2(-n.position.x, -n.position.z) + Math.PI; deco.push(n); info.npc = n; info.terr = new THREE.Vector3(...at(7.7, OWG.ter * 0.3, yF)); }
   return { root, deco, info };
 }
@@ -22791,8 +22809,8 @@ async function owLoadTower() {
     const wb = new THREE.Box3(); for (const m of col) wb.expandByObject(m);
     { const R = (wb.max.z - wb.min.z) / 2; for (const m of col) owStone(m, Math.min(wb.max.x, wb.min.x + R), (wb.max.z + wb.min.z) / 2); }   // 石レンガ
     below = wb.min.y;
-    const BK = { fl: OW_TOP_FL - i, y0: wb.min.y, y1: wb.max.y, col, root };
-    if (GN) { const I = GN.info; BK.chest = I.chest; BK.npc = I.npc; BK.yF = root.localToWorld(new THREE.Vector3(0, I.yF, 0)).y; if (I.terr) BK.terr = root.localToWorld(I.terr.clone()); if (I.gate) T.gate = { y: BK.yF }; }
+    const BK = { fl: B0.gen || OW_TOP_FL - i, y0: wb.min.y, y1: wb.max.y, col, root };
+    if (GN) { const I = GN.info; BK.chest = I.chest; BK.npc = I.npc; BK.yF = root.localToWorld(new THREE.Vector3(0, I.yF, 0)).y; if (I.terr) BK.terr = root.localToWorld(I.terr.clone()); if (I.gate) T.gates.push({ y: BK.yF, fl: BK.fl }); if (I.door) BK.door = root.localToWorld(I.door.clone()); }
     T.blocks.push(BK);
     T.box = T.box ? T.box.union(wb.clone()) : wb.clone();
     T.col.push(...col); T.cut.push(...cut);
@@ -22801,30 +22819,223 @@ async function owLoadTower() {
   T.ready = true;   // 2026-12-03：全部の階を読みこんでから モンスターの出る所をさがす
   if (T.box) {   // 2026-12-02：半円柱の形（断面 = いちばん手前の x、円のまん中は断面の上）
     const B = T.box; T.cutX = B.max.x; T.R = (B.max.z - B.min.z) / 2; T.cz = (B.max.z + B.min.z) / 2; T.cx = Math.min(B.max.x, B.min.x + T.R);
+    T.gb = B.clone();
+    try { owBuildUnder(); } catch (e) { console.warn('under', e); }   // 2026-12-04：地下の土・洞窟・地底の世界
   }
 }
+/* ================= 2026-12-04：塔の地下（土・洞窟・地底世界） =================
+   地下 1・2 階のまわりは土と岩（断面の手前に 土の切り口が見える）。地下 1 階の右の出口から 洞窟へ（横スクロールのまま。奥行きは 2.6m）。
+   地下 3 階の上で 土が終わり、下は 空洞の地底世界：天井（地面の裏がわ）は水色で明るい空のよう。地下 5 階の床の高さに 暖かい野原（木と花）。 */
+OW.ug = null; OW.cave = null;
+const OW_UP = new THREE.Vector3(0, 1, 0);
+const owFight = () => OW.tower.on2d || !!(OW.ug && OW.ug.on);   // 武器を使える所（塔の中・洞窟・地底の野原）
+function owCaveIn(p) {   // 洞窟（地下 1 階の出口の先）にいるか
+  const C = OW.cave, T = OW.tower; if (!C) return false;
+  const s = (p.z - T.cz) * C.sg;
+  if (s < OWG.R0 - 0.4 || s > C.sEnd + 0.5 || p.x < T.cutX - C.band - 0.6 || p.x > T.cutX + 0.5) return false;
+  if (s < OWG.R1 + 0.2) return p.y > C.y1 - 0.6 && p.y < C.y1 + 2.9;   // 出口（かべの中）
+  return p.y > C.yMin - 1.5 && p.y < C.yMax + 0.5;
+}
+function owTex(draw, n = 256) { const cv = document.createElement('canvas'); cv.width = cv.height = n; draw(cv.getContext('2d'), n); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const owRnd = (a, b) => a + Math.random() * (b - a);
+function owSoilTex() {   // 土の切り口：茶色に 小石
+  return owTex((g, N) => {
+    g.fillStyle = '#8f6c48'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `hsla(${owRnd(22, 36)},${owRnd(25, 45)}%,${owRnd(22, 46)}%,0.55)`; g.fillRect(Math.random() * N, Math.random() * N, owRnd(1, 3), owRnd(1, 3)); }
+    for (let i = 0; i < 26; i++) { const x = Math.random() * N, y = Math.random() * N, r = owRnd(3, 11); g.fillStyle = `hsl(${owRnd(20, 40)},${owRnd(5, 14)}%,${owRnd(40, 62)}%)`; g.beginPath(); g.ellipse(x, y, r, r * owRnd(0.55, 0.9), Math.random() * 3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x - r * 0.4, y - r * 0.5, r * 0.6, 1.5); }
+  }, 512);
+}
+function owRockTex() {   // 洞窟の床・天井・奥のかべ：ごつごつした岩
+  return owTex((g, N) => {
+    g.fillStyle = '#5e5348'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 70; i++) { const x = Math.random() * N, y = Math.random() * N, r = owRnd(10, 34); g.fillStyle = `hsl(${owRnd(24, 38)},${owRnd(6, 16)}%,${owRnd(30, 48)}%)`; g.beginPath(); g.moveTo(x + r, y); for (let k = 1; k < 7; k++) { const a = k / 7 * 6.283, q = r * owRnd(0.7, 1.1); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }
+    for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${owRnd(0.04, 0.12)})`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); }
+  });
+}
+function owSkyCeilTex() {   // 地底の天井：水色の空に うすい雲
+  return owTex((g, N) => {
+    g.fillStyle = '#9fdcff'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 24; i++) {
+      const x = Math.random() * N, y = Math.random() * N, r = owRnd(20, 60), gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      for (const [dx, dy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { g.save(); g.translate(dx, dy); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+    }
+  }, 512);
+}
+function owMeadowTex() {   // 地底の野原：あたたかい黄緑に 小さな花
+  return owTex((g, N) => {
+    g.fillStyle = '#8fb04a'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `hsl(${owRnd(62, 95)},${owRnd(35, 55)}%,${owRnd(36, 52)}%)`; g.fillRect(Math.random() * N, Math.random() * N, 2, 3); }
+    const fc = ['#ffd84a', '#ff8fa8', '#ffffff', '#ffa34a', '#d79aff'];
+    for (let i = 0; i < 70; i++) { g.fillStyle = fc[i % fc.length]; g.beginPath(); g.arc(Math.random() * N, Math.random() * N, owRnd(1.2, 2.4), 0, 7); g.fill(); }
+  });
+}
+// 土の板：多角形（[s, y]、s = 塔のまん中からの 左右の きょり。sg の向き）を 断面から奥へ d m の厚さに
+function owSlab(poly, sg, d, mats, eb) {
+  const T = OW.tower, sh = new THREE.Shape(poly.map(([s, y]) => new THREE.Vector2(-(T.cz + sg * s), y)));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 1 });
+  g.rotateY(Math.PI / 2); g.translate(T.cutX - d, 0, 0);
+  const P = g.attributes.position, C = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) { const k = 1 - 0.4 * THREE.MathUtils.clamp(-P.getY(i) / Math.max(1, -eb), 0, 1); C[i * 3] = k; C[i * 3 + 1] = k * 0.97; C[i * 3 + 2] = k * (0.9 + 0.15 * (1 - k)); }   // 深いほど暗く（少し青く）
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4); }   // 4m で 1 まい
+  const m = new THREE.Mesh(g, mats); OW.scene.add(m); return m;
+}
+function owBuildUnder() {
+  const T = OW.tower, S = OW.scene, L = T.blocks;
+  const B1 = L.find((b) => b.fl === -1), B3 = L.find((b) => b.fl === -3), B5 = L.find((b) => b.fl === -OW_B_FL), F1 = L.find((b) => b.fl === 1);
+  if (!B1 || !B3 || !B5 || !F1 || !B1.door) return;
+  const EB = B3.y1 + 0.3, gy = B5.yF - 0.25, HR = 2600, YT = -0.05;   // 土の下のはし（地底の天井）・地底の地面
+  const sg = Math.sign(B1.door.z - T.cz) || -1, R1 = OWG.R1;
+  OW.ug = { gy, eb: EB, hr: HR, on: false, sg, birds: [] };
+  // 1 階の床の穴の下は 野原の地面にも穴
+  if (OW.ground) {
+    const v = [[0, -OWG.holeZ], [OWG.holeX, -OWG.holeZ], [OWG.holeX, OWG.holeZ], [0, OWG.holeZ]].map(([x, z]) => F1.root.localToWorld(new THREE.Vector3(x, 0, z)));
+    const x0 = Math.min(...v.map((q) => q.x)) - 0.02, x1 = Math.max(...v.map((q) => q.x)) + 0.02, z0 = Math.min(...v.map((q) => q.z)) - 0.02, z1 = Math.max(...v.map((q) => q.z)) + 0.02, H = OW_HALF + 3000;
+    const sh = new THREE.Shape([new THREE.Vector2(-H, -H), new THREE.Vector2(H, -H), new THREE.Vector2(H, H), new THREE.Vector2(-H, H)]);
+    sh.holes.push(new THREE.Path([new THREE.Vector2(x0, -z0), new THREE.Vector2(x0, -z1), new THREE.Vector2(x1, -z1), new THREE.Vector2(x1, -z0)]));
+    OW.ground.geometry.dispose(); OW.ground.geometry = new THREE.ShapeGeometry(sh);
+    OW.ground.material.map.repeat.set(1 / 16, 1 / 16);
+  }
+  // ---- 洞窟の形（床と天井の線。s は 塔のまん中から右へのきょり） ----
+  const y1 = B1.yF, r = wildRng(hash32('cave-b1')), F = [[R1, y1], [R1 + 3, y1]], C = [[R1, y1 + 3], [R1 + 3, y1 + 3]];
+  let s = R1 + 3, y = y1, h = 3;
+  const yLo = EB + 7, yHi = -6;
+  while (s < 150) {
+    const len = 5 + r() * 7, u = r();
+    let ny = y;
+    if (u < 0.3) ny = y - (1 + r() * 2.4);   // 下り坂
+    else if (u < 0.5) ny = y + (0.8 + r() * 1.8);   // 上り坂
+    ny = THREE.MathUtils.clamp(ny, yLo, yHi - 4);
+    if (Math.abs(ny - y) / len > 0.5) ny = y + Math.sign(ny - y) * len * 0.5;
+    const nh = s > 30 && r() < 0.35 ? 6 + r() * 4 : 3.4 + r() * 1.8;   // ときどき 広い部屋
+    s += len; F.push([s, ny]);
+    if (u > 0.85 && s < 140) { F.push([s, ny + 0.55]); F.push([s + 2.5, ny + 0.55]); s += 2.5; y = ny + 0.55; }   // 段差（のぼれる高さ）
+    else y = ny;
+    h += (nh - h) * 0.6; C.push([s - len * 0.5, Math.min(yHi, Math.max(F[F.length - 2][1], y) + h)]); C.push([s, Math.min(yHi, y + h)]);
+  }
+  const sEnd = s + 4; F.push([sEnd, y]); C.push([sEnd, Math.min(yHi, y + 4.5)]);
+  C.sort((a, b) => a[0] - b[0]);
+  const band = 2.6, SF = 420;
+  const soil = owSoilTex(), rock = owRockTex(); rock.repeat.set(1 / 3 * 4, 1 / 3 * 4);
+  const capM = new THREE.MeshLambertMaterial({ map: soil, vertexColors: true, emissive: 0x2a1e12 }), sideM = new THREE.MeshLambertMaterial({ map: rock, vertexColors: true, emissive: 0x241e18 });
+  const right = [[R1, YT], ...C, ...F.slice().reverse(), [R1, EB], [SF, EB], [SF, YT]];
+  const cave = owSlab(right, sg, band + 0.4, [capM, sideM], EB); cave.name = '洞窟';
+  owSlab([[R1, YT], [R1, EB], [SF, EB], [SF, YT]], -sg, 1, [capM, sideM], EB);   // 左の土
+  // 奥のかべ（洞窟の中）
+  { const sh = new THREE.Shape([[OWG.R0 - 0.2, y1 + 3], ...C, ...F.slice().reverse(), [OWG.R0 - 0.2, y1]].map(([q, yy]) => new THREE.Vector2(-(T.cz + sg * q), yy))); const g = new THREE.ShapeGeometry(sh); g.rotateY(Math.PI / 2); g.translate(T.cutX - band - 0.02, 0, 0);
+    { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, uv.getY(i) / 3); }
+    S.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: rock, color: 0xb8aa98, emissive: 0x1e1812 }))); }
+  // 地面の すぐ下の草の根の帯
+  for (const sd of [sg, -sg]) { const g = new THREE.PlaneGeometry(SF - R1, 0.55); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x4f7a34 })); m.rotation.y = Math.PI / 2; m.position.set(T.cutX + 0.04, YT - 0.27, T.cz + sd * (R1 + SF) / 2); S.add(m); }
+  // 光る水晶（飾り）
+  { const cm = new THREE.MeshLambertMaterial({ color: 0x8fe8ff, emissive: 0x3ab8e8, emissiveIntensity: 0.9 }), cm2 = new THREE.MeshLambertMaterial({ color: 0xd8a0ff, emissive: 0x9a50e0, emissiveIntensity: 0.9 });
+    for (let q = 14; q < sEnd - 3; q += 7 + r() * 9) { const f = caveY(F, q), cc = caveY(C, q); for (let k = 0; k < 3; k++) { const top = r() < 0.4, m = new THREE.Mesh(new THREE.ConeGeometry(0.12 + r() * 0.1, 0.5 + r() * 0.6, 5), r() < 0.5 ? cm : cm2); m.position.set(T.cutX - band + 0.15 + r() * 0.3, top ? cc - 0.2 : f + 0.2, T.cz + sg * (q + k * 0.35)); if (top) m.rotation.x = Math.PI; m.rotation.z = (r() - 0.5) * 0.6; S.add(m); } } }
+  const yMin = Math.min(...F.map((q) => q[1])), yMax = Math.max(...C.map((q) => q[1]));
+  OW.cave = { sg, band, sEnd, y1, yMin, yMax, F, C, mesh: cave };
+  T.col.push(cave);
+  T.gb = T.box.clone().union(new THREE.Box3().setFromObject(cave)).expandByScalar(1);
+  // 洞窟のいちばん奥の宝箱
+  const ch = twChestModel(); ch.position.set(T.cutX - band / 2, caveY(F, sEnd - 2), T.cz + sg * (sEnd - 2)); ch.rotation.y = sg > 0 ? Math.PI : 0; S.add(ch);
+  OW.scene.add(owSign('⬅ 塔へもどる', [T.cutX - band + 0.05, y1 + 2.3, T.cz + sg * (R1 + 2)], Math.PI / 2));
+  // 洞窟でモンスターが出る所
+  const cs = [];
+  for (let q = R1 + 8; q < sEnd - 1.5; q += 1.3) { const f = caveY(F, q); if (Math.abs(caveY(F, q + 0.7) - f) < 0.3 && caveY(C, q) - f > 2.1) for (const dx of [0.7, band / 2, band - 0.7]) cs.push([T.cutX - dx, f, T.cz + sg * q, OW_CAVE_FL]); }
+  // ---- 地底の世界（天井・地面・まわりのかべ） ----
+  const ceil = new THREE.Mesh(new THREE.CircleGeometry(HR, 72), new THREE.MeshBasicMaterial({ map: owSkyCeilTex() }));
+  ceil.material.map.repeat.set(26, 26); ceil.rotation.x = Math.PI / 2; ceil.position.set(T.cx, EB, T.cz); S.add(ceil);
+  const gt = owMeadowTex(); gt.repeat.set(HR / 7, HR / 7);
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(HR, 72), new THREE.MeshLambertMaterial({ map: gt })); gnd.rotation.x = -Math.PI / 2; gnd.position.set(T.cx, gy, T.cz); S.add(gnd);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(HR, HR, EB - gy, 96, 1, true), new THREE.MeshBasicMaterial({ color: 0xb6e2f7, side: THREE.BackSide })); wall.position.set(T.cx, (EB + gy) / 2, T.cz); S.add(wall);
+  // 木と花（地下 5 階の まわりの野原。塔のすぐそばと 出口の前はあける）
+  const rr = wildRng(hash32('ug-meadow'));
+  const okAt = (x, z) => { const d = Math.hypot(x - T.cx, z - T.cz); if (d < R1 + 3) return false; if (x > T.cutX - 3 && x < T.cutX + 90 && Math.abs(z - T.cz) < 70) return false; const dz = (z - T.cz) * sg; return !(dz > 4 && dz < 26 && Math.abs(x - (T.cutX - 1.5)) < 5); };   // 断面の手前（カメラの側）には木を置かない
+  { const NT = 420, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.32, 2.4, 7), new THREE.MeshLambertMaterial({ color: 0x7a5230 }), NT);
+    const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), NT);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), col = new THREE.Color();
+    const pal = [0x6fa83a, 0x8ab83f, 0xe0a33a, 0xd9733a, 0x5f9a46, 0xf0c04a, 0xe87a8a];
+    let n = 0;
+    for (let k = 0; k < NT * 3 && n < NT; k++) {
+      const a = rr() * 6.283, d = R1 + 6 + Math.pow(rr(), 1.6) * 420, x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d; if (!okAt(x, z)) continue;
+      const sc = 0.8 + rr() * 0.9;
+      M.compose(V.set(x, gy + 1.2 * sc, z), Q.identity(), Sc.set(sc, sc, sc)); trunk.setMatrixAt(n, M);
+      M.compose(V.set(x, gy + (2.4 + 1.1) * sc, z), Q.setFromAxisAngle(OW_UP, rr() * 6), Sc.set(sc, sc * (0.85 + rr() * 0.3), sc)); crown.setMatrixAt(n, M);
+      crown.setColorAt(n, col.setHex(pal[Math.floor(rr() * pal.length)]).offsetHSL(0, 0, (rr() - 0.5) * 0.08)); n++;
+    }
+    trunk.count = crown.count = n; S.add(trunk); S.add(crown); OW.ug.trees = { trunk, crown };
+    const NF = 2600, stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4), new THREE.MeshLambertMaterial({ color: 0x4f8a2a }), NF);
+    const head = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.11, 0), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x332211 }), NF);
+    const fp = [0xffd84a, 0xff8fa8, 0xffffff, 0xffa34a, 0xd79aff, 0xff5a5a];
+    n = 0;
+    for (let k = 0; k < NF * 2 && n < NF; k++) {
+      const a = rr() * 6.283, d = R1 + 2 + Math.pow(rr(), 1.3) * 160, x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d; if (Math.hypot(x - T.cx, z - T.cz) < R1 + 0.8) continue;
+      M.compose(V.set(x, gy + 0.2, z), Q.identity(), Sc.set(1, 1, 1)); stem.setMatrixAt(n, M);
+      M.compose(V.set(x, gy + 0.42, z), Q.identity(), Sc.set(1, 0.6, 1)); head.setMatrixAt(n, M); head.setColorAt(n, col.setHex(fp[Math.floor(rr() * fp.length)])); n++;
+    }
+    stem.count = head.count = n; S.add(stem); S.add(head);
+  }
+  // たき火（地下 5 階の出口の前：休む所）
+  if (B5.terr) {
+    const G = new THREE.Group(); G.position.copy(B5.terr); G.position.y = gy;
+    const lg = new THREE.MeshLambertMaterial({ color: 0x6b4320 });
+    for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 6), lg); m.rotation.z = Math.PI / 2; m.rotation.y = k * Math.PI / 4; m.position.y = 0.08; G.add(m); }
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 8), new THREE.MeshBasicMaterial({ color: 0xffa83a, transparent: true, opacity: 0.85 })); fire.position.y = 0.45; G.add(fire);
+    const pl = new THREE.PointLight(0xffa050, 2.5, 10, 1.5); pl.position.y = 1; G.add(pl);
+    S.add(G); OW.ug.fire = fire;
+  }
+  // 地底の空を飛ぶ鳥（飾り）
+  { const bm = new THREE.MeshLambertMaterial({ color: 0x4a6a9a, side: THREE.DoubleSide });
+    for (let k = 0; k < 16; k++) {
+      const G = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), bm); body.scale.set(0.8, 0.7, 1.4); G.add(body);
+      const ws = []; for (const sx of [-1, 1]) { const w = new THREE.Group(); const sh = new THREE.Shape(); sh.moveTo(0, -0.25); sh.lineTo(sx * 1.4, 0); sh.lineTo(0, 0.3); const q = new THREE.Mesh(new THREE.ShapeGeometry(sh), bm); q.rotation.x = -Math.PI / 2; w.add(q); G.add(w); ws.push(w); }
+      S.add(G); OW.ug.birds.push({ G, ws, r: 20 + rr() * 140, y: gy + 14 + rr() * (EB - gy - 22), a: rr() * 6.28, v: (0.08 + rr() * 0.12) * (rr() < 0.5 ? 1 : -1), ph: rr() * 6 });
+    }
+  }
+  const us = [];
+  for (let k = 0; k < 90; k++) { const a = rr() * 6.283, d = R1 + 5 + rr() * 40, x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d; if (okAt(x, z)) us.push([x, gy, z, OW_UG_FL]); }
+  T.zones = [...L, { fl: OW_CAVE_FL, zone: 'cave', spots: cs, n: 6, chest: ch, y0: yMin, y1: yMax }, { fl: OW_UG_FL, zone: 'ug', spots: us, n: 6, y0: gy - 1, y1: EB }];
+}
+const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
+function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
+  if (owCaveIn(p) && (p.z - OW.tower.cz) * OW.cave.sg > OWG.R1 + 0.2) return OW_CAVE_FL;
+  const U = OW.ug; if (U && p.y < U.eb && Math.hypot(p.x - OW.tower.cx, p.z - OW.tower.cz) > OWG.R1 + 0.3 && !OW.tower.on2d) return OW_UG_FL;
+  return twFloorAt(p.y);
+}
+function stepUnder(dt) {   // 地底の飾り・霧の色
+  const U = OW.ug, S = OW.scene; if (!U) return;
+  const under = camera.position.y < -0.3;
+  if (under !== !!U.fogU) { U.fogU = under; if (under) { S.fog.color.setHex(0xbfe7ff); S.fog.near = 120; S.fog.far = 1800; } else { S.fog.color.setHex(0xc7b3e6); S.fog.near = 600; S.fog.far = 9000; } }
+  if (player.pos.y > U.eb + 20) return;
+  for (const b of U.birds) { b.a += b.v * dt; b.ph += dt * 7; const x = OW.tower.cx + Math.cos(b.a) * b.r, z = OW.tower.cz + Math.sin(b.a) * b.r; b.G.position.set(x, b.y + Math.sin(b.ph * 0.15) * 2, z); b.G.rotation.y = Math.atan2(-Math.sin(b.a) * Math.sign(b.v), Math.cos(b.a) * Math.sign(b.v)); const f = Math.sin(b.ph) * 0.6; b.ws[0].rotation.z = -f; b.ws[1].rotation.z = f; }
+  if (U.fire) { U.fire.scale.set(1 + Math.sin(OW.t * 13) * 0.1, 1 + Math.sin(OW.t * 9) * 0.18, 1); }
+}
 function ow2dInside(x, z) { const T = OW.tower; return x <= T.cutX - P_R + 0.01 && Math.hypot(x - T.cx, z - T.cz) <= T.R - P_R + 0.01; }
-const owLow = (y) => !!OW.tower.gate && y < OW.tower.gate.y + 2.5;
+const owLow = (y) => OW.tower.gates.find((g) => y > g.y - 1.5 && y < g.y + 2.5) || null;   // 2026-12-04：1 階と 地下 5 階（地面の高さの階）
 const owGateDoor = (x, z) => { const T = OW.tower, t = Math.atan2(T.cutX - x, -(z - T.cz)); return t > -0.05 && t < OWG.door + 0.02; };   // 1 階の出口の方向
 function owRing3d(p) {   // 3D（塔の外）：1 階のかべは通れない（出口と断面の側はあいている）
-  const T = OW.tower; if (!T.gate || p.y > T.gate.y + 9 || p.x > T.cutX - 0.05 || owGateDoor(p.x, p.z)) return;
+  const T = OW.tower; if (!T.gates.some((g) => p.y > g.y - 1.5 && p.y < g.y + 9) || p.x > T.cutX - 0.05 || owGateDoor(p.x, p.z)) return;
   const dx = p.x - T.cx, dz = p.z - T.cz, d = Math.hypot(dx, dz), a = OWG.R0 - P_R, b = OWG.R1 + P_R;
   if (d > a && d < b && d > 0.01) { const t = d < (a + b) / 2 ? a : b; p.x = T.cx + dx / d * t; p.z = T.cz + dz / d * t; }
 }
 function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えないかべ）
   const T = OW.tower;
   if (!T.box) return;
+  if (owCaveIn(p)) {   // 2026-12-04：洞窟（奥行き 2.6m の 横長の道）
+    const C = OW.cave; p.x = THREE.MathUtils.clamp(p.x, T.cutX - C.band + P_R, T.cutX - P_R);
+    const s = (p.z - T.cz) * C.sg; if (s > C.sEnd - P_R) p.z = T.cz + C.sg * (C.sEnd - P_R);
+    return;
+  }
   if (p.x > T.cutX - P_R) p.x = T.cutX - P_R;
   if (owLow(p.y)) return;   // 1 階：まわりは かべ（出口から外へ出られる）
   const dx = p.x - T.cx, dz = p.z - T.cz, d = Math.hypot(dx, dz), m = T.R - P_R;
   if (d > m) { p.x = T.cx + dx / d * m; p.z = T.cz + dz / d * m; if (p.x > T.cutX - P_R) p.x = T.cutX - P_R; }
 }
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
-  const T = OW.tower, B = T.box;
-  if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return 0;
+  const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy : 0;   // 2026-12-04：地面の下は 地底の野原
+  if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return base;
   owRC.set(new THREE.Vector3(x, y + 0.6, z), new THREE.Vector3(0, -1, 0)); owRC.far = Math.min(45, y + 0.6 - B.min.y + 1);   // 2026-12-03：塔が高くなったので 45m 下まで（軽くするため）
   for (const h of owRC.intersectObjects(T.col, false)) if (owNy(h) > 0.5) return h.point.y;
-  return 0;
+  return base;
 }
 function owWallZ(x, y, z, dz, ax) {   // 塔の中：左右（ax='x' なら奥・手前）に動ける量（かべの手前まで）。0.7m より低い段差は のぼれる
   if (!dz) return 0;
@@ -22861,7 +23072,7 @@ function ow2dGrab(c, ud) {   // 塔の中：触れているロープ・はしご
 function ow2dKeys(on) {
   el('keys').innerHTML = on
     ? K(['←', '→'], '左右') + K(['↑', '↓'], '奥・手前／ロープ・はしごに触れているときは上り下り') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['J'], '攻撃') + K(['X'], '武器の持ちかえ') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>'
-    : K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
+    : K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + (OW.ug && OW.ug.on ? K(['J'], '攻撃') + K(['X'], '武器の持ちかえ') : '') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
 }
 function owBuild() {
   const S = new THREE.Scene(); OW.scene = S;
@@ -22883,7 +23094,7 @@ function owBuild() {
   for (let i = 0; i < 900; i++) { const l = 38 + Math.random() * 18; cx.fillStyle = `hsl(${135 + Math.random() * 25},32%,${l}%)`; cx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1500, 1500); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(OW_HALF * 2 + 6000, OW_HALF * 2 + 6000), new THREE.MeshLambertMaterial({ map: tex }));
-  ground.rotation.x = -Math.PI / 2; S.add(ground);
+  ground.rotation.x = -Math.PI / 2; S.add(ground); OW.ground = ground;
   // 遠くの山なみ（ひとつの形）
   const pos = [], N = 64, R0 = OW_HALF + 1500;
   for (let k = 0; k < N; k++) {
@@ -22930,7 +23141,7 @@ function owLeave() {
   if (!OW.on) return;
   const R = OW.ret;
   OW.on = false; document.body.classList.remove('ow'); el('owBackBtn').hidden = true;
-  el('tClimb').hidden = true; OW.tower.on2d = false; document.body.classList.remove('ow2d');
+  el('tClimb').hidden = true; OW.tower.on2d = false; document.body.classList.remove('ow2d', 'owf'); if (OW.ug) OW.ug.on = false;
   for (const P of [FXP.add, FXP.norm]) if (P) scene.add(P.pts);   // つぶの入れ物をもとの世界へ
   setMenu(false);
   CLIMB.on = null; CLIMB.cool = 0.6;
@@ -22941,11 +23152,16 @@ function owLeave() {
   showMsg('はじめの浜の井戸にもどりました');
 }
 el('owBackBtn').addEventListener('click', owLeave);
-window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
+window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, owWallZ, owCaveIn, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
+function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
+  const U = OW.ug, on = !!(U && !OW.tower.on2d && player.pos.y < U.eb);
+  if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
+  const f = owFight(); if (document.body.classList.contains('owf') !== f) document.body.classList.toggle('owf', f);
+}
 function ow2dCheck() {   // 塔の範囲にいれば 2D
   const T = OW.tower, B = T.box, P = player.pos;
   const low = owLow(P.y);   // 2026-12-03：1 階（地面の高さ）は、かべの内がわにいるときだけ 2D（出口から外の野原へ出られる）
-  const on = !!(B && (low ? P.y > T.gate.y - 1 && P.x <= T.cutX + 0.3 && Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R0 + 0.3
+  const on = owCaveIn(P) || !!(B && (low ? P.y > low.y - 1 && P.x <= T.cutX + 0.3 && Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R0 + 0.3
     : P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && (P.x > T.cx ? P.x - T.cutX < 14 : Math.hypot(P.x - T.cx, P.z - T.cz) < T.R + 0.3)));
   if (on === T.on2d) return;
   T.on2d = on; ow2dKeys(on); document.body.classList.toggle('ow2d', on); PL.uiT = 0;
@@ -22955,7 +23171,7 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
   }
 }
 function owStepPlayer(dt) {
-  ow2dCheck();
+  ow2dCheck(); owFightUi();
   if (stepClimb(dt)) return;
   const T = OW.tower, ox = player.pos.x, oz = player.pos.z, oy = player.pos.y;
   let fwdIn = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -23008,6 +23224,10 @@ function owStepPlayer(dt) {
   player.vy = Math.max(-55, player.vy - GRAVITY * dt);   // 高い所から落ちても 55m/s まで
   player.pos.y += player.vy * dt;
   player.pos.x = Math.max(-OW_HALF, Math.min(OW_HALF, player.pos.x)); player.pos.z = Math.max(-OW_HALF, Math.min(OW_HALF, player.pos.z));
+  if (OW.ug && player.pos.y < -0.5) {   // 2026-12-04：地底の野原：まわりのかべの手前まで
+    const U = OW.ug, dx = player.pos.x - T.cx, dz = player.pos.z - T.cz, d = Math.hypot(dx, dz), m = U.hr - 80;
+    if (d > m) { player.pos.x = T.cx + dx / d * m; player.pos.z = T.cz + dz / d * m; }
+  }
   owRing3d(player.pos);
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
@@ -23031,6 +23251,14 @@ const TW_K = {
   skel: { n: 'ガイコツ兵', hp: 360, atk: 10, cd: 1.6, sp: 2.0, xp: 30, r: 0.42, h: 1.8, cy: 1.0, w: 25, reach: 1.0, see: 10 },
   golem: { n: 'ゴーレム', hp: 900, atk: 18, cd: 2.2, sp: 1.15, xp: 90, r: 0.85, h: 2.5, cy: 1.3, w: 10, reach: 1.1, see: 8, max: 1 },
   king: { n: 'ゴーレムキング', hp: 3200, atk: 26, cd: 2.4, sp: 1.0, xp: 500, r: 1.3, h: 3.9, cy: 2.0, w: 10, reach: 1.5, see: 10, max: 1, sc: 1.55 },   // 2026-12-03：1 階のボス
+  // 2026-12-04：地下・洞窟（土にもぐる：dig = もぐる間かく 秒）・地底の空（鳥）・地底の野原（木・花・虫）
+  mole: { n: 'モグラ', hp: 480, atk: 13, cd: 1.5, sp: 2.1, xp: 45, r: 0.55, h: 1.1, cy: 0.5, w: 20, reach: 0.9, see: 10, dig: 5 },
+  worm: { n: '大ミミズ', hp: 1000, atk: 19, cd: 2.0, sp: 1.4, xp: 85, r: 0.7, h: 1.0, cy: 0.45, w: 10, reach: 1.3, see: 9, dig: 8, max: 2, big: 1 },
+  bird: { n: 'アオドリ', hp: 360, atk: 11, cd: 1.1, sp: 3.2, xp: 40, r: 0.45, h: 2.3, cy: 0.15, w: 20, reach: 0.9, see: 12, fly: 1.7 },
+  hawk: { n: 'ソラワシ', hp: 780, atk: 19, cd: 1.6, sp: 3.5, xp: 80, r: 0.7, h: 2.9, cy: 0.2, w: 10, reach: 1.1, see: 13, fly: 2.0, max: 2, big: 1 },
+  tree: { n: 'うごく木', hp: 1500, atk: 26, cd: 2.4, sp: 0.95, xp: 150, r: 0.9, h: 3.5, cy: 1.6, w: 10, reach: 1.4, see: 9, max: 2, big: 1 },
+  flower: { n: 'ドクバナ', hp: 650, atk: 15, cd: 1.8, sp: 0.35, xp: 70, r: 0.5, h: 1.5, cy: 0.95, w: 10, reach: 1.5, see: 8, psn: 1 },
+  bug: { n: 'オオカブト', hp: 850, atk: 21, cd: 1.3, sp: 2.6, xp: 90, r: 0.65, h: 1.0, cy: 0.45, w: 10, reach: 1.0, see: 11 },
 };
 // 階ごとの出る種類（[種類, 出やすさ]）。書いていない階は、すぐ上の階の行を使う
 const TW_FL = [
@@ -23044,9 +23272,16 @@ const TW_FL = [
   [9, [['skel', 3], ['golem', 2], ['bat', 1]]],
   [4, [['golem', 3], ['skel', 2]]],
   [1, [['king', 1], ['golem', 2], ['skel', 2]]],   // 1 階：ゴーレムキング（ボス・1 ぴきだけ）
+  [-1, [['mole', 3], ['golem', 1]]],   // 2026-12-04：地下 1・2 階（土の中）
+  [-2, [['mole', 2], ['worm', 1], ['golem', 1]]],
+  [-3, [['bird', 3], ['hawk', 1]]],   // 地下 3・4 階：地底の空（鳥）
+  [-4, [['bird', 2], ['hawk', 2]]],
+  [-5, [['tree', 1], ['flower', 2], ['bug', 2], ['bird', 1]]],   // 地下 5 階：木・花・虫
+  [OW_CAVE_FL, [['mole', 3], ['worm', 2], ['bat', 1]]],   // 洞窟
+  [OW_UG_FL, [['tree', 2], ['flower', 2], ['bug', 3], ['hawk', 1]]],   // 地底の野原（塔の外）
 ];
 const twFlKinds = (fl) => { let r = TW_FL[0][1]; for (const [f, k] of TW_FL) if (fl <= f) r = k; return r; };
-const twFlLv = (fl) => 1 + Math.floor((OW_TOP_FL - fl) * 0.6);   // 25階 Lv1・24階 Lv1〜2・23階 Lv2…
+const twFlLv = (fl) => fl === OW_CAVE_FL ? 19 : fl === OW_UG_FL ? 26 : fl < 0 ? 15 + 2 * -fl : 1 + Math.floor((OW_TOP_FL - fl) * 0.6);   // 25階 Lv1・24階 Lv1〜2…1階 Lv15、地下 1 階 Lv17…地下 5 階 Lv25
 function twFloorAt(y) {   // その高さは何階か（塔の上・屋上は いちばん上の階）
   const L = OW.tower.blocks; if (!L.length) return OW_TOP_FL;
   if (y >= L[0].y0 - 0.5) return L[0].fl;
@@ -23059,6 +23294,7 @@ const _twA = new THREE.Vector3(), _twB = new THREE.Vector3(), _twD = new THREE.V
 // 塔の床で、モンスターが出てこられる所（平らで、屋上ではない）
 function twSpots(fl) {   // 2026-12-03：階ごとに、はじめて使うときに さがす（その階の形だけに光線を当てるので軽い）
   if (TW.spotsF[fl]) return TW.spotsF[fl];
+  { const Z = OW.tower.zones.find((q) => q.zone && q.fl === fl); if (Z) return Z.spots; }   // 2026-12-04：洞窟・地底の野原
   const T = OW.tower, B = T.box, L = T.blocks, bi = L.findIndex((q) => q.fl === fl), out = [];
   TW.spotsF[fl] = out; if (bi < 0) return out;
   const b = L[bi], col = b.col, colH = bi > 0 ? [...b.col, ...L[bi - 1].col] : b.col;
@@ -23121,6 +23357,82 @@ function twModel(kind, el) {
       if (sx > 0) { add(new THREE.BoxGeometry(0.05, 0.08, 0.75), M(0xb8c2cc, { emissive: c, emissiveIntensity: 0.35 }), 0, -0.6, 0.32, arm); P.sword = arm; }
       P[sx < 0 ? 'll' : 'lr'] = leg; P[sx < 0 ? 'al' : 'ar'] = arm;
     }
+  } else if (kind === 'mole') {   // 2026-12-04：モグラ（ヘルメットのライトつき）
+    const fur = M(0x6b4a32), pink = M(0xf0a0a0), helm = M(0xf2c33a);
+    const b = add(new THREE.SphereGeometry(0.5, 14, 10), fur, 0, 0.52, 0); b.scale.set(1, 0.85, 1.2);
+    add(new THREE.SphereGeometry(0.16, 10, 8), pink, 0, 0.5, 0.58);
+    add(new THREE.SphereGeometry(0.06, 8, 6), M(0x3a1a1a), 0, 0.53, 0.73);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.045, 8, 6), eyeB, sx * 0.16, 0.7, 0.47);
+    add(new THREE.SphereGeometry(0.34, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm, 0, 0.84, 0.08);
+    add(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 10), glow, 0, 1.0, 0.36).rotation.x = Math.PI / 2;
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.42, 0.45, 0.32); body.add(arm);
+      add(new THREE.BoxGeometry(0.26, 0.06, 0.24), pink, 0, -0.08, 0.1, arm);
+      for (let k = -1; k <= 1; k++) add(new THREE.ConeGeometry(0.03, 0.14, 5), M(0xeeeeee), k * 0.08, -0.08, 0.26, arm).rotation.x = Math.PI / 2;
+      const leg = new THREE.Group(); leg.position.set(sx * 0.25, 0.2, -0.3); body.add(leg);
+      add(new THREE.BoxGeometry(0.16, 0.18, 0.22), pink, 0, -0.1, 0, leg);
+      P[sx < 0 ? 'al' : 'ar'] = arm; P[sx < 0 ? 'll' : 'lr'] = leg;
+    }
+  } else if (kind === 'worm') {   // 大ミミズ：まるい ふしが つながる
+    const sk = M(0xc77b6b), rg = M(0xa55a4e), segs = [];
+    for (let i = 0; i < 8; i++) {
+      const g = new THREE.Group(), rr = 0.42 - i * 0.03; g.position.set(0, rr, 0.75 - i * 0.42); body.add(g);
+      add(new THREE.SphereGeometry(rr, 12, 10), i % 2 ? rg : sk, 0, 0, 0, g); segs.push(g);
+    }
+    const hd = segs[0];
+    add(new THREE.CircleGeometry(0.22, 14), M(0x3a1010), 0, 0, 0.42, hd);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new THREE.ConeGeometry(0.03, 0.1, 4), M(0xffffff), Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.42, hd).rotation.x = Math.PI / 2; }
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.05, 8, 6), glow, sx * 0.2, 0.2, 0.33, hd);
+    P.segs = segs;
+  } else if (kind === 'bird' || kind === 'hawk') {   // アオドリ・ソラワシ（地底の空の鳥）
+    const big = kind === 'hawk', fe = M(new THREE.Color(big ? 0x8a6a4a : 0x4a8ad8).lerp(new THREE.Color(c), 0.25).getHex()), wh = M(big ? 0xf2eee0 : 0xd8ecff), bk = M(0xffb02a);
+    const in1 = new THREE.Group(); body.add(in1); if (big) in1.scale.setScalar(1.5);
+    const b = add(new THREE.SphereGeometry(0.26, 12, 10), fe, 0, 0, 0, in1); b.scale.set(0.9, 0.85, 1.35);
+    add(new THREE.SphereGeometry(0.17, 12, 10), big ? wh : fe, 0, 0.14, 0.3, in1);
+    add(new THREE.ConeGeometry(0.06, 0.2, 6), bk, 0, 0.1, 0.52, in1).rotation.x = Math.PI / 2;
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.035, 8, 6), glow, sx * 0.09, 0.19, 0.42, in1);
+    add(new THREE.ConeGeometry(0.14, 0.34, 4), wh, 0, 0.02, -0.42, in1).rotation.x = -Math.PI / 2;
+    for (const sx of [-1, 1]) {
+      const w = new THREE.Group(); w.position.set(sx * 0.18, 0.06, 0.02); in1.add(w);
+      const sh = new THREE.Shape(); sh.moveTo(0, 0.16); sh.lineTo(sx * 0.55, 0.12); sh.lineTo(sx * 0.95, -0.05); sh.lineTo(sx * 0.7, -0.14); sh.lineTo(sx * 0.4, -0.12); sh.lineTo(0, -0.16);
+      add(new THREE.ShapeGeometry(sh), M(new THREE.Color(big ? 0x6a4a30 : 0x3a6ab8).getHex(), { side: THREE.DoubleSide }), 0, 0, 0, w).rotation.x = -Math.PI / 2;
+      P[sx < 0 ? 'wl' : 'wr'] = w;
+    }
+  } else if (kind === 'tree') {   // うごく木：根っこの足で歩き、枝でなぐる
+    const bark = M(0x7a5230), leaf = M(new THREE.Color(0x6fa83a).lerp(new THREE.Color(c), 0.2).getHex(), { flatShading: true }), leaf2 = M(0xe0a33a, { flatShading: true });
+    add(new THREE.CylinderGeometry(0.34, 0.5, 2.2, 9), bark, 0, 1.35, 0);
+    const cr = new THREE.Group(); cr.position.y = 2.6; body.add(cr); P.crown = cr;
+    add(new THREE.IcosahedronGeometry(0.95, 1), leaf, 0, 0.3, 0, cr); add(new THREE.IcosahedronGeometry(0.6, 1), leaf2, 0.6, 0, 0.2, cr); add(new THREE.IcosahedronGeometry(0.65, 1), leaf, -0.55, 0.05, -0.15, cr);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.08, 8, 6), glow, sx * 0.14, 1.75, 0.38);
+    add(new THREE.BoxGeometry(0.3, 0.07, 0.05), M(0x2a1a0a), 0, 1.45, 0.42);
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.4, 1.9, 0); body.add(arm);
+      const a = add(new THREE.CylinderGeometry(0.07, 0.11, 1.1, 6), bark, sx * 0.35, -0.3, 0.1, arm); a.rotation.z = sx * 0.9;
+      add(new THREE.IcosahedronGeometry(0.28, 0), leaf, sx * 0.78, -0.62, 0.12, arm);
+      const leg = new THREE.Group(); leg.position.set(sx * 0.28, 0.45, 0); body.add(leg);
+      add(new THREE.CylinderGeometry(0.1, 0.16, 0.6, 6), bark, sx * 0.08, -0.25, 0, leg).rotation.z = sx * 0.35;
+      P[sx < 0 ? 'al' : 'ar'] = arm; P[sx < 0 ? 'll' : 'lr'] = leg;
+    }
+  } else if (kind === 'flower') {   // ドクバナ：毒の花（かまれると 毒）
+    const st = M(0x4f8a2a), pet = M(new THREE.Color(0xb04acb).lerp(new THREE.Color(c), 0.15).getHex()), ct = M(0xffe04a, { emissive: 0x6a5a00, emissiveIntensity: 0.4 });
+    add(new THREE.CylinderGeometry(0.06, 0.09, 1.0, 6), st, 0, 0.5, 0);
+    for (const sx of [-1, 1]) { const lf = add(new THREE.SphereGeometry(0.22, 8, 6), st, sx * 0.22, 0.25, 0); lf.scale.set(1, 0.25, 0.55); lf.rotation.z = sx * 0.4; }
+    const hd = new THREE.Group(); hd.position.y = 1.05; body.add(hd); P.head = hd;
+    add(new THREE.SphereGeometry(0.2, 12, 10), ct, 0, 0, 0.05, hd);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, q = add(new THREE.SphereGeometry(0.2, 10, 8), pet, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, hd); q.scale.set(1, 0.6, 0.25); q.rotation.z = a; }
+    for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(0.035, 6, 5), M(0x6a2a8a), rnd(0.12), rnd(0.12), 0.24, hd);
+    add(new THREE.BoxGeometry(0.16, 0.04, 0.03), M(0x3a0a2a), 0, -0.06, 0.25, hd);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.035, 8, 6), glow, sx * 0.07, 0.06, 0.24, hd);
+  } else if (kind === 'bug') {   // オオカブト：角のある大きな虫
+    const sh = M(new THREE.Color(0x3a2a1a).lerp(new THREE.Color(c), 0.2).getHex(), { emissive: 0x1a1008 }), lg = M(0x2a1a10);
+    const b = add(new THREE.SphereGeometry(0.5, 14, 10), sh, 0, 0.5, -0.1); b.scale.set(0.95, 0.7, 1.3);
+    add(new THREE.SphereGeometry(0.26, 12, 10), sh, 0, 0.5, 0.55);
+    const hn = add(new THREE.ConeGeometry(0.08, 0.6, 6), sh, 0, 0.75, 0.78); hn.rotation.x = 0.9;
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.05, 8, 6), glow, sx * 0.14, 0.55, 0.76);
+    add(new THREE.BoxGeometry(0.02, 0.05, 1.0), M(0x1a1008), 0, 0.85, -0.15);
+    const legs = [];
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const g = new THREE.Group(); g.position.set(sx * 0.38, 0.38, 0.3 - k * 0.35); body.add(g); add(new THREE.CylinderGeometry(0.03, 0.025, 0.5, 5), lg, sx * 0.18, -0.15, 0, g).rotation.z = sx * 1.0; legs.push(g); }
+    P.legs = legs;
   } else {   // golem
     const st = M(0x7d776c), moss = M(0x5f7d4a);
     add(new THREE.BoxGeometry(1.2, 1.0, 0.8), st, 0, 1.45, 0);
@@ -23187,6 +23499,20 @@ function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類�
   const c = new THREE.Color(TW_ELC[el]);
   for (let k = 0; k < 24; k++) fxEmit(false, m.pos.x + rnd(0.6), m.pos.y + Math.random() * K.h, m.pos.z + rnd(0.6), rnd(0.6), 0.6 + Math.random(), rnd(0.6), 0.45 + c.r * 0.3, 0.3, 0.55 + c.b * 0.3, 0.5, 0.8, 1.2, 0.6, -0.2, 1);
 }
+// 2026-12-04：地下のモンスターの動き
+const TW_ANIM = {
+  mole(m, B, K, lunge, dug) { B.body.visible = !dug; const s = m.moving ? Math.sin(m.ph * 9) * 0.5 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -lunge * 1.4 + (m.moving ? Math.sin(m.ph * 9) * 0.3 : 0); B.ar.rotation.x = -lunge * 1.4 - (m.moving ? Math.sin(m.ph * 9) * 0.3 : 0); B.body.position.y = m.moving ? Math.abs(Math.sin(m.ph * 9)) * 0.06 : 0; },
+  worm(m, B, K, lunge, dug) { B.body.visible = !dug; const n = B.segs.length; for (let i = 0; i < n; i++) { const g = B.segs[i], w = m.moving ? 1 : 0.35; g.position.x = Math.sin(m.ph * 5 - i * 0.9) * 0.18 * w * (i / n + 0.3); g.position.y = (0.42 - i * 0.03) + (i === 0 ? lunge * 0.5 : Math.max(0, Math.sin(m.ph * 5 - i * 0.9)) * 0.08 * w); } },
+  bird(m, B, K) { const f = Math.sin(m.ph * (m.kind === 'hawk' ? 8 : 13)) * 0.8; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly + Math.sin(m.ph * 1.8) * 0.35 - (m.atkT > 0 ? 0.6 : 0); },
+  hawk(m, B, K) { TW_ANIM.bird(m, B, K); },
+  tree(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 3.2) * 0.45 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.5 - lunge * 1.5; B.ar.rotation.x = s * 0.5 - lunge * 1.5; B.crown.rotation.z = Math.sin(m.ph * 1.3) * 0.06; },
+  flower(m, B, K, lunge) { B.head.rotation.z = Math.sin(m.ph * 1.6) * 0.15; B.head.rotation.x = -lunge * 0.8; B.head.position.z = lunge * 0.5; B.body.rotation.z = Math.sin(m.ph * 1.1) * 0.05; if (Math.random() < 0.05) fxEmit(false, m.pos.x + rnd(0.3), m.pos.y + 1.1, m.pos.z + rnd(0.3), 0, 0.5, 0, 0.65, 0.3, 0.8, 0.15, 0.6, 1.2, 0.7, -0.05, 1); },
+  bug(m, B, K) { const s = m.moving ? Math.sin(m.ph * 16) * 0.45 : 0; B.legs.forEach((g, i) => { g.rotation.y = (i % 2 ? s : -s) * (i < 3 ? 1 : -1); }); },
+};
+function plPoison(d) {   // 毒：5 秒間、1 秒ごとに少しへる
+  const now = clock.elapsedTime, on = PL.psnT > now; if (!on) { showMsg('☠ 毒を受けた！（5 秒間 HP がへる）'); PL.psnK = 1; }
+  PL.psnD = Math.max(on ? PL.psnD : 0, Math.round(d * 10) / 10); PL.psnT = now + 5;
+}
 // 壁・がけ：そちらへ動ける量
 function twStep(m, ax, d) {
   if (!d) return 0;
@@ -23196,7 +23522,10 @@ function twStep(m, ax, d) {
   let a = Math.abs(d); if (h) a = Math.max(0, Math.min(a, h.distance - m.K.r));
   if (a < 0.002) return 0;
   const nx = ax === 'x' ? p.x + s * (a + m.K.r * 0.6) : p.x, nz = ax === 'x' ? p.z : p.z + s * (a + m.K.r * 0.6);
-  if (!ow2dInside(nx, nz) || Math.hypot(nx - OW.tower.cx, nz - OW.tower.cz) > Math.min(OW.tower.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
+  const T = OW.tower, dc = Math.hypot(nx - T.cx, nz - T.cz);
+  if (m.fl === OW_CAVE_FL) { const C = OW.cave, q = (nz - T.cz) * C.sg; if (q < OWG.R1 + 1.5 || q > C.sEnd - 0.5 || nx < T.cutX - C.band + 0.3 || nx > T.cutX - 0.3) return 0; }   // 2026-12-04：洞窟の中だけ
+  else if (m.fl === OW_UG_FL) { if (dc < OWG.R1 + 1.5 || dc > OWG.R1 + 70) return 0; }   // 地底の野原：塔のまわり
+  else if (!ow2dInside(nx, nz) || dc > Math.min(T.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
   if (owGround(nx, nz, p.y + 0.1) < p.y - 0.9) return 0;   // がけ・穴へは行かない
   return a * s;
 }
@@ -23216,7 +23545,7 @@ function twDie(m) {
   TW.nextT[m.fl] = Math.max(TW.nextT[m.fl] || 0, clock.elapsedTime + 10 + Math.random() * 10);
   plXp(m.xp); twKillQuest(m); plSave();
   // ドロップ（ゴーレムほど よい物）
-  const big = m.kind === 'golem' || m.kind === 'king', u = Math.random(), got = [];
+  const big = m.kind === 'golem' || m.kind === 'king' || !!m.K.big, u = Math.random(), got = [];
   const k1 = u < (big ? 0.1 : 0.3) ? null : u < 0.6 ? 'herb' : u < 0.78 ? 'potion' : u < 0.9 ? 'scale' : u < 0.96 ? (big ? 'hipotion' : 'fang') : big ? 'core' : 'hipotion';
   if (k1) got.push(k1);
   if (big || Math.random() < 0.08 + 0.02 * m.lv) got.push(big ? (Math.random() < 0.5 ? 'fang' : 'potion') : 'scale');
@@ -23247,6 +23576,7 @@ function twPick(W) {
   if (W.tool) return null;
   let best = null, bs = Infinity;
   for (const m of TW.list) {
+    if (m.digT > 0) continue;   // 土の中（モグラ・ミミズ）
     const d = Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - m.K.r, dy = m.pos.y + (m.K.fly || 0) - player.pos.y;
     if (W.melee ? d > 2.4 || dy > 2.2 || dy < -1.2 : d > plR(W)) continue;
     const a = Math.abs(wrapA(Math.atan2(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - player.face)), sc = d + Math.abs(dy) * 3 + a * 2;
@@ -23282,7 +23612,7 @@ function twShoot(t, now, mul = 1, sure = false) {
   setTimeout(() => {
     if (w.k === 'bz' || W.splash) {
       fxBoom(aim.x, aim.y, aim.z, 0.45, W.mag ? _fxC.setRGB(0.75, 0.45, 1) : null);
-      for (const m of [...TW.list]) if (m.pos.distanceTo(t.pos) < 3.5) twHit(m, m === t ? dmg : dmg * 0.5, m === t && crit);
+      for (const m of [...TW.list]) if (m.pos.distanceTo(t.pos) < 3.5 && !(m.digT > 0)) twHit(m, m === t ? dmg : dmg * 0.5, m === t && crit);
       return;
     }
     if (t.hp <= 0) return;
@@ -23336,18 +23666,18 @@ function twNpcModel() {
 }
 function twQuestOffer(fl) {   // この案内人の 今日のクエスト（下の 4 階に出る種類から）
   const day = qDay(), r = wildRng(hash32(`twq:${day}:${fl}`)), ks = [];
-  for (let f = fl - 1; f >= Math.max(1, fl - 4); f--) for (const [k] of twFlKinds(f)) if (!ks.includes(k)) ks.push(k);
+  for (const f of fl < 0 ? [-5, OW_UG_FL, -4, -3, OW_CAVE_FL] : Array.from({ length: Math.max(0, Math.min(4, fl - 1)) }, (_, i) => fl - 1 - i)) for (const [k] of twFlKinds(f)) if (!ks.includes(k)) ks.push(k);   // 2026-12-04：地下 5 階の人は 地下・洞窟のモンスター
   if (!ks.length) ks.push('slime');
   const k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = k === 'king' ? 1 : k === 'golem' ? 2 + Math.floor(r() * 2) : 3 + Math.floor(r() * 4);
   return { id: `tw:${day}`, t: 'tw', k, n, fl, p: Math.round(n * (K.xp * 50 + 800) / 100) * 100, xp: Math.round(n * K.xp * 1.5) };
 }
 function twNpcOpen(b) {
   const D = el('twDlg'), day = qDay(), id = `tw:${day}`, cur = PL.q.find((q) => q.t === 'tw'), o = twQuestOffer(b.fl);
-  let h = `<p>「よく来たな。${b.fl}階のテラスじゃ。ここで休むと元気になる。やられたときも ここで起きられるぞ」</p>`;
+  let h = b.fl < 0 ? '<p>「よく ここまで来たな。ここは地底の野原じゃ。たき火で休むと元気になる。やられたときも ここで起きられるぞ。花と木には 気をつけるんじゃ」</p>' : `<p>「よく来たな。${b.fl}階のテラスじゃ。ここで休むと元気になる。やられたときも ここで起きられるぞ」</p>`;
   if (cur) h += `<p>「${escH(qTitle(cur))}。たのんだぞ」</p>`;
   else if (PL.qTaken.includes(id)) h += '<p>「今日のたのみごとは もう受けてくれたな。また明日（ゲームの 1 日あと）来ておくれ」</p>';
   else {
-    h += `<p>「下の階の モンスターを たおしてくれんか？（クエストは 1 日 1 回）」</p><button type="button" class="mi" id="twQTake" ${PL.q.length >= 3 ? 'disabled' : ''}>${escH(qTitle(o))}<small>ほうしゅう ${fmtP(o.p)}・経験値 ${o.xp}${PL.q.length >= 3 ? '・クエストは 3 つまで（やめてから）' : ''}</small></button>`;
+    h += `<p>「${b.fl < 0 ? 'このあたりの' : '下の階の'} モンスターを たおしてくれんか？（クエストは 1 日 1 回）」</p><button type="button" class="mi" id="twQTake" ${PL.q.length >= 3 ? 'disabled' : ''}>${escH(qTitle(o))}<small>ほうしゅう ${fmtP(o.p)}・経験値 ${o.xp}${PL.q.length >= 3 ? '・クエストは 3 つまで（やめてから）' : ''}</small></button>`;
   }
   el('twDlgB').innerHTML = h; D.hidden = false;
   const tb = el('twQTake'); if (tb) tb.onclick = () => {
@@ -23361,12 +23691,12 @@ function twKillQuest(m) {
   for (const q of [...PL.q]) if (q.t === 'tw' && q.k === m.kind) { q.got = (q.got || 0) + 1; if (q.got >= q.n) qDone(q, `塔の${TW_K[q.k].n} ${q.n} ひき`); else showMsg(`📜 ${TW_K[q.k].n} ${q.got}/${q.n}`); }
 }
 function stepTwPlaces(dt) {   // 宝箱・テラス・案内人（いまの階と となりの階だけ見る）
-  const T = OW.tower, P = player.pos, sv = twSv(), day = qDay(), pf = twFloorAt(P.y);
-  for (const b of T.blocks) {
-    if (Math.abs(b.fl - pf) > 1) continue;
+  const T = OW.tower, P = player.pos, sv = twSv(), day = qDay(), pf = twFloorAt(P.y), pz = twFlAt(P);
+  for (const b of (T.zones.length ? T.zones : T.blocks)) {
+    if (b.zone ? b.fl !== pz : Math.abs(b.fl - pf) > 1) continue;   // 2026-12-04：洞窟の宝箱は 洞窟にいるときだけ
     const c = b.chest; if (c) {
       const open = sv.ch[b.fl] === day, L = c.userData.lid; L.rotation.x += ((open ? -1.9 : 0) - L.rotation.x) * Math.min(1, dt * 6);
-      if (!open && b.fl === pf && plAlive()) { const w = c.getWorldPosition(_twB); if (Math.hypot(P.x - w.x, P.z - w.z) < 1.0 && Math.abs(P.y - w.y) < 1.3) twChestOpen(b, w); }
+      if (!open && (b.zone || b.fl === pf) && plAlive()) { const w = c.getWorldPosition(_twB); if (Math.hypot(P.x - w.x, P.z - w.z) < 1.0 && Math.abs(P.y - w.y) < 1.3) twChestOpen(b, w); }
     }
     if (b.fl !== pf || !b.terr) continue;
     // テラス：かべの外に出たら 休む（HP 全回復・ここで起きる）
@@ -23374,7 +23704,7 @@ function stepTwPlaces(dt) {   // 宝箱・テラス・案内人（いまの階�
     if (out && TW.terIn !== b.fl) {
       TW.terIn = b.fl; PL.hp = plHpMax(); PL.mp = plMpMax(); PL.uiT = 0; plSave();
       if (sv.ck !== b.fl) { sv.ck = b.fl; twSvSave(); }
-      showMsg(`🌄 ${b.fl}階のテラス：ひと休みして HP が全回復。やられたときは ここで起きます`);
+      showMsg(b.fl < 0 ? '🔥 地底の野原のたき火：ひと休みして HP が全回復。やられたときは ここで起きます' : `🌄 ${b.fl}階のテラス：ひと休みして HP が全回復。やられたときは ここで起きます`);
     } else if (!out && Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R0 - 0.5) TW.terIn = 0;
     const w = b.npc.getWorldPosition(_twB), d = Math.hypot(P.x - w.x, P.z - w.z) + Math.abs(P.y - w.y);
     if (d < 1.9 && TW.npcB !== b) { TW.npcB = b; twNpcOpen(b); }
@@ -23400,22 +23730,29 @@ function stepTw(dt) {
   const T = OW.tower, now = clock.elapsedTime;
   if (!T.ready || !T.box || !T.col.length) return;
   { // いまの階と、すぐ上・下の階にだけモンスターがいる。はじめて来た階は すぐに出す
-    const pf = twFloorAt(player.pos.y), act = (f) => Math.abs(f - pf) <= 1;
+    const pf = twFlAt(player.pos);
+    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL);   // 2026-12-04：出口の内と外は いっしょに
+    const ix = (f) => f > 0 ? f : f + 1;   // 1 階のすぐ下が 地下 1 階
+    const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
-      if (TW.fl && T.on2d) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `🏯 ${pf}階　${[...new Set(twFlKinds(pf).map(([k]) => TW_K[k].n))].join('・')}が出る階`);
+      const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
+      if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${[...new Set(twFlKinds(pf).map(([k]) => TW_K[k].n))].join('・')}が出る`);
       TW.fl = pf;
       for (const m of [...TW.list]) if (!act(m.fl)) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); }
     }
-    for (const b of T.blocks) {
+    for (const b of (T.zones.length ? T.zones : T.blocks)) {
       if (!act(b.fl)) { TW.nextT[b.fl] = 0; continue; }
-      const n = TW.list.filter((m) => m.fl === b.fl).length;
-      if (n >= TW_N) continue;
-      if (!TW.nextT[b.fl]) { for (let k = n; k < TW_N; k++) { const c = TW.list.length; twSpawn(null, null, 0, 0, 0, b.fl); if (TW.list.length === c) break; } TW.nextT[b.fl] = now + 4; }
+      const n = TW.list.filter((m) => m.fl === b.fl).length, NN = b.n || TW_N;
+      if (n >= NN) continue;
+      if (!TW.nextT[b.fl]) { for (let k = n; k < NN; k++) { const c = TW.list.length; twSpawn(null, null, 0, 0, 0, b.fl); if (TW.list.length === c) break; } TW.nextT[b.fl] = now + 4; }
       else if (now > TW.nextT[b.fl]) { twSpawn(null, null, 0, 0, 0, b.fl); TW.nextT[b.fl] = now + 4 + Math.random() * 6; }
     }
   }
   stepTwPlaces(dt);
-  const P = player.pos, alive = plAlive() && !CLIMB.on && T.on2d && now > PL.safeT;
+  const P = player.pos, alive = plAlive() && !CLIMB.on && owFight() && now > PL.safeT;
+  if (PL.psnT > now && plAlive()) {   // 2026-12-04：毒（ドクバナ）：1 秒ごとに少しへる
+    if ((PL.psnK -= dt) <= 0) { PL.psnK = 1; PL.hp = Math.max(0, PL.hp - PL.psnD); PL.uiT = 0; dmgPopAt(P.x, P.y + 2, P.z, PL.psnD, 'h'); for (let k = 0; k < 8; k++) fxEmit(false, P.x + rnd(0.4), P.y + 0.5 + Math.random() * 1.4, P.z + rnd(0.4), 0, 0.8, 0, 0.6, 0.25, 0.75, 0.25, 0.8, 0.8, 0.7, -0.1, 1); if (PL.hp <= 0) { PL.psnT = 0; plDown(); } }
+  }
   for (const m of [...TW.list]) {
     const K = m.K, p = m.pos;
     m.ph += dt; m.cdT -= dt; m.atkT = Math.max(0, m.atkT - dt); m.aggro = Math.max(0, m.aggro - dt);
@@ -23423,13 +23760,18 @@ function stepTw(dt) {
     const stun = m.stunT > now;   // 2026-12-03：魔法「ストップ」で止まっている
     m.chase = !stun && alive && Math.abs(dy) < 2.2 && (dh < K.see || (m.aggro > 0 && dh < K.see * 2));
     let mx = 0, mz = 0;
+    if (K.dig) {   // 2026-12-04：モグラ・大ミミズ：ときどき土にもぐって 近づいてくる（もぐっている間は攻撃できない）
+      if (m.digT > 0) { m.digT -= dt; if (Math.random() < dt * 14) fxEmit(false, p.x + rnd(0.4), p.y + 0.1, p.z + rnd(0.4), rnd(0.8), 1 + Math.random(), rnd(0.8), 0.45, 0.33, 0.22, 0.35, 1.2, 0.7, 0.8, -0.2, 1); if (m.digT <= 0) { for (let k = 0; k < 20; k++) fxEmit(false, p.x + rnd(0.5), p.y + 0.2, p.z + rnd(0.5), rnd(1.5), 2 + Math.random() * 2, rnd(1.5), 0.45, 0.33, 0.22, 0.4, 1.4, 0.9, 0.8, -0.2, 1); m.cdT = Math.max(m.cdT, 0.4); } }
+      else if (m.chase && dh > 3.5 && (m.digCd = (m.digCd ?? K.dig * Math.random()) - dt) <= 0) { m.digT = 1.6; m.digCd = K.dig * (0.8 + Math.random() * 0.5); }
+    }
+    const dug = m.digT > 0;
     if (stun) { m.cdT = Math.max(m.cdT, 0.3); if (Math.random() < dt * 8) fxEmit(true, p.x + rnd(K.r), p.y + (K.fly || 0) + K.h * (0.3 + Math.random() * 0.8), p.z + rnd(K.r), 0, 0.6, 0, 0.55, 0.8, 1, 0.16, 0, 0.6, 1, 0, 1); }
     else if (m.chase) {
       if (dh > K.r + K.reach + P_R * 0.5) { mx = dx / dh; mz = dz / dh; }
-      if (dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
+      if (!dug && dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
         m.cdT = K.cd * (0.85 + Math.random() * 0.3); m.atkT = 0.35;
         monSnd(m.kind === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
-        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) plHurt(m.atk * 2, m); }, 220);
+        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { plHurt(m.atk * 2, m); if (K.psn) plPoison(m.atk * 0.12); } }, 220);
       }
       m.face = Math.atan2(dx, dz);
     } else {
@@ -23442,7 +23784,7 @@ function stepTw(dt) {
     if (stun) mx = mz = 0;
     m.moving = false;
     if (mx || mz) {
-      const sp = K.sp * (m.chase ? 1.35 : 1) * dt;
+      const sp = K.sp * (m.chase ? 1.35 : 1) * (dug ? 2.2 : 1) * dt;
       const ax = twStep(m, 'x', mx * sp); p.x += ax;
       const az = twStep(m, 'z', mz * sp); p.z += az;
       const moved = Math.hypot(ax, az);
@@ -23462,6 +23804,7 @@ function stepTw(dt) {
     B.body.position.z = lunge * (K.r * 0.6);
     if (m.kind === 'slime' || m.kind === 'sslime') { const h = m.moving ? Math.abs(Math.sin(m.ph * 5)) : 0; B.body.position.y = h * 0.25; B.body.scale.set(1 + 0.08 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1 - 0.12 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1); }
     else if (m.kind === 'bat') { const f = Math.sin(m.ph * 18) * 0.9; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly + Math.sin(m.ph * 2.2) * 0.25; }
+    else if (TW_ANIM[m.kind]) TW_ANIM[m.kind](m, B, K, lunge, dug);
     else {
       const s = m.moving ? Math.sin(m.ph * (m.kind === 'golem' || m.kind === 'king' ? 4.5 : 7)) * 0.6 : 0;
       B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.6; B.ar.rotation.x = s * 0.6 - lunge * 1.6;
@@ -23488,9 +23831,9 @@ function owFrame(dt) {
   OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
-  stepPl(dt); stepTw(dt); stepDmgPops(dt);   // 2026-12-02：塔のモンスターと武器
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
-  { const hb = el('plHeal'), hk = OW.tower.on2d && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
+  { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
   stepMyAvatar(dt);
   stepOthers(dt);
@@ -23501,13 +23844,15 @@ function owFrame(dt) {
     const tx = OW.tower.cutX - 4;   // 2026-12-02：奥・手前に動いてもカメラは動かさない（奥へ行くと画面の上へ、小さく）
     camTarget.set(tx, player.pos.y + 1.2, player.pos.z);
     camPos.set(tx + D, player.pos.y + 1.2 + D * 0.28, player.pos.z);
+    if (player.pos.y < -0.5 && camPos.y > -0.25) camPos.y = -0.25;   // 2026-12-04：地下では カメラも地面の下（野原の地面は下から見えない）
     camera.position.lerp(camPos, 1 - Math.exp(-6 * dt));
     camera.lookAt(camTarget);
     camYaw = Math.PI / 2;   // 3D にもどったときも、この向きから
   } else {
   if (player.moving && !CLIMB.on && clock.elapsedTime - camDrag.last > 1.2) { let d = player.face + Math.PI - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * Math.min(1, dt * 2.5); }
   camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist).add(camTarget);
-  camPos.y = Math.max(owGround() + 0.4, camPos.y);
+  camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? OW.ug.gy : 0) + 0.4, camPos.y);
+  if (OW.ug && player.pos.y < -0.5) camPos.y = Math.min(camPos.y, OW.ug.eb - 1);   // 地底：天井の下
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
   camera.lookAt(camTarget);
