@@ -21155,7 +21155,32 @@ function wildDrops(ci, share, killer) {
   }
   if (Math.random() < [0.04, 0.07, 0.1, 0.15][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0))) { const b = bookPick(); got[b] = (got[b] || 0) + 1; invAdd(b, 1); }   // 2026-12-03：まれに スキルブック
   plSave();
-  return Object.entries(got).map(([k, c]) => itxt(k, c)).join(' ');
+  let wt = '';
+  if (Math.random() < [0.015, 0.03, 0.06, 0.1][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0))) wt = ' ' + wpGain(wpDropPick(ci / 3 + 0.1));   // 2026-12-04：まれに 武器
+  return Object.entries(got).map(([k, c]) => itxt(k, c)).join(' ') + wt;
+}
+/* 2026-12-04：モンスターが まれに 武器を落とす（強い敵ほど 強い武器が出やすい）
+   落とすのは 職業の武器（PL_WP の job）。職業が決まっていれば 自分の職業の武器が出やすい。
+   ほかの職業の武器も 持てる（使えないが 売れる）。もう持っている武器なら 売った分のポイントになる */
+const WP_DROP = [['sg', 'gs', 'st'], ['ar', 'mg'], ['bz', 'hs', 'st2']];   // 弱い → 強い
+function wpDropPick(s) {   // s：0（弱い敵）〜 1（とても強い敵）
+  s = THREE.MathUtils.clamp(s, 0, 1);
+  const u = Math.random(), t = u < 0.04 + 0.36 * s ? 2 : u < 0.3 + 0.35 * s ? 1 : 0;
+  const L = WP_DROP[t], mine = L.filter((k) => PL_WP[k].job === PL.job);
+  const k = mine.length && Math.random() < 0.7 ? mine[Math.floor(Math.random() * mine.length)] : L[Math.floor(Math.random() * L.length)];
+  const el = Math.random() < 0.1 + 0.15 * s ? MON_EL_KEYS[1 + Math.floor(Math.random() * (MON_EL_KEYS.length - 1))] : 'n';
+  return `wp:${k}:${el}`;
+}
+const isWpDrop = (k) => typeof k === 'string' && k.startsWith('wp:');
+const wpDropW = (k) => { const [, w, el] = k.split(':'); return { k: w, el: el || 'n' }; };
+function dropIc(k) { return isWpDrop(k) ? PL_WP[wpDropW(k).k].ic : ITM[k].ic; }
+function dropTxt(k) { if (!isWpDrop(k)) return itxt(k); const w = wpDropW(k), W = PL_WP[w.k]; return `${W.ic}${W.n}${w.el !== 'n' ? `（${MON_EL[w.el].ic}${MON_EL[w.el].n}）` : ''}`; }
+// 拾った武器を 持ち物へ（もう持っていれば 売った分のポイント）
+function wpGain(k) {
+  const w = wpDropW(k), W = PL_WP[w.k]; if (!W) return '';
+  if (PL.own.some((q) => q.k === w.k && q.el === w.el)) { const p = wpSell(w); addPoints(p); plSave(); return `${dropTxt(k)}（もう持っているので +${fmtP(p)}）`; }
+  PL.own.push(w); plSave(); PL.uiT = 0;
+  return `${dropTxt(k)}${wpOk(W) ? '' : `（${JOBS[W.job].n}専用）`}`;
 }
 /* ---- アイテム屋：見た目（TOWN.itemShops の場所に建てる） ---- */
 function buildItemShops() {
@@ -23221,8 +23246,9 @@ function twDie(m) {
   if (k1) got.push(k1);
   if (big || Math.random() < 0.08 + 0.02 * m.lv) got.push(big ? (Math.random() < 0.5 ? 'fang' : 'potion') : 'scale');
   if (Math.random() < (big ? 0.12 : 0.025 + 0.004 * m.lv)) got.push(bookPick());   // 2026-12-03：まれに スキルブック
+  if (Math.random() < (m.kind === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.kind === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
-  showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${got.length ? `　ドロップ：${got.map((k) => ITM[k].ic).join('')}（拾ってね）` : ''}`);
+  showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${got.length ? `　ドロップ：${got.map(dropIc).join('')}（拾ってね）` : ''}`);
 }
 let twDropMat = null;
 function twDrop(k, x, y, z) {
@@ -23230,7 +23256,7 @@ function twDrop(k, x, y, z) {
   twDropMat = twDropMat || new THREE.MeshLambertMaterial({ color: 0xffe9a0, emissive: 0xffb820, emissiveIntensity: 0.8 });
   const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), twDropMat); gem.position.y = 0.35; G.add(gem);
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
-  g.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ITM[k].ic, 32, 36);
+  g.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(dropIc(k), 32, 36);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.scale.set(0.6, 0.6, 1); sp.position.y = 0.85; G.add(sp);
   OW.scene.add(G);
@@ -23476,10 +23502,10 @@ function stepTw(dt) {
     d.t += dt; d.gem.rotation.y += dt * 3; d.gem.position.y = 0.35 + Math.sin(d.t * 3) * 0.08;
     if (d.t > 90) { twDropGone(d); continue; }
     if (plAlive() && Math.hypot(P.x - d.G.position.x, P.z - d.G.position.z) < 1.1 && Math.abs(P.y - d.G.position.y) < 1.4) {
-      invAdd(d.k, 1); plSave(); twDropGone(d);
+      const wt = isWpDrop(d.k) ? wpGain(d.k) : (invAdd(d.k, 1), plSave(), ''); twDropGone(d);
       for (let k = 0; k < 14; k++) fxEmit(true, P.x + rnd(0.5), P.y + 0.6 + Math.random(), P.z + rnd(0.5), 0, 1.4, 0, 1, 0.85, 0.35, 0.2, 0, 0.7, 1, 0, 1);
       monSnd('charge', P.x, P.y, P.z, 0.4);
-      showMsg(`${itxt(d.k, 1)} を拾いました（持っている ${invN(d.k)}）`);
+      showMsg(wt ? `⚔ 武器 ${wt} を拾いました！` : `${itxt(d.k, 1)} を拾いました（持っている ${invN(d.k)}）`);
     }
   }
 }
