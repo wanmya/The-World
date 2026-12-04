@@ -13717,7 +13717,7 @@ const KEYS_HTML = {
   robot: K(['W'], '加速') + K(['S'], 'ブレーキ／バック') + K(['A', 'D'], '向き') + K(['Space'], 'ブレーキ') + K(['X'], '脱出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
   aegis: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点・ホイールで距離</span>',
   wet: K(['W'], '前へ') + K(['A', 'D'], '向きを変える') + K(['Space'], 'うく') + K(['C'], 'もぐる') + '<span>ドラッグで視点・ホイールで遠く／近く</span>',
-  get walk() { return K(['↑'], '前へ') + K(['↓'], '後ろへ') + K(['←', '→'], '向きを変える') + K([keyName(KB.run)], '走る（十字キー 2 回押しでも）') + K([keyName(KB.jump)], 'ジャンプ') + K([keyName(KB.atk)], '切る・撃つ・掘る') + K([keyName(KB.swap)], '持ちかえ') + (PL.slot.some(Boolean) ? K([KB.s1, KB.s2, KB.s3].map(keyName), 'スキル') : '') + K([keyName(KB.ride)], '乗る') + K([keyName(KB.chat)], 'ひとこと') + '<span>キーは ☰ → 🧙 → ⌨ キー で変えられる</span><span>ドラッグで視点・ホイールで遠く／近く</span>'; },   // 2026-12-03：歩くのは十字キー。ほかのキーは設定できる
+  get walk() { return K(['↑'], '前へ') + K(['↓'], '後ろへ') + K(['←', '→'], '向きを変える') + K([keyName(KB.run)], '走る（十字キー 2 回押しでも）') + K([keyName(KB.jump)], 'ジャンプ') + K([keyName(KB.atk)], '切る・撃つ・掘る') + K([keyName(KB.swap)], '持ちかえ') + (KB.heal ? K([keyName(KB.heal)], '回復') : '') + (PL.slot.some(Boolean) ? K([KB.s1, KB.s2, KB.s3].map(keyName), 'スキル') : '') + K([keyName(KB.ride)], '乗る') + K([keyName(KB.chat)], 'ひとこと') + '<span>キーは ☰ → 🧙 → ⌨ キー で変えられる</span><span>ドラッグで視点・ホイールで遠く／近く</span>'; },   // 2026-12-03：歩くのは十字キー。ほかのキーは設定できる
 };
 const HINT = {
   car: '下半分をなぞって運転（上でアクセル・下でブレーキ）、上半分をなぞって視点',
@@ -20749,12 +20749,24 @@ const SKILLS = {
   heal: { job: 'mag', n: 'ヒール', ic: '💚', mp: 20, cd: 10, d: 'HP を 40% 回復' },
 };
 // キー（e.code。マウスは Mouse0 左・Mouse2 右）
-const KB_DEF = { atk: 'KeyJ', swap: 'KeyX', s1: 'Digit1', s2: 'Digit2', s3: 'Digit3', jump: 'Space', run: 'ShiftLeft', ride: 'KeyE', chat: 'KeyT', inv: 'KeyI', map: 'KeyM', view: 'KeyQ' };
-const KB_N = { atk: '⚔ 攻撃', swap: '⇄ 持ちかえ', s1: '① スキル 1', s2: '② スキル 2', s3: '③ スキル 3', jump: '⤴ ジャンプ', run: '🏃 走る', ride: '🚗 乗る', chat: '💬 ひとこと', inv: '🎒 持ち物', map: '🗺 地図', view: '🎥 視点' };
+const KB_DEF = { atk: 'KeyJ', swap: 'KeyX', s1: 'Digit1', s2: 'Digit2', s3: 'Digit3', jump: 'Space', run: 'ShiftLeft', ride: 'KeyE', chat: 'KeyT', inv: 'KeyI', map: 'KeyM', view: 'KeyQ',
+  heal: 'KeyH', h_herb: 'Digit4', h_potion: 'Digit5', h_hipotion: 'Digit6', h_elixir: 'Digit7', h_juice: 'Digit8', h_mix: 'Digit9' };
+const KB_N = { atk: '⚔ 攻撃', swap: '⇄ 持ちかえ', s1: '① スキル 1', s2: '② スキル 2', s3: '③ スキル 3', jump: '⤴ ジャンプ', run: '🏃 走る', ride: '🚗 乗る', chat: '💬 ひとこと', inv: '🎒 持ち物', map: '🗺 地図', view: '🎥 視点',
+  heal: '💊 おまかせ回復', h_herb: '🌿 やくそう', h_potion: '🧪 回復薬', h_hipotion: '💊 ハイ回復薬', h_elixir: '✨ エリクサー', h_juice: '🧃 フルーツジュース', h_mix: '🍹 ミックスポーション' };
+// 2026-12-04：回復アイテムのキー（歩いているとき）。heal＝足りない分にいちばん合うもの（💊 ボタンと同じ）、h_◯◯＝その薬
+function kbHeal(code) {
+  const act = Object.keys(KB).find((k) => KB[k] === code);
+  if (act !== 'heal' && !(act && act.startsWith('h_'))) return false;
+  if (PL.hp <= 0) return true;
+  if (act === 'heal') { if (!Object.keys(ITM).some((k) => ITM[k].heal && invN(k))) showMsg('回復アイテムを持っていません'); else if (PL.hp >= plHpMax()) showMsg('HP はまんたんです'); else plQuickHeal(); return true; }
+  const k = act.slice(2);
+  if (!invN(k)) showMsg(`${itxt(k)} を持っていません`); else plUse(k);
+  return true;
+}
 // 2026-12-03：歩いているときの操作は、押したキーを ここのキー（ゲームの中で使っている元のキー）に読みかえる。歩くのは十字キーだけ
 const KB_V = { jump: 'Space', run: 'ShiftLeft', ride: 'KeyE', chat: 'KeyT', inv: 'KeyI', map: 'KeyM', view: 'KeyQ' };
 const KB = Object.assign({}, KB_DEF);
-try { const o = JSON.parse(localStorage.getItem('world.keys') || 'null'); if (o) for (const k of Object.keys(KB_DEF)) if (typeof o[k] === 'string' && /^[A-Za-z0-9]{2,20}$/.test(o[k])) KB[k] = o[k]; } catch (e) { /* そのまま */ }
+try { const o = JSON.parse(localStorage.getItem('world.keys') || 'null'); if (o) for (const k of Object.keys(KB_DEF)) if (typeof o[k] === 'string' && (/^[A-Za-z0-9]{2,20}$/.test(o[k]) || (o[k] === '' && (k === 'heal' || k.startsWith('h_'))))) KB[k] = o[k]; } catch (e) { /* そのまま */ }
 const atkKey = () => !!(actKeys[KB.atk] || (KB.atk.startsWith('Mouse') && keys[KB.atk]));
 /* 歩いているときのキー（2026-12-03）：
    ・攻撃・持ちかえ・スキル → actKeys（移動には使わない）
@@ -20776,6 +20788,7 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat && plCanAct()) { if (act === 'swap') plSwap(); else if (act !== 'atk') plSkill(+act[1] - 1); }
     return;
   }
+  if (act === 'heal' || (act && act.startsWith('h_'))) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) kbHeal(e.code); return; }
   if (act) {   // ジャンプ・走る・乗る…：変えたキーなら 元のキーで送りなおす（そのままなら ふつうに通す）
     if (KB[act] !== KB_V[act]) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) kbFake('keydown', KB_V[act]); }
     return;
@@ -21715,6 +21728,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (!plCanAct()) return;
   const i = [KB.s1, KB.s2, KB.s3].indexOf(c); if (i >= 0) plSkill(i);
   if (c === KB.swap) plSwap();
+  kbHeal(c);
 });
 window.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') keys['Mouse' + e.button] = false; });
 cv.addEventListener('contextmenu', (e) => { if (Object.values(KB).includes('Mouse2')) e.preventDefault(); });
@@ -21775,7 +21789,7 @@ function jbRender() {
     h = `<p class="jbNote">${coarse ? 'スマホ・タブレットは 画面のボタン（攻撃・⇄・スキル）で使えます。キーボードをつないだときのキーです。' : '変えたい操作を押してから、使いたいキーを押してください（マウスの右・左クリックも選べます）。'}</p>`
       + Object.keys(KB_DEF).map((a) => {
         const cap = KBCAP.on === a, u = KB_USED[KB[a]];
-        return `<div class="jbKey"><span>${KB_N[a]}</span>${cap ? `<span class="jbCap">キーを押す…（Esc でやめる）<button type="button" data-mouse="Mouse0">左クリック</button><button type="button" data-mouse="Mouse2">右クリック</button></span>` : `<button type="button" data-key="${a}">${escH(keyName(KB[a]))}</button>${u ? `<small>⚠「${u}」と同じキー（歩いているときは こちらになり、「${u}」には使われません）</small>` : ''}`}</div>`;
+        return (a === 'heal' ? `<p class="jbNote">💊 回復アイテム：おまかせ回復は 足りない分にいちばん合う薬を使います（画面の 💊 ボタンと同じ）。下は その薬だけを使うキーです。</p>` : '') + `<div class="jbKey"><span>${KB_N[a]}</span>${cap ? `<span class="jbCap">キーを押す…（Esc でやめる）<button type="button" data-mouse="Mouse0">左クリック</button><button type="button" data-mouse="Mouse2">右クリック</button>${a === 'heal' || a.startsWith('h_') ? '<button type="button" data-mouse="">なし</button>' : ''}</span>` : `<button type="button" data-key="${a}">${escH(keyName(KB[a]))}</button>${u ? `<small>⚠「${u}」と同じキー（歩いているときは こちらになり、「${u}」には使われません）</small>` : ''}`}</div>`;
       }).join('')
       + `<div class="ivBtns"><button type="button" data-act="kreset">はじめのキーにもどす</button></div>`;
   }
@@ -21793,7 +21807,7 @@ el('jobDlg').addEventListener('click', (e) => {
   else if (b.dataset.slot != null) { const i = +b.dataset.slot, k = b.dataset.sk; if (PL.slot[i] === k) PL.slot[i] = null; else { PL.slot = PL.slot.map((q) => (q === k ? null : q)); PL.slot[i] = k; } plSave(); skUi(true); }
   else if (b.dataset.read) plLearn(b.dataset.read);
   else if (b.dataset.key) { KBCAP.on = b.dataset.key; }
-  else if (b.dataset.mouse && KBCAP.on) { kbSet(KBCAP.on, b.dataset.mouse); KBCAP.on = null; }
+  else if (b.dataset.mouse != null && KBCAP.on) { if (b.dataset.mouse) kbSet(KBCAP.on, b.dataset.mouse); else { KB[KBCAP.on] = ''; try { localStorage.setItem('world.keys', JSON.stringify(KB)); } catch (err) { /* そのまま */ } } KBCAP.on = null; }
   else if (b.dataset.act === 'kreset') { Object.assign(KB, KB_DEF); try { localStorage.removeItem('world.keys'); } catch (err) { /* そのまま */ } skUi(true); if (plOnFoot() && !aboard) el('keys').innerHTML = KEYS_HTML.walk; }
   else return;
   jbRender();
