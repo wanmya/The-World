@@ -15506,6 +15506,9 @@ el('homeBtn').addEventListener('click', goHome);
 function savePos() {
   const P = OW.on && OW.ret ? OW.ret : { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // べつの世界にいるときは、井戸の横を覚える
   try { localStorage.setItem('world.pos', JSON.stringify({ x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), f: +P.f.toFixed(2) })); } catch (e) { /* 覚えられなくても遊べる */ }
+  // 2026-12-04：べつの世界（塔の中・地下・洞窟・地底の野原も）にいるときは、その場所も覚える（次に開いたら そこから）
+  if (OW.resume) return;   // もどしている最中は 消さない
+  try { const Q = OW.on && OW.safe; if (Q) localStorage.setItem('world.ow', JSON.stringify({ x: +Q.x.toFixed(2), y: +Q.y.toFixed(2), z: +Q.z.toFixed(2), f: +Q.f.toFixed(2) })); else if (!OW.on) localStorage.removeItem('world.ow'); } catch (e) { /* そのまま */ }
 }
 setInterval(savePos, 3000);
 window.addEventListener('pagehide', savePos);
@@ -23151,6 +23154,7 @@ function owEnter() {
   const rx = W.x + Math.sin(f) * rd, rz = W.z + Math.cos(f) * rd;
   OW.ret = { x: rx, z: rz, y: groundAt(rx, rz, W.y + 2), f };
   OW.on = true; document.body.classList.add('ow'); el('owBackBtn').hidden = false;
+  OW.safe = null;
   setMenu(false);
   OW.scene.add(avatar);
   const a = Math.random() * Math.PI * 2;
@@ -23177,6 +23181,28 @@ function owLeave() {
   showMsg('はじめの浜の井戸にもどりました');
 }
 el('owBackBtn').addEventListener('click', owLeave);
+// 2026-12-04：前に べつの世界で遊んでいたら、開いたとき その場所（塔の何階・地下・洞窟・野原）から始める
+function owResume() {
+  let S = null;
+  try { S = JSON.parse(localStorage.getItem('world.ow') || 'null'); } catch (e) { S = null; }
+  if (!S || ![S.x, S.y, S.z, S.f].every(Number.isFinite) || Math.abs(S.x) > OW_HALF || Math.abs(S.z) > OW_HALF || S.y < -3000 || S.y > OW_PORTAL_Y + 5) return;
+  OW.resume = true;
+  const t0 = performance.now(), give = () => { OW.resume = false; };
+  const step = () => {
+    if (performance.now() - t0 > 60000) return give();   // 読みこめなければ もとの世界のまま
+    if (!OW.on) { if (OW.well && !driving && !aboard && !busRide) owEnter(); return setTimeout(step, 300); }
+    if (!OW.tower.ready || !OW.tower.box) return setTimeout(step, 300);
+    CLIMB.on = null; CLIMB.cool = 0.6; tAct.hidden = true;
+    const g = owGround(S.x, S.z, S.y + 0.5);
+    player.pos.set(S.x, Number.isFinite(g) && Math.abs(g - S.y) < 3 ? g : S.y + 0.05, S.z);
+    player.vy = 0; player.onGround = true; player.base = null; player.face = S.f;
+    OW.safe = { x: S.x, y: S.y, z: S.z, f: S.f };
+    owFlash(); netTick = 1; give();
+    showMsg('前に遊んでいた べつの世界の場所から始めます（☰ から もとの世界へもどれる）');
+  };
+  setTimeout(step, 500);
+}
+owResume();
 window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, owWallZ, owCaveIn, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
   const U = OW.ug, on = !!(U && !OW.tower.on2d && player.pos.y < U.eb);
@@ -23857,6 +23883,7 @@ function owFrame(dt) {
   OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
+  if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
   stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
