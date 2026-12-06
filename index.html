@@ -133,6 +133,8 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 .skB::before { content: ''; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.6) calc(var(--cd, 0) * 1turn), transparent 0); pointer-events: none; }
 .skB span { position: relative; display: block; font-size: 20px; line-height: 1; margin-top: 0; } .skB small { position: absolute; left: 0; right: 0; bottom: 3px; font: 800 9px var(--font-ui); }
 .skB .skLv { position: absolute; left: 0; right: 0; top: 2px; font: 800 8px/1 var(--font-ui); font-style: normal; color: #ffe27a; }
+#skPg { position: fixed; z-index: 4; right: calc(112px + env(safe-area-inset-right, 0px)); bottom: calc(316px + env(safe-area-inset-bottom, 0px)); min-width: 34px; height: 26px; border-radius: 13px; padding: 0 6px; font: 800 11px var(--font-ui); color: #fff; background: rgba(86, 52, 150, .85); border: 2px solid rgba(255,255,255,.75); touch-action: manipulation; cursor: pointer; }
+#skPg[hidden] { display: none; }
 .skB.low { filter: grayscale(.85); opacity: .7; }
 #sk0 { right: calc(104px + env(safe-area-inset-right, 0px)); bottom: calc(264px + env(safe-area-inset-bottom, 0px)); }
 #sk1 { right: calc(160px + env(safe-area-inset-right, 0px)); bottom: calc(232px + env(safe-area-inset-bottom, 0px)); }
@@ -689,7 +691,7 @@ body.jetOn #map { display: none !important; }
 /* 2026-12-01：べつの世界では、もとの世界のための表示・ボタンをかくす */
 body.ow #map, body.ow #prompt, body.ow #viewBtn, body.ow #moveBtn, body.ow #monBtn, body.ow #wildBtn, body.ow #bizBtn, body.ow #addItem,
 body.ow #seacatBtn, body.ow #autoBtn, body.ow #semiBtn, body.ow #myBtn, body.ow #myList, body.ow #moveList, body.ow #monList, body.ow #wildList,
-body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
+body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, body.ow:not(.owf) #skPg, body.ow #monBattle, body.ow #pvpBtn, body.ow #specBtn, body.ow #stopInfo, body.ow #navLine, body.ow #speedBox, body.ow #tWork, body.ow #tDive { display: none !important; }
 #owBackBtn { width: 100%; margin-bottom: 6px; }
 #owFade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 60;
   background: radial-gradient(circle at 50% 50%, #f4e8ff 0%, #9b6bff 45%, #241046 100%); }
@@ -813,7 +815,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 <div id="plHit" hidden></div>
 <div id="dmgLayer" aria-hidden="true"></div>
 <button type="button" id="plHeal" hidden aria-label="回復アイテムを使う">💊</button>
-<button type="button" class="skB" id="sk0" hidden></button><button type="button" class="skB" id="sk1" hidden></button><button type="button" class="skB" id="sk2" hidden></button>
+<button type="button" class="skB" id="sk0" hidden></button><button type="button" class="skB" id="sk1" hidden></button><button type="button" class="skB" id="sk2" hidden></button><button type="button" id="skPg" hidden aria-label="スキルのページを切りかえ"></button>
 <button type="button" id="shopBtn" hidden>🏪 アイテム屋</button>
 <div id="twDlg" role="dialog" aria-labelledby="twDlgT" hidden><div class="shead"><p class="ptitle" id="twDlgT">塔の案内人</p><button type="button" id="twDlgX" aria-label="閉じる">✕</button></div><div id="twDlgB"></div></div>
 <div id="shopDlg" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden><div class="shead"><p class="ptitle" id="shopT">アイテム屋</p><button type="button" id="shopX" aria-label="閉じる">✕</button></div><div id="shopBody"></div></div>
@@ -13781,7 +13783,7 @@ const KEYS_HTML = {
   robot: K(['W'], '加速') + K(['S'], 'ブレーキ／バック') + K(['A', 'D'], '向き') + K(['Space'], 'ブレーキ') + K(['X'], '脱出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
   aegis: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点・ホイールで距離</span>',
   wet: K(['W'], '前へ') + K(['A', 'D'], '向きを変える') + K(['Space'], 'うく') + K(['C'], 'もぐる') + '<span>ドラッグで視点・ホイールで遠く／近く</span>',
-  get walk() { return K(['↑'], '前へ') + K(['↓'], '後ろへ') + K(['←', '→'], '向きを変える') + K([keyName(KB.run)], '走る（十字キー 2 回押しでも）') + K([keyName(KB.jump)], 'ジャンプ') + K([keyName(KB.atk)], '切る・撃つ・掘る') + K([keyName(KB.swap)], '持ちかえ') + (KB.heal ? K([keyName(KB.heal)], '回復') : '') + (PL.slot.some(Boolean) ? K([KB.s1, KB.s2, KB.s3].map(keyName), 'スキル') : '') + K([keyName(KB.ride)], '乗る') + K([keyName(KB.chat)], 'ひとこと') + '<span>キーは ☰ → 🧙 → ⌨ キー で変えられる</span><span>ドラッグで視点・ホイールで遠く／近く</span>'; },   // 2026-12-03：歩くのは十字キー。ほかのキーは設定できる
+  get walk() { return K(['↑'], '前へ') + K(['↓'], '後ろへ') + K(['←', '→'], '向きを変える') + K([keyName(KB.run)], '走る（十字キー 2 回押しでも）') + K([keyName(KB.jump)], 'ジャンプ') + K([keyName(KB.atk)], '切る・撃つ・掘る') + K([keyName(KB.swap)], '持ちかえ') + (KB.heal ? K([keyName(KB.heal)], '回復') : '') + (PL.slot.length ? K(PL.slot.map((q, i) => KB['s' + (i + 1)]).filter(Boolean).slice(0, 6).map(keyName), 'スキル') : '') + K([keyName(KB.ride)], '乗る') + K([keyName(KB.chat)], 'ひとこと') + '<span>キーは ☰ → 🧙 → ⌨ キー で変えられる</span><span>ドラッグで視点・ホイールで遠く／近く</span>'; },   // 2026-12-03：歩くのは十字キー。ほかのキーは設定できる
 };
 const HINT = {
   car: '下半分をなぞって運転（上でアクセル・下でブレーキ）、上半分をなぞって視点',
@@ -20847,7 +20849,7 @@ function skEff(k) {
 // キー（e.code。マウスは Mouse0 左・Mouse2 右）
 const KB_DEF = { atk: 'KeyJ', swap: 'KeyX', s1: 'Digit1', s2: 'Digit2', s3: 'Digit3', jump: 'Space', run: 'ShiftLeft', ride: 'KeyE', chat: 'KeyT', inv: 'KeyI', map: 'KeyM', view: 'KeyQ',
   heal: 'KeyH', h_herb: 'Digit4', h_potion: 'Digit5', h_hipotion: 'Digit6', h_elixir: 'Digit7', h_juice: 'Digit8', h_mix: 'Digit9' };
-const KB_N = { atk: '⚔ 攻撃', swap: '⇄ 持ちかえ', s1: '① スキル 1', s2: '② スキル 2', s3: '③ スキル 3', jump: '⤴ ジャンプ', run: '🏃 走る', ride: '🚗 乗る', chat: '💬 ひとこと', inv: '🎒 持ち物', map: '🗺 地図', view: '🎥 視点',
+const KB_N = { skpg: '⟳ スキルのページ', atk: '⚔ 攻撃', swap: '⇄ 持ちかえ', s1: '① スキル 1', s2: '② スキル 2', s3: '③ スキル 3', jump: '⤴ ジャンプ', run: '🏃 走る', ride: '🚗 乗る', chat: '💬 ひとこと', inv: '🎒 持ち物', map: '🗺 地図', view: '🎥 視点',
   heal: '💊 おまかせ回復', h_herb: '🌿 やくそう', h_potion: '🧪 回復薬', h_hipotion: '💊 ハイ回復薬', h_elixir: '✨ エリクサー', h_juice: '🧃 フルーツジュース', h_mix: '🍹 ミックスポーション' };
 // 2026-12-04：回復アイテムのキー（歩いているとき）。heal＝足りない分にいちばん合うもの（💊 ボタンと同じ）、h_◯◯＝その薬
 function kbHeal(code) {
@@ -20862,7 +20864,11 @@ function kbHeal(code) {
 // 2026-12-03：歩いているときの操作は、押したキーを ここのキー（ゲームの中で使っている元のキー）に読みかえる。歩くのは十字キーだけ
 const KB_V = { jump: 'Space', run: 'ShiftLeft', ride: 'KeyE', chat: 'KeyT', inv: 'KeyI', map: 'KeyM', view: 'KeyQ' };
 const KB = Object.assign({}, KB_DEF);
-try { const o = JSON.parse(localStorage.getItem('world.keys') || 'null'); if (o) for (const k of Object.keys(KB_DEF)) if (typeof o[k] === 'string' && (/^[A-Za-z0-9]{2,20}$/.test(o[k]) || (o[k] === '' && (k === 'heal' || k.startsWith('h_'))))) KB[k] = o[k]; } catch (e) { /* そのまま */ }
+// 2026-12-06：スキルは いくつでもスロットに入れられる。s4 から先と skpg（ページ切りかえ）は はじめは キーなし
+const kbNone = (k) => k === 'heal' || k.startsWith('h_') || k === 'skpg' || (/^s\d+$/.test(k) && +k.slice(1) > 3);
+const skKeyN = (n) => `${n <= 20 ? '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'[n - 1] : n} スキル ${n}`;
+KB.skpg = '';
+try { const o = JSON.parse(localStorage.getItem('world.keys') || 'null'); if (o) for (const k of Object.keys(o)) if ((KB_DEF[k] != null || k === 'skpg' || /^s\d{1,3}$/.test(k)) && typeof o[k] === 'string' && (/^[A-Za-z0-9]{2,20}$/.test(o[k]) || (o[k] === '' && kbNone(k)))) KB[k] = o[k]; } catch (e) { /* そのまま */ }
 const atkKey = () => !!(actKeys[KB.atk] || (KB.atk.startsWith('Mouse') && keys[KB.atk]));
 /* 歩いているときのキー（2026-12-03）：
    ・攻撃・持ちかえ・スキル → actKeys（移動には使わない）
@@ -20878,10 +20884,10 @@ window.addEventListener('keydown', (e) => {
   const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
   if (!KB_FOOT()) return;
   const act = Object.keys(KB).find((k) => KB[k] === e.code);
-  if (act === 'atk' || act === 'swap' || act === 's1' || act === 's2' || act === 's3') {
+  if (act === 'atk' || act === 'swap' || act === 'skpg' || /^s\d+$/.test(act || '')) {
     e.stopImmediatePropagation(); e.preventDefault();
     actKeys[e.code] = true;
-    if (!e.repeat && plCanAct()) { if (act === 'swap') plSwap(); else if (act !== 'atk') plSkill(+act[1] - 1); }
+    if (!e.repeat && plCanAct()) { if (act === 'swap') plSwap(); else if (act === 'skpg') skPage(); else if (act !== 'atk') plSkill(+act.slice(1) - 1); }
     return;
   }
   if (act === 'heal' || (act && act.startsWith('h_'))) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) kbHeal(e.code); return; }
@@ -20911,7 +20917,7 @@ const plR = (W) => W.R * (!W.melee && !W.mag && PL.job === 'gun' ? 1.25 : 1);
 // レベルの高い相手には外れやすい（銃使いは 1/5、魔法は 1/2）
 function plMissP(lv, W) { const p = THREE.MathUtils.clamp(0.05 * ((lv || 1) - plLv()), 0, 0.4); return PL.job === 'gun' && W && !W.melee && !W.mag ? p * 0.2 : W && W.mag ? p * 0.5 : p; }
 const PL_ELC = { n: [1, 0.88, 0.5], f: [1, 0.45, 0.15], w: [0.3, 0.7, 1], t: [1, 0.95, 0.3], g: [0.45, 0.9, 0.35], e: [0.75, 0.55, 0.3] };
-const PL = { job: null, mp: 0, sk: [], skl: {}, slot: [null, null, null], skCd: {}, guardT: 0, xp: 0, own: [{ k: 'hg', el: 'n' }, { k: 'sw', el: 'n' }, { k: 'sv', el: 'n' }], cur: 0, ac: 0, acK: 'sw', svUp: false, digQ: new Map(), digDb: new Map(), digT: 0, digDbT: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
+const PL = { job: null, mp: 0, sk: [], skl: {}, slot: [], skPg: 0, skCd: {}, guardT: 0, xp: 0, own: [{ k: 'hg', el: 'n' }, { k: 'sw', el: 'n' }, { k: 'sv', el: 'n' }], cur: 0, ac: 0, acK: 'sw', svUp: false, digQ: new Map(), digDb: new Map(), digT: 0, digDbT: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
 try {
   const o = JSON.parse(localStorage.getItem('world.pl') || 'null');
   if (o) {
@@ -20919,7 +20925,7 @@ try {
     if (JOBS[o.job]) PL.job = o.job;
     if (Array.isArray(o.sk)) PL.sk = o.sk.filter((k) => SKILLS[k] && SKILLS[k].job === PL.job);
     if (o.skl && typeof o.skl === 'object') for (const k of PL.sk) { const v = Math.floor(Number(o.skl[k]) || 1); PL.skl[k] = Math.max(1, Math.min(SK_MAX, v)); }
-    if (Array.isArray(o.slot)) PL.slot = [0, 1, 2].map((i) => (PL.sk.includes(o.slot[i]) ? o.slot[i] : null));
+    if (Array.isArray(o.slot)) PL.slot = o.slot.filter((k, i, a) => PL.sk.includes(k) && a.indexOf(k) === i);   // 2026-12-06：いくつでも（つめて並べる）
     PL.mp = Number.isFinite(o.mp) ? o.mp : 1e9;
     if (Array.isArray(o.own)) { const L = o.own.filter((w) => w && PL_WP[w.k]).map((w) => ({ k: w.k, el: MON_EL_KEYS.includes(w.el) ? w.el : 'n' })); if (L.length) PL.own = L; }
     for (const k of ['sw', 'sv']) if (!PL.own.some((w) => w.k === k && w.el === 'n')) PL.own.push({ k, el: 'n' });   // 2026-12-02：剣とスコップは みんな持っている
@@ -21655,9 +21661,9 @@ function plLearn(bk) {
     return true;
   }
   invAdd(bk, -1); PL.sk.push(I.sk); PL.skl[I.sk] = 1;
-  const free = PL.slot.indexOf(null); if (free >= 0) PL.slot[free] = I.sk;
+  PL.slot.push(I.sk); const free = PL.slot.length - 1;
   plSave(); skUi(true);
-  wildBanner(`📖 スキル「${S.ic}${S.n}」を覚えた！ ${free >= 0 ? `スキル ${free + 1} に入れました（${coarse ? '画面のボタン' : keyName(KB['s' + (free + 1)]) + ' キー'}）` : '☰ → 🧙 でスロットに入れてね'}`, 7);
+  wildBanner(`📖 スキル「${S.ic}${S.n}」を覚えた！ ${free >= 0 ? `スキル ${free + 1} に入れました（${coarse || !KB['s' + (free + 1)] ? '画面のボタン' + (free >= 3 ? '・⟳ でページ切りかえ' : '') : keyName(KB['s' + (free + 1)]) + ' キー'}）` : ''}`, 7);
   for (let k = 0; k < 40; k++) fxEmit(true, player.pos.x + rnd(0.8), player.pos.y + Math.random() * 2.2, player.pos.z + rnd(0.8), 0, 1.4, 0, 0.6, 0.85, 1, 0.25, 0, 1, 1, 0, 1);
   return true;
 }
@@ -21673,11 +21679,16 @@ const SKU = { t: 0 };
 function skUi(force) {
   const now = clock.elapsedTime; if (!force && now < SKU.t) return; SKU.t = now + 0.1;
   const can = plCanAct();
+  const pages = Math.max(1, Math.ceil(PL.slot.length / 3));
+  if (PL.skPg >= pages) PL.skPg = 0;
+  const pg = el('skPg'), pgShow = can && pages > 1, pgLab = `⟳ ${PL.skPg + 1}/${pages}`;
+  if (pg.hidden === pgShow) pg.hidden = !pgShow;
+  if (pgShow && pg.textContent !== pgLab) pg.textContent = pgLab;
   for (let i = 0; i < 3; i++) {
-    const b = el('sk' + i), k = PL.slot[i], show = can && !!k;
+    const si = PL.skPg * 3 + i, b = el('sk' + i), k = PL.slot[si], show = can && !!k;
     if (b.hidden === show) b.hidden = !show;
     if (!show) continue;
-    const S = SKILLS[k], lv = skLv(k), cd = Math.max(0, (PL.skCd[k] || 0) - now) / skCd(k), lab = coarse ? '💧' + S.mp : keyName(KB['s' + (i + 1)]), sig = k + '|' + lab + '|' + lv;
+    const S = SKILLS[k], lv = skLv(k), cd = Math.max(0, (PL.skCd[k] || 0) - now) / skCd(k), lab = coarse || !KB['s' + (si + 1)] ? '💧' + S.mp : keyName(KB['s' + (si + 1)]), sig = k + '|' + lab + '|' + lv;
     if (b.dataset.k !== sig) { b.dataset.k = sig; b.innerHTML = `<i class="skLv">${lv >= SK_MAX ? 'M' : lv}</i><span>${S.ic}</span><small>${escH(lab)}</small>`; b.setAttribute('aria-label', `${S.n} Lv${lv}（MP ${S.mp}）`); }
     b.style.setProperty('--cd', cd.toFixed(3));
     const low = PL.mp < S.mp; if (b.classList.contains('low') !== low) b.classList.toggle('low', low);
@@ -21848,7 +21859,7 @@ const SK_RUN = {
 };
 function plSkill(i) {
   const k = PL.slot[i];
-  if (!k) { showMsg(PL.job ? `スキル ${i + 1} は空です（☰ → 🧙 職業・スキル）` : '職業を決めると スキルが使えます（☰ → 🧙 職業・スキル）'); return; }
+  if (!k) { showMsg(PL.job ? `スキル ${i + 1} は空です（☰ → 🧙 職業・スキル で入れる）` : '職業を決めると スキルが使えます（☰ → 🧙 職業・スキル）'); return; }
   if (!plCanAct()) return;
   const S = SKILLS[k], now = clock.elapsedTime;
   if ((PL.skCd[k] || 0) > now) { showMsg(`${S.ic}${S.n}：あと ${Math.ceil(PL.skCd[k] - now)} 秒`); return; }
@@ -21856,13 +21867,18 @@ function plSkill(i) {
   if (!SK_RUN[k](now)) return;   // できなかった（MP はへらない）
   PL.mp -= S.mp; PL.skCd[k] = now + skCd(k); PL.uiT = 0; skUi(true);
 }
-for (let i = 0; i < 3; i++) el('sk' + i).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); plSkill(i); });
+for (let i = 0; i < 3; i++) el('sk' + i).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); plSkill(PL.skPg * 3 + i); });
+// 2026-12-06：スキルが 4 つ以上のときは 3 つずつのページ。⟳ で次のページ
+function skPage() { const n = Math.ceil(PL.slot.length / 3); if (n < 2) return; PL.skPg = (PL.skPg + 1) % n; skUi(true); }
+el('skPg').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); skPage(); });
+const skKeyIdx = (code) => { const a = Object.keys(KB).find((k) => /^s\d+$/.test(k) && KB[k] === code); return a ? +a.slice(1) - 1 : -1; };
 // キー：スキル（キーボード）。攻撃は押している間（keys）、持ちかえは もとの入力のところ
 const KBCAP = { on: null };
 document.addEventListener('keydown', (e) => {
   if (e.repeat || KBCAP.on || PG.open) return;
   const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || !el('lookDlg').hidden || !placeEl.hidden) return;
-  const i = [KB.s1, KB.s2, KB.s3].indexOf(e.code); if (i < 0 || !plCanAct()) return;
+  if (e.code === KB.skpg && plCanAct()) { e.preventDefault(); skPage(); return; }
+  const i = skKeyIdx(e.code); if (i < 0 || !plCanAct()) return;
   e.preventDefault(); plSkill(i);
 });
 // マウスのボタンをキーにしたとき（画面の上で押す）
@@ -21870,7 +21886,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse') return;
   const c = 'Mouse' + e.button; keys[c] = true;
   if (!plCanAct()) return;
-  const i = [KB.s1, KB.s2, KB.s3].indexOf(c); if (i >= 0) plSkill(i);
+  const i = skKeyIdx(c); if (i >= 0) plSkill(i);
+  if (c === KB.skpg) skPage();
   if (c === KB.swap) plSwap();
   kbHeal(c);
 });
@@ -21922,19 +21939,21 @@ function jbRender() {
   } else if (JB.tab === 'skill') {
     if (!PL.job) h = `<p class="jbNote">職業を決めると スキルが使えます（🧙 職業 のタブ）。スキルは モンスターが まれに落とす 📕 スキルブックを読んで覚えます。</p>`;
     else {
-      h = `<p class="jbNote">モンスターが まれに落とす 📕 スキルブックを読んで覚えます。同じ本をもう一度読むと スキル Lv が上がります（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）。①②③ を押してスロットに入れると、${coarse ? '画面のボタン' : `キー（${keyName(KB.s1)}・${keyName(KB.s2)}・${keyName(KB.s3)}）`}で使えます。MP は少しずつもどります。</p>`
+      h = `<p class="jbNote">モンスターが まれに落とす 📕 スキルブックを読んで覚えます。同じ本をもう一度読むと スキル Lv が上がります（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）。「＋ 入れる」でスロットに入れると使えます（いくつでも。▲ で前へ）。${coarse ? '画面のボタンは 3 つずつで、4 つ以上は ⟳ でページを切りかえます。' : 'キーは ⌨ キー のタブで スキルごとに決められます（4 番目から先は はじめはキーなし。画面のボタンと ⟳ ページ切りかえでも使えます）。'}MP は少しずつもどります。</p>`
         + Object.entries(SKILLS).filter(([, S]) => S.job === PL.job).map(([k, S]) => {
           const has = PL.sk.includes(k), bk = 'bk_' + k, lv = skLv(k), nb = invN(bk);
-          const slots = has ? [0, 1, 2].map((i) => `<button type="button" data-slot="${i}" data-sk="${k}" aria-pressed="${PL.slot[i] === k}">${'①②③'[i]}</button>`).join('') + (nb && lv < SK_MAX ? `<button type="button" data-read="${bk}" class="go">📖 Lv+1${nb > 1 ? `（${nb}冊）` : ''}</button>` : '') : nb ? `<button type="button" data-read="${bk}" class="go">📖 読む</button>` : '<i>📕 未習得</i>';
+          const si = PL.slot.indexOf(k), kk = si >= 0 ? KB['s' + (si + 1)] : '';
+          const slots = has ? (si >= 0 ? (si > 0 ? `<button type="button" data-up="${k}" aria-label="前へ">▲</button>` : '') + `<button type="button" data-out="${k}" aria-pressed="true" title="はずす">${si + 1}${kk && !coarse ? `<small style="color:#fff;font-size:9px"> ${escH(keyName(kk))}</small>` : ''} ✕</button>` : `<button type="button" data-in="${k}">＋ 入れる</button>`) + (nb && lv < SK_MAX ? `<button type="button" data-read="${bk}" class="go">📖 Lv+1${nb > 1 ? `（${nb}冊）` : ''}</button>` : '') : nb ? `<button type="button" data-read="${bk}" class="go">📖 読む</button>` : '<i>📕 未習得</i>';
           const e = has ? skEff(k) : '', bar = has ? `<span class="jbLv"><b>Lv${lv}${lv >= SK_MAX ? ' MAX' : ''}</b><span style="--p:${(lv / SK_MAX).toFixed(3)}"></span>${e ? `<small>${e}</small>` : ''}</span>` : '';
           return `<div class="jbSk${has ? '' : ' off'}"><span class="jbIc">${S.ic}</span><span><b>${S.n}</b> <small>💧${S.mp}・${has ? skCd(k).toFixed(1) : S.cd}秒</small>${bar}<small class="d">${S.d}</small></span><span class="jbSl">${slots}</span></div>`;
         }).join('');
     }
   } else {
     h = `<p class="jbNote">${coarse ? 'スマホ・タブレットは 画面のボタン（攻撃・⇄・スキル）で使えます。キーボードをつないだときのキーです。' : '変えたい操作を押してから、使いたいキーを押してください（マウスの右・左クリックも選べます）。'}</p>`
-      + Object.keys(KB_DEF).map((a) => {
+      + [...Object.keys(KB_DEF).filter((a) => !/^s\d+$/.test(a)).slice(0, 2), ...Array.from({ length: Math.max(3, PL.slot.length) }, (q, i) => 's' + (i + 1)), ...(PL.slot.length > 3 || KB.skpg ? ['skpg'] : []), ...Object.keys(KB_DEF).filter((a) => !/^s\d+$/.test(a)).slice(2)].map((a) => {
         const cap = KBCAP.on === a, u = KB_USED[KB[a]];
-        return (a === 'heal' ? `<p class="jbNote">💊 回復アイテム：おまかせ回復は 足りない分にいちばん合う薬を使います（画面の 💊 ボタンと同じ）。下は その薬だけを使うキーです。</p>` : '') + `<div class="jbKey"><span>${KB_N[a]}</span>${cap ? `<span class="jbCap">キーを押す…（Esc でやめる）<button type="button" data-mouse="Mouse0">左クリック</button><button type="button" data-mouse="Mouse2">右クリック</button>${a === 'heal' || a.startsWith('h_') ? '<button type="button" data-mouse="">なし</button>' : ''}</span>` : `<button type="button" data-key="${a}">${escH(keyName(KB[a]))}</button>${u ? `<small>⚠「${u}」と同じキー（歩いているときは こちらになり、「${u}」には使われません）</small>` : ''}`}</div>`;
+        const sq = /^s\d+$/.test(a) ? PL.slot[+a.slice(1) - 1] : null, nm = /^s\d+$/.test(a) ? skKeyN(+a.slice(1)) + (sq ? `（${SKILLS[sq].ic}${SKILLS[sq].n}）` : '') : KB_N[a] || a;
+        return (a === 'heal' ? `<p class="jbNote">💊 回復アイテム：おまかせ回復は 足りない分にいちばん合う薬を使います（画面の 💊 ボタンと同じ）。下は その薬だけを使うキーです。</p>` : '') + `<div class="jbKey"><span>${nm}</span>${cap ? `<span class="jbCap">キーを押す…（Esc でやめる）<button type="button" data-mouse="Mouse0">左クリック</button><button type="button" data-mouse="Mouse2">右クリック</button>${kbNone(a) ? '<button type="button" data-mouse="">なし</button>' : ''}</span>` : `<button type="button" data-key="${a}">${escH(keyName(KB[a]))}</button>${u ? `<small>⚠「${u}」と同じキー（歩いているときは こちらになり、「${u}」には使われません）</small>` : ''}`}</div>`;
       }).join('')
       + `<div class="ivBtns"><button type="button" data-act="kreset">はじめのキーにもどす</button></div>`;
   }
@@ -21949,16 +21968,18 @@ el('jobDlg').addEventListener('click', (e) => {
   else if (b.dataset.act === 'sure') JB.sure = true;
   else if (b.dataset.act === 'no') { JB.sure = false; JB.pick = null; }
   else if (b.dataset.act === 'ok' && JB.pick && JB.sure) { plJobSet(JB.pick); JB.pick = null; JB.sure = false; }
-  else if (b.dataset.slot != null) { const i = +b.dataset.slot, k = b.dataset.sk; if (PL.slot[i] === k) PL.slot[i] = null; else { PL.slot = PL.slot.map((q) => (q === k ? null : q)); PL.slot[i] = k; } plSave(); skUi(true); }
+  else if (b.dataset.in) { if (!PL.slot.includes(b.dataset.in)) PL.slot.push(b.dataset.in); plSave(); skUi(true); }
+  else if (b.dataset.out) { PL.slot = PL.slot.filter((q) => q !== b.dataset.out); plSave(); skUi(true); }
+  else if (b.dataset.up) { const i = PL.slot.indexOf(b.dataset.up); if (i > 0) { [PL.slot[i - 1], PL.slot[i]] = [PL.slot[i], PL.slot[i - 1]]; plSave(); skUi(true); } }
   else if (b.dataset.read) plLearn(b.dataset.read);
   else if (b.dataset.key) { KBCAP.on = b.dataset.key; }
   else if (b.dataset.mouse != null && KBCAP.on) { if (b.dataset.mouse) kbSet(KBCAP.on, b.dataset.mouse); else { KB[KBCAP.on] = ''; try { localStorage.setItem('world.keys', JSON.stringify(KB)); } catch (err) { /* そのまま */ } } KBCAP.on = null; }
-  else if (b.dataset.act === 'kreset') { Object.assign(KB, KB_DEF); try { localStorage.removeItem('world.keys'); } catch (err) { /* そのまま */ } skUi(true); if (plOnFoot() && !aboard) el('keys').innerHTML = KEYS_HTML.walk; }
+  else if (b.dataset.act === 'kreset') { for (const q of Object.keys(KB)) if (KB_DEF[q] == null) KB[q] = ''; Object.assign(KB, KB_DEF); try { localStorage.removeItem('world.keys'); } catch (err) { /* そのまま */ } skUi(true); if (plOnFoot() && !aboard) el('keys').innerHTML = KEYS_HTML.walk; }
   else return;
   jbRender();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('jobDlg').hidden && !KBCAP.on) jbClose(); });
-window.__job = { ARW, PL, JOBS, SKILLS, KB, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
+window.__job = { ARW, PL, JOBS, SKILLS, KB, skPage, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
 /* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
    みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
    道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
