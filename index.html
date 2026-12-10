@@ -23282,7 +23282,7 @@ function ow2dGrab(c, ud) {   // 塔の中：触れているロープ・はしご
 function ow2dKeys(on) {
   el('keys').innerHTML = on
     ? K(['←', '→'], '左右') + K(['↑', '↓'], '奥・手前／ロープ・はしごに触れているときは上り下り') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + K(['J'], '攻撃') + K(['X'], '武器の持ちかえ') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>'
-    : K(['W', 'S'], '前後・ロープの上り下り') + K(['A', 'D'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + (OW.ug && OW.ug.on ? K(['J'], '攻撃') + K(['X'], '武器の持ちかえ') : '') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
+    : K(['↑', '↓'], '前へ・後ろ歩き・ロープの上り下り') + K(['←', '→'], '向きを変える') + K(['Shift'], '走る') + K(['Space'], 'ジャンプ・手をはなす') + (OW.ug && OW.ug.on ? K(['J'], '攻撃') + K(['X'], '武器の持ちかえ') : '') + K(['T'], 'ひとこと') + '<span>☰ からも もとの世界へもどれる</span>';
 }
 function owBuild() {
   const S = new THREE.Scene(); OW.scene = S;
@@ -23342,7 +23342,7 @@ function owEnter() {
   const a = Math.random() * Math.PI * 2;
   player.pos.set(Math.sin(a) * 0.5, OW_PORTAL_Y - 3.2, Math.cos(a) * 0.5); player.vy = 0; player.onGround = false; player.base = null;
   climbGrab(OW.rope, a);
-  camYaw = a; camPitch = 0.25; camDist = Math.max(camDist, 8);
+  owIsoReset();   // 2026-12-10：塔の外は 右うしろ・斜め上からの視点
   tAct.hidden = false; tAct.textContent = 'はなす';
   OW.tower.on2d = false; ow2dKeys(false);
   owFlash(); netTick = 1;
@@ -23377,7 +23377,7 @@ function owResume() {
     CLIMB.on = null; CLIMB.cool = 0.6; tAct.hidden = true;
     const g = owGround(S.x, S.z, S.y + 0.5);
     player.pos.set(S.x, Number.isFinite(g) && Math.abs(g - S.y) < 3 ? g : S.y + 0.05, S.z);
-    player.vy = 0; player.onGround = true; player.base = null; player.face = S.f;
+    player.vy = 0; player.onGround = true; player.base = null; player.face = S.f; owIsoReset();
     OW.safe = { x: S.x, y: S.y, z: S.z, f: S.f };
     owFlash(); netTick = 1; give();
     showMsg('前に遊んでいた べつの世界の場所から始めます（☰ から もとの世界へもどれる）');
@@ -23386,6 +23386,12 @@ function owResume() {
 }
 owResume();
 window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, owWallZ, owCaveIn, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
+/* 2026-12-10（わんみゃさんの案）：塔の外（町・野原・森）は、右うしろの斜め上から見る視点。カメラは歩いてもついて回らない。
+   PC：←→ で体の向きを変えて ↑ で前へ・↓ で後ろ歩き。はじめは右上を向いているので ↑ で画面の右上へ、↓ で左下へ（後ろ歩き）。
+   スマホ：スティックをたおした画面の向きへ。
+   ドラッグで回したり、ピンチ・ホイールで遠く／近くもできる（塔に入って出ると もとの角度にもどる） */
+const OW_ISO = { yaw: Math.PI / 4, pitch: 0.72 };   // ↑ = -z（世界の北）・→ = +x
+function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
   const U = OW.ug, on = !!(U && !OW.tower.on2d && player.pos.y < U.eb);
   if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
@@ -23398,6 +23404,7 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
     : P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && (P.x > T.cx ? P.x - T.cutX < 14 : Math.hypot(P.x - T.cx, P.z - T.cz) < T.R + 0.3)));
   if (on === T.on2d) return;
   T.on2d = on; ow2dKeys(on); document.body.classList.toggle('ow2d', on); PL.uiT = 0;
+  if (!on) owIsoReset();
   if (on) {
     if (!CLIMB.on) ow2dClamp(P);
     if (!T.told) { T.told = true; showMsg(coarse ? '塔に着きました：スティックで左右・奥と手前へ。ロープ・はしごに触れたら「登る」「降りる」でしがみつく。中にはモンスターがいます（攻撃ボタンで戦う）' : '塔に着きました：←→ で左右、↑↓ で奥・手前。ロープ・はしごに触れているときは ↑↓ で上り下り。中にはモンスターがいます（J で攻撃・X で持ちかえ）'); }
@@ -23447,7 +23454,7 @@ function owStepPlayer(dt) {
       let d = Math.atan2(dx, dz) - player.face; d = Math.atan2(Math.sin(d), Math.cos(d));
       player.face += d * Math.min(1, dt * 12); player.moving = true;
     }
-  } else {
+  } else {   // PC：←→ で体の向きを変え、↑ で向いている方へ・↓ で後ろ歩き（カメラは回らないので、向きしだいで画面のどの方向へも進む）
     player.face += turnIn * 2.6 * dt;
     const mag = Math.min(1, Math.abs(fwdIn)) * (fwdIn < 0 ? 0.55 : 1), sp = (run ? RUN : WALK) * (player.onGround ? 1 : 0.6);
     if (mag > 0.05) { const sg = Math.sign(fwdIn); player.pos.x += Math.sin(player.face) * sg * sp * mag * dt; player.pos.z += Math.cos(player.face) * sg * sp * mag * dt; }
@@ -24571,8 +24578,9 @@ function owFrame(dt) {
     camera.lookAt(camTarget);
     camYaw = Math.PI / 2;   // 3D にもどったときも、この向きから
   } else {
-  if (player.moving && !CLIMB.on && clock.elapsedTime - camDrag.last > 1.2) { let d = player.face + Math.PI - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * Math.min(1, dt * 2.5); }
-  camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist).add(camTarget);
+  // 2026-12-10：塔の外は 右うしろ・斜め上から（歩いても回らない）。いつもより少し遠く
+  camTarget.y = player.pos.y + 1.0;
+  camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(THREE.MathUtils.clamp(camDist * 1.8, 6, 120)).add(camTarget);
   camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? OW.ug.gy : 0) + 0.4, camPos.y);
   if (OW.ug && player.pos.y < -0.5) { camPos.y = Math.min(camPos.y, OW.ug.eb - 1); cstCam(camTarget, camPos); }   // 地底：天井の下（2026-12-04：城塞都市のかべの中に入らない）
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
