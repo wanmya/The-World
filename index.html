@@ -21819,7 +21819,7 @@ const SK_RUN = {
   stop(now) {
     const L = skFoes(30).filter((q) => !(q.t.stunT > now));
     if (!L.length) { showMsg('止められる敵がいません（30m まで）'); return false; }
-    const t = L[0].t, big = t.tw ? t.kind === 'golem' || t.kind === 'king' : monRad(t) > 4;
+    const t = L[0].t, big = t.tw ? t.b === 'golem' || t.b === 'king' : monRad(t) > 4;
     const st = (big ? 2.5 : 5) * skStopK('stop');
     t.stunT = now + st;
     if (t.tw) { t.chase = false; t.stunVis = false; }
@@ -23488,21 +23488,48 @@ function owStepPlayer(dt) {
    下の階ほど強い種類がまざり、レベルも上がる。モンスターが出るのは、いまいる階と そのすぐ上・下の階だけ（軽くするため）。1 階に 4 ひきまで */
 const TW_N = 4;
 const TW_K = {
-  slime: { n: 'スライム', hp: 150, atk: 6, cd: 1.4, sp: 1.5, xp: 12, r: 0.55, h: 0.9, cy: 0.45, w: 40, reach: 0.7, see: 9 },
-  sslime: { n: 'スーパースライム', hp: 330, atk: 9, cd: 1.3, sp: 1.75, xp: 26, r: 0.8, h: 1.3, cy: 0.65, w: 30, reach: 0.8, see: 10 },
-  bat: { n: 'コウモリ', hp: 90, atk: 4, cd: 1.0, sp: 2.8, xp: 10, r: 0.4, h: 2.0, cy: 1.6, w: 25, reach: 0.8, see: 11, fly: 1.5 },
-  skel: { n: 'ガイコツ兵', hp: 360, atk: 10, cd: 1.6, sp: 2.0, xp: 30, r: 0.42, h: 1.8, cy: 1.0, w: 25, reach: 1.0, see: 10 },
-  golem: { n: 'ゴーレム', hp: 900, atk: 18, cd: 2.2, sp: 1.15, xp: 90, r: 0.85, h: 2.5, cy: 1.3, w: 10, reach: 1.1, see: 8, max: 1 },
-  king: { n: 'ゴーレムキング', hp: 3200, atk: 26, cd: 2.4, sp: 1.0, xp: 500, r: 1.3, h: 3.9, cy: 2.0, w: 10, reach: 1.5, see: 10, max: 1, sc: 1.55 },   // 2026-12-03：1 階のボス
+  slime: { n: 'スライム', lv: 1, hp: 150, atk: 6, cd: 1.4, sp: 1.5, xp: 12, r: 0.55, h: 0.9, cy: 0.45, w: 40, reach: 0.7, see: 9 },
+  sslime: { n: 'スーパースライム', lv: 2, hp: 330, atk: 9, cd: 1.3, sp: 1.75, xp: 26, r: 0.8, h: 1.3, cy: 0.65, w: 30, reach: 0.8, see: 10 },
+  bat: { n: 'コウモリ', lv: 3, hp: 90, atk: 4, cd: 1.0, sp: 2.8, xp: 10, r: 0.4, h: 2.0, cy: 1.6, w: 25, reach: 0.8, see: 11, fly: 1.5 },
+  skel: { n: 'ガイコツ兵', lv: 5, hp: 360, atk: 10, cd: 1.6, sp: 2.0, xp: 30, r: 0.42, h: 1.8, cy: 1.0, w: 25, reach: 1.0, see: 10 },
+  golem: { n: 'ゴーレム', lv: 8, hp: 900, atk: 18, cd: 2.2, sp: 1.15, xp: 90, r: 0.85, h: 2.5, cy: 1.3, w: 10, reach: 1.1, see: 8, max: 1 },
+  king: { n: 'ゴーレムキング', lv: 18, hp: 3200, atk: 26, cd: 2.4, sp: 1.0, xp: 500, r: 1.3, h: 3.9, cy: 2.0, w: 10, reach: 1.5, see: 10, max: 1, sc: 1.55 },   // 2026-12-03：1 階のボス
   // 2026-12-04：地下・洞窟（土にもぐる：dig = もぐる間かく 秒）・地底の空（鳥）・地底の野原（木・花・虫）
-  mole: { n: 'モグラ', hp: 480, atk: 13, cd: 1.5, sp: 2.1, xp: 45, r: 0.55, h: 1.1, cy: 0.5, w: 20, reach: 0.9, see: 10, dig: 5 },
-  worm: { n: '大ミミズ', hp: 1000, atk: 19, cd: 2.0, sp: 1.4, xp: 85, r: 0.7, h: 1.0, cy: 0.45, w: 10, reach: 1.3, see: 9, dig: 8, max: 2, big: 1 },
-  bird: { n: 'アオドリ', hp: 360, atk: 11, cd: 1.1, sp: 3.2, xp: 40, r: 0.45, h: 2.3, cy: 0.15, w: 20, reach: 0.9, see: 12, fly: 1.7 },
-  hawk: { n: 'ソラワシ', hp: 780, atk: 19, cd: 1.6, sp: 3.5, xp: 80, r: 0.7, h: 2.9, cy: 0.2, w: 10, reach: 1.1, see: 13, fly: 2.0, max: 2, big: 1 },
-  tree: { n: 'うごく木', hp: 1500, atk: 26, cd: 2.4, sp: 0.95, xp: 150, r: 0.9, h: 3.5, cy: 1.6, w: 10, reach: 1.4, see: 9, max: 2, big: 1 },
-  flower: { n: 'ドクバナ', hp: 650, atk: 15, cd: 1.8, sp: 0.35, xp: 70, r: 0.5, h: 1.5, cy: 0.95, w: 10, reach: 1.5, see: 8, psn: 1 },
-  bug: { n: 'オオカブト', hp: 850, atk: 21, cd: 1.3, sp: 2.6, xp: 90, r: 0.65, h: 1.0, cy: 0.45, w: 10, reach: 1.0, see: 11 },
+  mole: { n: 'モグラ', lv: 17, hp: 480, atk: 13, cd: 1.5, sp: 2.1, xp: 45, r: 0.55, h: 1.1, cy: 0.5, w: 20, reach: 0.9, see: 10, dig: 5 },
+  worm: { n: '大ミミズ', lv: 20, hp: 1000, atk: 19, cd: 2.0, sp: 1.4, xp: 85, r: 0.7, h: 1.0, cy: 0.45, w: 10, reach: 1.3, see: 9, dig: 8, max: 2, big: 1 },
+  bird: { n: 'アオドリ', lv: 21, hp: 360, atk: 11, cd: 1.1, sp: 3.2, xp: 40, r: 0.45, h: 2.3, cy: 0.15, w: 20, reach: 0.9, see: 12, fly: 1.7 },
+  hawk: { n: 'ソラワシ', lv: 24, hp: 780, atk: 19, cd: 1.6, sp: 3.5, xp: 80, r: 0.7, h: 2.9, cy: 0.2, w: 10, reach: 1.1, see: 13, fly: 2.0, max: 2, big: 1 },
+  tree: { n: 'うごく木', lv: 27, hp: 1500, atk: 26, cd: 2.4, sp: 0.95, xp: 150, r: 0.9, h: 3.5, cy: 1.6, w: 10, reach: 1.4, see: 9, max: 2, big: 1 },
+  flower: { n: 'ドクバナ', lv: 25, hp: 650, atk: 15, cd: 1.8, sp: 0.35, xp: 70, r: 0.5, h: 1.5, cy: 0.95, w: 10, reach: 1.5, see: 8, psn: 1 },
+  bug: { n: 'オオカブト', lv: 26, hp: 850, atk: 21, cd: 1.3, sp: 2.6, xp: 90, r: 0.65, h: 1.0, cy: 0.45, w: 10, reach: 1.0, see: 11 },
 };
+/* 2026-12-10：モンスターのレベルは 種類ごとに 1 つだけ（わんみゃさんのルール：ガイコツ兵は いつも Lv5。もっと強いのは「ガイコツ兵長」「ガイコツ将軍」など 別の名前の種類）。
+   上位種は 見た目・動きの もと（b）を借りて、色（tint）と大きさ（vs）を変える。lv はその種類の 決まったレベル */
+const twVar = (b, o) => { const B = TW_K[b], v = o.vs || 1; return Object.assign({}, B, { b, r: B.r * v, h: B.h * v, cy: B.cy * v, reach: B.reach * v, fly: B.fly ? B.fly * v : B.fly }, o); };
+Object.assign(TW_K, {
+  slime2: twVar('sslime', { n: 'スライム隊長', lv: 9, tint: 0xff7a2a, vs: 1.15 }),
+  vbat: twVar('bat', { n: '吸血コウモリ', lv: 9, tint: 0xc0182a, vs: 1.2 }),
+  skel2: twVar('skel', { n: 'ガイコツ兵長', lv: 11, tint: 0x6a5a8a, vs: 1.1 }),
+  golem2: twVar('golem', { n: 'アイアンゴーレム', lv: 14, tint: 0x6a88a8, vs: 1.1 }),
+  skel3: twVar('skel', { n: 'ガイコツ将軍', lv: 15, tint: 0xe0b030, vs: 1.25, max: 2 }),
+  cbat: twVar('bat', { n: 'ホラアナコウモリ', lv: 18, tint: 0x2a3a8a, vs: 1.3 }),
+  golem3: twVar('golem', { n: 'ドロゴーレム', lv: 19, tint: 0x7a5232, vs: 1.1 }),
+  // 外の森（奥ほど 強い種類）
+  bug2: twVar('bug', { n: 'ツノカブト', lv: 31, tint: 0xa02a1a, vs: 1.2 }),
+  hawk2: twVar('hawk', { n: 'アラシワシ', lv: 32, tint: 0x4a4a5a, vs: 1.15 }),
+  worm2: twVar('worm', { n: 'ジャイアントワーム', lv: 33, tint: 0x7a5a8a, vs: 1.25 }),
+  golem4: twVar('golem', { n: 'コケゴーレム', lv: 34, tint: 0x4a8a3a, vs: 1.15 }),
+  flower2: twVar('flower', { n: 'オニドクバナ', lv: 36, tint: 0x8a1a2a, vs: 1.3 }),
+  tree2: twVar('tree', { n: 'ふるい大木', lv: 37, tint: 0x3a5a2a, vs: 1.2 }),
+  skel4: twVar('skel', { n: 'ガイコツ騎士', lv: 38, tint: 0x9ab0d0, vs: 1.3, max: 2 }),
+  golem5: twVar('golem', { n: 'ガンセキゴーレム', lv: 43, tint: 0x3a3a40, vs: 1.3, max: 2 }),
+  tree3: twVar('tree', { n: '森の主', lv: 46, tint: 0x2a4a5a, vs: 1.5, max: 1 }),
+  king2: twVar('king', { n: 'ゴーレム大王', lv: 50, tint: 0x8a4ab0, vs: 1.15, max: 1 }),
+});
+const twB = (k) => TW_K[k].b || k;   // 見た目・動きの もとの種類
+const twKsLv = (ks) => { const L = ks.map(([k]) => TW_K[k].lv); return L.length ? [Math.min(...L), Math.max(...L)] : null; };   // その場所に出る種類の Lv（いちばん下〜上）
+const twKsTxt = (ks) => [...new Set(ks.map(([k]) => k))].sort((p, q) => TW_K[p].lv - TW_K[q].lv).map((k) => `${TW_K[k].n}(Lv${TW_K[k].lv})`).join('・');
+const twLvTxt = (ks) => { const L = twKsLv(ks); return L ? (L[0] === L[1] ? `Lv${L[0]}` : `Lv${L[0]}〜${L[1]}`) : ''; };
 // 階ごとの出る種類（[種類, 出やすさ]）。書いていない階は、すぐ上の階の行を使う
 const TW_FL = [
   [25, [['slime', 1]]],
@@ -23511,22 +23538,21 @@ const TW_FL = [
   [22, [['bat', 2], ['sslime', 1]]],
   [21, [['skel', 3], ['bat', 1]]],
   [18, [['skel', 2], ['bat', 1], ['golem', 1]]],
-  [14, [['skel', 2], ['golem', 1], ['sslime', 1], ['bat', 1]]],
-  [9, [['skel', 3], ['golem', 2], ['bat', 1]]],
-  [4, [['golem', 3], ['skel', 2]]],
-  [1, [['king', 1], ['golem', 2], ['skel', 2]]],   // 1 階：ゴーレムキング（ボス・1 ぴきだけ）
-  [-1, [['mole', 3], ['golem', 1]]],   // 2026-12-04：地下 1・2 階（土の中）
-  [-2, [['mole', 2], ['worm', 1], ['golem', 1]]],
+  [14, [['skel', 2], ['golem', 1], ['slime2', 1], ['vbat', 1]]],   // 2026-12-10：同じ種類は どの階でも 同じ Lv。下の階は 上位種（隊長・兵長・将軍…）
+  [9, [['skel2', 3], ['golem', 2], ['vbat', 1]]],
+  [4, [['golem2', 3], ['skel2', 2], ['skel3', 1]]],
+  [1, [['king', 1], ['golem2', 2], ['skel3', 2]]],   // 1 階：ゴーレムキング（ボス・1 ぴきだけ）
+  [-1, [['mole', 3], ['golem3', 1]]],   // 2026-12-04：地下 1・2 階（土の中）
+  [-2, [['mole', 2], ['worm', 1], ['golem3', 1]]],
   [-3, [['bird', 3], ['hawk', 1]]],   // 地下 3・4 階：地底の空（鳥）
   [-4, [['bird', 2], ['hawk', 2]]],
   [-5, [['tree', 1], ['flower', 2], ['bug', 2], ['bird', 1]]],   // 地下 5 階：木・花・虫
-  [OW_CAVE_FL, [['mole', 3], ['worm', 2], ['bat', 1]]],   // 洞窟
+  [OW_CAVE_FL, [['mole', 3], ['worm', 2], ['cbat', 1]]],   // 洞窟
   [OW_UG_FL, [['tree', 2], ['flower', 2], ['bug', 3], ['hawk', 1]]],   // 地底の野原（塔の外）
   [OW_TOWN_FL, []],   // 2026-12-04：城塞都市カナリア（モンスターは出ない）
-  [OW_FIELD_FL, [['bug', 3], ['flower', 2], ['tree', 1], ['hawk', 1]]],   // 外の森（ほんとうは レベルで変わる：CST_FIELD）
+  [OW_FIELD_FL, [['bug', 3], ['flower', 2], ['tree', 1], ['hawk', 1]]],   // 外の森（ほんとうは 町からの きょりで変わる：CST_FIELD）
 ];
 const twFlKinds = (fl) => { let r = TW_FL[0][1]; for (const [f, k] of TW_FL) if (fl <= f) r = k; return r; };
-const twFlLv = (fl) => fl === OW_CAVE_FL ? 19 : fl === OW_UG_FL ? 26 : fl === OW_FIELD_FL ? 27 : fl === OW_TOWN_FL ? 1 : fl < 0 ? 15 + 2 * -fl : 1 + Math.floor((OW_TOP_FL - fl) * 0.6);   // 25階 Lv1・24階 Lv1〜2…1階 Lv15、地下 1 階 Lv17…地下 5 階 Lv25
 function twFloorAt(y) {   // その高さは何階か（塔の上・屋上は いちばん上の階）
   const L = OW.tower.blocks; if (!L.length) return OW_TOP_FL;
   if (y >= L[0].y0 - 0.5) return L[0].fl;
@@ -23560,9 +23586,9 @@ function twSpots(fl) {   // 2026-12-03：階ごとに、はじめて使うとき
   return out;
 }
 // 見た目（プリミティブの組み合わせ。ファイルはいらない）
-function twModel(kind, el) {
-  const G = new THREE.Group(), body = new THREE.Group(), c = TW_ELC[el] || TW_ELC.n, mats = [];
-  G.add(body);
+function twModel(kind0, el) {
+  const K0 = TW_K[kind0], kind = twB(kind0), G = new THREE.Group(), body = new THREE.Group(), c = TW_ELC[el] || TW_ELC.n, mats = [];
+  const vw = new THREE.Group(); G.add(vw); vw.add(body); if (K0.vs) vw.scale.setScalar(K0.vs);   // 2026-12-10：上位種は 少し大きい
   const M = (col, o = {}) => { const m = new THREE.MeshLambertMaterial(Object.assign({ color: col }, o)); mats.push(m); m.userData.e0 = m.emissive.clone(); return m; };
   const add = (geo, mat, x, y, z, p = body) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); q.castShadow = true; p.add(q); return q; };
   const eyeW = M(0xffffff), eyeB = M(0x111111), glow = M(c, { emissive: c, emissiveIntensity: 0.9 });
@@ -23700,6 +23726,7 @@ function twModel(kind, el) {
       for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; add(new THREE.ConeGeometry(0.07, 0.2, 5), gold, Math.sin(a) * 0.3, 2.66, 0.05 + Math.cos(a) * 0.3); }
     }
   }
+  if (K0.tint) { const t = new THREE.Color(K0.tint); for (const m of mats) if (m !== glow && m !== eyeW && m !== eyeB) m.color.lerp(t, 0.5); }   // 2026-12-10：上位種の色
   // 名前と HP（板の絵）
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 72;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
@@ -23731,9 +23758,9 @@ function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類�
   for (const [k, w] of ks) { u -= w; if (u <= 0) { kind = k; break; } }
   if (fk) kind = fk;
   const K = TW_K[kind], el = fel || (Math.random() < 0.4 ? 'n' : MON_EL_KEYS[1 + Math.floor(Math.random() * (MON_EL_KEYS.length - 1))]);
-  const lv = fLv || twFlLv(fl) + (Math.random() < 0.3 ? 1 : 0);   // 下の階ほど強い（2026-12-04：外の森は 町から遠いほど強い）
+  const lv = K.lv;   // 2026-12-10：レベルは 種類ごとに決まっている（下の階・森の奥ほど 強い種類が出る）
   const md = twModel(kind, el);
-  const m = Object.assign(md, { tw: true, kind, K, el, lv, fl, pos: new THREE.Vector3(sp[0], sp[1], sp[2]), vy: 0, face: Math.random() * 6.28, ph: Math.random() * 10,
+  const m = Object.assign(md, { tw: true, kind, b: twB(kind), K, el, lv, fl, pos: new THREE.Vector3(sp[0], sp[1], sp[2]), vy: 0, face: Math.random() * 6.28, ph: Math.random() * 10,
     dir: [0, 0], dirT: 0, cdT: 0, atkT: 0, flash: 0, chase: false, aggro: 0, moving: false });
   m.hpMax = m.hp = Math.round(K.hp * (1 + 0.35 * (lv - 1)));
   m.atk = K.atk * (1 + 0.2 * (lv - 1)); m.xp = Math.round(K.xp * (1 + 0.3 * (lv - 1)));
@@ -23748,7 +23775,7 @@ function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類�
 const TW_ANIM = {
   mole(m, B, K, lunge, dug) { B.body.visible = !dug; const s = m.moving ? Math.sin(m.ph * 9) * 0.5 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -lunge * 1.4 + (m.moving ? Math.sin(m.ph * 9) * 0.3 : 0); B.ar.rotation.x = -lunge * 1.4 - (m.moving ? Math.sin(m.ph * 9) * 0.3 : 0); B.body.position.y = m.moving ? Math.abs(Math.sin(m.ph * 9)) * 0.06 : 0; },
   worm(m, B, K, lunge, dug) { B.body.visible = !dug; const n = B.segs.length; for (let i = 0; i < n; i++) { const g = B.segs[i], w = m.moving ? 1 : 0.35; g.position.x = Math.sin(m.ph * 5 - i * 0.9) * 0.18 * w * (i / n + 0.3); g.position.y = (0.42 - i * 0.03) + (i === 0 ? lunge * 0.5 : Math.max(0, Math.sin(m.ph * 5 - i * 0.9)) * 0.08 * w); } },
-  bird(m, B, K) { const f = Math.sin(m.ph * (m.kind === 'hawk' ? 8 : 13)) * 0.8; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly + Math.sin(m.ph * 1.8) * 0.35 - (m.atkT > 0 ? 0.6 : 0); },
+  bird(m, B, K) { const f = Math.sin(m.ph * (m.b === 'hawk' ? 8 : 13)) * 0.8; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly / (K.vs || 1) + Math.sin(m.ph * 1.8) * 0.35 - (m.atkT > 0 ? 0.6 : 0); },
   hawk(m, B, K) { TW_ANIM.bird(m, B, K); },
   tree(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 3.2) * 0.45 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.5 - lunge * 1.5; B.ar.rotation.x = s * 0.5 - lunge * 1.5; B.crown.rotation.z = Math.sin(m.ph * 1.3) * 0.06; },
   flower(m, B, K, lunge) { B.head.rotation.z = Math.sin(m.ph * 1.6) * 0.15; B.head.rotation.x = -lunge * 0.8; B.head.position.z = lunge * 0.5; B.body.rotation.z = Math.sin(m.ph * 1.1) * 0.05; if (Math.random() < 0.05) fxEmit(false, m.pos.x + rnd(0.3), m.pos.y + 1.1, m.pos.z + rnd(0.3), 0, 0.5, 0, 0.65, 0.3, 0.8, 0.15, 0.6, 1.2, 0.7, -0.05, 1); },
@@ -23791,12 +23818,12 @@ function twDie(m) {
   TW.nextT[m.fl] = Math.max(TW.nextT[m.fl] || 0, clock.elapsedTime + 10 + Math.random() * 10);
   plXp(m.xp); twKillQuest(m); plSave();
   // ドロップ（ゴーレムほど よい物）
-  const big = m.kind === 'golem' || m.kind === 'king' || !!m.K.big, u = Math.random(), got = [];
+  const big = m.b === 'golem' || m.b === 'king' || !!m.K.big, u = Math.random(), got = [];
   const k1 = u < (big ? 0.1 : 0.3) ? null : u < 0.6 ? 'herb' : u < 0.78 ? 'potion' : u < 0.9 ? 'scale' : u < 0.96 ? (big ? 'hipotion' : 'fang') : big ? 'core' : 'hipotion';
   if (k1) got.push(k1);
   if (big || Math.random() < 0.08 + 0.02 * m.lv) got.push(big ? (Math.random() < 0.5 ? 'fang' : 'potion') : 'scale');
   if (Math.random() < (big ? 0.12 : 0.025 + 0.004 * m.lv)) got.push(bookPick());   // 2026-12-03：まれに スキルブック
-  if (Math.random() < (m.kind === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.kind === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
+  if (Math.random() < (m.b === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.b === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
   let gp = 0; if (m.fl === OW_FIELD_FL) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
   showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${gp ? `・+${fmtP(gp)}` : ''}${got.length ? `　ドロップ：${got.map(dropIc).join('')}（拾ってね）` : ''}`);
@@ -23917,7 +23944,7 @@ function twQuestOffer(fl) {   // この案内人の 今日のクエスト（下�
   const day = qDay(), r = wildRng(hash32(`twq:${day}:${fl}`)), ks = [];
   for (const f of fl < 0 ? [-5, OW_UG_FL, -4, -3, OW_CAVE_FL] : Array.from({ length: Math.max(0, Math.min(4, fl - 1)) }, (_, i) => fl - 1 - i)) for (const [k] of twFlKinds(f)) if (!ks.includes(k)) ks.push(k);   // 2026-12-04：地下 5 階の人は 地下・洞窟のモンスター
   if (!ks.length) ks.push('slime');
-  const k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = k === 'king' ? 1 : k === 'golem' ? 2 + Math.floor(r() * 2) : 3 + Math.floor(r() * 4);
+  const k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = twB(k) === 'king' ? 1 : twB(k) === 'golem' || TW_K[k].max ? 2 + Math.floor(r() * 2) : 3 + Math.floor(r() * 4);
   return { id: `tw:${day}`, t: 'tw', k, n, fl, p: Math.round(n * (K.xp * 50 + 800) / 100) * 100, xp: Math.round(n * K.xp * 1.5) };
 }
 function twNpcOpen(b) {
@@ -23986,9 +24013,9 @@ function stepTw(dt) {
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
-      if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは Lv${cstFieldLv(player.pos.x, player.pos.z)} くらい）`);
+      if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
       else if (TW.fl && owFight() && pf === OW_TOWN_FL) showMsg(`🏰 ${CST_NAME}：モンスターは かべの中へ入ってこない`);
-      else if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${[...new Set(twFlKinds(pf).map(([k]) => TW_K[k].n))].join('・')}が出る`);
+      else if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${twKsTxt(twFlKinds(pf))}が出る`);
       TW.fl = pf;
       for (const m of [...TW.list]) if (!act(m.fl)) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); }
     }
@@ -24023,7 +24050,7 @@ function stepTw(dt) {
       if (dh > K.r + K.reach + P_R * 0.5) { mx = dx / dh; mz = dz / dh; }
       if (!dug && dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
         m.cdT = K.cd * (0.85 + Math.random() * 0.3); m.atkT = 0.35;
-        monSnd(m.kind === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
+        monSnd(m.b === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
         setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { plHurt(m.atk * 2, m); if (K.psn) plPoison(m.atk * 0.12); } }, 220);
       }
       m.face = Math.atan2(dx, dz);
@@ -24054,14 +24081,14 @@ function stepTw(dt) {
     G.position.copy(p);
     let d = m.face - G.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); G.rotation.y += d * Math.min(1, dt * 10);
     const lunge = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.35) * Math.PI) : 0;
-    B.body.position.z = lunge * (K.r * 0.6);
-    if (m.kind === 'slime' || m.kind === 'sslime') { const h = m.moving ? Math.abs(Math.sin(m.ph * 5)) : 0; B.body.position.y = h * 0.25; B.body.scale.set(1 + 0.08 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1 - 0.12 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1); }
-    else if (m.kind === 'bat') { const f = Math.sin(m.ph * 18) * 0.9; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly + Math.sin(m.ph * 2.2) * 0.25; }
-    else if (TW_ANIM[m.kind]) TW_ANIM[m.kind](m, B, K, lunge, dug);
+    B.body.position.z = lunge * (K.r * 0.6) / (K.vs || 1);
+    if (m.b === 'slime' || m.b === 'sslime') { const h = m.moving ? Math.abs(Math.sin(m.ph * 5)) : 0; B.body.position.y = h * 0.25; B.body.scale.set(1 + 0.08 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1 - 0.12 * Math.cos(m.ph * 10) * (m.moving ? 1 : 0.3), 1); }
+    else if (m.b === 'bat') { const f = Math.sin(m.ph * 18) * 0.9; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly / (K.vs || 1) + Math.sin(m.ph * 2.2) * 0.25; }
+    else if (TW_ANIM[m.b]) TW_ANIM[m.b](m, B, K, lunge, dug);
     else {
-      const s = m.moving ? Math.sin(m.ph * (m.kind === 'golem' || m.kind === 'king' ? 4.5 : 7)) * 0.6 : 0;
+      const s = m.moving ? Math.sin(m.ph * (m.b === 'golem' || m.b === 'king' ? 4.5 : 7)) * 0.6 : 0;
       B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.6; B.ar.rotation.x = s * 0.6 - lunge * 1.6;
-      if (m.kind === 'golem' || m.kind === 'king') B.al.rotation.x -= lunge * 1.6;
+      if (m.b === 'golem' || m.b === 'king') B.al.rotation.x -= lunge * 1.6;
     }
     if (m.flash > 0) { m.flash -= dt; const on = m.flash > 0; for (const q of m.mats) { if (on) q.emissive.setRGB(0.75, 0.75, 0.75); else if (stun) q.emissive.setRGB(0.15, 0.3, 0.6); else q.emissive.copy(q.userData.e0); } }   // 当たると白く光る
     else if (stun !== !!m.stunVis) { m.stunVis = stun; for (const q of m.mats) { if (stun) q.emissive.setRGB(0.15, 0.3, 0.6); else q.emissive.copy(q.userData.e0); } }   // 止まっている間は青っぽい
@@ -24084,7 +24111,7 @@ window.__tw = TW; window.__twSpawn = twSpawn; window.__twSpots = twSpots; window
    地底の野原（地下 5 階の出口・たき火）から 森を少し行った所にある、城壁にかこまれた小さな町。塔を降りきった人が さいしょに着く町。
    中の NPC：武器屋・防具屋・薬屋・宿屋（泊まると全回復。やられたら ここで起きる）・冒険者ギルド（クエスト）・門番・町の人。近づくと話しかけてくる。
    店では Lv30 くらいまでの装備（PL_WP・WEAR・ITM の shop: 1）を売る。装備には lv があり、そのレベルにならないと持てない・着られない（買うことはできる）。
-   町の外（とくに奥の門の先）は「外の森」：町から遠いほど モンスターのレベルが上がる（cstFieldLv：町のかべの外 Lv27 → 45m ごとに +1）。
+   町の外（とくに奥の門の先）は「外の森」：町から遠いほど 強い種類のモンスターが出る（cstFieldLv はエリアの目安 Lv：町のかべの外 Lv27 → 45m ごとに +1。CST_FIELD の行で 出る種類が変わる。モンスター自身の Lv は 種類ごとに決まっている）。
    これから町を増やすとき：外の森の その Lv のあたりに町を置き、shop: 2 などの装備を足して その町の店で売る */
 const CST = { on: false, x: 0, z: 0, fx: 0, fz: 1, gy: 0, H: 34, safe: 58, field: 70, G: null, box: [], npcs: [], walkers: [], near: null, inT: false, talkT: 0, inn: [6, 2], road: null, water: null, path: null, exit: null, rcol: [] };
 // 2026-12-10：森の道（奥の門 → 森の出口）。出口は 町から まっすぐ CST_EXIT_D m（Lv47 くらい）。
@@ -24095,9 +24122,9 @@ const CST_INN_P = 300;
 // 外の森のモンスター（レベルが上がると 強い種類がまざる）
 const CST_FIELD = [
   [27, [['bug', 3], ['flower', 2], ['tree', 1], ['hawk', 1]]],
-  [31, [['bug', 2], ['tree', 2], ['hawk', 2], ['worm', 1], ['golem', 1]]],
-  [36, [['tree', 2], ['golem', 2], ['worm', 2], ['hawk', 1], ['skel', 1]]],
-  [42, [['golem', 3], ['tree', 2], ['worm', 2], ['king', 1]]],
+  [31, [['bug2', 2], ['tree', 2], ['hawk2', 2], ['worm2', 1], ['golem4', 1]]],   // 2026-12-10：森の奥ほど 強い種類（レベルは 種類ごとに決まっている）
+  [36, [['tree2', 2], ['golem4', 2], ['worm2', 2], ['hawk2', 1], ['flower2', 2], ['skel4', 1]]],
+  [42, [['golem5', 3], ['tree2', 2], ['tree3', 1], ['worm2', 2], ['skel4', 1], ['king2', 1]]],
 ];
 const cstFieldKinds = (lv) => { let r = CST_FIELD[0][1]; for (const [l, k] of CST_FIELD) if (lv >= l) r = k; return r; };
 const cstD = (x, z) => Math.hypot(x - CST.x, z - CST.z);
@@ -24355,7 +24382,7 @@ function cstBuildPath() {
       const lv = cstFieldLv(L[i][0], L[i][1]); let j = pi; while (j + 1 < ss.length && lv >= ss[j + 1]) j++;
       if (j === pi) continue; pi = j;
       const [ux, uz] = dirAt(i), sx = L[i][0] - uz * (CST_ROAD_W / 2 + 1.1), sz = L[i][1] + ux * (CST_ROAD_W / 2 + 1.1);
-      post(sx, sz); G.add(owSign(`⚠ Lv${ss[j]}〜 ${OM_FOREST[j] || ''}`, [sx, gy + 1.35, sz], Math.atan2(-ux, -uz)));
+      post(sx, sz); G.add(owSign(`⚠ ${twLvTxt(CST_FIELD[j][1])} ${OM_FOREST[j] || ''}`, [sx, gy + 1.35, sz], Math.atan2(-ux, -uz)));
     }
   }
   // 道ばたの 石（目じるし。100m ごと）と ところどころの 草むら
@@ -24380,7 +24407,7 @@ function cstBuildPath() {
     }
     const beam = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 1.4, 0.45, 0.5), dark); beam.position.y = 5.1; gate.add(beam);
     const beam2 = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.4, 0.3, 0.4), dark); beam2.position.y = 4.35; gate.add(beam2);
-    for (const sb of [1, -1]) { const tg = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.95), new THREE.MeshBasicMaterial({ map: cstTagTex(sb < 0 ? '🌲 森の出口 🌲' : `🌲 ${OM_FOREST[OM_FOREST.length - 1] || '外の森'}（Lv${E.lv}）`, '#3b2a1a', '#ffe58a', 640, 112, 54) })); tg.position.set(0, 4.75, sb * 0.27); if (sb < 0) tg.rotation.y = Math.PI; gate.add(tg); }
+    for (const sb of [1, -1]) { const tg = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.95), new THREE.MeshBasicMaterial({ map: cstTagTex(sb < 0 ? '🌲 森の出口 🌲' : `🌲 ${OM_FOREST[OM_FOREST.length - 1] || '外の森'}（${twLvTxt(CST_FIELD[CST_FIELD.length - 1][1])}）`, '#3b2a1a', '#ffe58a', 640, 112, 54) })); tg.position.set(0, 4.75, sb * 0.27); if (sb < 0) tg.rotation.y = Math.PI; gate.add(tg); }
     for (const sa of [-1, 1]) { const ln = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a })); ln.position.set(sa * (W - 0.55), 4.0, -0.3); gate.add(ln); }
     // 出口の先：次のエリアへの 立てふだ（いまは 準備中）
     const sx = E.x + E.dz * (CST_ROAD_W / 2 + 1.4), sz = E.z - E.dx * (CST_ROAD_W / 2 + 1.4), sn = new THREE.Group(); sn.position.set(sx, gy, sz); sn.rotation.y = ry + Math.PI; G.add(sn);
@@ -24428,7 +24455,7 @@ function cstGearHtml(kind) {
 }
 function cstQOffers() {   // ギルドの 今日のたのみごと（3 つ）
   const day = qDay(), r = wildRng(hash32(`cq:${day}:${wildMe()}`)), out = [];
-  const ks = ['bug', 'flower', 'tree', 'hawk', 'worm', 'golem'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = k === 'golem' || k === 'tree' ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
+  const ks = ['bug', 'flower', 'tree', 'hawk', 'bug2', 'hawk2', 'worm2', 'golem4'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = twB(k) === 'golem' || twB(k) === 'tree' ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
   out.push({ id: `cq:${day}:0`, t: 'tw', cst: 1, k, n, p: Math.round(n * (K.xp * 60 + 2500) / 100) * 100, xp: Math.round(n * K.xp * 4) });
   const lv = 30 + Math.floor(r() * 3) * 2, n2 = 3 + Math.floor(r() * 3);
   out.push({ id: `cq:${day}:1`, t: 'tw', cst: 1, k: 'any', lv, n: n2, p: Math.round(n2 * (lv * 900) / 100) * 100, xp: Math.round(n2 * lv * 40) });
@@ -24528,8 +24555,9 @@ function cstFieldSpot() {
 window.__cst = CST;   // テスト用
 /* ---- 2026-12-04：井戸の中の世界のマップ（わんみゃさんの案：エリアごとの 名前・モンスター・レベル帯・町）----
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
-   出るモンスター・レベルは ゲームの表（TW_FL・twFlLv・CST_FIELD・TW_K）から つくるので、表を変えると マップも かわる。エリアをタップすると くわしく出る。赤いピン = いまいる所 */
+   出るモンスター・レベルは ゲームの表（TW_FL・CST_FIELD・TW_K の lv）から つくるので、表を変えると マップも かわる。エリアをタップすると くわしく出る。赤いピン = いまいる所 */
 const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲' };
+const omEmo = (k) => OM_EMO[k] || OM_EMO[twB(k)] || '👾';
 const OM_NM = { 25: 'てっぺんの間', 24: 'ぷるぷる回廊', 23: 'コウモリの吹き抜け', 22: '夜羽の階', 21: '骨の見張り場', 18: '石番人の広間', 14: 'まぜこぜの迷い階', 9: 'ガイコツ兵舎', 4: '石切りの階', 1: '王の間', '-1': '根っこの回廊', '-2': 'ミミズの深み', '-3': '地底の空', '-4': 'ソラワシの巣', '-5': '地底の花園' };
 const OM_FOREST = ['カナリアの森', '深い森', '古木の森', '石の王の森'];
 const OM = { sel: null, areas: null, now: null };
@@ -24546,7 +24574,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
     if (ter.length) info.push(`🌄 テラス（${ter.join('・')}階）：かべの外の見晴らし台。休むと HP・MP 全回復、やられたら ここで起きる。塔の案内人のクエスト（1 日 1 回）`);
     info.push('🎁 各階に宝箱（ゲームの 1 日ごとに また入る）');
     if (f === 1) info.push('出口から 塔のふもと（地上）へ。床の穴から 地下 1 階へ');
-    A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: [twFlLv(f), twFlLv(lo) + 1], ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
+    A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: twKsLv(ks), ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
   });
   A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない'], link: '塔の 1 階の出口' });
   for (let b = 1; b <= OW_B_FL; b++) {
@@ -24554,14 +24582,14 @@ function omAreas() {   // エリアの表（ゲームの表から）
     if (b === 1) info.push('⛏ よこの出口から モグラ洞窟へ。床の穴から 地下 2 階へ（分かれ道）');
     if (b === 3) info.push('まわりの土がなくなり、天井が水色の 地底の空が広がる');
     if (b === OW_B_FL) info.push('🌼 出口の外は 地底の野原（たき火で 全回復・ここで起きる）');
-    A.push({ id: 'b' + b, fls: [f], key: f, nm: OM_NM[f] || `地下${b}階`, sub: `地下${b}階`, lv: [twFlLv(f), twFlLv(f) + 1], ks: twFlKinds(f), info, link: `上：${b === 1 ? '1階' : '地下' + (b - 1) + '階'}　下：${b === OW_B_FL ? '地底の野原（出口）' : '地下' + (b + 1) + '階'}` });
+    A.push({ id: 'b' + b, fls: [f], key: f, nm: OM_NM[f] || `地下${b}階`, sub: `地下${b}階`, lv: twKsLv(twFlKinds(f)), ks: twFlKinds(f), info, link: `上：${b === 1 ? '1階' : '地下' + (b - 1) + '階'}　下：${b === OW_B_FL ? '地底の野原（出口）' : '地下' + (b + 1) + '階'}` });
   }
-  A.push({ id: 'cave', fls: [OW_CAVE_FL], nm: 'モグラ洞窟', sub: '地下1階の先', lv: [twFlLv(OW_CAVE_FL), twFlLv(OW_CAVE_FL) + 1], ks: twFlKinds(OW_CAVE_FL), info: ['土の中の 曲がりくねった洞窟。モグラ・大ミミズは 土にもぐる', '🎁 宝箱あり'], link: '地下 1 階の よこの出口' });
-  A.push({ id: 'ug', fls: [OW_UG_FL], nm: '地底の野原', sub: '地下5階の外', lv: [twFlLv(OW_UG_FL), twFlLv(OW_UG_FL) + 1], ks: twFlKinds(OW_UG_FL), info: ['🔥 たき火：休むと HP 全回復・やられたら ここで起きる。案内人のクエスト', '🌺 ドクバナに 気をつけて（毒）'], link: '塔の地下 5 階の出口・森の道を少し行くと 城塞都市カナリア' });
+  A.push({ id: 'cave', fls: [OW_CAVE_FL], nm: 'モグラ洞窟', sub: '地下1階の先', lv: twKsLv(twFlKinds(OW_CAVE_FL)), ks: twFlKinds(OW_CAVE_FL), info: ['土の中の 曲がりくねった洞窟。モグラ・大ミミズは 土にもぐる', '🎁 宝箱あり'], link: '地下 1 階の よこの出口' });
+  A.push({ id: 'ug', fls: [OW_UG_FL], nm: '地底の野原', sub: '地下5階の外', lv: twKsLv(twFlKinds(OW_UG_FL)), ks: twFlKinds(OW_UG_FL), info: ['🔥 たき火：休むと HP 全回復・やられたら ここで起きる。案内人のクエスト', '🌺 ドクバナに 気をつけて（毒）'], link: '塔の地下 5 階の出口・森の道を少し行くと 城塞都市カナリア' });
   A.push({ id: 'town', fls: [OW_TOWN_FL], nm: CST_NAME, sub: 'はじまりの町', lv: null, ks: [], town: 1, info: ['🏰 城壁にかこまれた はじまりの町。モンスターは かべの中へ入ってこない', '⚔ 武器屋・🛡 防具屋・💊 薬屋（Lv30 くらいまでの装備）', `🛏 宿屋（${CST_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（クエスト）・門番・町の人`], link: '表の門：地底の野原・塔　奥の門：外の森' });
   CST_FIELD.forEach(([l, ks], i) => {
     const hi = i + 1 < CST_FIELD.length ? CST_FIELD[i + 1][0] - 1 : 60, d0 = CST.field + (l - 27) * 45;
-    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: [l, hi], ks, info: ['🌲 町から遠いほど 強い（45m ごとに Lv+1）。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => k === 'king') ? ['👑 ゴーレムキングが うろついている'] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || `🛤 森の道の先の 森の出口（Lv${CST.exit ? CST.exit.lv : 47} くらい）→ 次のエリア（準備中）`}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
+    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || '🛤 森の道の先の 森の出口 → 次のエリア（準備中）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
   });
   return A;
 }
@@ -24572,7 +24600,7 @@ function omHere() {   // いまいるエリア
   if (!T.blocks || !T.blocks.length) return null;
   if (!T.on2d && p.y > -1.5 && p.y < 8 && T.cx != null && Math.hypot(p.x - T.cx, p.z - T.cz) > OWG.R1 + 0.6) return { id: 'base' };
   const fl = twFlAt(p);
-  if (fl === OW_FIELD_FL) { const lv = cstFieldLv(p.x, p.z), i = Math.max(0, CST_FIELD.reduce((r, [l], j) => lv >= l ? j : r, 0)); return { id: 'fd' + i, lv }; }
+  if (fl === OW_FIELD_FL) { const lv = cstFieldLv(p.x, p.z), i = Math.max(0, CST_FIELD.reduce((r, [l], j) => lv >= l ? j : r, 0)); return { id: 'fd' + i }; }
   const a = (OM.areas || []).find((x) => x.fls && x.fls.includes(fl));
   return a ? { id: a.id } : null;
 }
@@ -24661,7 +24689,7 @@ function omInfo(id) {
   for (const n of el('omScroll').querySelectorAll('.omA')) n.classList.toggle('sel', n.dataset.id === id);
   const here = OM.now && OM.now.id === id, lvT = a.lv ? (a.lv[0] === a.lv[1] ? `Lv${a.lv[0]}` : `Lv${a.lv[0]}〜${a.lv[1]}`) : a.town ? '安全な町' : 'モンスターなし';
   const d = a.lv ? a.lv[0] - plLv() : 0, adv = !a.lv ? '' : d > 5 ? 'とても危ない' : d > 1 ? 'ちょっと強い' : a.lv[1] < plLv() - 8 ? 'かんたん' : 'ちょうどいい';
-  const ms = omKinds(a.ks).map(([k, K]) => { const t = [K.fly && '飛ぶ', K.dig && 'もぐる', K.psn && '毒', k === 'king' && 'ボス', K.big && k !== 'king' && '大物'].filter(Boolean); return `<span>${OM_EMO[k] || '👾'} ${K.n}${t.length ? ` <i>${t.join('・')}</i>` : ''}</span>`; }).join('');
+  const ms = omKinds(a.ks).sort((p, q) => p[1].lv - q[1].lv).map(([k, K]) => { const t = [K.fly && '飛ぶ', K.dig && 'もぐる', K.psn && '毒', twB(k) === 'king' && 'ボス', K.big && twB(k) !== 'king' && '大物'].filter(Boolean); return `<span>${omEmo(k)} ${K.n} <b>Lv${K.lv}</b>${t.length ? ` <i>${t.join('・')}</i>` : ''}</span>`; }).join('');
   el('omInfo').innerHTML = `<h4>${a.nm}<small>${a.sub}</small><span class="omLv" style="background:${omLvCol(a.lv)}">${lvT}</span>${adv ? `<small>あなた Lv${plLv()}：${adv}</small>` : ''}${here ? '<small style="color:#e0302a">📍 いまここ' + (OM.now.lv ? `（Lv${OM.now.lv} くらい）` : '') + '</small>' : ''}</h4>`
     + (ms ? `<div class="omMs">${ms}</div>` : '') + a.info.map((t) => `<p>${t}</p>`).join('') + `<p class="dim">🧭 ${a.link}</p>`;
 }
