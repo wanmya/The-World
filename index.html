@@ -24113,7 +24113,10 @@ window.__tw = TW; window.__twSpawn = twSpawn; window.__twSpots = twSpots; window
    店では Lv30 くらいまでの装備（PL_WP・WEAR・ITM の shop: 1）を売る。装備には lv があり、そのレベルにならないと持てない・着られない（買うことはできる）。
    町の外（とくに奥の門の先）は「外の森」：町から遠いほど 強い種類のモンスターが出る（cstFieldLv はエリアの目安 Lv：町のかべの外 Lv27 → 45m ごとに +1。CST_FIELD の行で 出る種類が変わる。モンスター自身の Lv は 種類ごとに決まっている）。
    これから町を増やすとき：外の森の その Lv のあたりに町を置き、shop: 2 などの装備を足して その町の店で売る */
-const CST = { on: false, x: 0, z: 0, fx: 0, fz: 1, gy: 0, H: 34, safe: 58, field: 70, G: null, box: [], npcs: [], walkers: [], near: null, inT: false, talkT: 0, inn: [6, 2], road: null, water: null };
+const CST = { on: false, x: 0, z: 0, fx: 0, fz: 1, gy: 0, H: 34, safe: 58, field: 70, G: null, box: [], npcs: [], walkers: [], near: null, inT: false, talkT: 0, inn: [6, 2], road: null, water: null, path: null, exit: null, rcol: [] };
+// 2026-12-10：森の道（奥の門 → 森の出口）。出口は 町から まっすぐ CST_EXIT_D m（Lv47 くらい）。
+// 次のエリアをつなぐときは CST.exit（{ x, z, dx, dz, lv }：出口の場所・道の向き・Lv）の先に置く。道は CST.path（[x, z] の列）
+const CST_EXIT_D = 985, CST_ROAD_W = 4.2;
 const CST_NAME = '城塞都市カナリア';
 const CST_INN_P = 300;
 // 外の森のモンスター（レベルが上がると 強い種類がまざる）
@@ -24140,7 +24143,31 @@ function cstSegD(x, z, A, B) { const vx = B[0] - A[0], vz = B[1] - A[1], L2 = vx
 function cstFree(x, z) {   // 木・花を置いてよいか（町と 道の上はあける）
   if (!CST.on) return true;
   if (cstD(x, z) < CST.H * 1.42 + 9) return false;
-  return !CST.road || cstSegD(x, z, CST.road[0], CST.road[1]) > 4.5;
+  if (CST.road && cstSegD(x, z, CST.road[0], CST.road[1]) <= 4.5) return false;
+  return !cstOnPath(x, z, 5.5);
+}
+function cstOnPath(x, z, w) {   // 2026-12-10：森の道の上（w m 以内）か
+  const L = CST.path; if (!L || cstD(x, z) > CST_EXIT_D + 60 + w) return false;
+  for (let i = 1; i < L.length; i += 2) { const A = L[i - 1], B = L[Math.min(L.length - 1, i + 1)]; if (Math.abs(x - A[0]) > 14 + w || Math.abs(z - A[1]) > 14 + w) continue; if (cstSegD(x, z, A, B) <= w) return true; }
+  return false;
+}
+// 2026-12-10：森の道の形を決める（奥の門から 塔と反対の方へ、ゆるく曲がりながら）
+function cstPlanPath() {
+  const r = wildRng(hash32('cst-forest-road')), ux = -CST.fx, uz = -CST.fz, base = Math.atan2(ux, uz);
+  const P = [cstW(0, -CST.H - 1), cstW(0, -CST.H - 14)];
+  let off = 0, [x, z] = P[1];
+  for (let k = 0; k < 60 && cstD(x, z) < CST_EXIT_D; k++) {
+    off = THREE.MathUtils.clamp(off + (r() - 0.5) * 0.7, -0.5, 0.5);
+    if (k < 2) off *= 0.3;
+    const sl = 34 + r() * 14, a = base + off;
+    x += Math.sin(a) * sl; z += Math.cos(a) * sl; P.push([x, z]);
+  }
+  // 出口の手前は まっすぐ（門を置くので）
+  { const [px, pz] = P[P.length - 2], dx = x - px, dz = z - pz, L = Math.hypot(dx, dz) || 1; P.push([x + dx / L * 22, z + dz / L * 22]); }
+  const cv = new THREE.CatmullRomCurve3(P.map(([a, b]) => new THREE.Vector3(a, 0, b)), false, 'centripetal'), N = Math.ceil(cv.getLength() / 3);
+  CST.path = cv.getSpacedPoints(N).map((v) => [v.x, v.z]);
+  const E = CST.path[CST.path.length - 1], E0 = CST.path[CST.path.length - 6], dl = Math.hypot(E[0] - E0[0], E[1] - E0[1]) || 1;
+  CST.exit = { x: E[0], z: E[1], dx: (E[0] - E0[0]) / dl, dz: (E[1] - E0[1]) / dl, lv: cstFieldLv(E[0], E[1]) };
 }
 // 町の場所を決める（たき火から 塔と反対の方へ）
 function cstPlace(T, terr, gy) {
@@ -24150,6 +24177,7 @@ function cstPlace(T, terr, gy) {
   Object.assign(CST, { on: true, x: T.cx + ux * D, z: T.cz + uz * D, fx: -ux, fz: -uz, gy });
   const st = terr ? [terr.x + ux * 3, terr.z + uz * 3] : [T.cx + ux * (OWG.R1 + 4), T.cz + uz * (OWG.R1 + 4)];
   CST.road = [st, cstW(0, CST.H + 2)];
+  try { cstPlanPath(); } catch (e) { console.warn('forest road', e); CST.path = null; CST.exit = null; }
 }
 function cstStoneTex() {
   return owTex((g, N) => {
@@ -24258,6 +24286,7 @@ function cstBuild() {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), wood); post.position.set(sx, CST.gy + 0.7, sz); S.add(post);
     S.add(owSign(`➡ ${CST_NAME}`, [sx, CST.gy + 1.35, sz], Math.atan2(-ux, -uz)));
   }
+  try { cstBuildPath(); } catch (e) { console.warn('forest road build', e); }   // 2026-12-10：森の道
   // ---- 外の森（町のまわり。遠いほど 木が暗く大きい） ----
   { const T = OW.tower, NT = 700, rr = wildRng(hash32('cst-forest'));
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.36, 2.6, 7), M(0x6a4528), NT), crown = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 3.6, 8), M(0xffffff, { flatShading: true }), NT);
@@ -24300,8 +24329,95 @@ function cstBuild() {
   walker([[-3, -26], [-3, 26]], lk(2, 2, 6, 1, ['vest', '#ff4f8b'], ['cargo', '#22252b'], ['cboots', '#22252b']), '旅の商人', ['外の森の奥で 強いモンスターの きば や コアが とれるらしい。ギルドで高く買ってくれるぞ', '装備は レベルが足りないと 持てない。まずは 外の森の入口あたりで レベル上げだな'], 1.2);
   CST.inn = [6.5, 2];
 }
+// 2026-12-10：森の道をつくる（奥の門から 森の出口まで。立てふだ・出口の門）
+function cstBuildPath() {
+  const L = CST.path; if (!L || L.length < 3) return;
+  const S = OW.scene, gy = CST.gy, G = new THREE.Group(); G.name = '飾り_森の道'; S.add(G); CST.pathG = G;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  // 道の帯（土の道と、まわりの ふまれた草）
+  const ribbon = (w, y, mat, vk) => {
+    const pos = [], uv = [], idx = []; let s = 0;
+    for (let i = 0; i < L.length; i++) {
+      const A = L[Math.max(0, i - 1)], B = L[Math.min(L.length - 1, i + 1)], tx = B[0] - A[0], tz = B[1] - A[1], tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl;
+      if (i) s += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+      const ww = w * (i < 4 ? 1.35 - i * 0.0875 : 1);   // 門の前は 少し広い
+      pos.push(L[i][0] + nx * ww / 2, y, L[i][1] + nz * ww / 2, L[i][0] - nx * ww / 2, y, L[i][1] - nz * ww / 2);
+      uv.push(0, s / vk, 1, s / vk);
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); G.add(m); return m;
+  };
+  const rt = owTex((g, N) => {
+    g.fillStyle = '#a48a62'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `hsl(${owRnd(28, 40)},${owRnd(20, 35)}%,${owRnd(40, 58)}%)`; g.fillRect(Math.random() * N, Math.random() * N, 3, 3); }
+    for (const x of [N * 0.3, N * 0.7]) { g.fillStyle = 'rgba(70,45,20,.18)'; g.fillRect(x - 9, 0, 18, N); }   // わだち
+    for (let i = 0; i < 18; i++) { const x = Math.random() * N, y = Math.random() * N, r = owRnd(3, 7); g.fillStyle = `hsl(${owRnd(25, 40)},${owRnd(6, 14)}%,${owRnd(55, 70)}%)`; g.beginPath(); g.ellipse(x, y, r, r * 0.75, Math.random() * 3, 0, 7); g.fill(); }
+  });
+  ribbon(CST_ROAD_W + 2.2, gy + 0.035, M(0x8a9a48), 4);
+  ribbon(CST_ROAD_W, gy + 0.05, M(0xffffff, { map: rt }), 4);
+  const wood = M(0x7a5230), stone = M(0x9a9286, { flatShading: true }), dark = M(0x4a3420);
+  // 道の両がわの 木（森の中を通る道。出口の先は ひらけた野原）
+  { const NT = 2400, rr = wildRng(hash32('cst-road-trees')), T = OW.tower, E = CST.exit;
+    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.36, 2.6, 7), M(0x6a4528), NT), crown = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 3.6, 8), M(0xffffff, { flatShading: true }), NT);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), col = new THREE.Color();
+    let n = 0;
+    for (let k = 0; k < NT * 3 && n < NT; k++) {
+      const i = Math.floor(rr() * L.length), A = L[Math.max(0, i - 1)], B = L[Math.min(L.length - 1, i + 1)], tl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, sd = rr() < 0.5 ? 1 : -1, off = CST_ROAD_W / 2 + 3.5 + Math.pow(rr(), 1.4) * 55;
+      const x = L[i][0] + (B[1] - A[1]) / tl * sd * off + (rr() - 0.5) * 3, z = L[i][1] - (B[0] - A[0]) / tl * sd * off + (rr() - 0.5) * 3, d = cstD(x, z);
+      if (d < CST.field + 6 || !cstFree(x, z) || Math.hypot(x - T.cx, z - T.cz) > OW.ug.hr - 70) continue;
+      const ahead = (x - E.x) * E.dx + (z - E.z) * E.dz; if (ahead > -8 - rr() * 30) continue;   // 出口の先には 木を置かない
+      const sc = 0.9 + rr() * 0.9 + Math.min(0.9, d / 900);
+      Mx.compose(V.set(x, CST.gy + 1.3 * sc, z), Q.identity(), Sc.set(sc, sc, sc)); trunk.setMatrixAt(n, Mx);
+      Mx.compose(V.set(x, CST.gy + (2.6 + 1.5) * sc, z), Q.setFromAxisAngle(OW_UP, rr() * 6), Sc.set(sc, sc * (0.9 + rr() * 0.35), sc)); crown.setMatrixAt(n, Mx);
+      crown.setColorAt(n, col.setHSL(0.28 + rr() * 0.08, 0.45, 0.36 - Math.min(0.17, d / 900 * 0.17) + rr() * 0.05)); n++;
+    }
+    trunk.count = crown.count = n; G.add(trunk); G.add(crown);
+  }
+  const dirAt = (i) => { const A = L[Math.max(0, i - 1)], B = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [(B[0] - A[0]) / l, (B[1] - A[1]) / l]; };
+  const post = (x, z, h = 1.4) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, h, 6), wood); q.position.set(x, gy + h / 2, z); G.add(q); };
+  // 道ばたの立てふだ：レベルの さかい目（深い森・古木の森・石の王の森）
+  { let pi = 0; const ss = CST_FIELD.map(([l]) => l);
+    for (let i = 0; i < L.length; i++) {
+      const lv = cstFieldLv(L[i][0], L[i][1]); let j = pi; while (j + 1 < ss.length && lv >= ss[j + 1]) j++;
+      if (j === pi) continue; pi = j;
+      const [ux, uz] = dirAt(i), sx = L[i][0] - uz * (CST_ROAD_W / 2 + 1.1), sz = L[i][1] + ux * (CST_ROAD_W / 2 + 1.1);
+      post(sx, sz); G.add(owSign(`⚠ ${twLvTxt(CST_FIELD[j][1])} ${OM_FOREST[j] || ''}`, [sx, gy + 1.35, sz], Math.atan2(-ux, -uz)));
+    }
+  }
+  // 道ばたの 石（目じるし。100m ごと）と ところどころの 草むら
+  { const rr = wildRng(hash32('cst-road-deco')); let s = 0, nx = 100;
+    for (let i = 1; i < L.length - 8; i++) {
+      s += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+      const [ux, uz] = dirAt(i), sd = i % 2 ? 1 : -1;
+      if (s >= nx) { nx += 100; const x = L[i][0] + uz * sd * (CST_ROAD_W / 2 + 0.8), z = L[i][1] - ux * sd * (CST_ROAD_W / 2 + 0.8), q = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.8, 0.3), stone); q.position.set(x, gy + 0.4, z); q.rotation.y = Math.atan2(ux, uz); G.add(q); }
+      if (rr() < 0.08) { const d = CST_ROAD_W / 2 + 0.7 + rr() * 0.8, x = L[i][0] + uz * sd * d, z = L[i][1] - ux * sd * d, q = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25 + rr() * 0.35, 0), stone); q.position.set(x, gy + 0.1, z); q.rotation.set(rr() * 3, rr() * 3, 0); G.add(q); }
+    }
+  }
+  // 奥の門を出た所の 立てふだ
+  { const [ux, uz] = dirAt(6), sx = L[6][0] + uz * (CST_ROAD_W / 2 + 1.2), sz = L[6][1] - ux * (CST_ROAD_W / 2 + 1.2);
+    post(sx, sz); G.add(owSign(`⬆ 森の出口 ${Math.round(CST_EXIT_D / 100) / 10}km`, [sx, gy + 1.35, sz], Math.atan2(-ux, -uz))); }
+  // ---- 森の出口の門（この先に 次のエリアをつなぐ）----
+  { const E = CST.exit, ry = Math.atan2(E.dx, E.dz), W = 3.6, gate = new THREE.Group();
+    gate.position.set(E.x - E.dx * 6, gy, E.z - E.dz * 6); gate.rotation.y = ry; G.add(gate);
+    for (const sa of [-1, 1]) {
+      const q = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 5.2, 8), wood); q.position.set(sa * W, 2.6, 0); gate.add(q);
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 0), stone); b.position.set(sa * W, 0.3, 0); b.scale.set(1, 0.6, 1); gate.add(b);
+      const [wx, wz] = [E.x - E.dx * 6 + Math.cos(ry) * sa * W, E.z - E.dz * 6 - Math.sin(ry) * sa * W]; CST.rcol.push([wx, wz, 0.55]);
+    }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 1.4, 0.45, 0.5), dark); beam.position.y = 5.1; gate.add(beam);
+    const beam2 = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.4, 0.3, 0.4), dark); beam2.position.y = 4.35; gate.add(beam2);
+    for (const sb of [1, -1]) { const tg = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.95), new THREE.MeshBasicMaterial({ map: cstTagTex(sb < 0 ? '🌲 森の出口 🌲' : `🌲 ${OM_FOREST[OM_FOREST.length - 1] || '外の森'}（${twLvTxt(CST_FIELD[CST_FIELD.length - 1][1])}）`, '#3b2a1a', '#ffe58a', 640, 112, 54) })); tg.position.set(0, 4.75, sb * 0.27); if (sb < 0) tg.rotation.y = Math.PI; gate.add(tg); }
+    for (const sa of [-1, 1]) { const ln = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a })); ln.position.set(sa * (W - 0.55), 4.0, -0.3); gate.add(ln); }
+    // 出口の先：次のエリアへの 立てふだ（いまは 準備中）
+    const sx = E.x + E.dz * (CST_ROAD_W / 2 + 1.4), sz = E.z - E.dx * (CST_ROAD_W / 2 + 1.4), sn = new THREE.Group(); sn.position.set(sx, gy, sz); sn.rotation.y = ry + Math.PI; G.add(sn);
+    for (const sa of [-1, 1]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.2, 6), wood); q.position.set(sa * 1.4, 1.1, 0); sn.add(q); }
+    const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: cstTagTex('➡ この先 ？？？（準備中）', '#5a1a14', '#fff0c8', 768, 192, 64), side: THREE.DoubleSide })); bd.position.y = 1.75; sn.add(bd);
+  }
+}
 // 町のかべ・建物にぶつかる（プレイヤー）
 function cstCollide(p) {
+  if (CST.rcol.length && OW.ug && p.y < OW.ug.eb) for (const [x, z, r] of CST.rcol) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), R = r + P_R; if (d < R && d > 1e-4) { p.x = x + dx / d * R; p.z = z + dz / d * R; } }   // 2026-12-10：森の出口の門の柱
   if (!CST.G || !OW.ug || p.y > OW.ug.eb || cstD(p.x, p.z) > CST.H * 1.5 + 6) return;
   let [a, b] = cstL(p.x, p.z), hit = false; const r = P_R;
   for (const [a0, b0, a1, b1] of CST.box) {
@@ -24392,6 +24508,11 @@ function stepCastle(dt) {
     CST.inT = inT;
     if (inT) { TW.terIn = 0; if (!CST.told) { CST.told = true; wildBanner(`🏰 ${CST_NAME}に着きました！ 武器屋・防具屋・薬屋・宿屋・冒険者ギルドがあります（人に近づくと話せる）`, 7); } }
   }
+  if (CST.exit && under) {   // 2026-12-10：森の出口に着いた
+    const de = Math.hypot(P.x - CST.exit.x, P.z - CST.exit.z);
+    if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は まだ だれも知らない土地…（新しいエリアは 準備中）', 7); }
+    else if (de > 40) CST.exitTold = false;
+  }
   if (!vis || d > 140) { cstClose(); return; }
   if (CST.water) { CST.water.scale.set(1 + Math.sin(OW.t * 6) * 0.06, 1 + Math.sin(OW.t * 9) * 0.1, 1 + Math.cos(OW.t * 6) * 0.06); CST.water.rotation.y += dt; }
   const [pa, pb] = cstL(P.x, P.z);
@@ -24468,7 +24589,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
   A.push({ id: 'town', fls: [OW_TOWN_FL], nm: CST_NAME, sub: 'はじまりの町', lv: null, ks: [], town: 1, info: ['🏰 城壁にかこまれた はじまりの町。モンスターは かべの中へ入ってこない', '⚔ 武器屋・🛡 防具屋・💊 薬屋（Lv30 くらいまでの装備）', `🛏 宿屋（${CST_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（クエスト）・門番・町の人`], link: '表の門：地底の野原・塔　奥の門：外の森' });
   CST_FIELD.forEach(([l, ks], i) => {
     const hi = i + 1 < CST_FIELD.length ? CST_FIELD[i + 1][0] - 1 : 60, d0 = CST.field + (l - 27) * 45;
-    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || 'まだ だれも知らない（Lv60 まで）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
+    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || '🛤 森の道の先の 森の出口 → 次のエリア（準備中）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
   });
   return A;
 }
