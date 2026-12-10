@@ -149,6 +149,14 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #jobDlg .jbCard em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #6a3fb0; margin-top: 2px; }
 #jobDlg .jbSk { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; } #jobDlg .jbSk.off { background: #f3f4f6; } #jobDlg .jbSk.off .jbIc { filter: grayscale(1); opacity: .5; }
 #jobDlg .jbSk > span:nth-child(2) { flex: 1; min-width: 0; }
+/* 2026-12-10：🌟 才能 */
+#jobDlg .pkLeft { margin: 0; font-size: 12px; font-weight: 700; color: #8a5a00; background: #fff6d8; border-radius: 8px; padding: 5px 8px; } #jobDlg .pkLeft b { font-size: 15px; color: #d27a00; }
+#jobDlg .pkDots { font-size: 10px !important; color: #f0a000 !important; letter-spacing: 1px; }
+#jobDlg .jbSl i { font-size: 10px; color: #888; font-style: normal; white-space: nowrap; }
+#jbTabs .pkN { display: inline-block; margin-left: 3px; min-width: 15px; padding: 0 3px; border-radius: 8px; background: #ff7a00; color: #fff; font: 800 10px/15px var(--font-ui); font-style: normal; }
+#menuBtn.pkNew, #jobBtn.pkNew { position: relative; }
+#menuBtn.pkNew::after, #jobBtn.pkNew::after { content: '🌟'; position: absolute; top: -6px; right: -4px; font-size: 12px; line-height: 1; pointer-events: none; }
+#jobBtn.pkNew::after { top: 3px; right: 6px; }
 #jobDlg .jbLv { display: flex; align-items: center; gap: 6px; margin: 2px 0; } #jobDlg .jbLv b { font-size: 12px; color: #b07800; white-space: nowrap; } #jobDlg .jbLv > span { flex: 0 0 44px; height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; position: relative; } #jobDlg .jbLv > span::after { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: linear-gradient(90deg, #f5b400, #ff7a00); } #jobDlg .jbLv small { font-size: 10px; color: #555; white-space: nowrap; } #jobDlg .jbSk small { font-size: 11px; font-weight: 700; color: #2a6fc0; }
 #jobDlg .jbSl { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; flex: 0 0 auto; max-width: 132px; } #jobDlg .jbSl i { font-size: 11px; font-style: normal; color: var(--ink-dim); white-space: nowrap; }
 #jobDlg .jbSl button, #jobDlg .jbKey button { font: 800 13px var(--font-ui); min-width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; padding: 0 8px; }
@@ -11104,7 +11112,8 @@ function stepBusRider(dt) {
 
 /* ================= 歩く・泳ぐ ================= */
 const IN_WALK = 4 / 3.6, IN_TURN = Math.PI * 2 / 3, VEH_WALK = 5 / 3.6;   // 乗り物の中・上は時速 5km
-const GRAVITY = 24, JUMP = 8.5, WALK = 4.5, RUN = 8, SWIM = 3, FLOAT_Y = SEA - 1.35;   // 浮いているときは頭だけ水の上
+const GRAVITY = 24, JUMP = 8.5, SWIM = 3, FLOAT_Y = SEA - 1.35;   // 浮いているときは頭だけ水の上
+let WALK = 4.5, RUN = 8;   // 2026-12-10：🌟 才能「はやあし」・必殺技「覚醒」で速くなる（stepJob が毎フレーム決める）
 function pushFromCar(V, cx, cz, cy, h) {
   if (player.pos.y >= cy + 1.1 || player.pos.y <= cy - 1.5) return;
   const s = Math.sin(h), c = Math.cos(h);
@@ -20777,7 +20786,7 @@ window.__pvp = PVP; window.__pvpStart = pvpStart; window.__pvpNet = onPvpNet; wi
    当たると、その場所に数字が出て、すばやく上がりながら約 1 秒で消える。クリティカル＝赤、ふつう＝オレンジ、受けたダメージ（自分・自分のモンスター）＝むらさき。
    クリティカル：ダメージ 1.8 倍。自分の攻撃（自分・自分のモンスター）はレベルで出やすくなる：5%＋レベルごとに 0.5%（30% まで）。ほかは 5% */
 const CRIT_K = 1.8;
-const critP = (m) => (m && (m.isPl || m.mine || (m.copyOf && m.copyOf.mine)) ? Math.min(0.3, 0.05 + 0.005 * (plLv() - 1)) : 0.05);
+const critP = (m) => (m && (m.isPl || m.mine || (m.copyOf && m.copyOf.mine)) ? Math.min(0.3, 0.05 + 0.005 * (plLv() - 1)) + 0.04 * pkR('crit') : 0.05);   // 2026-12-10：才能「かいしん」
 const DMGP = [], _dpV = new THREE.Vector3();
 function dmgPopAt(x, y, z, n, kind, txt) {
   if (Math.hypot(x - camera.position.x, z - camera.position.z) > 450) return;
@@ -20868,17 +20877,24 @@ const SKILLS = {
   warp: { job: 'mag', n: 'テレポート', ic: '✨', mp: 10, cd: 3, d: '向いている方へ 10m 瞬間移動（かべの手前まで）' },
   fire: { job: 'mag', n: 'ファイアボール', ic: '☄️', mp: 12, cd: 3, d: '火の玉（火属性・杖の 2 倍）。まわり 3m も燃える' },
   heal: { job: 'mag', n: 'ヒール', ic: '💚', mp: 20, cd: 10, d: 'HP を 40% 回復' },
+  // 2026-12-10：必殺技（ult）。スキルブックはなく、10 Lv ごとの「🌟 才能」で覚える。クールタイム 100 秒（才能「はやわざ」でも へらない）。job: 'all' は どの職業でも
+  storm: { job: 'sw', ult: true, n: '剣の嵐', ic: '🌪️', mp: 30, cd: 100, d: '2.4 秒間、まわり 7m の敵を 8 回 切りきざむ（1 回 剣の 1.5 倍）。その間は ダメージを受けない' },
+  volley: { job: 'gun', ult: true, n: '一斉射撃', ic: '🎆', mp: 30, cd: 100, d: 'とどく所の敵 みんなへ、かならず当たる弾を 12 発 撃ちまくる（1 発 2.5 倍）' },
+  meteor: { job: 'mag', ult: true, n: 'メテオ', ic: '🌠', mp: 40, cd: 100, d: '45m 以内の敵 みんなに 空から いん石が落ちる（火属性・杖の 6 倍。まわりもまきこむ）' },
+  awake: { job: 'all', ult: true, n: '覚醒', ic: '🔥', mp: 20, cd: 100, d: '15 秒間、攻撃 1.5 倍・移動の速さ 1.2 倍' },
 };
+const skJobOk = (S) => !!S && !!PL.job && (S.job === PL.job || S.job === 'all');
 // 2026-12-06：スキルのレベル（1〜20）。同じスキルブックをもう一度読むと +1。攻撃力が上がり、クールタイムが短くなる
 const SK_MAX = 20;
 const skLv = (k) => Math.max(1, Math.min(SK_MAX, Math.floor((PL.skl && PL.skl[k]) || 1)));
 const skPow = (k) => 1 + (skLv(k) - 1) * 0.05;          // Lv20 で 1.95 倍
-const skCd = (k) => SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.025);   // Lv20 で 0.525 倍
+const skCd = (k) => SKILLS[k].ult ? SKILLS[k].cd : SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.025) * (1 - 0.08 * pkR('cd'));   // Lv20 で 0.525 倍（必殺技は 100 秒のまま）
 const skGuardT = (k) => 8 + (skLv(k) - 1) * 0.25;        // 鉄壁：8 秒 → Lv20 で 12.75 秒
 const skStopK = (k) => 1 + (skLv(k) - 1) * 0.03;         // ストップ：止める時間 Lv20 で 1.57 倍
 const skHealP = (k) => 0.4 + (skLv(k) - 1) * 0.01;       // ヒール：40% → Lv20 で 59%
-const SK_SUP = { guard: 1, stop: 1, warp: 1, heal: 1 };  // 攻撃しないスキル
+const SK_SUP = { guard: 1, stop: 1, warp: 1, heal: 1, awake: 1 };  // 攻撃しないスキル
 function skEff(k) {
+  if (SKILLS[k].ult) return '🌟 必殺技';
   if (k === 'guard') return `${skGuardT(k).toFixed(2).replace(/\.?0+$/, '')}秒`;
   if (k === 'stop') return `止める ${(5 * skStopK(k)).toFixed(1)}秒`;
   if (k === 'heal') return `回復 ${Math.round(skHealP(k) * 100)}%`;
@@ -20958,13 +20974,22 @@ const plR = (W) => W.R * (!W.melee && !W.mag && PL.job === 'gun' ? 1.25 : 1);
 // レベルの高い相手には外れやすい（銃使いは 1/5、魔法は 1/2）
 function plMissP(lv, W) { const p = THREE.MathUtils.clamp(0.05 * ((lv || 1) - plLv()), 0, 0.4); return PL.job === 'gun' && W && !W.melee && !W.mag ? p * 0.2 : W && W.mag ? p * 0.5 : p; }
 const PL_ELC = { n: [1, 0.88, 0.5], f: [1, 0.45, 0.15], w: [0.3, 0.7, 1], t: [1, 0.95, 0.3], g: [0.45, 0.9, 0.35], e: [0.75, 0.55, 0.3] };
-const PL = { job: null, mp: 0, sk: [], skl: {}, slot: [], skPg: 0, skCd: {}, guardT: 0, xp: 0, own: [{ k: 'hg', el: 'n' }, { k: 'sw', el: 'n' }, { k: 'sv', el: 'n' }], cur: 0, ac: 0, acK: 'sw', svUp: false, digQ: new Map(), digDb: new Map(), digT: 0, digDbT: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
+/* 2026-12-10：🌟 才能（わんみゃさんの案）。Lv10・20・…・90 と Lv99 で 1 つずつ（全部で 10）えらぶ。PL.pk = { id: 何回えらんだか }。えらんだら変えられない。
+   一覧と説明は pkList()（職業・スキルのモジュール）。ここは 数字を使う所から呼ぶ小さな関数だけ */
+const PK_LVS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 99];
+function pkR(id) { return (PL.pk && PL.pk[id]) || 0; }
+function pkGot(lv) { return PK_LVS.filter((q) => lv >= q).length; }
+function pkUsed() { return Object.values(PL.pk || {}).reduce((s, n) => s + n, 0); }
+function pkLeft() { return Math.max(0, pkGot(plLv()) - pkUsed()); }
+const plWake = () => clock.elapsedTime < (PL.wakeT || 0);   // 必殺技「覚醒」の間
+const PL = { pk: {}, wakeT: 0, stepT: 0, job: null, mp: 0, sk: [], skl: {}, slot: [], skPg: 0, skCd: {}, guardT: 0, xp: 0, own: [{ k: 'hg', el: 'n' }, { k: 'sw', el: 'n' }, { k: 'sv', el: 'n' }], cur: 0, ac: 0, acK: 'sw', svUp: false, digQ: new Map(), digDb: new Map(), digT: 0, digDbT: 0, hp: 100, hurtT: -99, cdT: 0, safeT: 0, px: null, tgt: null, fire: false, uiT: 0, saveT: 0, near: false, buyEl: 'n' };
 try {
   const o = JSON.parse(localStorage.getItem('world.pl') || 'null');
   if (o) {
     PL.xp = Math.max(0, Number(o.xp) || 0);
     if (JOBS[o.job]) PL.job = o.job;
-    if (Array.isArray(o.sk)) PL.sk = o.sk.filter((k) => SKILLS[k] && SKILLS[k].job === PL.job);
+    if (o.pk && typeof o.pk === 'object') for (const k of Object.keys(o.pk)) { const v = Math.floor(Number(o.pk[k]) || 0); if (v > 0 && /^[a-z_]{1,20}$/.test(k)) PL.pk[k] = Math.min(5, v); }
+    if (Array.isArray(o.sk)) PL.sk = o.sk.filter((k) => skJobOk(SKILLS[k]) && (!SKILLS[k].ult || pkR('u_' + k)));
     if (o.skl && typeof o.skl === 'object') for (const k of PL.sk) { const v = Math.floor(Number(o.skl[k]) || 1); PL.skl[k] = Math.max(1, Math.min(SK_MAX, v)); }
     if (Array.isArray(o.slot)) PL.slot = o.slot.filter((k, i, a) => PL.sk.includes(k) && a.indexOf(k) === i);   // 2026-12-06：いくつでも（つめて並べる）
     PL.mp = Number.isFinite(o.mp) ? o.mp : 1e9;
@@ -20978,9 +21003,9 @@ try {
 const plNeed = (lv) => Math.round(80 * Math.pow(lv, 1.6));   // lv → lv+1 にいる経験値
 function plLvOf(xp) { let lv = 1, b = 0; while (lv < 99 && xp >= b + plNeed(lv)) { b += plNeed(lv); lv++; } return { lv, b, need: plNeed(lv) }; }
 const plLv = () => plLvOf(PL.xp).lv;
-const plHpMax = () => Math.round((100 + 15 * (plLv() - 1)) * jobK('hp'));
-const plMpMax = () => Math.round((40 + 4 * (plLv() - 1)) * jobK('mp')) + WEAR_SLOTS.reduce((s, [sl]) => s + ((WEAR[myLook[sl][0]] || {}).mp || 0), 0);
-const plAtkK = () => 1 + 0.05 * (plLv() - 1);
+const plHpMax = () => Math.round((100 + 15 * (plLv() - 1)) * jobK('hp') * (1 + 0.1 * pkR('hp')));
+const plMpMax = () => Math.round((40 + 4 * (plLv() - 1)) * jobK('mp') * (1 + 0.15 * pkR('mp'))) + WEAR_SLOTS.reduce((s, [sl]) => s + ((WEAR[myLook[sl][0]] || {}).mp || 0), 0);
+const plAtkK = () => (1 + 0.05 * (plLv() - 1)) * (1 + 0.06 * pkR('atk')) * (plWake() ? 1.5 : 1);
 PL.hp = Math.min(PL.hp, plHpMax()); PL.mp = Math.min(PL.mp, plMpMax());
 plLvReady = true;
 if (!wpOk(PL_WP[PL.own[PL.cur].k])) PL.cur = Math.max(0, PL.own.findIndex((w) => wpOk(PL_WP[w.k])));   // 2026-12-04：レベルが足りない武器は持てない
@@ -20991,13 +21016,15 @@ if (!wpOk(PL_WP[PL.own[PL.cur].k])) PL.cur = Math.max(0, PL.own.findIndex((w) =>
 }
 const plW = () => PL.own[PL.cur] || PL.own[0];
 const plOnFoot = () => !ride && !busRide && !MB.on;
-function plSave() { try { localStorage.setItem('world.pl', JSON.stringify({ xp: Math.round(PL.xp * 10) / 10, own: PL.own, cur: PL.cur, hp: Math.round(PL.hp), job: PL.job, mp: Math.round(PL.mp), sk: PL.sk, skl: PL.skl, slot: PL.slot })); } catch (e) { /* 覚えられなくても遊べる */ } }
+function plSave() { try { localStorage.setItem('world.pl', JSON.stringify({ xp: Math.round(PL.xp * 10) / 10, own: PL.own, cur: PL.cur, hp: Math.round(PL.hp), job: PL.job, mp: Math.round(PL.mp), sk: PL.sk, skl: PL.skl, slot: PL.slot, pk: PL.pk })); } catch (e) { /* 覚えられなくても遊べる */ } }
 function plXp(n) {
   if (!(n > 0)) return;
+  n *= 1 + 0.1 * pkR('xp');   // 2026-12-10：才能「けいけん」
   const lv0 = plLv(); PL.xp += n; const lv = plLv();
   if (lv > lv0) {
     PL.hp = plHpMax(); PL.mp = plMpMax(); plSave();
-    wildBanner(`⬆ レベルアップ！ Lv${lv}（HP ${plHpMax()}・MP ${plMpMax()}・攻撃 +${Math.round((plAtkK() - 1) * 100)}%）`, 6);
+    const pkNew = pkGot(lv) > pkGot(lv0);
+    wildBanner(`⬆ レベルアップ！ Lv${lv}（HP ${plHpMax()}・MP ${plMpMax()}・攻撃 +${Math.round((plAtkK() - 1) * 100)}%）${pkNew ? '　🌟 才能を 1 つ えらべます（☰ → 🧙 → 🌟 才能）' : ''}`, pkNew ? 9 : 6);
     for (let k = 0; k < 40; k++) fxEmit(true, player.pos.x + rnd(1.2), player.pos.y + Math.random() * 2.2, player.pos.z + rnd(1.2), 0, 1.5 + Math.random(), 0, 1, 0.9, 0.4, 0.3, 0, 1, 1, 0, 1);
   }
   PL.uiT = 0;
@@ -21011,16 +21038,30 @@ function plProxy() {
 const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
-  if (PL.hp <= 0) return;
+  if (PL.hp <= 0) return false;
   const now = clock.elapsedTime;
-  if (now < (PL.invT || 0)) return;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
+  if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
+  // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
+  const sr = pkR('step');
+  if (sr && now >= PL.stepT) { PL.stepT = now + [0, 10, 8, 6][Math.min(3, sr)]; PL.invT = now + 0.6; pkStep(from); dmgPopAt(player.pos.x, player.pos.y + 2.1, player.pos.z, 0, 'm', 'STEP!'); return false; }
+  if (Math.random() < 0.05 * pkR('eva')) { PL.invT = now + 0.4; dmgPopAt(player.pos.x, player.pos.y + 2.1, player.pos.z, 0, 'm', 'MISS'); return false; }
   PL.invT = now + 1.5;
   dmg *= 100 / (100 + plDef());   // 2026-12-03：服・防具の防御力
+  dmg *= 1 - 0.06 * pkR('def');   // 2026-12-10：才能「がんじょう」
   if (now < PL.guardT) dmg *= 0.4;   // 剣士のスキル「鉄壁」
   PL.hp = Math.max(0, PL.hp - dmg * 0.5); PL.hurtT = clock.elapsedTime; PL.uiT = 0;
   dmgPopAt(player.pos.x, player.pos.y + 2, player.pos.z, dmg * 0.5, 'h');
   const f = el('plHit'); f.hidden = false; f.style.opacity = '1'; clearTimeout(plHurt.t); plHurt.t = setTimeout(() => { f.style.opacity = '0'; }, 120);
   if (PL.hp <= 0) plDown();
+  return true;
+}
+// サイドステップ：攻撃してきた方から 横へ 2.6m（ふさがっていたら反対へ）
+function pkStep(from) {
+  const P = player.pos, fp = from && from.pos ? from.pos : from, f0 = player.face;
+  const base = fp && Number.isFinite(fp.x) ? Math.atan2(fp.x - P.x, fp.z - P.z) : f0, sd = Math.random() < 0.5 ? 1 : -1;
+  player.face = base + sd * Math.PI / 2;
+  if (plWarp(2.6) < 0.5) { player.face = base - sd * Math.PI / 2; plWarp(2.6); }
+  player.face = f0;
 }
 function plDown() {
   for (let k = 0; k < 30; k++) fxEmit(false, player.pos.x + rnd(1), player.pos.y + Math.random() * 2, player.pos.z + rnd(1), rnd(1), 1 + Math.random(), rnd(1), 0.9, 0.9, 0.95, 0.6, 1.5, 1.2, 0.8, -0.2, 1);
@@ -21177,7 +21218,7 @@ function stepPl(dt) {
   const now = clock.elapsedTime, foot = plOnFoot();
   if (PL.px) { PL.px.pos.copy(player.pos); PL.px.h = player.face; PL.px.hp = PL.hp; }
   const mx = plHpMax();
-  if (PL.hp > 0 && PL.hp < mx && now - PL.hurtT > 8) PL.hp = Math.min(mx, PL.hp + mx * 0.02 * dt);   // 8 秒 撃たれなければ、少しずつ回復
+  if (PL.hp > 0 && PL.hp < mx && now - PL.hurtT > [8, 5, 3][Math.min(2, pkR('regen'))]) PL.hp = Math.min(mx, PL.hp + mx * 0.02 * (1 + 0.5 * pkR('regen')) * dt);   // 2026-12-10：才能「しぜん回復」   // 8 秒 撃たれなければ、少しずつ回復
   stepJob(dt, now);
   const W = PL_WP[plW().k], can = plCanAct();
   avWeapon(avatar, can ? plW().k : null);
@@ -21278,10 +21319,10 @@ const ITM = {
 };
 const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
 // 2026-12-03：スキルブック（モンスターがまれに落とす。読むと そのスキルを覚える。職業が合わないと読めない）
-for (const [k, S] of Object.entries(SKILLS)) ITM['bk_' + k] = { c: 'book', sk: k, n: `スキルブック「${S.n}」`, ic: { sw: '📕', gun: '📘', mag: '📗' }[S.job], sell: 4000, d: `${JOBS[S.job].n}のスキル「${S.ic}${S.n}」を覚える：${S.d}（MP ${S.mp}）。覚えていれば読むたびにスキル Lv +1（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）` };
+for (const [k, S] of Object.entries(SKILLS)) if (!S.ult) ITM['bk_' + k] = { c: 'book', sk: k, n: `スキルブック「${S.n}」`, ic: { sw: '📕', gun: '📘', mag: '📗' }[S.job], sell: 4000, d: `${JOBS[S.job].n}のスキル「${S.ic}${S.n}」を覚える：${S.d}（MP ${S.mp}）。覚えていれば読むたびにスキル Lv +1（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）` };
 // 落とす本：職業が決まっていれば、自分の職業の本（まだ Lv MAX でないもの。覚えていないものは さらに出やすい）
 function bookPick() {
-  const all = Object.keys(SKILLS), own = all.filter((k) => SKILLS[k].job === PL.job && (!PL.sk.includes(k) || skLv(k) < SK_MAX)), nw = own.filter((k) => !PL.sk.includes(k));
+  const all = Object.keys(SKILLS).filter((k) => !SKILLS[k].ult), own = all.filter((k) => SKILLS[k].job === PL.job && (!PL.sk.includes(k) || skLv(k) < SK_MAX)), nw = own.filter((k) => !PL.sk.includes(k));
   const mine = nw.length && Math.random() < 0.5 ? nw : own;
   return 'bk_' + (mine.length && Math.random() < 0.6 ? mine[Math.floor(Math.random() * mine.length)] : all[Math.floor(Math.random() * all.length)]);
 }
@@ -21714,13 +21755,16 @@ function plLearn(bk) {
 function stepJob(dt, now) {
   const mm = plMpMax();
   if (PL.mp > mm) PL.mp = mm;
-  if (PL.hp > 0 && PL.mp < mm) PL.mp = Math.min(mm, PL.mp + mm * (PL.job === 'mag' ? 0.04 : 0.03) * dt);
+  if (PL.hp > 0 && PL.mp < mm) PL.mp = Math.min(mm, PL.mp + mm * (PL.job === 'mag' ? 0.04 : 0.03) * (1 + 0.15 * pkR('mp')) * dt);
+  const sk = (1 + 0.08 * pkR('spd')) * (plWake() ? 1.2 : 1); WALK = 4.5 * sk; RUN = 8 * sk;   // 2026-12-10：才能「はやあし」・覚醒
+  if (plWake() && Math.random() < dt * 18) fxEmit(true, player.pos.x + rnd(0.5), player.pos.y + Math.random() * 1.9, player.pos.z + rnd(0.5), 0, 1.4, 0, 1, 0.45, 0.1, 0.18, 0, 0.5, 1, 0, 1);
   if (now < PL.guardT && Math.random() < dt * 14) fxEmit(true, player.pos.x + rnd(0.6), player.pos.y + Math.random() * 1.8, player.pos.z + rnd(0.6), 0, 0.8, 0, 0.6, 0.85, 1, 0.15, 0, 0.5, 1, 0, 1);
   skUi(false);
 }
 const SKU = { t: 0 };
 function skUi(force) {
   const now = clock.elapsedTime; if (!force && now < SKU.t) return; SKU.t = now + 0.1;
+  pkBadge();
   const can = plCanAct();
   const pages = Math.max(1, Math.ceil(PL.slot.length / 3));
   if (PL.skPg >= pages) PL.skPg = 0;
@@ -21732,7 +21776,7 @@ function skUi(force) {
     if (b.hidden === show) b.hidden = !show;
     if (!show) continue;
     const S = SKILLS[k], lv = skLv(k), cd = Math.max(0, (PL.skCd[k] || 0) - now) / skCd(k), lab = coarse || !KB['s' + (si + 1)] ? '💧' + S.mp : keyName(KB['s' + (si + 1)]), sig = k + '|' + lab + '|' + lv;
-    if (b.dataset.k !== sig) { b.dataset.k = sig; b.innerHTML = `<i class="skLv">${lv >= SK_MAX ? 'M' : lv}</i><span>${S.ic}</span><small>${escH(lab)}</small>`; b.setAttribute('aria-label', `${S.n} Lv${lv}（MP ${S.mp}）`); }
+    if (b.dataset.k !== sig) { b.dataset.k = sig; b.innerHTML = `<i class="skLv">${S.ult ? '★' : lv >= SK_MAX ? 'M' : lv}</i><span>${S.ic}</span><small>${escH(lab)}</small>`; b.setAttribute('aria-label', `${S.n} Lv${lv}（MP ${S.mp}）`); }
     b.style.setProperty('--cd', cd.toFixed(3));
     const low = PL.mp < S.mp; if (b.classList.contains('low') !== low) b.classList.toggle('low', low);
   }
@@ -21891,6 +21935,64 @@ const SK_RUN = {
     }
     return true;
   },
+  // ---- 2026-12-10：必殺技（🌟 才能で覚える） ----
+  storm(now) {
+    const w = plEquipKind('melee'); if (!w) { showMsg('剣を持っていません'); return false; }
+    const W = PL_WP[w.k], c = PL_ELC[w.el] || PL_ELC.n;
+    PL.invT = now + 2.7; PL.cdT = now + 2.4;
+    for (let i = 0; i < 8; i++) setTimeout(() => {
+      if (PL.hp <= 0 || !plOnFoot()) return;
+      player.face += 0.8; plActAnim('sw'); monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z, 0.7);
+      skRing(2 + (i % 3) * 2.2, c, 0.6 + (i % 2) * 0.8);
+      const L = skFoes(7); if (L.length) monSnd('clang', player.pos.x, player.pos.y + 1, player.pos.z, 0.5);
+      for (const { t } of L) skHit(t, W.dmg * 1.5 * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, true, W);
+    }, i * 300);
+    showMsg('🌪️ 剣の嵐！');
+    return true;
+  },
+  volley(now) {
+    const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
+    const L = skFoes(plR(PL_WP[w.k]) * 1.3).slice(0, 12);
+    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    for (let i = 0; i < 12; i++) setTimeout(() => {
+      if (!plCanAct()) return;
+      const A = L.map((q) => q.t).filter(foeAlive); if (!A.length) return;
+      const t = A[i % A.length]; plShoot(t, clock.elapsedTime, 2.5, true);
+      const p = foeTop(t); for (let k = 0; k < 8; k++) fxEmit(true, p.x, p.y, p.z, rnd(3), rnd(3), rnd(3), 1, 0.6 + Math.random() * 0.4, 0.2, 0.2, 0, 0.4, 1, 0, 0);
+    }, i * 110);
+    showMsg('🎆 一斉射撃！');
+    return true;
+  },
+  meteor(now) {
+    const w = plW(), Wc = PL_WP[w.k], L = skFoes(45).slice(0, 12);
+    if (!L.length) { showMsg('45m 以内に敵がいません'); return false; }
+    const base = (Wc.mag ? Wc.dmg : 120) * 6 * plAtkK() * jobK('mag');
+    plActAnim('gun'); PL.cdT = now + 0.8; monSnd('charge', player.pos.x, player.pos.y + 1, player.pos.z, 0.9);
+    L.forEach(({ t }, i) => {
+      const p0 = foeTop(t), T = 0.8;
+      setTimeout(() => {   // 空から落ちてくる火の玉
+        if (!foeAlive(t)) return;
+        const p = foeTop(t);
+        for (let k = 0; k < 8; k++) fxEmit(true, p.x + 6, p.y + 22, p.z + 3, -6 / T, -22 / T, -3 / T, 1, 0.45 + k * 0.04, 0.1, 1.1 - k * 0.1, 0, T, 1, 0, 0);
+        setTimeout(() => {
+          const q = foeAlive(t) ? foeTop(t) : p;
+          fxBoom(q.x, q.y, q.z, 0.8); monSnd('boom', q.x, q.y, q.z, 0.6);
+          for (const { t: m } of skFoes(60)) { const mp = foeTop(m); const d = mp.distanceTo(q); if (m === t || d < 4) skHit(m, base * (m === t ? 1 : 0.5) * elemK('f', elOf(m)) * (skCrit() ? CRIT_K : 1), false, true, { mag: true }); }
+        }, T * 1000);
+      }, i * 160);
+      void p0;
+    });
+    showMsg('🌠 メテオ！');
+    return true;
+  },
+  awake(now) {
+    PL.wakeT = now + 15;
+    skRing(1.2, [1, 0.45, 0.1], 0.2); setTimeout(() => skRing(2.4, [1, 0.7, 0.2], 1), 120);
+    monSnd('charge', player.pos.x, player.pos.y + 1, player.pos.z, 0.9);
+    showMsg('🔥 覚醒！ 15 秒間 攻撃 1.5 倍・速さ 1.2 倍');
+    PL.uiT = 0;
+    return true;
+  },
   heal() {
     const mx = plHpMax(); if (PL.hp >= mx - 0.5) { showMsg('HP はまんたんです'); return false; }
     PL.hp = Math.min(mx, PL.hp + mx * skHealP('heal')); PL.uiT = 0;
@@ -21909,6 +22011,9 @@ function plSkill(i) {
   if (PL.mp < S.mp) { showMsg(`💧 MP が足りません（${S.n}は ${S.mp}・いま ${Math.floor(PL.mp)}）`); return; }
   if (!SK_RUN[k](now)) return;   // できなかった（MP はへらない）
   PL.mp -= S.mp; PL.skCd[k] = now + skCd(k); PL.uiT = 0; skUi(true);
+  // 2026-12-10：🌟 才能「◯◯ +1 回」：攻撃スキルが続けて もう 1 回（MP・クールタイムは 1 回分）
+  const ex = S.ult || SK_SUP[k] ? 0 : pkR('x_' + k), gap = k === 'burst' ? 700 : k === 'grenade' ? 500 : 380;
+  for (let j = 1; j <= ex; j++) setTimeout(() => { if (plCanAct()) SK_RUN[k](clock.elapsedTime); }, j * gap);
 }
 for (let i = 0; i < 3; i++) el('sk' + i).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); plSkill(PL.skPg * 3 + i); });
 // 2026-12-06：スキルが 4 つ以上のときは 3 つずつのページ。⟳ で次のページ
@@ -21952,10 +22057,10 @@ function kbSet(act, code) {
   if (plOnFoot() && !aboard) el('keys').innerHTML = KEYS_HTML.walk;   // 下のキーの説明も
 }
 /* ---- 🧙 職業・スキル の画面（☰ から） ---- */
-const JB = { tab: 'job', pick: null, sure: false, iv: 0, st: '' };
+const JB = { tab: 'job', pick: null, pk: null, sure: false, iv: 0, st: '' };
 function jbOpen(tab) {
   const D = el('jobDlg'); if (!D.hidden && !tab) { jbClose(); return; }
-  JB.tab = tab || (PL.job ? 'skill' : 'job'); JB.pick = null; JB.sure = false; KBCAP.on = null;
+  JB.tab = tab || (!PL.job ? 'job' : pkLeft() ? 'perk' : 'skill'); JB.pick = null; JB.pk = null; JB.sure = false; KBCAP.on = null;
   D.hidden = false; jbRender(true);
   clearInterval(JB.iv); JB.iv = setInterval(() => { if (el('jobDlg').hidden) { clearInterval(JB.iv); return; } jbStat(); }, 500);
 }
@@ -21966,7 +22071,8 @@ function jbStat() {
 }
 function jbRender() {
   JB.st = ''; jbStat();
-  el('jbTabs').innerHTML = [['job', '🧙 職業'], ['skill', '✨ スキル'], ['key', '⌨ キー']].map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${JB.tab === k}">${n}</button>`).join('');
+  const pl = pkLeft();
+  el('jbTabs').innerHTML = [['job', '🧙 職業'], ['skill', '✨ スキル'], ['perk', `🌟 才能${pl ? `<i class="pkN">${pl}</i>` : ''}`], ['key', '⌨ キー']].map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${JB.tab === k}">${n}</button>`).join('');
   let h = '', info = '';
   const jobOnly = (j) => [...Object.values(PL_WP).filter((W) => W.job === j).map((W) => W.ic + W.n), ...Object.values(WEAR).filter((W) => W.job === j).map((W) => W.ic + W.n)].join('・');
   if (JB.tab === 'job') {
@@ -21983,14 +22089,16 @@ function jbRender() {
     if (!PL.job) h = `<p class="jbNote">職業を決めると スキルが使えます（🧙 職業 のタブ）。スキルは モンスターが まれに落とす 📕 スキルブックを読んで覚えます。</p>`;
     else {
       h = `<p class="jbNote">モンスターが まれに落とす 📕 スキルブックを読んで覚えます。同じ本をもう一度読むと スキル Lv が上がります（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）。「＋ 入れる」でスロットに入れると使えます（いくつでも。▲ で前へ）。${coarse ? '画面のボタンは 3 つずつで、4 つ以上は ⟳ でページを切りかえます。' : 'キーは ⌨ キー のタブで スキルごとに決められます（4 番目から先は はじめはキーなし。画面のボタンと ⟳ ページ切りかえでも使えます）。'}MP は少しずつもどります。</p>`
-        + Object.entries(SKILLS).filter(([, S]) => S.job === PL.job).map(([k, S]) => {
-          const has = PL.sk.includes(k), bk = 'bk_' + k, lv = skLv(k), nb = invN(bk);
+        + Object.entries(SKILLS).filter(([k, S]) => skJobOk(S) && (!S.ult || PL.sk.includes(k))).map(([k, S]) => {
+          const has = PL.sk.includes(k), bk = 'bk_' + k, lv = skLv(k), nb = S.ult ? 0 : invN(bk);
           const si = PL.slot.indexOf(k), kk = si >= 0 ? KB['s' + (si + 1)] : '';
           const slots = has ? (si >= 0 ? (si > 0 ? `<button type="button" data-up="${k}" aria-label="前へ">▲</button>` : '') + `<button type="button" data-out="${k}" aria-pressed="true" title="はずす">${si + 1}${kk && !coarse ? `<small style="color:#fff;font-size:9px"> ${escH(keyName(kk))}</small>` : ''} ✕</button>` : `<button type="button" data-in="${k}">＋ 入れる</button>`) + (nb && lv < SK_MAX ? `<button type="button" data-read="${bk}" class="go">📖 Lv+1${nb > 1 ? `（${nb}冊）` : ''}</button>` : '') : nb ? `<button type="button" data-read="${bk}" class="go">📖 読む</button>` : '<i>📕 未習得</i>';
-          const e = has ? skEff(k) : '', bar = has ? `<span class="jbLv"><b>Lv${lv}${lv >= SK_MAX ? ' MAX' : ''}</b><span style="--p:${(lv / SK_MAX).toFixed(3)}"></span>${e ? `<small>${e}</small>` : ''}</span>` : '';
+          const e = has ? skEff(k) : '', bar = has && S.ult ? `<span class="jbLv"><b>🌟 必殺技</b></span>` : has ? `<span class="jbLv"><b>Lv${lv}${lv >= SK_MAX ? ' MAX' : ''}</b><span style="--p:${(lv / SK_MAX).toFixed(3)}"></span>${e ? `<small>${e}</small>` : ''}</span>` : '';
           return `<div class="jbSk${has ? '' : ' off'}"><span class="jbIc">${S.ic}</span><span><b>${S.n}</b> <small>💧${S.mp}・${has ? skCd(k).toFixed(1) : S.cd}秒</small>${bar}<small class="d">${S.d}</small></span><span class="jbSl">${slots}</span></div>`;
         }).join('');
     }
+  } else if (JB.tab === 'perk') {
+    [h, info] = pkRender();
   } else {
     h = `<p class="jbNote">${coarse ? 'スマホ・タブレットは 画面のボタン（攻撃・⇄・スキル）で使えます。キーボードをつないだときのキーです。' : '変えたい操作を押してから、使いたいキーを押してください（マウスの右・左クリックも選べます）。'}</p>`
       + [...Object.keys(KB_DEF).filter((a) => !/^s\d+$/.test(a)).slice(0, 2), ...Array.from({ length: Math.max(3, PL.slot.length) }, (q, i) => 's' + (i + 1)), ...(PL.slot.length > 3 || KB.skpg ? ['skpg'] : []), ...Object.keys(KB_DEF).filter((a) => !/^s\d+$/.test(a)).slice(2)].map((a) => {
@@ -22004,10 +22112,13 @@ function jbRender() {
 }
 el('jobBtn').addEventListener('click', () => { setMenu(false); jbOpen(); });
 el('jbX').addEventListener('click', jbClose);
-el('jbTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (!b) return; JB.tab = b.dataset.tab; KBCAP.on = null; JB.sure = false; jbRender(); });
+el('jbTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (!b) return; JB.tab = b.dataset.tab; KBCAP.on = null; JB.sure = false; JB.pk = null; jbRender(); });
 el('jobDlg').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled || b.closest('#jbTabs') || b.id === 'jbX') return;
-  if (b.dataset.job && !PL.job) { JB.pick = b.dataset.job; JB.sure = false; }
+  if (b.dataset.pk) { JB.pk = b.dataset.pk; }
+  else if (b.dataset.act === 'pkok') { pkTake(JB.pk); JB.pk = null; }
+  else if (b.dataset.act === 'pkno') JB.pk = null;
+  else if (b.dataset.job && !PL.job) { JB.pick = b.dataset.job; JB.sure = false; }
   else if (b.dataset.act === 'sure') JB.sure = true;
   else if (b.dataset.act === 'no') { JB.sure = false; JB.pick = null; }
   else if (b.dataset.act === 'ok' && JB.pick && JB.sure) { plJobSet(JB.pick); JB.pick = null; JB.sure = false; }
@@ -22022,7 +22133,70 @@ el('jobDlg').addEventListener('click', (e) => {
   jbRender();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('jobDlg').hidden && !KBCAP.on) jbClose(); });
-window.__job = { ARW, PL, JOBS, SKILLS, KB, skPage, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
+/* ---- 🌟 才能（2026-12-10 わんみゃさんの案）：Lv10・20・…・90・99 で 1 つずつ（全部で 10）。PK_LVS・pkR などは PL のそば ----
+   同じ才能を何回か えらべる物もある（max）。lv：その Lv から。えらんだら変えられない（2 回押して確かめる） */
+function pkList() {
+  const L = [
+    { id: 'spd', ic: '👟', n: 'はやあし', max: 3, d: (r) => `歩く・走る速さ +${8 * r}%（ずっと）` },
+    { id: 'eva', ic: '💨', n: 'みかわし', max: 3, d: (r) => `敵の攻撃を ${5 * r}% で よける（MISS）` },
+    { id: 'step', ic: '↔️', n: 'サイドステップ', max: 3, d: (r) => `攻撃が当たる瞬間、横へステップして よける（${[0, 10, 8, 6][r]}秒に 1 回・自動）` },
+    { id: 'hp', ic: '❤', n: 'たいりょく', max: 3, d: (r) => `最大 HP +${10 * r}%` },
+    { id: 'def', ic: '🛡', n: 'がんじょう', max: 3, d: (r) => `受けるダメージ −${6 * r}%` },
+    { id: 'atk', ic: '⚔', n: 'ちから', max: 3, d: (r) => `攻撃力 +${6 * r}%（武器もスキルも）` },
+    { id: 'crit', ic: '🎯', n: 'かいしん', max: 2, d: (r) => `会心の一撃（クリティカル）が出る確率 +${4 * r}%` },
+    { id: 'mp', ic: '💧', n: 'まりょく', max: 2, d: (r) => `最大 MP と MP の回復 +${15 * r}%` },
+    { id: 'cd', ic: '⏱', n: 'はやわざ', max: 3, d: (r) => `スキルのクールタイム −${8 * r}%（必殺技はのぞく）` },
+    { id: 'regen', ic: '💗', n: 'しぜん回復', max: 2, d: (r) => `HP がもどり始めるのが ${[8, 5, 3][r]}秒後・もどる速さ ×${1 + 0.5 * r}` },
+    { id: 'xp', ic: '📚', n: 'けいけん', max: 2, d: (r) => `もらえる経験値 +${10 * r}%` },
+  ];
+  for (const [k, S] of Object.entries(SKILLS)) {
+    if (!skJobOk(S)) continue;
+    if (S.ult) L.push({ id: 'u_' + k, ic: S.ic, n: `必殺技「${S.n}」`, max: 1, lv: S.job === 'all' ? 40 : 20, ult: k, d: () => `${S.d}（💧${S.mp}・クールタイム ${S.cd}秒。覚えたら スキルに入ります）` });
+    else if (!SK_SUP[k]) L.push({ id: 'x_' + k, ic: '🔁', n: `${S.ic}${S.n} +1 回`, max: 2, sk: k, d: (r) => `${S.n}が 続けて ${r + 1} 回 出る（MP・クールタイムは 1 回分）` });
+  }
+  return L;
+}
+function pkWhy(P) {
+  if (pkR(P.id) >= P.max) return 'MAX';
+  if (P.lv && plLv() < P.lv) return `Lv${P.lv}から`;
+  if (P.sk && !PL.sk.includes(P.sk)) return 'スキルを覚えると';
+  return '';
+}
+function pkTake(id) {
+  const P = pkList().find((q) => q.id === id);
+  if (!P || pkWhy(P) || pkLeft() < 1) return false;
+  PL.pk[id] = pkR(id) + 1;
+  if (P.ult && !PL.sk.includes(P.ult)) { PL.sk.push(P.ult); PL.skl[P.ult] = 1; PL.slot.push(P.ult); }
+  if (id === 'hp') PL.hp = plHpMax();
+  if (id === 'mp') PL.mp = plMpMax();
+  plSave(); skUi(true); PL.uiT = 0;
+  wildBanner(`🌟 才能「${P.ic}${P.n}」${P.max > 1 ? `（${PL.pk[id]}/${P.max}）` : ''}：${P.d(PL.pk[id])}${P.ult ? `（スキル ${PL.slot.indexOf(P.ult) + 1} に入れました）` : ''}`, 7);
+  for (let k = 0; k < 50; k++) fxEmit(true, player.pos.x + rnd(1), player.pos.y + Math.random() * 2.4, player.pos.z + rnd(1), 0, 1.6 + Math.random(), 0, 1, 0.85, 0.3, 0.28, 0, 1.1, 1, 0, 1);
+  return true;
+}
+function pkRender() {
+  const left = pkLeft(), lv = plLv(), nx = PK_LVS.find((q) => q > lv);
+  if (!PL.job) return [`<p class="jbNote">職業を決めると 才能が えらべます（🧙 職業 のタブ）。Lv10・20・30…90・99 で 1 つずつ もらえます。</p>`, ''];
+  let h = `<p class="jbNote">Lv${PK_LVS.slice(0, -1).join('・')}・99 で 1 つずつ（全部で ${PK_LVS.length}）えらべます。<b>えらんだら変えられません。</b>同じ物を 何回か えらべる物もあります（●）。</p>`
+    + `<p class="pkLeft">${left ? `🌟 いま えらべる：<b>${left}</b>` : `つぎは Lv${nx || '—'} で えらべます`}（えらんだ ${pkUsed()}/${PK_LVS.length}）</p>`;
+  h += pkList().map((P) => {
+    const r = pkR(P.id), why = pkWhy(P), dots = P.max > 1 ? `<small class="pkDots">${'●'.repeat(r)}${'○'.repeat(P.max - r)}</small>` : r ? '<small class="pkDots">●</small>' : '';
+    const btn = why ? `<i>${why}</i>` : left ? `<button type="button" data-pk="${P.id}" class="go" aria-pressed="${JB.pk === P.id}">えらぶ</button>` : '';
+    return `<div class="jbSk${why && !r ? ' off' : ''}"><span class="jbIc">${P.ic}</span><span><b>${escH(P.n)}</b> ${dots}<small class="d">${r < P.max ? (r ? `いま：${P.d(r)} → つぎ：` : '') + P.d(r + 1) : P.d(r)}</small></span><span class="jbSl">${btn}</span></div>`;
+  }).join('');
+  let info = '';
+  const P = JB.pk && pkList().find((q) => q.id === JB.pk);
+  if (P && !pkWhy(P) && left) info = `<p class="ivName">${P.ic} ${escH(P.n)} を えらぶ？</p><p class="ivDesc">${P.d(pkR(P.id) + 1)}</p><div class="ivBtns"><button type="button" data-act="pkok" class="warn">これにする（変えられません）</button><button type="button" data-act="pkno">やめる</button></div>`;
+  return [h, info];
+}
+// 才能が えらべるとき：☰ と 🧙 のボタンに 🌟 の しるし
+const PKU = { n: -1 };
+function pkBadge() {
+  const n = PL.job ? pkLeft() : 0; if (n === PKU.n) return; PKU.n = n;
+  el('menuBtn').classList.toggle('pkNew', n > 0); el('jobBtn').classList.toggle('pkNew', n > 0);
+}
+setTimeout(() => { try { pkBadge(); if (PL.job && pkLeft()) wildBanner(`🌟 才能を ${pkLeft()} つ えらべます（☰ → 🧙 職業・スキル → 🌟 才能）`, 8); } catch (e) { /* そのまま */ } }, 5000);
+window.__job = { pkList, pkTake, pkLeft, pkR, ARW, PL, JOBS, SKILLS, KB, skPage, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
 /* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
    みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
    道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
@@ -24158,7 +24332,7 @@ function stepTw(dt) {
       if (!dug && dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
         m.cdT = K.cd * (0.85 + Math.random() * 0.3); m.atkT = 0.35;
         monSnd(m.b === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
-        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { plHurt(m.atk * 2, m); if (K.psn) plPoison(m.atk * 0.12); } }, 220);
+        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { if (plHurt(m.atk * 2, m) && K.psn) plPoison(m.atk * 0.12); } }, 220);
       }
       m.face = Math.atan2(dx, dz);
     } else {
