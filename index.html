@@ -121,6 +121,7 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 .qrow { display: flex; align-items: center; gap: 6px; font: 700 12px var(--font-ui); background: #f4f8f4; border-radius: 10px; padding: 6px 8px; } .qrow span { flex: 1; } .qrow button { font: 800 11px var(--font-ui); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 8px; cursor: pointer; }
 #plHp { display: flex; align-items: center; gap: 6px; font: 800 11px var(--font-ui); color: #b0281c; }
 #plMpTxt { color: #2a6fc0; } #plHp i.mp { width: 48px; } #plHp i.mp b { background: #3c8ae0; }
+#plXpTxt { color: #a07a00; } #plHp i.xp { width: 40px; } #plHp i.xp b { background: #f2c230; }
 #plHp i { display: block; width: 80px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.25); overflow: hidden; } #plHp b { display: block; height: 100%; background: #3fc35f; }
 #plFire { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(190px + env(safe-area-inset-bottom, 0px)); z-index: 4; width: 76px; height: 76px; border-radius: 50%; font: 800 13px var(--font-ui); color: #fff; background: rgba(200, 40, 20, .88); border: 3px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.3); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 #plFire.far { background: rgba(90, 90, 90, .7); } #plFire:active { background: #ff3b1f; }
@@ -706,7 +707,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
   <span class="state" id="state">歩いている</span>
   <span class="alt" id="alt">高さ</span>
   <span class="nav" id="navLine" hidden></span>
-  <span id="plHp" hidden><span id="plHpTxt"></span><i><b id="plHpBar"></b></i><span id="plMpTxt"></span><i class="mp"><b id="plMpBar"></b></i></span>
+  <span id="plHp" hidden><span id="plHpTxt"></span><i><b id="plHpBar"></b></i><span id="plMpTxt"></span><i class="mp"><b id="plMpBar"></b></i><span id="plXpTxt"></span><i class="xp"><b id="plXpBar"></b></i></span>
   <span id="qHud" hidden></span>
   <span class="nav" id="hpLine" hidden></span>
   <span class="speed" id="speedBox" hidden><span id="speed">0</span><small id="speedUnit">km/h</small></span>
@@ -21202,7 +21203,7 @@ function stepPl(dt) {
   el('plLabel').textContent = `・${PL.job ? JOBS[PL.job].ic : ''}Lv${L.lv}`;
   const mm = plMpMax(), hb = el('plHp'), show = near || PL.hp < mx - 0.5 || PL.mp < mm - 0.5;
   hb.hidden = !show;
-  if (show) { el('plHpTxt').textContent = `❤ ${Math.ceil(PL.hp)}/${mx}`; el('plHpBar').style.width = `${Math.round((PL.hp / mx) * 100)}%`; el('plMpTxt').textContent = `💧${Math.floor(PL.mp)}`; el('plMpBar').style.width = `${Math.round((PL.mp / mm) * 100)}%`; }
+  if (show) { el('plHpTxt').textContent = `❤ ${Math.ceil(PL.hp)}/${mx}`; el('plHpBar').style.width = `${Math.round((PL.hp / mx) * 100)}%`; el('plMpTxt').textContent = `💧${Math.floor(PL.mp)}`; el('plMpBar').style.width = `${Math.round((PL.mp / mm) * 100)}%`; const xc = Math.max(0, Math.floor(PL.xp - L.b)), xk = (n) => n >= 10000 ? `${Math.floor(n / 1000)}k` : n; el('plXpTxt').textContent = L.lv >= 99 ? '⭐MAX' : `⭐${xk(xc)}/${xk(L.need)}`; el('plXpBar').style.width = `${L.lv >= 99 ? 100 : Math.min(100, Math.round((xc / L.need) * 100))}%`; }
   if ((PL.saveT -= 0.25) <= 0) { PL.saveT = 10; plSave(); }
   if (!el('plList').hidden && el('plList').dataset.xp !== String(Math.floor(PL.xp))) renderPlList();
 }
