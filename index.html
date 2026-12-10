@@ -24729,11 +24729,11 @@ function rkCollide(p, ox, oz, oy) {
 // カメラが がけ・岩の中に入らないように（目の位置から カメラまでの線で、さいしょに入る所の手前まで）
 function rkCam(tg, cp) {
   if (!RK.on) return;
+  if (!OW_SEE.off) return;   // 2026-12-10：カメラとキャラの間の がけは 半透明になるので、カメラを 前へ寄せない
   const [u] = rkL(tg.x, tg.z); if (u < -40) return;
   const N = 18;
   for (let i = 1; i <= N; i++) {
     const t = i / N, x = tg.x + (cp.x - tg.x) * t, y = tg.y + (cp.y - tg.y) * t, z = tg.z + (cp.z - tg.z) * t;
-    if (!OW_SEE.off && Math.hypot(x - tg.x, z - tg.z) < OW_SEE.R - 0.5) continue;   // 2026-12-10：7m 以内の がけは 半透明になるので、カメラを 前へ寄せない
     if (RK.gy + rkH(x, z) > y - 0.3) { cp.lerpVectors(tg, cp, Math.max(0.06, (i - 1.3) / N)); cp.y = Math.max(cp.y, RK.gy + rkH(cp.x, cp.z) + 0.6); return; }
   }
 }
@@ -25274,12 +25274,16 @@ el('omDlg').addEventListener('click', (e) => { if (e.target === el('omDlg')) { e
    木は 1 本ずつ（インスタンスの中心で）判断、岩山・がけは 面の 1 点ずつ（足もとより上だけ。立っている床は ぬかない）。
    形・位置のデータは もとの物と共有するので メモリはふえない。ゴーストは 近くにある物だけ 描く。 */
 const OW_SEE = { R: 7, list: [], ghosts: new Map(), u: { uSeeP: { value: new THREE.Vector3(0, -1e6, 0) }, uSeeC: { value: new THREE.Vector3() }, uSeeR: { value: 7 }, uSeeOn: { value: 0 } } };
-const OW_SEE_V = 'varying vec3 vSeeW; varying float vSeeI;\n';
-const OW_SEE_F = `uniform vec3 uSeeP; uniform vec3 uSeeC; uniform float uSeeR; uniform float uSeeOn; varying vec3 vSeeW; varying float vSeeI;
+const OW_SEE_V = 'varying vec3 vSeeW; varying float vSeeI; varying float vSeeS;\n';
+const OW_SEE_F = `uniform vec3 uSeeP; uniform vec3 uSeeC; uniform float uSeeR; uniform float uSeeOn; varying vec3 vSeeW; varying float vSeeI; varying float vSeeS;
 float seeK() {   // 0 = ふつう、1 = 半透明に
   vec2 d = vSeeW.xz - uSeeP.xz; float r = length(d);
   vec2 tc = uSeeC.xz - uSeeP.xz; tc /= max(length(tc), 0.001);
   float k = (1.0 - smoothstep(uSeeR - 1.5, uSeeR, r)) * smoothstep(-2.0, 0.6, dot(d, tc));   // カメラの側（手前・よこ）だけ
+  // 2026-12-10：7m より遠くても、キャラ（胸）とカメラを結ぶ線の近くにある物は 半透明に（カメラがキャラを映せるように）
+  vec3 a = uSeeP + vec3(0.0, 1.0, 0.0), ab = uSeeC - a, ap = vSeeW - a;
+  float t = dot(ap, ab) / max(dot(ab, ab), 0.001);
+  if (t > 0.0) { float rs = vSeeI > 0.5 ? 1.0 + 2.2 * vSeeS : 2.6, ds = length(ap - ab * min(t, 1.0)); k = max(k, 1.0 - smoothstep(rs - 1.0, rs, ds)); }
   if (vSeeI < 0.5) k *= smoothstep(uSeeP.y + 0.3, uSeeP.y + 0.9, vSeeW.y);   // がけ・岩：足もとより上だけ
   return k * uSeeOn;
 }
@@ -25289,14 +25293,14 @@ function owSeePatch(mat, ghost) {
     Object.assign(sh.uniforms, OW_SEE.u);
     sh.vertexShader = OW_SEE_V + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
 #ifdef USE_INSTANCING
-  vSeeW = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vSeeI = 1.0;
+  vSeeW = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vSeeI = 1.0; vSeeS = length((modelMatrix * instanceMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
 #else
-  vSeeW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSeeI = 0.0;
+  vSeeW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSeeI = 0.0; vSeeS = 1.0;
 #endif`);
     sh.fragmentShader = OW_SEE_F + sh.fragmentShader.replace('void main() {', ghost
       ? 'void main() {\n  float seeKv = seeK(); if (seeKv < 0.02) discard;'
       : 'void main() {\n  if (seeK() >= 0.02) discard;');
-    if (ghost) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= 1.0 - 0.68 * seeKv;');
+    if (ghost) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= 1.0 - 0.75 * seeKv;');
   };
   mat.customProgramCacheKey = () => (ghost ? 'owSee1' : 'owSee0');
   mat.needsUpdate = true;
@@ -25320,6 +25324,12 @@ function owSeeAdd(...objs) {   // 木・岩・がけを 登録（親に足した
     OW_SEE.list.push({ o, g, sph: null });
   }
 }
+const owSeeSegV = new THREE.Vector3(), owSeeSegW = new THREE.Vector3();
+function owSeeSegD(q, P, C) {   // 点 q から「キャラの胸 → カメラ」の線分までの きょり
+  const a = owSeeSegV.set(P.x, P.y + 1, P.z), ab = owSeeSegW.subVectors(C, a), l2 = Math.max(ab.lengthSq(), 1e-6);
+  const t = THREE.MathUtils.clamp(((q.x - a.x) * ab.x + (q.y - a.y) * ab.y + (q.z - a.z) * ab.z) / l2, 0, 1);
+  return Math.hypot(q.x - a.x - ab.x * t, q.y - a.y - ab.y * t, q.z - a.z - ab.z * t);
+}
 window.__see = OW_SEE;   // テスト用
 function owSeeStep(on) {   // 毎フレーム：キャラ・カメラの位置を シェーダーへ、近い物だけ ゴーストを出す
   const U = OW_SEE.u, P = player.pos; if (OW_SEE.off) on = false; U.uSeeOn.value = on ? 1 : 0;
@@ -25328,7 +25338,7 @@ function owSeeStep(on) {   // 毎フレーム：キャラ・カメラの位置�
     let v = on && e.o.visible && (!e.o.parent || e.o.parent.visible);
     if (v && !e.o.isInstancedMesh) {
       if (!e.sph) { if (!e.o.geometry.boundingSphere) e.o.geometry.computeBoundingSphere(); e.o.updateWorldMatrix(true, false); e.sph = e.o.geometry.boundingSphere.clone().applyMatrix4(e.o.matrixWorld); }
-      v = Math.hypot(e.sph.center.x - P.x, e.sph.center.z - P.z) < e.sph.radius + OW_SEE.R + 1;
+      v = Math.hypot(e.sph.center.x - P.x, e.sph.center.z - P.z) < e.sph.radius + OW_SEE.R + 1 || owSeeSegD(e.sph.center, P, camera.position) < e.sph.radius + 3;   // 近い物・カメラとの間の物
     }
     if (e.g.visible !== v) e.g.visible = v;
     if (v && e.o.isInstancedMesh && e.g.count !== e.o.count) e.g.count = e.o.count;
