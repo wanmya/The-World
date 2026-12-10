@@ -6154,6 +6154,34 @@ const WEAR = {
   gtights: { slot: 'bottom', n: '大賢者のタイツ', ic: '🧦', def: 21, mp: 55, lv: 28, price: 110000, job: 'mag', shop: 1, base: 'mtights', d: '大賢者のタイツ' },
   kshoes: { slot: 'feet', n: '賢者のくつ', ic: '🥿', def: 7, mp: 18, lv: 16, price: 20000, job: 'mag', shop: 1, base: 'mshoes', d: '賢者のくつ' },
   sshoes: { slot: 'feet', n: '星のくつ', ic: '🥿', def: 10, mp: 28, lv: 22, price: 40000, job: 'mag', shop: 1, base: 'mshoes', d: '星のくつ' },
+  // 2026-12-10：岩の町ロッカの防具屋だけで売る（shop: 2。Lv38・46・54）
+  rarmor: { slot: 'top', n: '岩鉄のよろい', ic: '🛡️', def: 190, lv: 38, price: 450000, job: 'sw', shop: 2, base: 'armor', mc: '#8a7a6a', d: '岩山の鉄の よろい' },
+  carmor: { slot: 'top', n: '赤銅のよろい', ic: '🛡️', def: 250, lv: 46, price: 700000, job: 'sw', shop: 2, base: 'armor', mc: '#c8703a', d: '赤い銅で できた かたいよろい' },
+  earmor: { slot: 'top', n: '地竜のよろい', ic: '🐉', def: 320, lv: 54, price: 1100000, job: 'sw', shop: 2, base: 'armor', mc: '#5a8a4a', d: '地竜の うろこのよろい' },
+  rgreaves: { slot: 'bottom', n: '岩鉄のすね当て', ic: '🦿', def: 86, lv: 38, price: 225000, job: 'sw', shop: 2, base: 'greaves', mc: '#8a7a6a', d: '岩鉄のすね当て' },
+  cgreaves: { slot: 'bottom', n: '赤銅のすね当て', ic: '🦿', def: 115, lv: 46, price: 350000, job: 'sw', shop: 2, base: 'greaves', mc: '#c8703a', d: '赤銅のすね当て' },
+  egreaves: { slot: 'bottom', n: '地竜のすね当て', ic: '🦿', def: 146, lv: 54, price: 550000, job: 'sw', shop: 2, base: 'greaves', mc: '#5a8a4a', d: '地竜のすね当て' },
+  rboots: { slot: 'feet', n: '岩鉄のブーツ', ic: '🥾', def: 54, lv: 38, price: 150000, job: 'sw', shop: 2, base: 'iboots', mc: '#8a7a6a', d: '岩鉄のブーツ' },
+  cboots2: { slot: 'feet', n: '赤銅のブーツ', ic: '🥾', def: 72, lv: 46, price: 235000, job: 'sw', shop: 2, base: 'iboots', mc: '#c8703a', d: '赤銅のブーツ' },
+  eboots: { slot: 'feet', n: '地竜のブーツ', ic: '🥾', def: 92, lv: 54, price: 370000, job: 'sw', shop: 2, base: 'iboots', mc: '#5a8a4a', d: '地竜のブーツ' },
+  dvest: { slot: 'top', n: '砂漠ベスト', ic: '🦺', def: 122, lv: 38, price: 420000, job: 'gun', shop: 2, base: 'vest', mc: '#d8b878', d: '砂にも 熱にも 強いベスト' },
+  rvest: { slot: 'top', n: '岩山部隊ベスト', ic: '🦺', def: 162, lv: 46, price: 650000, job: 'gun', shop: 2, base: 'vest', mc: '#7a5a3a', d: '岩山の 特別部隊のベスト' },
+  tvest: { slot: 'top', n: 'タイタンベスト', ic: '🦾', def: 210, lv: 54, price: 1000000, job: 'gun', shop: 2, base: 'vest', mc: '#ffb03a', d: '光るパーツつきの 重いベスト' },
+  dcargo: { slot: 'bottom', n: '砂漠パンツ', ic: '👖', def: 57, lv: 38, price: 210000, job: 'gun', shop: 2, base: 'cargo', mc: '#d8b878', d: '砂漠パンツ' },
+  rcargo: { slot: 'bottom', n: '岩山部隊パンツ', ic: '👖', def: 76, lv: 46, price: 325000, job: 'gun', shop: 2, base: 'cargo', mc: '#7a5a3a', d: '岩山部隊のパンツ' },
+  tcargo: { slot: 'bottom', n: 'タイタンパンツ', ic: '👖', def: 97, lv: 54, price: 500000, job: 'gun', shop: 2, base: 'cargo', mc: '#ffb03a', d: 'タイタンパンツ' },
+  dcboots: { slot: 'feet', n: '砂漠ブーツ', ic: '🥾', def: 35, lv: 38, price: 140000, job: 'gun', shop: 2, base: 'cboots', mc: '#d8b878', d: '砂が 入らないブーツ' },
+  rcboots: { slot: 'feet', n: '岩山部隊ブーツ', ic: '🥾', def: 47, lv: 46, price: 215000, job: 'gun', shop: 2, base: 'cboots', mc: '#7a5a3a', d: '岩山部隊のブーツ' },
+  tcboots: { slot: 'feet', n: 'タイタンブーツ', ic: '🥾', def: 60, lv: 54, price: 330000, job: 'gun', shop: 2, base: 'cboots', mc: '#ffb03a', d: 'タイタンブーツ' },
+  arobe: { slot: 'top', n: '砂の賢者のローブ', ic: '🧙', def: 65, mp: 220, lv: 38, price: 420000, job: 'mag', shop: 2, base: 'robe', mc: '#e0c890', d: '砂の魔力を おりこんだローブ' },
+  rrobe: { slot: 'top', n: '岩窟の魔導ローブ', ic: '🧙', def: 86, mp: 290, lv: 46, price: 650000, job: 'mag', shop: 2, base: 'robe', mc: '#8a6ab0', d: '岩の中で 何百年も ねむっていたローブ' },
+  erobe: { slot: 'top', n: '大地の大魔導ローブ', ic: '🧙', def: 110, mp: 370, lv: 54, price: 1000000, job: 'mag', shop: 2, base: 'robe', mc: '#5ac88a', d: '大地の力の ローブ' },
+  atights: { slot: 'bottom', n: '砂の賢者のタイツ', ic: '🧦', def: 28, mp: 75, lv: 38, price: 200000, job: 'mag', shop: 2, base: 'mtights', d: '砂の魔力のタイツ' },
+  rtights: { slot: 'bottom', n: '岩窟のタイツ', ic: '🧦', def: 38, mp: 100, lv: 46, price: 310000, job: 'mag', shop: 2, base: 'mtights', d: '岩窟のタイツ' },
+  etights: { slot: 'bottom', n: '大地のタイツ', ic: '🧦', def: 48, mp: 125, lv: 54, price: 480000, job: 'mag', shop: 2, base: 'mtights', d: '大地のタイツ' },
+  ashoes: { slot: 'feet', n: '砂の賢者のくつ', ic: '🥿', def: 19, mp: 55, lv: 38, price: 135000, job: 'mag', shop: 2, base: 'mshoes', d: '砂の賢者のくつ' },
+  rshoes: { slot: 'feet', n: '岩窟のくつ', ic: '🥿', def: 25, mp: 72, lv: 46, price: 205000, job: 'mag', shop: 2, base: 'mshoes', d: '岩窟のくつ' },
+  eshoes: { slot: 'feet', n: '大地のくつ', ic: '🥿', def: 32, mp: 92, lv: 54, price: 320000, job: 'mag', shop: 2, base: 'mshoes', d: '大地のくつ' },
   gshoes: { slot: 'feet', n: '大賢者のくつ', ic: '🥿', def: 14, mp: 40, lv: 28, price: 75000, job: 'mag', shop: 1, base: 'mshoes', d: '大賢者のくつ' },
 };
 const WEAR_SLOTS = [['top', '上'], ['bottom', '下'], ['feet', '足']];
@@ -20802,6 +20830,16 @@ const PL_WP = {
   st3: { n: '賢者の杖', ic: '🪄', R: 50, dmg: 430, cd: 1.0, lv: 18, price: 120000, job: 'mag', mag: true, shop: 1, mdl: 'st', col: { orb: '#5affc8' }, d: '賢者が使っていた杖' },
   st4: { n: '氷結の杖', ic: '❄️', R: 55, dmg: 560, cd: 1.0, lv: 22, price: 200000, job: 'mag', mag: true, splash: 3, shop: 1, mdl: 'st2', col: { orb: '#8fd8ff', rod: '#2a4a6a' }, d: '氷の玉。まわりもまきこむ' },
   st5: { n: '雷神の杖', ic: '🌩️', R: 60, dmg: 740, cd: 1.05, lv: 26, price: 300000, job: 'mag', mag: true, splash: 3.5, shop: 1, mdl: 'st2', col: { orb: '#ffe04a', rod: '#4a3a10' }, d: 'かみなりの玉。まわりもまきこむ' },
+  // 2026-12-10：岩の町ロッカの武器屋だけで売る（shop: 2。Lv38・46・54）
+  gsw: { n: '大地の剣', ic: '🗡️', R: 7, dmg: 1900, cd: 0.85, lv: 38, price: 700000, job: 'sw', melee: true, shop: 2, mdl: 'gs', col: { blade: '#d8c8a8', guard: '#7a5a3a' }, d: '岩山の鉄で きたえた 大きな剣' },
+  rsw: { n: '岩くだきの大剣', ic: '⚔️', R: 7.5, dmg: 2550, cd: 0.95, lv: 46, price: 1100000, job: 'sw', melee: true, shop: 2, mdl: 'gs', col: { blade: '#c87a4a', guard: '#3a2a1a' }, d: '岩も まっぷたつ' },
+  esw: { n: '地竜王の剣', ic: '🌋', R: 7.5, dmg: 3350, cd: 0.85, lv: 54, price: 1700000, job: 'sw', melee: true, shop: 2, mdl: 'hs', col: { blade: '#8affb0', gem: '#ff8a2a' }, d: '地竜の きばから 作った剣' },
+  ar3: { n: 'デザートライフル', ic: '💨', R: 100, dmg: 195, cd: 0.2, lv: 38, price: 700000, job: 'gun', shop: 2, mdl: 'mg', col: { body: '#c8a870' }, d: '砂の中でも つまらない ライフル' },
+  gat2: { n: 'ストームガトリング', ic: '🌀', R: 85, dmg: 120, cd: 0.09, lv: 46, price: 1100000, job: 'gun', shop: 2, mdl: 'mg', col: { body: '#7a5a3a' }, d: '砂あらしのように 撃ちまくる' },
+  rail2: { n: '大地のレールガン', ic: '⚡', R: 220, dmg: 3100, cd: 1.8, lv: 54, price: 1700000, job: 'gun', shop: 2, mdl: 'ar', col: { body: '#5a3a2a', barrel: '#ffb03a' }, d: '岩山も つらぬく 光の弾' },
+  st7: { n: '砂あらしの杖', ic: '🌪️', R: 65, dmg: 1320, cd: 1.1, lv: 38, price: 700000, job: 'mag', mag: true, splash: 4, shop: 2, mdl: 'st2', col: { orb: '#e8c070', rod: '#5a3a1a' }, d: '砂のうずの玉。まわりもまきこむ' },
+  st8: { n: '大地の杖', ic: '🪨', R: 68, dmg: 1760, cd: 1.1, lv: 46, price: 1100000, job: 'mag', mag: true, splash: 4.5, shop: 2, mdl: 'st2', col: { orb: '#c8703a', rod: '#3a2a1a' }, d: '岩の力の 大きな玉' },
+  st9: { n: '天地の杖', ic: '🌠', R: 72, dmg: 2350, cd: 1.1, lv: 54, price: 1700000, job: 'mag', mag: true, splash: 5, shop: 2, mdl: 'st2', col: { orb: '#9affd8', rod: '#1a3a2a' }, d: '天と地の力。とても大きな玉' },
   st6: { n: '星の杖', ic: '🌠', R: 65, dmg: 980, cd: 1.1, lv: 30, price: 450000, job: 'mag', mag: true, splash: 4, shop: 1, mdl: 'st2', col: { orb: '#ffffff', rod: '#1a1a4a' }, d: '星の力の大きな玉。いちばん強い杖' },
 };
 // 2026-12-04：装備のレベル（lv）。そのレベルにならないと持てない・着られない（買うことはできる）
@@ -20985,7 +21023,7 @@ function plHurt(dmg, from) {
 }
 function plDown() {
   for (let k = 0; k < 30; k++) fxEmit(false, player.pos.x + rnd(1), player.pos.y + Math.random() * 2, player.pos.z + rnd(1), rnd(1), 1 + Math.random(), rnd(1), 0.9, 0.9, 0.95, 0.6, 1.5, 1.2, 0.8, -0.2, 1);
-  showMsg(OW.on ? (twSv().ck === 'cst' ? '💫 やられた…城塞都市カナリアの宿屋で目がさめます（なくした物はありません）' : '💫 やられた…さいごに休んだ所にもどります（なくした物はありません）') : '💫 やられた…はじめの浜にもどります（なくした物はありません）');
+  showMsg(OW.on ? (twSv().ck === 'rk' ? '💫 やられた…岩の町ロッカの宿屋で目がさめます（なくした物はありません）' : twSv().ck === 'cst' ? '💫 やられた…城塞都市カナリアの宿屋で目がさめます（なくした物はありません）' : '💫 やられた…さいごに休んだ所にもどります（なくした物はありません）') : '💫 やられた…はじめの浜にもどります（なくした物はありません）');
   setTimeout(() => {
     if (OW.on) twRevive();   // 2026-12-02：塔でやられたら塔の屋上で起きる
     else { player.pos.set(HOME.x, spawnY(HOME), HOME.z); player.face = HOME.face; player.vy = 0; }
@@ -21226,6 +21264,7 @@ const ITM = {
   elixir: { c: 'med', n: 'エリクサー', ic: '✨', heal: 1e9, buy: 15000, sell: 4000, d: 'HP 全回復' },
   // 2026-12-04：城塞都市カナリアの薬屋だけで売る（shop）。mp＝MP 回復、cure＝毒を消す
   expotion: { c: 'med', n: 'エクスポーション', ic: '🧉', heal: 500, buy: 8000, sell: 2400, shop: 1, d: 'HP 500 回復' },
+  megapotion: { c: 'med', n: 'メガポーション', ic: '🍶', heal: 1500, buy: 22000, sell: 6600, shop: 2, d: 'HP 1500 回復（岩の町ロッカで売っている）' },   // 2026-12-10
   ether: { c: 'med', n: '魔力の水', ic: '💧', mp: 60, buy: 1500, sell: 450, shop: 1, d: 'MP 60 回復' },
   hiether: { c: 'med', n: '濃い魔力の水', ic: '🔷', mp: 160, buy: 4500, sell: 1300, shop: 1, d: 'MP 160 回復' },
   antidote: { c: 'med', n: '毒消し草', ic: '🍃', cure: 1, buy: 400, sell: 120, shop: 1, d: '毒を消す（ドクバナの毒）' },
@@ -21233,6 +21272,7 @@ const ITM = {
   fruit: { c: 'food', n: '果物', ic: '🍎', sell: 120, d: '畑で育てる。ジュース・ミックスポーションの材料' },
   scale: { c: 'mat', n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
   fang: { c: 'mat', n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
+  rkcrys: { c: 'mat', n: 'すなの結晶', ic: '🔶', sell: 6000, d: 'ガラン岩山のモンスターのドロップ' },   // 2026-12-10
   core: { c: 'mat', n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
 };
 const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
@@ -21370,10 +21410,10 @@ function qPay(q) {
 }
 const qKn = (q) => (q.k === 'any' ? `Lv${q.lv}以上のモンスター` : TW_K[q.k].n);   // 2026-12-04
 function qTitle(q) {
-  if (q.t === 'tw') return `${q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
+  if (q.t === 'tw') return `${q.cst === 2 ? '📜 ギルド：岩山の' : q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
   if (q.t === 'hunt') return `⚔ 討伐：野良モンスターの討伐に ${q.n} 回 参加する（${q.got || 0}/${q.n}）`;
   if (q.t === 'haul') return `🚚 運搬：${q.what}を ${q.an} → ${q.bn}（${(q.dist / 1000).toFixed(1)}km）${q.st ? '・つみました' : ''}`;
-  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
+  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst === 2 ? 'ロッカの冒険者ギルド' : q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
 }
 function qAccept(id) {
   if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
@@ -22833,9 +22873,9 @@ for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
 /* 2026-12-04：地下 1〜5 階（わんみゃさんの案）。fl は -1〜-5。地下 1 階のよこの出口から 洞窟（地下 1 階を抜けた先）へ、床の穴から 地下 2 階へ（分かれ道）。
    地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
    地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
-const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32;   // 2026-12-04：城塞都市カナリア・外の森
+const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34;   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
 for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
-const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
+const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
 // ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
@@ -23205,7 +23245,8 @@ function owBuildUnder() {
   const us = [];
   for (let k = 0; k < 90; k++) { const a = rr() * 6.283, d = R1 + 5 + rr() * 40, x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d; if (okAt(x, z)) us.push([x, gy, z, OW_UG_FL]); }
   T.zones = [...L, { fl: OW_CAVE_FL, zone: 'cave', spots: cs, n: 6, chest: ch, y0: yMin, y1: yMax }, { fl: OW_UG_FL, zone: 'ug', spots: us, n: 6, y0: gy - 1, y1: EB }];
-  if (CST.on) { T.zones.push({ fl: OW_FIELD_FL, zone: 'field', spots: [], n: 6, y0: gy - 1, y1: EB }); try { cstBuild(); } catch (e) { console.warn('castle', e); } }   // 2026-12-04：外の森・城塞都市
+  if (CST.on) { T.zones.push({ fl: OW_FIELD_FL, zone: 'field', spots: [], n: 6, y0: gy - 1, y1: EB }); try { cstBuild(); } catch (e) { console.warn('castle', e); } }
+  if (RK.on) { T.zones.push({ fl: OW_ROCK_FL, zone: 'rock', spots: [], n: 6, y0: gy - 1, y1: EB }); try { rkBuild(); } catch (e) { console.warn('rock area', e); } }   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
 function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
@@ -23243,7 +23284,7 @@ function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えな
   if (d > m) { p.x = T.cx + dx / d * m; p.z = T.cz + dz / d * m; if (p.x > T.cutX - P_R) p.x = T.cutX - P_R; }
 }
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
-  const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy : 0;   // 2026-12-04：地面の下は 地底の野原
+  const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy + rkH(x, z) : 0;   // 2026-12-04：地面の下は 地底の野原（2026-12-10：岩山の だん・坂）
   if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return base;
   owRC.set(new THREE.Vector3(x, y + 0.6, z), new THREE.Vector3(0, -1, 0)); owRC.far = Math.min(45, y + 0.6 - B.min.y + 1);   // 2026-12-03：塔が高くなったので 45m 下まで（軽くするため）
   for (const h of owRC.intersectObjects(T.col, false)) if (owNy(h) > 0.5) return h.point.y;
@@ -23472,6 +23513,7 @@ function owStepPlayer(dt) {
   }
   owRing3d(player.pos);
   cstCollide(player.pos);   // 2026-12-04：城塞都市のかべ・建物
+  rkCollide(player.pos, ox, oz, oy);   // 2026-12-10：岩山の がけ・岩・家
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
   if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
@@ -23501,6 +23543,11 @@ const TW_K = {
   hawk: { n: 'ソラワシ', lv: 24, hp: 780, atk: 19, cd: 1.6, sp: 3.5, xp: 80, r: 0.7, h: 2.9, cy: 0.2, w: 10, reach: 1.1, see: 13, fly: 2.0, max: 2, big: 1 },
   tree: { n: 'うごく木', lv: 27, hp: 1500, atk: 26, cd: 2.4, sp: 0.95, xp: 150, r: 0.9, h: 3.5, cy: 1.6, w: 10, reach: 1.4, see: 9, max: 2, big: 1 },
   flower: { n: 'ドクバナ', lv: 25, hp: 650, atk: 15, cd: 1.8, sp: 0.35, xp: 70, r: 0.5, h: 1.5, cy: 0.95, w: 10, reach: 1.5, see: 8, psn: 1 },
+  // 2026-12-10：ガラン岩山（岩・砂のモンスター。森の出口の先）
+  lizard: { n: 'すなトカゲ', lv: 51, hp: 950, atk: 22, cd: 1.2, sp: 3.0, xp: 95, r: 0.6, h: 0.8, cy: 0.35, w: 10, reach: 1.0, see: 11 },
+  crab: { n: 'イワガニ', lv: 52, hp: 1300, atk: 24, cd: 1.6, sp: 1.9, xp: 110, r: 0.75, h: 1.0, cy: 0.5, w: 10, reach: 1.1, see: 9 },
+  rockb: { n: 'ゴロン岩', lv: 53, hp: 1500, atk: 28, cd: 2.0, sp: 2.0, xp: 130, r: 0.8, h: 1.6, cy: 0.8, w: 10, reach: 1.0, see: 10, roll: 1 },   // ころがって ぶつかってくる（追いかけるとき 速い）
+  sandg: { n: 'すなぼうず', lv: 55, hp: 800, atk: 20, cd: 2.4, sp: 1.6, xp: 125, r: 0.55, h: 1.9, cy: 1.0, w: 10, reach: 1.0, see: 16, rng: 15 },   // rng：遠くから 砂の玉
   bug: { n: 'オオカブト', lv: 26, hp: 850, atk: 21, cd: 1.3, sp: 2.6, xp: 90, r: 0.65, h: 1.0, cy: 0.45, w: 10, reach: 1.0, see: 11 },
 };
 /* 2026-12-10：モンスターのレベルは 種類ごとに 1 つだけ（わんみゃさんのルール：ガイコツ兵は いつも Lv5。もっと強いのは「ガイコツ兵長」「ガイコツ将軍」など 別の名前の種類）。
@@ -23525,6 +23572,15 @@ Object.assign(TW_K, {
   golem5: twVar('golem', { n: 'ガンセキゴーレム', lv: 43, tint: 0x3a3a40, vs: 1.3, max: 2 }),
   tree3: twVar('tree', { n: '森の主', lv: 46, tint: 0x2a4a5a, vs: 1.5, max: 1 }),
   king2: twVar('king', { n: 'ゴーレム大王', lv: 50, tint: 0x8a4ab0, vs: 1.15, max: 1 }),
+});
+Object.assign(TW_K, {   // 2026-12-10：ガラン岩山の 上位種（レベルは 種類ごとに 1 つ）
+  lizard2: twVar('lizard', { n: 'ヨロイトカゲ', lv: 56, tint: 0x8a3a2a, vs: 1.35 }),
+  hawk3: twVar('hawk', { n: 'イワヤマワシ', lv: 57, tint: 0x9a6a3a, vs: 1.25 }),
+  crab2: twVar('crab', { n: 'オオイワガニ', lv: 58, tint: 0x5a4a6a, vs: 1.5, max: 2, big: 1 }),
+  golem6: twVar('golem', { n: '赤岩ゴーレム', lv: 60, tint: 0xb0583a, vs: 1.4, max: 2 }),
+  sandg2: twVar('sandg', { n: 'すなあらしの精', lv: 61, tint: 0xd09040, vs: 1.3, rng: 18 }),
+  rockb2: twVar('rockb', { n: 'オオゴロン岩', lv: 62, tint: 0x6a5a5a, vs: 1.6, max: 2, big: 1 }),
+  rkboss: twVar('king', { n: '岩山の主 ガンドロス', lv: 66, tint: 0xc0602a, vs: 1.45, max: 1 }),   // 岩山の頂のボス
 });
 const twB = (k) => TW_K[k].b || k;   // 見た目・動きの もとの種類
 const twKsLv = (ks) => { const L = ks.map(([k]) => TW_K[k].lv); return L.length ? [Math.min(...L), Math.max(...L)] : null; };   // その場所に出る種類の Lv（いちばん下〜上）
@@ -23551,6 +23607,8 @@ const TW_FL = [
   [OW_UG_FL, [['tree', 2], ['flower', 2], ['bug', 3], ['hawk', 1]]],   // 地底の野原（塔の外）
   [OW_TOWN_FL, []],   // 2026-12-04：城塞都市カナリア（モンスターは出ない）
   [OW_FIELD_FL, [['bug', 3], ['flower', 2], ['tree', 1], ['hawk', 1]]],   // 外の森（ほんとうは 町からの きょりで変わる：CST_FIELD）
+  [OW_ROCK_FL, [['lizard', 3], ['crab', 2], ['rockb', 1]]],   // 2026-12-10：ガラン岩山（ほんとうは 場所で変わる：RK_AREAS）
+  [OW_RTOWN_FL, []],   // 岩の町ロッカ（モンスターは出ない）
 ];
 const twFlKinds = (fl) => { let r = TW_FL[0][1]; for (const [f, k] of TW_FL) if (fl <= f) r = k; return r; };
 function twFloorAt(y) {   // その高さは何階か（塔の上・屋上は いちばん上の階）
@@ -23704,6 +23762,44 @@ function twModel(kind0, el) {
     const legs = [];
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const g = new THREE.Group(); g.position.set(sx * 0.38, 0.38, 0.3 - k * 0.35); body.add(g); add(new THREE.CylinderGeometry(0.03, 0.025, 0.5, 5), lg, sx * 0.18, -0.15, 0, g).rotation.z = sx * 1.0; legs.push(g); }
     P.legs = legs;
+  } else if (kind === 'lizard') {   // 2026-12-10：すなトカゲ（4 本足・しっぽ・せなかの とげ）
+    const sk = M(new THREE.Color(0xd8a860).lerp(new THREE.Color(c), 0.15).getHex()), bl = M(0x8a5a2a);
+    const b = add(new THREE.SphereGeometry(0.4, 14, 10), sk, 0, 0.42, 0); b.scale.set(0.9, 0.6, 1.6);
+    const hd = new THREE.Group(); hd.position.set(0, 0.5, 0.65); body.add(hd); P.head = hd;
+    add(new THREE.SphereGeometry(0.22, 12, 10), sk, 0, 0, 0.12, hd).scale.set(1, 0.7, 1.5);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.05, 8, 6), glow, sx * 0.13, 0.08, 0.2, hd);
+    add(new THREE.BoxGeometry(0.2, 0.03, 0.02), M(0x3a1a0a), 0, -0.06, 0.43, hd);
+    const tl = new THREE.Group(); tl.position.set(0, 0.42, -0.6); body.add(tl); P.tail = tl;
+    add(new THREE.ConeGeometry(0.18, 1.1, 8), sk, 0, 0, -0.5, tl).rotation.x = -Math.PI / 2;
+    for (let k = 0; k < 5; k++) add(new THREE.ConeGeometry(0.06, 0.18, 4), bl, 0, 0.7, 0.45 - k * 0.22);
+    const legs = [];
+    for (const sx of [-1, 1]) for (const sz of [0.35, -0.35]) { const g = new THREE.Group(); g.position.set(sx * 0.3, 0.35, sz); body.add(g); add(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 6), sk, sx * 0.12, -0.15, 0, g).rotation.z = sx * 0.8; legs.push(g); }
+    P.legs = legs;
+  } else if (kind === 'crab') {   // イワガニ：岩のこうら・大きな はさみ
+    const sh = M(new THREE.Color(0x8a7a6a).lerp(new THREE.Color(c), 0.15).getHex(), { flatShading: true }), lg = M(0xb0603a);
+    add(new THREE.DodecahedronGeometry(0.6, 0), sh, 0, 0.6, 0).scale.set(1.25, 0.6, 1);
+    for (let k = 0; k < 4; k++) add(new THREE.DodecahedronGeometry(0.15 + Math.random() * 0.1, 0), sh, rnd(0.4), 0.88, rnd(0.3));
+    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.03, 0.03, 0.25, 5), lg, sx * 0.18, 0.85, 0.42); add(new THREE.SphereGeometry(0.07, 8, 6), glow, sx * 0.18, 1.0, 0.42); }
+    const legs = [];
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const g = new THREE.Group(); g.position.set(sx * 0.55, 0.5, 0.25 - k * 0.27); body.add(g); add(new THREE.CylinderGeometry(0.05, 0.035, 0.6, 5), lg, sx * 0.22, -0.2, 0, g).rotation.z = sx * 0.9; legs.push(g); }
+    P.legs = legs;
+    for (const sx of [-1, 1]) { const cl = new THREE.Group(); cl.position.set(sx * 0.5, 0.6, 0.5); body.add(cl); add(new THREE.SphereGeometry(0.22, 10, 8), lg, sx * 0.1, 0, 0.2, cl).scale.set(1, 0.8, 1.3); P[sx < 0 ? 'pl' : 'pr'] = add(new THREE.BoxGeometry(0.08, 0.06, 0.3), lg, sx * 0.05, 0.1, 0.42, cl); P[sx < 0 ? 'cl' : 'cr'] = cl; }
+  } else if (kind === 'rockb') {   // ゴロン岩：ころがる 岩（顔つき）
+    const rk = M(new THREE.Color(0x9a8a7a).lerp(new THREE.Color(c), 0.15).getHex(), { flatShading: true });
+    const rl = new THREE.Group(); rl.position.y = 0.8; body.add(rl); P.roll = rl;
+    add(new THREE.DodecahedronGeometry(0.8, 1), rk, 0, 0, 0, rl);
+    for (let k = 0; k < 6; k++) { const a = k * 1.1; add(new THREE.DodecahedronGeometry(0.22, 0), rk, Math.cos(a) * 0.62, Math.sin(a * 1.7) * 0.5, Math.sin(a) * 0.62, rl); }
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.09, 8, 6), glow, sx * 0.25, 0.18, 0.74, rl);
+    add(new THREE.BoxGeometry(0.34, 0.05, 0.04), M(0x2a1a10), 0, -0.12, 0.77, rl);
+  } else if (kind === 'sandg') {   // すなぼうず：砂のうずに 顔。遠くから 砂の玉を なげる
+    const sd = M(new THREE.Color(0xe0b878).lerp(new THREE.Color(c), 0.15).getHex(), { transparent: true, opacity: 0.85 }), sd2 = M(0xc89858, { transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+    const sw = new THREE.Group(); body.add(sw); P.swirl = sw;
+    add(new THREE.ConeGeometry(0.55, 1.4, 12, 3, true), sd2, 0, 0.75, 0, sw).rotation.x = Math.PI;
+    for (let k = 0; k < 3; k++) add(new THREE.TorusGeometry(0.25 + k * 0.14, 0.04, 6, 16), sd, 0, 0.3 + k * 0.4, 0, sw).rotation.x = Math.PI / 2;
+    add(new THREE.SphereGeometry(0.32, 12, 10), sd, 0, 1.55, 0);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.06, 8, 6), glow, sx * 0.12, 1.6, 0.27);
+    add(new THREE.TorusGeometry(0.08, 0.02, 6, 10), M(0x3a2a1a), 0, 1.45, 0.3);
+    for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * 0.3, 1.3, 0); body.add(arm); add(new THREE.ConeGeometry(0.09, 0.5, 6), sd, sx * 0.15, -0.15, 0.1, arm).rotation.z = sx * 1.9; P[sx < 0 ? 'al' : 'ar'] = arm; }
   } else {   // golem
     const st = M(0x7d776c), moss = M(0x5f7d4a);
     add(new THREE.BoxGeometry(1.2, 1.0, 0.8), st, 0, 1.45, 0);
@@ -23747,12 +23843,12 @@ function twLabel(m) {
   m.tex.needsUpdate = true;
 }
 function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類・属性・場所を決めて出す）。ffl：この階に出す
-  const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = fl0 === OW_FIELD_FL, S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
+  const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = fl0 === OW_FIELD_FL || fl0 === OW_ROCK_FL, S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
   const P = player.pos;
-  let sp = fk ? [fx, fy, fz, fl0] : fld ? cstFieldSpot() : null;   // 2026-12-04：外の森は プレイヤーのまわりに出る
+  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : cstFieldSpot()) : null;   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
   for (let k = 0; k < 20 && !sp && S.length; k++) { const q = S[Math.floor(Math.random() * S.length)]; if (Math.hypot(q[0] - P.x, (q[1] - P.y) * 2, q[2] - P.z) > 8 && !TW.list.some((m) => Math.hypot(m.pos.x - q[0], m.pos.z - q[2]) < 2 && Math.abs(m.pos.y - q[1]) < 1)) sp = q; }
   if (!sp) return;
-  const fl = sp[3], fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => !TW_K[k].max || TW.list.filter((m) => m.kind === k && m.fl === fl).length < TW_K[k].max);
+  const fl = sp[3], fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => !TW_K[k].max || TW.list.filter((m) => m.kind === k && m.fl === fl).length < TW_K[k].max);
   if (!ks.length && !fk) return;
   let u = Math.random() * ks.reduce((s, q) => s + q[1], 0), kind = ks.length ? ks[0][0] : fk;
   for (const [k, w] of ks) { u -= w; if (u <= 0) { kind = k; break; } }
@@ -23777,6 +23873,11 @@ const TW_ANIM = {
   worm(m, B, K, lunge, dug) { B.body.visible = !dug; const n = B.segs.length; for (let i = 0; i < n; i++) { const g = B.segs[i], w = m.moving ? 1 : 0.35; g.position.x = Math.sin(m.ph * 5 - i * 0.9) * 0.18 * w * (i / n + 0.3); g.position.y = (0.42 - i * 0.03) + (i === 0 ? lunge * 0.5 : Math.max(0, Math.sin(m.ph * 5 - i * 0.9)) * 0.08 * w); } },
   bird(m, B, K) { const f = Math.sin(m.ph * (m.b === 'hawk' ? 8 : 13)) * 0.8; B.wl.rotation.z = -f; B.wr.rotation.z = f; B.body.position.y = K.fly / (K.vs || 1) + Math.sin(m.ph * 1.8) * 0.35 - (m.atkT > 0 ? 0.6 : 0); },
   hawk(m, B, K) { TW_ANIM.bird(m, B, K); },
+  // 2026-12-10：ガラン岩山
+  lizard(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 14) * 0.6 : 0; B.legs.forEach((g, i) => { g.rotation.x = i === 0 || i === 3 ? s : -s; }); B.tail.rotation.y = Math.sin(m.ph * (m.moving ? 10 : 3)) * 0.35; B.head.position.z = 0.65 + lunge * 0.3; B.head.rotation.x = -lunge * 0.5; },
+  crab(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 12) * 0.4 : 0; B.legs.forEach((g, i) => { g.rotation.y = i % 2 ? s : -s; }); B.cl.rotation.x = -lunge * 1.2; B.cr.rotation.x = -lunge * 1.2 + Math.sin(m.ph * 2) * 0.1; B.pl.rotation.y = 0.3 + Math.sin(m.ph * 6) * 0.25; B.pr.rotation.y = -0.3 - Math.sin(m.ph * 6) * 0.25; },
+  rockb(m, B, K) { const d = m.ph - (m.lph ?? m.ph); m.lph = m.ph; if (m.moving) B.roll.rotation.x += d * K.sp * (m.chase ? 2.2 : 1) / (0.8 * (K.vs || 1)); B.body.position.y = m.moving ? Math.abs(Math.sin(m.ph * 8)) * 0.05 : 0; },
+  sandg(m, B, K, lunge) { B.swirl.rotation.y = m.ph * 7; B.body.position.y = 0.3 + Math.sin(m.ph * 2) * 0.15; B.al.rotation.x = -lunge * 1.8; B.ar.rotation.x = -lunge * 1.8; if (Math.random() < 0.15) fxEmit(false, m.pos.x + rnd(0.5), m.pos.y + 0.2, m.pos.z + rnd(0.5), rnd(0.6), 0.4, rnd(0.6), 0.85, 0.72, 0.5, 0.2, 0.5, 0.8, 0.5, -0.1, 1); },
   tree(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 3.2) * 0.45 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.5 - lunge * 1.5; B.ar.rotation.x = s * 0.5 - lunge * 1.5; B.crown.rotation.z = Math.sin(m.ph * 1.3) * 0.06; },
   flower(m, B, K, lunge) { B.head.rotation.z = Math.sin(m.ph * 1.6) * 0.15; B.head.rotation.x = -lunge * 0.8; B.head.position.z = lunge * 0.5; B.body.rotation.z = Math.sin(m.ph * 1.1) * 0.05; if (Math.random() < 0.05) fxEmit(false, m.pos.x + rnd(0.3), m.pos.y + 1.1, m.pos.z + rnd(0.3), 0, 0.5, 0, 0.65, 0.3, 0.8, 0.15, 0.6, 1.2, 0.7, -0.05, 1); },
   bug(m, B, K) { const s = m.moving ? Math.sin(m.ph * 16) * 0.45 : 0; B.legs.forEach((g, i) => { g.rotation.y = (i % 2 ? s : -s) * (i < 3 ? 1 : -1); }); },
@@ -23797,9 +23898,10 @@ function twStep(m, ax, d) {
   const T = OW.tower, dc = Math.hypot(nx - T.cx, nz - T.cz);
   if (m.fl === OW_CAVE_FL) { const C = OW.cave, q = (nz - T.cz) * C.sg; if (q < OWG.R1 + 1.5 || q > C.sEnd - 0.5 || nx < T.cutX - C.band + 0.3 || nx > T.cutX - 0.3) return 0; }   // 2026-12-04：洞窟の中だけ
   else if (m.fl === OW_UG_FL) { if (dc < OWG.R1 + 1.5 || dc > OWG.R1 + 70) return 0; }   // 地底の野原：塔のまわり
-  else if (m.fl === OW_FIELD_FL) { if (cstD(nx, nz) < CST.safe - 3 || dc < OWG.R1 + 80 || dc > OW.ug.hr - 85) return 0; }   // 2026-12-04：外の森：町へは入らない
+  else if (m.fl === OW_FIELD_FL) { if (cstD(nx, nz) < CST.safe - 3 || dc < OWG.R1 + 80 || dc > OW.ug.hr - 85 || rkZone(nx, nz)) return 0; }   // 2026-12-04：外の森：町へは入らない
+  else if (m.fl === OW_ROCK_FL) { if (rkZone(nx, nz) !== OW_ROCK_FL || dc > OW.ug.hr - 85) return 0; }   // 2026-12-10：岩山：町（岩の輪の中）へは入らない
   else if (!ow2dInside(nx, nz) || dc > Math.min(T.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
-  if (owGround(nx, nz, p.y + 0.1) < p.y - 0.9) return 0;   // がけ・穴へは行かない
+  { const gn = owGround(nx, nz, p.y + 0.1); if (gn < p.y - 0.9 || gn > p.y + 0.8) return 0; }   // がけ・穴へは行かない（2026-12-10：高い段にも のぼらない）
   return a * s;
 }
 function twHit(m, dmg, crit) {
@@ -23824,8 +23926,9 @@ function twDie(m) {
   if (big || Math.random() < 0.08 + 0.02 * m.lv) got.push(big ? (Math.random() < 0.5 ? 'fang' : 'potion') : 'scale');
   if (Math.random() < (big ? 0.12 : 0.025 + 0.004 * m.lv)) got.push(bookPick());   // 2026-12-03：まれに スキルブック
   if (Math.random() < (m.b === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.b === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
+  if (m.fl === OW_ROCK_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('rkcrys');   // 2026-12-10：岩山の モンスターは すなの結晶
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
-  let gp = 0; if (m.fl === OW_FIELD_FL) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
+  let gp = 0; if (m.fl === OW_FIELD_FL || m.fl === OW_ROCK_FL) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
   showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${gp ? `・+${fmtP(gp)}` : ''}${got.length ? `　ドロップ：${got.map(dropIc).join('')}（拾ってね）` : ''}`);
 }
 let twDropMat = null;
@@ -23901,6 +24004,7 @@ function twShoot(t, now, mul = 1, sure = false) {
 function twRevive() {
   CLIMB.on = null; CLIMB.cool = 0.6;
   const ck = twSv().ck, b = ck && OW.tower.blocks.find((q) => q.fl === ck && q.terr);
+  if (ck === 'rk' && RK.G && RK.inn) { player.pos.set(RK.inn[0], RK.gy, RK.inn[1]); player.vy = 0; player.onGround = true; player.face = Math.atan2(RK.town.x - RK.inn[0], RK.town.z - RK.inn[1]); TW.terIn = 0; for (const m of TW.list) { m.chase = false; m.aggro = 0; } return; }   // 2026-12-10：岩の町ロッカの宿屋
   if (ck === 'cst' && CST.G) { const [x, z] = cstW(CST.inn[0], CST.inn[1]); player.pos.set(x, OW.ug.gy, z); player.vy = 0; player.onGround = true; player.face = Math.atan2(-CST.fz, CST.fx); TW.terIn = 0; for (const m of TW.list) { m.chase = false; m.aggro = 0; } return; }   // 2026-12-04：宿屋で目がさめる
   if (b) { player.pos.copy(b.terr); player.vy = 0; player.onGround = true; TW.terIn = b.fl; for (const m of TW.list) { m.chase = false; m.aggro = 0; } return; }   // 2026-12-03：さいごに来たテラスで起きる
   const x = -0.6, z = 0.6;
@@ -24008,12 +24112,13 @@ function stepTw(dt) {
   if (!T.ready || !T.box || !T.col.length) return;
   { // いまの階と、すぐ上・下の階にだけモンスターがいる。はじめて来た階は すぐに出す
     const pf = twFlAt(player.pos);
-    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL);   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
+    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL);   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
     const ix = (f) => f > 0 ? f : f + 1;   // 1 階のすぐ下が 地下 1 階
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
-      if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
+      if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
+      else if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
       else if (TW.fl && owFight() && pf === OW_TOWN_FL) showMsg(`🏰 ${CST_NAME}：モンスターは かべの中へ入ってこない`);
       else if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${twKsTxt(twFlKinds(pf))}が出る`);
       TW.fl = pf;
@@ -24024,7 +24129,7 @@ function stepTw(dt) {
       const n = TW.list.filter((m) => m.fl === b.fl).length, NN = b.n || TW_N;
       if (n >= NN) continue;
       if (!TW.nextT[b.fl]) { for (let k = n; k < NN; k++) { const c = TW.list.length; twSpawn(null, null, 0, 0, 0, b.fl); if (TW.list.length === c) break; } TW.nextT[b.fl] = now + 4; }
-      else if (now > TW.nextT[b.fl]) { twSpawn(null, null, 0, 0, 0, b.fl); TW.nextT[b.fl] = now + (b.fl === OW_FIELD_FL ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 6); }   // 2026-12-04：外の森は 歩くと消える分 早めに出す
+      else if (now > TW.nextT[b.fl]) { twSpawn(null, null, 0, 0, 0, b.fl); TW.nextT[b.fl] = now + (b.fl === OW_FIELD_FL || b.fl === OW_ROCK_FL ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 6); }   // 2026-12-04：外の森は 歩くと消える分 早めに出す
     }
   }
   stepTwPlaces(dt);
@@ -24034,7 +24139,7 @@ function stepTw(dt) {
   }
   for (const m of [...TW.list]) {
     const K = m.K, p = m.pos;
-    if (m.fl === OW_FIELD_FL && Math.hypot(P.x - p.x, P.z - p.z) > 120) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); continue; }   // 2026-12-04：外の森：遠くなったら消す（また まわりに出る）
+    if ((m.fl === OW_FIELD_FL || m.fl === OW_ROCK_FL) && Math.hypot(P.x - p.x, P.z - p.z) > 120) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); continue; }   // 2026-12-04：外の森：遠くなったら消す（また まわりに出る）
     m.ph += dt; m.cdT -= dt; m.atkT = Math.max(0, m.atkT - dt); m.aggro = Math.max(0, m.aggro - dt);
     const dx = P.x - p.x, dz = P.z - p.z, dh = Math.hypot(dx, dz), dy = P.y - p.y;
     const stun = m.stunT > now;   // 2026-12-03：魔法「ストップ」で止まっている
@@ -24047,7 +24152,8 @@ function stepTw(dt) {
     const dug = m.digT > 0;
     if (stun) { m.cdT = Math.max(m.cdT, 0.3); if (Math.random() < dt * 8) fxEmit(true, p.x + rnd(K.r), p.y + (K.fly || 0) + K.h * (0.3 + Math.random() * 0.8), p.z + rnd(K.r), 0, 0.6, 0, 0.55, 0.8, 1, 0.16, 0, 0.6, 1, 0, 1); }
     else if (m.chase) {
-      if (dh > K.r + K.reach + P_R * 0.5) { mx = dx / dh; mz = dz / dh; }
+      if (dh > K.r + K.reach + P_R * 0.5 && !(K.rng && dh < K.rng * 0.5)) { mx = dx / dh; mz = dz / dh; }   // 2026-12-10：遠くから撃つ種類は 近づきすぎない
+      if (K.rng && !dug && dh > K.r + K.reach + P_R + 0.6 && dh < K.rng && m.cdT <= 0 && Math.abs(dy) < 6) { m.cdT = K.cd * (0.9 + Math.random() * 0.3); m.atkT = 0.35; rkShoot(m); }   // 砂の玉
       if (!dug && dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
         m.cdT = K.cd * (0.85 + Math.random() * 0.3); m.atkT = 0.35;
         monSnd(m.b === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
@@ -24064,7 +24170,7 @@ function stepTw(dt) {
     if (stun) mx = mz = 0;
     m.moving = false;
     if (mx || mz) {
-      const sp = K.sp * (m.chase ? 1.35 : 1) * (dug ? 2.2 : 1) * dt;
+      const sp = K.sp * (m.chase ? (K.roll ? 2.2 : 1.35) : 1) * (dug ? 2.2 : 1) * dt;   // 2026-12-10：ゴロン岩は ころがって 速い
       const ax = twStep(m, 'x', mx * sp); p.x += ax;
       const az = twStep(m, 'z', mz * sp); p.z += az;
       const moved = Math.hypot(ax, az);
@@ -24134,6 +24240,7 @@ const cstL = (x, z) => { const dx = x - CST.x, dz = z - CST.z; return [dx * CST.
 const cstW = (a, b) => [CST.x + a * CST.fz + b * CST.fx, CST.z - a * CST.fx + b * CST.fz];
 function cstZoneAt(x, z) {   // 町（モンスターが来ない）・外の森（町から遠いほど強い）・どちらでもない（0）
   if (!CST.on) return 0;
+  { const r = rkZone(x, z); if (r) return r; }   // 2026-12-10：森の出口の先は 岩山
   const d = cstD(x, z), T = OW.tower;
   if (d < CST.safe) return OW_TOWN_FL;
   if (d >= CST.field && Math.hypot(x - T.cx, z - T.cz) >= OWG.R1 + 110) return OW_FIELD_FL;
@@ -24178,6 +24285,7 @@ function cstPlace(T, terr, gy) {
   const st = terr ? [terr.x + ux * 3, terr.z + uz * 3] : [T.cx + ux * (OWG.R1 + 4), T.cz + uz * (OWG.R1 + 4)];
   CST.road = [st, cstW(0, CST.H + 2)];
   try { cstPlanPath(); } catch (e) { console.warn('forest road', e); CST.path = null; CST.exit = null; }
+  try { rkPlace(); } catch (e) { console.warn('rock area place', e); RK.on = false; }   // 2026-12-10：森の出口の先に 岩山
 }
 function cstStoneTex() {
   return owTex((g, N) => {
@@ -24409,10 +24517,10 @@ function cstBuildPath() {
     const beam2 = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.4, 0.3, 0.4), dark); beam2.position.y = 4.35; gate.add(beam2);
     for (const sb of [1, -1]) { const tg = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.95), new THREE.MeshBasicMaterial({ map: cstTagTex(sb < 0 ? '🌲 森の出口 🌲' : `🌲 ${OM_FOREST[OM_FOREST.length - 1] || '外の森'}（${twLvTxt(CST_FIELD[CST_FIELD.length - 1][1])}）`, '#3b2a1a', '#ffe58a', 640, 112, 54) })); tg.position.set(0, 4.75, sb * 0.27); if (sb < 0) tg.rotation.y = Math.PI; gate.add(tg); }
     for (const sa of [-1, 1]) { const ln = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a })); ln.position.set(sa * (W - 0.55), 4.0, -0.3); gate.add(ln); }
-    // 出口の先：次のエリアへの 立てふだ（いまは 準備中）
+    // 出口の先：次のエリア（2026-12-10：ガラン岩山）への 立てふだ
     const sx = E.x + E.dz * (CST_ROAD_W / 2 + 1.4), sz = E.z - E.dx * (CST_ROAD_W / 2 + 1.4), sn = new THREE.Group(); sn.position.set(sx, gy, sz); sn.rotation.y = ry + Math.PI; G.add(sn);
     for (const sa of [-1, 1]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.2, 6), wood); q.position.set(sa * 1.4, 1.1, 0); sn.add(q); }
-    const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: cstTagTex('➡ この先 ？？？（準備中）', '#5a1a14', '#fff0c8', 768, 192, 64), side: THREE.DoubleSide })); bd.position.y = 1.75; sn.add(bd);
+    const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: cstTagTex('➡ この先 ガラン岩山・岩の町ロッカ', '#5a3a14', '#fff0c8', 768, 192, 56), side: THREE.DoubleSide })); bd.position.y = 1.75; sn.add(bd);
   }
 }
 // 町のかべ・建物にぶつかる（プレイヤー）
@@ -24441,7 +24549,7 @@ function cstCam(tg, cp) {
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
 function cstOpen(n) { CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
-  const isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === 1) : Object.entries(WEAR).filter(([, W]) => W.shop === 1);
+  const town = (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
   const slotN = { top: '上', bottom: '下', feet: '足' };
   let h = PL.job ? '' : '<p class="plnote">🧙 職業がまだです（☰ → 🧙 職業・スキル）。職業を決めると、その職業の装備が買えます</p>';
@@ -24453,7 +24561,8 @@ function cstGearHtml(kind) {
   }
   return h;
 }
-function cstQOffers() {   // ギルドの 今日のたのみごと（3 つ）
+function cstQOffers(town) {   // ギルドの 今日のたのみごと（3 つ）
+  if (town === 2) return rkQOffers();   // 2026-12-10：岩の町ロッカのギルド
   const day = qDay(), r = wildRng(hash32(`cq:${day}:${wildMe()}`)), out = [];
   const ks = ['bug', 'flower', 'tree', 'hawk', 'bug2', 'hawk2', 'worm2', 'golem4'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = twB(k) === 'golem' || twB(k) === 'tree' ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
   out.push({ id: `cq:${day}:0`, t: 'tw', cst: 1, k, n, p: Math.round(n * (K.xp * 60 + 2500) / 100) * 100, xp: Math.round(n * K.xp * 4) });
@@ -24463,18 +24572,30 @@ function cstQOffers() {   // ギルドの 今日のたのみごと（3 つ）
   out.push(Object.assign({ id: `cq:${day}:2`, t: 'collect', cst: 1, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 5000) / 100) * 100, xp: Math.round(200 + v / 40) }; })()));
   return out;
 }
+// 2026-12-10：岩の町ロッカのギルド（岩山のモンスター・すなの結晶）。id は rq:日:番号、cst: 2
+function rkQOffers() {
+  const day = qDay(), r = wildRng(hash32(`rq:${day}:${wildMe()}`)), out = [];
+  const ks = ['lizard', 'crab', 'rockb', 'sandg', 'lizard2', 'hawk3', 'crab2', 'golem6'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = K.big || K.max ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
+  out.push({ id: `rq:${day}:0`, t: 'tw', cst: 2, k, n, p: Math.round(n * (K.xp * 90 + 6000) / 100) * 100, xp: Math.round(n * K.xp * 5) });
+  const lv = 52 + Math.floor(r() * 4) * 2, n2 = 3 + Math.floor(r() * 3);
+  out.push({ id: `rq:${day}:1`, t: 'tw', cst: 2, k: 'any', lv, n: n2, p: Math.round(n2 * (lv * 1500) / 100) * 100, xp: Math.round(n2 * lv * 60) });
+  const c = [['rkcrys', 3], ['rkcrys', 5], ['fang', 4], ['core', 2]][Math.floor(r() * 4)];
+  out.push(Object.assign({ id: `rq:${day}:2`, t: 'collect', cst: 2, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 12000) / 100) * 100, xp: Math.round(500 + v / 30) }; })()));
+  return out;
+}
 function cstRender() {
   const n = CST.near; if (!n) return;
+  const town = n.town || 1, innP = town === 2 ? RK_INN_P : CST_INN_P, ck = town === 2 ? 'rk' : 'cst';   // 2026-12-10：町ごと
   let h = `<p>「${escH(n.hi)}」</p><p class="plnote">💰 ${fmtP(wallet.p)}　${PL.job ? JOBS[PL.job].ic + JOBS[PL.job].n + '　' : ''}Lv${plLv()}　❤ ${Math.ceil(PL.hp)}/${plHpMax()}　💧 ${Math.floor(PL.mp)}/${plMpMax()}</p>`;
   if (n.kind === 'wp' || n.kind === 'ar') h += cstGearHtml(n.kind);
   else if (n.kind === 'it') {
-    for (const [k, I] of Object.entries(ITM).filter(([, I]) => I.buy && I.c === 'med')) h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
+    for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (I.shop || 0) <= town)) h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
     h += '<p class="plnote">売るときは 🎒 持ち物（I キー）から。どこでも売れます</p>';
   } else if (n.kind === 'inn') {
-    h += `<button type="button" class="mi" data-cinn="1" ${wallet.p < CST_INN_P ? 'disabled' : ''}>🛏 泊まる（${fmtP(CST_INN_P)}）<small>HP・MP が全回復、毒も消える。やられたときは この宿屋で目がさめる</small></button>`;
-    if (twSv().ck === 'cst') h += '<p class="plnote">✔ いまは この宿屋で目がさめます（たき火で休むと たき火にもどる）</p>';
+    h += `<button type="button" class="mi" data-cinn="1" ${wallet.p < innP ? 'disabled' : ''}>🛏 泊まる（${fmtP(innP)}）<small>HP・MP が全回復、毒も消える。やられたときは この宿屋で目がさめる</small></button>`;
+    if (twSv().ck === ck) h += '<p class="plnote">✔ いまは この宿屋で目がさめます（たき火で休むと たき火にもどる）</p>';
   } else if (n.kind === 'guild') {
-    const mine = PL.q.filter((q) => q.cst), offers = cstQOffers().filter((o) => !PL.qTaken.includes(o.id));
+    const mine = PL.q.filter((q) => q.cst && (q.cst === 2) === (town === 2)), offers = cstQOffers(town).filter((o) => !PL.qTaken.includes(o.id));
     if (mine.length) h += '<p class="mh">受けている たのみごと</p>' + mine.map((q) => `<div class="cstRow"><span class="cstQ">${escH(qTitle(q))}<small>ほうしゅう ${fmtP(q.p)}・経験値 ${q.xp}</small></span>${q.t === 'collect' ? `<button type="button" class="mi cst5" data-cqgive="${q.id}" ${invN(q.k) >= q.n ? '' : 'disabled'}>とどける</button>` : ''}</div>`).join('');
     h += '<p class="mh">今日の たのみごと（ゲームの 1 日ごとに新しくなる）</p>' + (offers.length ? offers.map((o) => `<button type="button" class="mi" data-cqt="${o.id}" ${PL.q.length >= 3 ? 'disabled' : ''}>${escH(qTitle(o))}<small>ほうしゅう ${fmtP(o.p)}・経験値 ${o.xp}${PL.q.length >= 3 ? '・クエストは 3 つまで（☰ → 🧍 でやめられる）' : ''}</small></button>`).join('') : '<p class="plnote">今日の たのみごとは ぜんぶ受けました。また明日（ゲームの 1 日あと）来てね</p>');
   }
@@ -24486,13 +24607,14 @@ el('twDlgB').addEventListener('click', (e) => {
   if (d.cbuy) { const [t, k] = d.cbuy.split(':'); if (t === 'wp') wpBuy(k, 'n'); else wearBuy(k); }
   else if (d.cbuyi) { const [k, c] = d.cbuyi.split(':'), I = ITM[k], n = +c; if (!I || wallet.p < I.buy * n) return; addPoints(-I.buy * n); invAdd(k, n); plSave(); showMsg(`${itxt(k, n)} を買いました（${fmtP(I.buy * n)}）`); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.4); }
   else if (d.cinn) {
-    if (wallet.p < CST_INN_P) return;
-    addPoints(-CST_INN_P); PL.hp = plHpMax(); PL.mp = plMpMax(); PL.psnT = 0; PL.uiT = 0; plSave();
-    const sv = twSv(); sv.ck = 'cst'; twSvSave();
+    const town = CST.near.town || 1, innP = town === 2 ? RK_INN_P : CST_INN_P;
+    if (wallet.p < innP) return;
+    addPoints(-innP); PL.hp = plHpMax(); PL.mp = plMpMax(); PL.psnT = 0; PL.uiT = 0; plSave();
+    const sv = twSv(); sv.ck = town === 2 ? 'rk' : 'cst'; twSvSave();
     owFlash(); showMsg('🛏 ぐっすり休んだ。HP・MP が全回復！ やられたときは この宿屋で目がさめます');
   } else if (d.cqt) {
     if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
-    const o = cstQOffers().find((q) => q.id === d.cqt); if (!o || PL.qTaken.includes(o.id)) return;
+    const o = cstQOffers(CST.near.town || 1).find((q) => q.id === d.cqt); if (!o || PL.qTaken.includes(o.id)) return;
     PL.q.push(Object.assign(o, { st: 0, got: 0 })); PL.qTaken.push(o.id); PL.qTaken = PL.qTaken.slice(-20); plSave(); PL.uiT = 0;
     showMsg(`📜 たのみごとを受けました：${qTitle(o)}`);
   } else if (d.cqgive) { const q = PL.q.find((x) => x.id === d.cqgive); if (q && invN(q.k) >= q.n) { invAdd(q.k, -q.n); qDone(q, `${itxt(q.k, q.n)} を ギルドにとどけました`); } }
@@ -24510,10 +24632,10 @@ function stepCastle(dt) {
   }
   if (CST.exit && under) {   // 2026-12-10：森の出口に着いた
     const de = Math.hypot(P.x - CST.exit.x, P.z - CST.exit.z);
-    if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は まだ だれも知らない土地…（新しいエリアは 準備中）', 7); }
+    if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は 岩と砂の ガラン岩山。少し行くと 岩の町ロッカ があります', 7); }
     else if (de > 40) CST.exitTold = false;
   }
-  if (!vis || d > 140) { cstClose(); return; }
+  if (!vis || d > 140) { if (!(CST.near && CST.near.rk)) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る
   if (CST.water) { CST.water.scale.set(1 + Math.sin(OW.t * 6) * 0.06, 1 + Math.sin(OW.t * 9) * 0.1, 1 + Math.cos(OW.t * 6) * 0.06); CST.water.rotation.y += dt; }
   const [pa, pb] = cstL(P.x, P.z);
   for (const n of CST.npcs) {
@@ -24533,6 +24655,7 @@ function stepCastle(dt) {
     if (dp < 60) animAvatar(n.g, 'walk', spd, dt);
   }
   if (!plAlive()) { cstClose(); return; }
+  if (CST.near && CST.near.rk) return;
   let best = null, bd = 2.3;
   for (const n of CST.npcs) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
   if (best && best.kind === 'talk') {
@@ -24553,10 +24676,417 @@ function cstFieldSpot() {
   return null;
 }
 window.__cst = CST;   // テスト用
+/* ================= 2026-12-10：岩山エリア「ガラン岩山」と 岩の町ロッカ（森の出口の先。わんみゃさんの案：テーマを決めたマップ・形は Claude におまかせ） =================
+   森の出口（CST.exit）から まっすぐ奥へ 約 1.2km。地底の空（天井まで 約 60m）の下の、岩と砂のエリア。
+   ゴロ石の原 → 岩の町ロッカ（岩の輪の中の町。モンスターは入ってこない・店・宿屋・ギルド）→ 赤岩の谷（高さ 20m 以上の がけに はさまれた 曲がりくねった谷）
+   → 段々岩山（9m・18m・27m・36m の 4 だん。坂と はしごで のぼる）→ 岩山の頂（ボス：岩山の主 ガンドロス）。天井まで とどく 岩の柱が 空をささえている。
+   地形は「台地」（多角形と高さ）と「坂」でできている（rkH）。0.8m より高い段は のぼれない（がけ）。はしご（CLIMBS）で のぼれる所もある。
+   モンスターの Lv は 種類ごとに 1 つ（Lv51〜66）。町と町を むすぶ タクシー・船を つけるときは RK.town（町の場所）を使う */
+const RK_NAME = '岩の町ロッカ', RK_INN_P = 2000, RK_U1 = 1180;
+const RK = { on: false, ox: 0, oz: 0, fx: 0, fz: -1, gy: 0, ceil: 59, blocks: [], ramps: [], G: null, town: null, path: null, npcs: [], walkers: [], shots: [], inT: false, sub: -1, told: false, ladder: null, top: null };
+// エリアの中の座標（u＝森の出口から奥へ、v＝横）と 世界の座標
+const rkW = (u, v) => [RK.ox + RK.fx * u - RK.fz * v, RK.oz + RK.fz * u + RK.fx * v];
+const rkL = (x, z) => { const dx = x - RK.ox, dz = z - RK.oz; return [dx * RK.fx + dz * RK.fz, -dx * RK.fz + dz * RK.fx]; };
+// 場所ごとの 出るモンスター（Lv は 種類で決まっている）
+const RK_AREAS = [
+  { nm: 'ゴロ石の原', sub: '森の出口の先', ks: [['lizard', 3], ['crab', 2], ['rockb', 1]] },
+  { nm: '赤岩の谷', sub: 'がけの間の谷', ks: [['rockb', 2], ['sandg', 2], ['lizard2', 2], ['hawk3', 1], ['crab', 1]] },
+  { nm: '段々岩山', sub: '9m〜27m の だん', ks: [['crab2', 2], ['sandg', 2], ['hawk3', 2], ['lizard2', 1], ['golem6', 1]] },
+  { nm: '岩山の頂', sub: '高さ 36m', ks: [['rkboss', 1], ['sandg2', 2], ['rockb2', 2], ['golem6', 1]] },
+];
+function rkZone(x, z) {   // 岩山（モンスターが出る）・岩の町（安全）・どちらでもない（0）
+  if (!RK.on) return 0;
+  const [u] = rkL(x, z); if (u < -2) return 0;
+  if (RK.town && Math.hypot(x - RK.town.x, z - RK.town.z) < RK.town.safe) return OW_RTOWN_FL;
+  return OW_ROCK_FL;
+}
+function rkSub(x, z, h) {   // 0 ゴロ石の原・1 赤岩の谷・2 段々岩山・3 岩山の頂
+  const [u] = rkL(x, z); if (h == null) h = rkH(x, z);
+  return h >= 33 ? 3 : h >= 6 || u > 662 ? 2 : u > 338 ? 1 : 0;
+}
+function rkInPoly(u, v, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ui, vi] = P[i], [uj, vj] = P[j]; if ((vi > v) !== (vj > v) && u < (uj - ui) * (v - vi) / (vj - vi) + ui) c = !c; } return c; }
+// 地面の高さ（地底の地面から何 m 上か）
+function rkH(x, z) {
+  if (!RK.on) return 0;
+  const [u, v] = rkL(x, z); if (u < -60 || u > RK_U1 + 80 || Math.abs(v) > 600) return 0;
+  let h = 0;
+  for (const b of RK.blocks) if (b.h > h && u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1 && rkInPoly(u, v, b.p)) h = b.h;
+  for (const r of RK.ramps) {
+    const du = u - r.a[0], dv = v - r.a[1], t = (du * r.d[0] + dv * r.d[1]) / r.L, s = Math.abs(-du * r.d[1] + dv * r.d[0]);
+    if (t >= 0 && t <= 1 && s <= r.W / 2) { const y = r.h0 + (r.h1 - r.h0) * t; if (y > h) h = y; }
+  }
+  return h;
+}
+// プレイヤー：0.8m より高い所（がけ・岩・家）へは 歩いて入れない（すべるように よける）
+function rkCollide(p, ox, oz, oy) {
+  if (!RK.on || !OW.ug || p.y > OW.ug.eb) return;
+  const lim = Math.max(oy, p.y) + 0.8 - RK.gy;
+  if (rkH(p.x, p.z) <= lim) return;
+  if (rkH(p.x, oz) <= lim) { p.z = oz; return; }
+  if (rkH(ox, p.z) <= lim) { p.x = ox; return; }
+  p.x = ox; p.z = oz;
+}
+// カメラが がけ・岩の中に入らないように（目の位置から カメラまでの線で、さいしょに入る所の手前まで）
+function rkCam(tg, cp) {
+  if (!RK.on) return;
+  const [u] = rkL(tg.x, tg.z); if (u < -40) return;
+  const N = 18;
+  for (let i = 1; i <= N; i++) {
+    const t = i / N, x = tg.x + (cp.x - tg.x) * t, y = tg.y + (cp.y - tg.y) * t, z = tg.z + (cp.z - tg.z) * t;
+    if (RK.gy + rkH(x, z) > y - 0.3) { cp.lerpVectors(tg, cp, Math.max(0.06, (i - 1.3) / N)); cp.y = Math.max(cp.y, RK.gy + rkH(cp.x, cp.z) + 0.6); return; }
+  }
+}
+// モンスターの出る所（プレイヤーのまわり 22〜62m・プレイヤーと同じ高さの所）
+function rkSpot() {
+  const P = player.pos, T = OW.tower;
+  for (let k = 0; k < 18; k++) {
+    const a = Math.random() * 6.283, r = 22 + Math.random() * 40, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
+    if (rkZone(x, z) !== OW_ROCK_FL || Math.hypot(x - T.cx, z - T.cz) > OW.ug.hr - 90) continue;
+    const y = RK.gy + rkH(x, z); if (Math.abs(y - P.y) > 1.5) continue;
+    if (TW.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 4)) continue;
+    return [x, y, z, OW_ROCK_FL];
+  }
+  return null;
+}
+const rkKinds = (sp) => RK_AREAS[rkSub(sp[0], sp[2], sp[1] - RK.gy)].ks;
+// ---- 形を決める（森の出口の場所から。毎回 同じ形） ----
+function rkRayLen(P, cu, cv, a) {   // 多角形の まん中から a の向きの ふちまでの きょり
+  const du = Math.cos(a), dv = Math.sin(a); let best = 0;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [u1, v1] = P[j], [u2, v2] = P[i], eu = u2 - u1, ev = v2 - v1, den = du * ev - dv * eu; if (Math.abs(den) < 1e-9) continue;
+    const t = ((u1 - cu) * ev - (v1 - cv) * eu) / den, s = ((u1 - cu) * dv - (v1 - cv) * du) / den;
+    if (t > 0 && s >= 0 && s <= 1) best = Math.max(best, t);
+  }
+  return best;
+}
+function rkBlob(cu, cv, ru, rv, n, jag, rr) {   // ごつごつした まるい形
+  const P = [], p1 = rr() * 6, p2 = rr() * 6;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 1 + jag * (Math.sin(a * 3 + p1) * 0.45 + Math.sin(a * 7 + p2) * 0.3 + (rr() - 0.5) * 0.5); P.push([cu + Math.cos(a) * ru * k, cv + Math.sin(a) * rv * k]); }
+  return P;
+}
+function rkJag(L, step, amp, rr) {   // 折れ線を 細かくして ふちを ぎざぎざに
+  const out = [];
+  for (let i = 0; i + 1 < L.length; i++) {
+    const [u1, v1] = L[i], [u2, v2] = L[i + 1], d = Math.hypot(u2 - u1, v2 - v1), n = Math.max(1, Math.round(d / step)), nu = -(v2 - v1) / (d || 1), nv = (u2 - u1) / (d || 1);
+    for (let k = 0; k < n; k++) { const t = k / n, j = k ? (rr() - 0.5) * 2 * amp : 0; out.push([u1 + (u2 - u1) * t + nu * j, v1 + (v2 - v1) * t + nv * j]); }
+  }
+  out.push(L[L.length - 1]); return out;
+}
+function rkAdd(p, h, kind, o) { const us = p.map((q) => q[0]), vs = p.map((q) => q[1]); const b = Object.assign({ p, h, kind, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) }, o || {}); RK.blocks.push(b); return b; }
+function rkRamp(a, b, W, h0, h1) { const du = b[0] - a[0], dv = b[1] - a[1], L = Math.hypot(du, dv); const r = { a, b, d: [du / L, dv / L], L, W, h0, h1 }; RK.ramps.push(r); return r; }
+function rkPlace() {
+  const E = CST.exit; if (!E || !OW.ug) return;
+  Object.assign(RK, { on: true, ox: E.x, oz: E.z, fx: E.dx, fz: E.dz, gy: OW.ug.gy, ceil: OW.ug.eb - OW.ug.gy - 0.3, blocks: [], ramps: [] });
+  const rr = wildRng(hash32('rock-mountain'));
+  // 道（森の道の つづき）：ゴロ石の原 → 町 → 谷 → 岩山のふもと
+  const C = [[0, 0], [60, 5], [130, -5], [185, 0], [230, 0], [280, 0], [330, -10], [380, -6], [440, 20], [505, 28], [565, -4], [625, -20], [668, -10], [690, -6]];
+  const cv = new THREE.CatmullRomCurve3(C.map(([u, v]) => new THREE.Vector3(u, 0, v)), false, 'centripetal');
+  RK.path = cv.getSpacedPoints(Math.ceil(cv.getLength() / 3)).map((q) => [q.x, q.z]);
+  // 町（岩の輪の中）
+  const [tx, tz] = rkW(230, 0); RK.town = { u: 230, v: 0, x: tx, z: tz, safe: 40, R: 47 };
+  // 町の岩の輪（表と奥に すき間）
+  { const n = 16, gap = 0.17;
+    for (const [a0, a1] of [[gap, Math.PI - gap], [Math.PI + gap, 2 * Math.PI - gap]]) for (let k = 0; k < n; k++) {
+      const t0 = a0 + (a1 - a0) * k / n, t1 = a0 + (a1 - a0) * (k + 1) / n, P = [];
+      for (const [r, ts] of [[41, [t0, t1]], [48 + rr() * 3, [t1, t0]]]) for (let s = 0; s <= 3; s++) { const t = ts[0] + (ts[1] - ts[0]) * s / 3; P.push([230 + Math.cos(t + Math.PI) * r, Math.sin(t + Math.PI) * r]); }
+      rkAdd(P, 7 + rr() * 3.5, 'ring');
+    } }
+  // ゴロ石の原の 両わきの 低い岩山
+  rkAdd(rkJag([[-5, 150], [90, 128], [170, 170], [210, 120], [300, 105], [345, 150], [330, 330], [150, 360], [10, 300]], 9, 3.5, rr), 13, 'mesa');
+  rkAdd(rkJag([[-5, -165], [80, -140], [175, -175], [215, -118], [300, -112], [345, -160], [330, -340], [140, -360], [8, -300]], 9, 3.5, rr), 15, 'mesa');
+  // 赤岩の谷：道の両がわの 高いがけ
+  { const L = RK.path, inL = [], inR = [];
+    let w = 10;
+    for (const [u, v] of L) {
+      if (u < 352 || u > 652) continue;
+      w = THREE.MathUtils.clamp(w + (rr() - 0.5) * 2.4, 8, 14);
+      inL.push([u, v + w]); inR.push([u, v - w - (rr() - 0.5) * 2]);
+    }
+    const oL = rkJag([[652, inL[inL.length - 1][1]], [662, 200], [620, 320], [520, 372], [410, 345], [355, 220], [352, inL[0][1]]], 10, 4, rr);
+    const oR = rkJag([[652, inR[inR.length - 1][1]], [664, -190], [625, -330], [520, -385], [400, -350], [352, -230], [352, inR[0][1]]], 10, 4, rr);
+    rkAdd([...inL, ...oL], 23, 'mesa'); rkAdd([...inR, ...oR], 28, 'mesa');
+    RK.canyon = [inL, inR];
+  }
+  // 段々岩山（4 だん）
+  const MT = [[930, 30, 210, 250, 9], [948, 40, 150, 178, 18], [962, 50, 96, 112, 27], [972, 56, 50, 54, 36]];
+  RK.mt = MT.map(([cu, cv2, ru, rv, h], i) => { const p = rkBlob(cu, cv2, ru, rv, 80 - i * 10, 0.07, rr); return rkAdd(p, h, 'mt', { c: [cu, cv2], lvl: i }); });
+  // 坂（ふちの外がわ → 内がわへ）。だんの 上り口
+  const rampAt = (i, a, len, W) => { const m = RK.mt[i], [cu, cv2] = m.c, r = rkRayLen(m.p, cu, cv2, a), du = Math.cos(a), dv = Math.sin(a), e = [cu + du * r, cv2 + dv * r]; return rkRamp([e[0] + du * len, e[1] + dv * len], [e[0] - du * 5, e[1] - dv * 5], W, i ? MT[i - 1][4] : 0, MT[i][4]); };
+  rampAt(0, Math.atan2(-6 - 30, 690 - 930), 34, 9);   // 谷の出口から 1 だんめへ（道の先）
+  rampAt(1, -Math.PI / 2 - 0.25, 34, 7);       // 2 だんめへ（右がわ）
+  rampAt(3, Math.PI / 2 + 0.2, 30, 6);         // 頂へ（左がわ）
+  // 2 → 3 だんめは はしご（奥がわ）
+  { const m = RK.mt[2], [cu, cv2] = m.c, a = 0.1, r = rkRayLen(m.p, cu, cv2, a); RK.ladder = { u: cu + Math.cos(a) * (r + 0.32), v: cv2 + Math.sin(a) * (r + 0.32), a, h0: MT[1][4], h1: MT[2][4] }; }
+  // 頂の まん中
+  RK.top = rkW(972, 56);
+  // 大きな岩（のぼれない。よけて通る）
+  for (let k = 0; k < 70; k++) {
+    const u = 10 + rr() * 1150, v = (rr() - 0.5) * 820, R = 2.2 + rr() * 4.5, [x, z] = rkW(u, v);
+    if (rkH(x, z) > 0.1 && rkH(x, z) < 8.9 && rr() < 0.7) continue;
+    if (RK.path.some(([pu, pv]) => Math.hypot(pu - u, pv - v) < R + 6) || Math.hypot(u - 230, v) < 58) continue;
+    if (RK.ramps.some((q) => Math.hypot(q.a[0] - u, q.a[1] - v) < R + 14 || Math.hypot(q.b[0] - u, q.b[1] - v) < R + 14) || Math.hypot(u - RK.ladder.u, v - RK.ladder.v) < R + 8) continue;
+    const base = rkH(x, z);
+    rkAdd(rkBlob(u, v, R, R * (0.7 + rr() * 0.5), 9, 0.18, rr), base + 2.4 + rr() * 3.5, 'rock', { b0: base });
+  }
+  // 天井まで とどく 岩の柱
+  const PIL = [[120, 260], [95, -255], [420, 230], [560, -260], [640, 230], [470, -150], [820, -230], [1080, 280], [1120, -160], [860, 300], [300, 420], [260, -430], [1000, -300], [740, 180]];
+  for (const [u, v] of PIL) { const R = 9 + rr() * 7; rkAdd(rkBlob(u, v, R, R, 14, 0.1, rr), RK.ceil, 'pillar', { R }); }
+}
+// ---- 見た目 ----
+function rkSandTex() {
+  return owTex((g, N) => {
+    g.fillStyle = '#d9b98a'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = `hsl(${owRnd(28, 40)},${owRnd(30, 50)}%,${owRnd(56, 74)}%)`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); }
+    for (let i = 0; i < 26; i++) { const x = Math.random() * N, y = Math.random() * N, r = owRnd(1.5, 3.5); g.fillStyle = `hsla(${owRnd(18, 32)},${owRnd(10, 25)}%,${owRnd(52, 66)}%,0.7)`; g.beginPath(); g.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, 7); g.fill(); }
+  });
+}
+function rkStrataTex() {   // がけの横じま（赤い砂岩）
+  return owTex((g, N) => {
+    let y = 0;
+    while (y < N) { const h = owRnd(6, 26); g.fillStyle = `hsl(${owRnd(10, 28)},${owRnd(32, 52)}%,${owRnd(38, 60)}%)`; g.fillRect(0, y, N, h + 1); y += h; }
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,240,220'},${owRnd(0.04, 0.12)})`; g.fillRect(Math.random() * N, Math.random() * N, owRnd(1, 4), 2); }
+    for (let i = 0; i < 14; i++) { g.strokeStyle = 'rgba(40,20,10,.25)'; g.lineWidth = owRnd(1, 2.5); g.beginPath(); let x = Math.random() * N, yy = Math.random() * N; g.moveTo(x, yy); for (let k = 0; k < 4; k++) { x += owRnd(-12, 12); yy += owRnd(8, 26); g.lineTo(x, yy); } g.stroke(); }
+  }, 512);
+}
+function rkGeo(P, h, y0) {   // 台地の形（上・横）。上は砂、横は しま模様
+  const sh = new THREE.Shape(P.map(([u, v]) => { const [x, z] = rkW(u, v); return new THREE.Vector2(x, -z); }));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: h - y0, bevelEnabled: false, curveSegments: 1 });
+  g.rotateX(-Math.PI / 2); g.translate(0, RK.gy + y0, 0);
+  return g;
+}
+function rkBuild() {
+  if (!RK.on || RK.G) return;
+  const S = OW.scene, G = new THREE.Group(); G.name = '飾り_岩山'; S.add(G); RK.G = G;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const sand = rkSandTex(), str = rkStrataTex(); sand.repeat.set(1 / 10, 1 / 10); str.repeat.set(1 / 16, 1 / 14);
+  const topM = M(0xe4cfae, { map: sand }), sideM = M(0xffffff, { map: str }), sideM2 = M(0xd8c4b0, { map: str }), rockM = M(0xb59a82, { map: str, flatShading: true }), pilM = M(0xc8a088, { map: str });
+  // 地面（砂）：ふちは 森の野原へ だんだん うすく
+  { const U0 = -30, U1 = RK_U1 + 140, V = 620, nu = 60, nv = 50, pos = [], col = [], uv = [], idx = [];
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const u = U0 + (U1 - U0) * i / nu, v = -V + 2 * V * j / nv, [x, z] = rkW(u, v);
+      const a = THREE.MathUtils.clamp((u - U0) / 70, 0, 1) * THREE.MathUtils.clamp((U1 - u) / 60, 0, 1) * THREE.MathUtils.clamp((V - Math.abs(v)) / 90, 0, 1);
+      pos.push(x, RK.gy + 0.04, z); col.push(1, 1, 1, a); uv.push(x / 10, z / 10);
+      if (i && j) { const k = i * (nv + 1) + j; idx.push(k - nv - 2, k - 1, k, k - nv - 2, k, k - nv - 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    if (g.attributes.normal.getY(0) < 0) { g.setIndex(idx.map((q, n) => idx[n - (n % 3) + 2 - (n % 3)])); g.computeVertexNormals(); }
+    const sm = rkSandTex(); sm.repeat.set(1, 1);
+    const m = new THREE.Mesh(g, M(0xffffff, { map: sm, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = -1; G.add(m); }
+  // 道（砂の上の ふまれた道）
+  { const L = RK.path, pos = [], uv = [], idx = []; let s = 0;
+    for (let i = 0; i < L.length; i++) {
+      const A = L[Math.max(0, i - 1)], B = L[Math.min(L.length - 1, i + 1)], tu = B[0] - A[0], tv = B[1] - A[1], tl = Math.hypot(tu, tv) || 1, nu = -tv / tl, nv = tu / tl;
+      if (i) s += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+      for (const sd of [1, -1]) { const [x, z] = rkW(L[i][0] + nu * sd * 2.3, L[i][1] + nv * sd * 2.3); pos.push(x, RK.gy + 0.07, z); }
+      uv.push(0, s / 4, 1, s / 4);
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const rt = owTex((q, N) => { q.fillStyle = '#b89668'; q.fillRect(0, 0, N, N); for (let i = 0; i < 900; i++) { q.fillStyle = `hsl(${owRnd(26, 38)},${owRnd(25, 40)}%,${owRnd(42, 60)}%)`; q.fillRect(Math.random() * N, Math.random() * N, 3, 3); } for (const x of [N * 0.3, N * 0.7]) { q.fillStyle = 'rgba(90,60,30,.16)'; q.fillRect(x - 9, 0, 18, N); } });
+    G.add(new THREE.Mesh(g, M(0xffffff, { map: rt, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); }
+  // 台地・岩・柱（岩・柱・町の岩の輪は 1 つにまとめて 軽く）
+  const mg = { rock: [], pillar: [], ring: [] };
+  for (const b of RK.blocks) {
+    if (b.kind === 'house' || b.vis === false) continue;
+    if (b.kind === 'pillar') {   // 天井まで とどく柱：上と下が ふくらむ
+      const [x, z] = rkW((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2), H = RK.ceil + 0.5, pts = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12, r = b.R * (0.78 + 0.5 * Math.pow(Math.abs(t - 0.45) / 0.55, 2.2)) * (1 + (Math.random() - 0.5) * 0.08); pts.push(new THREE.Vector2(r, t * H)); }
+      const g = new THREE.LatheGeometry(pts, 14); { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * b.R * 6.3 / 16, uv.getY(i) * H / 14); }
+      g.rotateY(Math.random() * 6); g.translate(x, RK.gy - 0.3, z); mg.pillar.push(g);
+      continue;
+    }
+    const g = rkGeo(b.p, b.h, b.kind === 'rock' ? (b.b0 || 0) - 0.4 : 0);
+    if (mg[b.kind]) { mg[b.kind].push(g); continue; }
+    G.add(new THREE.Mesh(g, [topM, b.kind === 'mt' && b.lvl % 2 ? sideM2 : sideM]));
+  }
+  for (const [k, L] of Object.entries(mg)) if (L.length) { const g = mergeGeometries(L); L.forEach((q) => q.dispose()); if (g) G.add(new THREE.Mesh(g, k === 'pillar' ? pilM : k === 'ring' ? sideM : rockM)); }
+  // 坂（石の上り道）
+  { const rm = M(0xc9ab84, { map: str }), tm = owTex((q, N) => { q.fillStyle = '#a88a66'; q.fillRect(0, 0, N, N); for (let y = 0; y < N; y += N / 8) { q.fillStyle = 'rgba(60,40,20,.25)'; q.fillRect(0, y, N, 3); } for (let i = 0; i < 600; i++) { q.fillStyle = `hsl(${owRnd(24, 36)},${owRnd(15, 30)}%,${owRnd(42, 62)}%)`; q.fillRect(Math.random() * N, Math.random() * N, 3, 3); } });
+    for (const r of RK.ramps) {
+      const nu = -r.d[1] * r.W / 2, nv = r.d[0] * r.W / 2, at = (pu, pv, h) => { const [x, z] = rkW(pu, pv); return [x, RK.gy + h, z]; };
+      const A1 = at(r.a[0] + nu, r.a[1] + nv, r.h0), A2 = at(r.a[0] - nu, r.a[1] - nv, r.h0), B1 = at(r.b[0] + nu, r.b[1] + nv, r.h1), B2 = at(r.b[0] - nu, r.b[1] - nv, r.h1), C1 = at(r.b[0] + nu, r.b[1] + nv, r.h0), C2 = at(r.b[0] - nu, r.b[1] - nv, r.h0);
+      const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute([...A1, ...A2, ...B2, ...A1, ...B2, ...B1], 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, r.L / 3, 0, 0, 1, r.L / 3, 0, r.L / 3], 2)); tg.computeVertexNormals();
+      G.add(new THREE.Mesh(tg, M(0xffffff, { map: tm, side: THREE.DoubleSide })));
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([...A1, ...B1, ...C1, ...A2, ...C2, ...B2], 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, r.L / 16, (r.h1 - r.h0) / 14, r.L / 16, 0, 0, 0, r.L / 16, 0, r.L / 16, (r.h1 - r.h0) / 14], 2)); sg.computeVertexNormals();
+      G.add(new THREE.Mesh(sg, M(0xffffff, { map: str, side: THREE.DoubleSide })));
+    }
+  }
+  // はしご（2 → 3 だんめ）
+  { const L = RK.ladder, [x, z] = rkW(L.u, L.v), [x2, z2] = rkW(L.u + Math.cos(L.a), L.v + Math.sin(L.a)), ry = Math.atan2(x2 - x, z2 - z), H = L.h1 - L.h0 + 1.0, lg = new THREE.Group(), wd = M(0x7a5230);
+    lg.position.set(x, RK.gy + L.h0, z); lg.rotation.y = ry; G.add(lg);
+    for (const s of [-0.32, 0.32]) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, 0.08), wd); q.position.set(s, H / 2, 0); lg.add(q); }
+    for (let y = 0.3; y < H; y += 0.38) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.05, 0.05), wd); q.position.set(0, y, 0); lg.add(q); }
+    const ax = Math.abs(x2 - x) > Math.abs(z2 - z) ? 'x' : 'z';
+    RK.climb = { x, z, y0: RK.gy + L.h0, y1: RK.gy + L.h1 + 0.05, thin: 0.12, ax, r: 1.1, w: 1, rope: false, top: null, pr: null };
+    CLIMBS.push(RK.climb);
+    const [sx, sz] = rkW(L.u + Math.cos(L.a) * 2.2 - Math.sin(L.a) * 1.6, L.v + Math.sin(L.a) * 2.2 + Math.cos(L.a) * 1.6);
+    G.add(owSign('⬆ はしご 3だんめへ', [sx, RK.gy + L.h0 + 1.35, sz], ry));
+  }
+  // 小石・かれ草（飾り）
+  { const NR = 900, NG = 700, rr = wildRng(hash32('rock-deco')), st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), M(0xa89078, { flatShading: true }), NR), gr = new THREE.InstancedMesh(new THREE.ConeGeometry(0.35, 0.9, 5), M(0x9a9a4a, { flatShading: true }), NG);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color(); let ns = 0, ng = 0;
+    for (let k = 0; k < NR * 3 && (ns < NR || ng < NG); k++) {
+      const u = rr() * RK_U1, v = (rr() - 0.5) * 900, [x, z] = rkW(u, v), h = rkH(x, z);
+      if (RK.path.some(([pu, pv]) => Math.abs(pu - u) < 4 && Math.abs(pv - v) < 4) || Math.hypot(u - 230, v) < 44 || RK.blocks.some((b) => (b.kind === 'pillar' || b.kind === 'rock') && u > b.u0 - 1 && u < b.u1 + 1 && v > b.v0 - 1 && v < b.v1 + 1)) continue;
+      if (rr() < 0.55) { if (ns >= NR) continue; const s = 0.3 + Math.pow(rr(), 2) * 1.6; Mx.compose(V.set(x, RK.gy + h + s * 0.2, z), Q.setFromEuler(E.set(rr() * 3, rr() * 3, rr() * 3)), Sc.set(s, s * (0.6 + rr() * 0.4), s)); st.setMatrixAt(ns, Mx); st.setColorAt(ns, col.setHSL(0.06 + rr() * 0.04, 0.2 + rr() * 0.2, 0.45 + rr() * 0.2)); ns++; }
+      else { if (ng >= NG) continue; const s = 0.6 + rr() * 0.8; Mx.compose(V.set(x, RK.gy + h + s * 0.4, z), Q.setFromEuler(E.set(0, rr() * 6, 0)), Sc.set(s, s, s)); gr.setMatrixAt(ng, Mx); gr.setColorAt(ng, col.setHSL(0.12 + rr() * 0.06, 0.35, 0.38 + rr() * 0.12)); ng++; }
+    }
+    st.count = ns; gr.count = ng; G.add(st); G.add(gr); }
+  // 立てふだ
+  { const sg = (u, v, txt, du = 1, dv = 0) => { const [x, z] = rkW(u, v), [x2, z2] = rkW(u - du, v - dv); const q = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.4, 6), M(0x7a5230)); q.position.set(x, RK.gy + 0.7, z); G.add(q); G.add(owSign(txt, [x, RK.gy + 1.35, z], Math.atan2(x2 - x, z2 - z))); };
+    sg(14, 5.5, '⛰ ガラン岩山'); sg(150, -6, `⬆ ${RK_NAME} 80m`); sg(345, 7, '⚠ 赤岩の谷'); sg(712, -9, '⚠ 段々岩山');
+    const r0 = RK.ramps[0]; sg(r0.a[0] - r0.d[0] * 3, r0.a[1] - r0.d[1] * 3 + 6, '⬆ 1だんめ（9m）'); }
+  // 頂：岩山の主の 玉座の石
+  { const [x, z] = RK.top, h = RK.gy + 36, gm = M(0xffd84a, { emissive: 0x7a5200 });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, q = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4 + (k % 2) * 2.5, 1.4), rockM); q.position.set(x + Math.cos(a) * 16, h + 2 + (k % 2) * 1.25, z + Math.sin(a) * 16); q.rotation.y = a; G.add(q); }
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), gm); c.position.set(x, h + 3.2, z); G.add(c); RK.crown = c;
+    const pd = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.7, 1.6, 8), rockM); pd.position.set(x, h + 0.8, z); G.add(pd);
+    rkAdd(rkBlob(...rkL(x, z), 1.6, 1.6, 8, 0, () => 0.5), 36 + 1.6, 'rock', { vis: false });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, [u, v] = rkL(x + Math.cos(a) * 16, z + Math.sin(a) * 16); rkAdd(rkBlob(u, v, 1, 1, 6, 0, () => 0.5), 36 + 4, 'rock', { vis: false }); }
+  }
+  rkBuildTown(G, M, str);
+}
+// ---- 岩の町ロッカ ----
+function rkBuildTown(G, M, str) {
+  const T = RK.town, [fx, fz] = [RK.fx, RK.fz], ry0 = Math.atan2(fx, fz);
+  const TG = new THREE.Group(); TG.position.set(T.x, RK.gy, T.z); TG.rotation.y = ry0; G.add(TG); RK.TG = TG;
+  // 町の中の座標（a＝奥へ、b＝横）→ 世界
+  const tw = (a, b) => rkW(T.u + a, T.v + b);
+  const loc = (a, b) => [-b, a];   // TG の中の (x, z)：ローカル +z が 奥（a）、-x が 横（b）
+  const face = (da, db) => Math.atan2(-db, da);   // (da, db) の向きを向く 板の rotation.y
+  const cb = cstCobbleTex(); cb.repeat.set(10, 10);
+  { const q = new THREE.Mesh(new THREE.CircleGeometry(41, 48), M(0xe8dcc8, { map: cb, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); q.rotation.x = -Math.PI / 2; q.position.y = 0.09; TG.add(q); }
+  const adobe = M(0xe9cfa4), adobe2 = M(0xdcb88a), wood = M(0x7a5230), dark = M(0x3a2a1e), glass = M(0xffe7a0, { emissive: 0x7a5a20 });
+  const box = (m, w, h, d, a, y, b, p = TG) => { const q = new THREE.Mesh(cstUv(new THREE.BoxGeometry(w, h, d), w, h, d), m); const [lx, lz] = loc(a, b); q.position.set(lx, y, lz); p.add(q); return q; };
+  // 家：のぼれない（rkH にも 高さを入れる）
+  const house = (a, b, w, d, h, col, sign, aw) => {
+    const fs = b > 0 ? -1 : 1;   // 入口は 通りのほう
+    box(col, w, h, d, a, h / 2, b);
+    box(adobe2, w + 0.5, 0.6, d + 0.5, a, h + 0.3, b);   // 屋上の へり
+    for (const sa of [-1, 1]) box(wood, 0.9, 0.25, 0.25, a + sa * d * 0.3, h - 0.7, b + fs * (w / 2 + 0.35));   // 出っぱった 木のはり
+    box(dark, 0.14, 2.4, 1.6, a, 1.2, b + fs * (w / 2 + 0.06));   // ドア
+    for (const sa of [-1, 1]) box(glass, 0.12, 1.0, 1.0, a + sa * d * 0.3, 2.0, b + fs * (w / 2 + 0.06));
+    if (h > 7) for (const sa of [-1, 0, 1]) box(glass, 0.12, 0.9, 0.9, a + sa * d * 0.3, h * 0.5 + 2.2, b + fs * (w / 2 + 0.06));
+    if (aw) { const q = box(M(aw, { side: THREE.DoubleSide }), 2.0, 0.08, d * 0.7, a, 3.0, b + fs * (w / 2 + 1.0)); q.rotation.z = fs * 0.25; }   // 日よけの布
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(d * 0.8, 6), 1.2), new THREE.MeshBasicMaterial({ map: cstTagTex(sign, '#5a3a1e', '#fff3c8', 640, 130, 66) }));
+    const [lx, lz] = loc(a, b + fs * (w / 2 + 0.1)); sg.position.set(lx, h > 7 ? h * 0.5 + 3.6 : 3.9, lz); sg.rotation.y = face(0, fs); TG.add(sg);
+    const P = [[a - d / 2, b - w / 2], [a + d / 2, b - w / 2], [a + d / 2, b + w / 2], [a - d / 2, b + w / 2]].map(([p, q]) => [T.u + p, T.v + q]);
+    rkAdd(P, h + 0.6, 'house');
+    return [a, b + fs * (w / 2 + 1.3), fs];
+  };
+  const W1 = house(-17, 14, 8, 9, 5.5, adobe, '⚔ 武器屋', 0xc8323a);
+  const A1 = house(-17, -14, 8, 9, 5.5, adobe, '🛡 防具屋', 0x3a6ad8);
+  const I1 = house(4, -17, 8, 9, 5.5, M(0xf0dcb8), '🧪 薬屋', 0x2bb673);
+  const N1 = house(20, 15, 10, 12, 8.5, M(0xf2d8b0), '🛏 宿屋', 0xff8a3a);
+  const G1 = house(20, -15, 10, 12, 8.5, M(0xe0c49a), '📜 冒険者ギルド', 0x6a4ab0);
+  house(4, 18, 8, 8, 5, adobe2, '🏠 石切りの家');
+  // まん中：魔よけの水晶（これがあるから モンスターが 入ってこない）
+  { const st = M(0xb8a088, { map: str }); box(st, 4.2, 1.0, 4.2, 0, 0.5, 0); box(st, 2.4, 0.8, 2.4, 0, 1.4, 0);
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(1.0), M(0x8fe8ff, { emissive: 0x2a8ab0, transparent: true, opacity: 0.9 })); c.scale.set(0.8, 1.8, 0.8); c.position.set(0, 3.6, 0); TG.add(c); RK.crys = c;
+    rkAdd([[-2.1, -2.1], [2.1, -2.1], [2.1, 2.1], [-2.1, 2.1]].map(([p, q]) => [T.u + p, T.v + q]), 1.8, 'house'); }
+  // 門の アーチ（表と奥）
+  for (const sa of [-1, 1]) {
+    const a = sa * 44.5;
+    for (const sb of [-1, 1]) box(M(0xb08a68, { map: str }), 2.2, 9, 2.2, a, 4.5, sb * 8.2);
+    box(M(0x9a7658, { map: str }), 18.6, 1.6, 2.4, a, 9.6, 0);
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.5), new THREE.MeshBasicMaterial({ map: cstTagTex(`⛏ ${RK_NAME}`, '#4a2e18', '#ffe58a', 768, 150, 72), side: THREE.DoubleSide }));
+    const [lx, lz] = loc(a + sa * 1.25, 0); q.position.set(lx, 9.6, lz); q.rotation.y = face(sa, 0); TG.add(q);
+  }
+  // たいまつ
+  { const fm = new THREE.MeshBasicMaterial({ color: 0xffb03a });
+    for (const [a, b] of [[-41, 6], [-41, -6], [41, 6], [41, -6], [-8, 5], [8, -5], [8, 5], [-8, -5]]) { box(wood, 0.16, 2.6, 0.16, a, 1.3, b); const f = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), fm); const [lx, lz] = loc(a, b); f.position.set(lx, 2.75, lz); TG.add(f); } }
+  // NPC（町の人）
+  const lk = (eye, skin, hair, hc, top, bottom, feet) => ({ eye, skin, hair, hc, top, bottom, feet });
+  const npc = (o) => {
+    const [x, z] = tw(o.a, o.b), g = makeAvatar('#888888', o.look); g.position.set(x, RK.gy, z); g.rotation.y = o.face; G.add(g);
+    if (o.wp) avWeapon(g, o.wp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(o.tag, null, o.tc || '#ffe58a', 512, 96, 46), transparent: true, depthWrite: false })); sp.scale.set(3.2, 0.6, 1); sp.position.y = 2.3; sp.renderOrder = 7; g.add(sp);
+    const n = Object.assign({ g, face0: o.face, w: [x, z], town: 2, rk: 1 }, o); RK.npcs.push(n); return n;
+  };
+  const faceTo = (a, b, ta, tb) => { const [x, z] = tw(a, b), [x2, z2] = tw(ta, tb); return Math.atan2(x2 - x, z2 - z); };
+  const at = (H) => ({ a: H[0], b: H[1], face: faceTo(H[0], H[1], H[0], 0) });
+  npc(Object.assign(at(W1), { kind: 'wp', tag: '⚔ 武器屋 ドルガ', title: '⚔ 武器屋 ドルガ', wp: 'gs', look: lk(1, 2, 4, 0, ['armor', '#8a5a3a'], ['greaves', '#3a3020'], ['iboots', '#3a3020']), hi: '岩山の 鉄で きたえた武器だ。Lv38 から 54 まで。カナリアの物とは わけがちがうぞ' }));
+  npc(Object.assign(at(A1), { kind: 'ar', tag: '🛡 防具屋 サンディ', title: '🛡 防具屋 サンディ', look: lk(2, 1, 3, 2, ['vest', '#c8703a'], ['cargo', '#5a4a3a'], ['cboots', '#5a4a3a']), hi: '砂も 岩も はね返す 防具だよ。レベルが足りないと 着られないから 気をつけて' }));
+  npc(Object.assign(at(I1), { kind: 'it', tag: '🧪 薬屋 ミント', title: '🧪 薬屋 ミント', look: lk(2, 0, 6, 4, ['robe', '#2bb673'], ['mtights', '#ffffff'], ['mshoes', '#2bb673']), hi: 'メガポーションは この町でしか 売ってないの。頂へ行くなら たくさん持っていって' }));
+  npc(Object.assign(at(N1), { kind: 'inn', tag: '🛏 宿屋 ゴンザ', title: '🛏 宿屋 ゴンザ', look: lk(1, 3, 1, 0, ['tshirt', '#ff8a3a'], ['shorts', '#5a4a3a'], ['sandals', '#7a5236']), hi: '石の部屋は ひんやりして よく ねむれるぜ。泊まっていくかい？' }));
+  npc(Object.assign(at(G1), { kind: 'guild', tag: '📜 ギルド受付 ルビナ', title: '📜 ロッカ冒険者ギルド', look: lk(2, 1, 3, 1, ['vest', '#6a4ab0'], ['cargo', '#3a4150'], ['cboots', '#7a5236']), hi: 'ようこそ ロッカの冒険者ギルドへ。岩山の たのみごとは これよ（毎日かわります）' }));
+  const gl = [`ようこそ ${RK_NAME}へ。まん中の 魔よけの水晶が あるかぎり、モンスターは 岩の輪の中へ 入ってこない`, '森をぬけて ここまで来たのか。この先の 赤岩の谷は 砂のモンスターが 遠くから 砂の玉を とばしてくるぞ'];
+  const bl = ['奥の門の先は 赤岩の谷、そのむこうが 段々岩山だ。坂と はしごで 頂まで のぼれる', '頂には 岩山の主 ガンドロス（Lv66）が いる。じゅうぶん レベルを上げてから 行け'];
+  for (const sb of [-1, 1]) {
+    npc({ kind: 'talk', a: -46.5, b: sb * 6, face: faceTo(-46.5, sb * 6, -60, sb * 6), tag: '🛡 門番', tc: '#cfe8ff', wp: 'sw', look: lk(0, 2, 1, 0, ['armor', '#a0602a'], ['greaves', '#22252b'], ['iboots', '#22252b']), lines: gl });
+    npc({ kind: 'talk', a: 46.5, b: sb * 6, face: faceTo(46.5, sb * 6, 60, sb * 6), tag: '🛡 門番', tc: '#cfe8ff', wp: 'sw', look: lk(0, 3, 4, 0, ['armor', '#a0602a'], ['greaves', '#22252b'], ['iboots', '#22252b']), lines: bl });
+  }
+  const walker = (path, look, tag, lines, sp) => { const P = path.map(([a, b]) => tw(a, b)); const n = npc({ kind: 'talk', a: path[0][0], b: path[0][1], face: 0, tag, tc: '#ffffff', look, lines }); Object.assign(n, { path: P, pi: 1, sp: sp || 1.1 }); RK.walkers.push(n); };
+  walker([[-30, 4], [30, 4], [30, -4], [-30, -4]], lk(3, 2, 2, 5, ['vest', '#8a6a3a'], ['cargo', '#3a3020'], ['cboots', '#3a3020']), '石切りの おじさん', ['岩山の岩は かたくて いい石になる。でも 岩のモンスターも かたいぞ', 'ゴロン岩は ころがって ぶつかってくる。横によけるんだ'], 0.9);
+  walker([[6, 7], [6, -7], [-6, -7], [-6, 7]], lk(1, 1, 7, 3, ['tshirt', '#ffd84a'], ['shorts', '#c8703a'], ['sandals', '#ff4f8b']), '町の子ども', ['水晶、きれいでしょ？ さわると ひんやりするの', 'すなぼうずは 遠くから 砂の玉を なげてくるよ。走って近づいて！']);
+  walker([[-25, -26], [10, -27], [26, -2], [10, 26], [-25, 26]], lk(2, 0, 6, 1, ['robe', '#8b9099'], ['shorts', '#3a4150'], ['sandals', '#7a5236']), '旅の吟遊詩人', ['岩山の頂からは 地底の空が すぐ近くに 見えるそうだ', 'いつか ほかの町と 町をむすぶ 乗り物が できるといいね'], 0.8);
+  RK.inn = tw(N1[0], N1[1] + N1[2] * 1.2);
+}
+// ---- 砂の玉（すなぼうず などの 遠くからの攻撃） ----
+function rkShoot(m) {
+  const P = player.pos, y0 = m.pos.y + (m.K.fly || 0) + m.K.cy, d = new THREE.Vector3(P.x - m.pos.x, P.y + 1.0 - y0, P.z - m.pos.z), L = d.length() || 1;
+  const g = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), new THREE.MeshLambertMaterial({ color: 0xe0b070, emissive: 0x6a4a18 })); g.position.set(m.pos.x, y0, m.pos.z); OW.scene.add(g);
+  RK.shots.push({ G: g, v: d.multiplyScalar(13 / L), t: 0, dmg: m.atk * 1.6, m });
+  monSnd('swing', m.pos.x, y0, m.pos.z, 0.35);
+}
+function rkShots(dt) {
+  const P = player.pos;
+  for (const s of [...RK.shots]) {
+    s.t += dt; s.G.position.addScaledVector(s.v, dt); s.G.rotation.x += dt * 8;
+    const q = s.G.position;
+    if (Math.random() < 0.6) fxEmit(false, q.x, q.y, q.z, rnd(0.3), 0.2, rnd(0.3), 0.85, 0.7, 0.45, 0.25, 0.5, 0.6, 0.6, -0.1, 1);
+    let gone = s.t > 2.6 || q.y < RK.gy + rkH(q.x, q.z) + 0.1;
+    if (!gone && plAlive() && Math.hypot(q.x - P.x, q.y - (P.y + 1.0), q.z - P.z) < 0.85) { plHurt(s.dmg, s.m); gone = true; }
+    if (gone) { for (let k = 0; k < 12; k++) fxEmit(false, q.x + rnd(0.3), q.y, q.z + rnd(0.3), rnd(1.2), Math.random() * 1.5, rnd(1.2), 0.85, 0.7, 0.45, 0.4, 1, 0.8, 0.8, -0.3, 1); OW.scene.remove(s.G); s.G.geometry.dispose(); s.G.material.dispose(); RK.shots = RK.shots.filter((x) => x !== s); }
+  }
+}
+// ---- 毎フレーム ----
+function stepRock(dt) {
+  if (!RK.G) return;
+  const P = player.pos, under = !!OW.ug && P.y < OW.ug.eb, [pu, pv] = rkL(P.x, P.z);
+  const vis = under && pu > -700; if (RK.G.visible !== vis) RK.G.visible = vis;
+  rkShots(dt);
+  if (!vis) { if (CST.near && CST.near.rk) cstClose(); return; }
+  if (RK.crys) { RK.crys.rotation.y += dt * 0.8; RK.crys.position.y = 3.6 + Math.sin(OW.t * 1.5) * 0.15; }
+  if (RK.crown) { RK.crown.rotation.y += dt * 1.2; }
+  const z = rkZone(P.x, P.z);
+  if (z && !RK.told) { RK.told = true; wildBanner('⛰ ガラン岩山に 入りました。岩と砂のエリア（Lv51〜66）。少し先に 岩の町ロッカ があります', 7); }
+  const inT = under && z === OW_RTOWN_FL;
+  if (inT !== RK.inT) { RK.inT = inT; if (inT) { TW.terIn = 0; if (!RK.townTold) { RK.townTold = true; wildBanner(`⛏ ${RK_NAME}に着きました！ 武器屋・防具屋・薬屋・宿屋・冒険者ギルドがあります（Lv38〜54 の装備）`, 7); } } }
+  if (z === OW_ROCK_FL && under && owFight()) { const s = rkSub(P.x, P.z, P.y - RK.gy); if (s !== RK.sub) { RK.sub = s; const A = RK_AREAS[s]; showMsg(`${s === 3 ? '👑' : '⛰'} ${A.nm}（${twLvTxt(A.ks)}）：${[...new Set(A.ks.map(([k]) => TW_K[k].n))].join('・')}が出る`); } }
+  else if (z !== OW_ROCK_FL) RK.sub = -1;
+  const T = RK.town, dt2 = Math.hypot(P.x - T.x, P.z - T.z);
+  if (dt2 > 140) { if (CST.near && CST.near.rk) cstClose(); return; }
+  for (const n of RK.npcs) {
+    let spd = 0;
+    if (n.path) {
+      const near = Math.hypot(P.x - n.g.position.x, P.z - n.g.position.z) < 2.2;
+      if (!near) {
+        const [tx, tz] = n.path[n.pi], dx = tx - n.g.position.x, dz = tz - n.g.position.z, L = Math.hypot(dx, dz);
+        if (L < 0.2) n.pi = (n.pi + 1) % n.path.length;
+        else { const s = Math.min(L, n.sp * dt); n.g.position.x += dx / L * s; n.g.position.z += dz / L * s; n.face0 = Math.atan2(dx, dz); spd = n.sp; }
+      }
+      n.w = [n.g.position.x, n.g.position.z];
+    }
+    const dp = Math.hypot(P.x - n.g.position.x, P.z - n.g.position.z);
+    let to = n.face0; if (dp < 4 && !spd) to = Math.atan2(P.x - n.g.position.x, P.z - n.g.position.z);
+    let df = to - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 5);
+    if (dp < 60) animAvatar(n.g, 'walk', spd, dt);
+  }
+  if (!plAlive()) { if (CST.near && CST.near.rk) cstClose(); return; }
+  let best = null, bd = 2.3;
+  for (const n of RK.npcs) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
+  if (best && best.kind === 'talk') {
+    if (best !== CST.talkN || clock.elapsedTime > CST.talkT) { CST.talkN = best; CST.talkT = clock.elapsedTime + 7; showMsg(`💬 ${best.tag}「${best.lines[Math.floor(Math.random() * best.lines.length)]}」`); }
+  } else if (best && best !== CST.near) cstOpen(best);
+  if (CST.near && CST.near.rk && Math.hypot(P.x - CST.near.w[0], P.z - CST.near.w[1]) > 3.6) cstClose();
+  else if (CST.near && CST.near.rk && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
+}
+window.__rk = RK; window.__rkH = (x, z) => rkH(x, z);   // テスト用
 /* ---- 2026-12-04：井戸の中の世界のマップ（わんみゃさんの案：エリアごとの 名前・モンスター・レベル帯・町）----
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
    出るモンスター・レベルは ゲームの表（TW_FL・CST_FIELD・TW_K の lv）から つくるので、表を変えると マップも かわる。エリアをタップすると くわしく出る。赤いピン = いまいる所 */
-const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲' };
+const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲', lizard: '🦎', crab: '🦀', rockb: '🪨', sandg: '🌪️' };
 const omEmo = (k) => OM_EMO[k] || OM_EMO[twB(k)] || '👾';
 const OM_NM = { 25: 'てっぺんの間', 24: 'ぷるぷる回廊', 23: 'コウモリの吹き抜け', 22: '夜羽の階', 21: '骨の見張り場', 18: '石番人の広間', 14: 'まぜこぜの迷い階', 9: 'ガイコツ兵舎', 4: '石切りの階', 1: '王の間', '-1': '根っこの回廊', '-2': 'ミミズの深み', '-3': '地底の空', '-4': 'ソラワシの巣', '-5': '地底の花園' };
 const OM_FOREST = ['カナリアの森', '深い森', '古木の森', '石の王の森'];
@@ -24589,8 +25119,15 @@ function omAreas() {   // エリアの表（ゲームの表から）
   A.push({ id: 'town', fls: [OW_TOWN_FL], nm: CST_NAME, sub: 'はじまりの町', lv: null, ks: [], town: 1, info: ['🏰 城壁にかこまれた はじまりの町。モンスターは かべの中へ入ってこない', '⚔ 武器屋・🛡 防具屋・💊 薬屋（Lv30 くらいまでの装備）', `🛏 宿屋（${CST_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（クエスト）・門番・町の人`], link: '表の門：地底の野原・塔　奥の門：外の森' });
   CST_FIELD.forEach(([l, ks], i) => {
     const hi = i + 1 < CST_FIELD.length ? CST_FIELD[i + 1][0] - 1 : 60, d0 = CST.field + (l - 27) * 45;
-    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || '🛤 森の道の先の 森の出口 → 次のエリア（準備中）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
+    A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || '🛤 森の道の先の 森の出口 → ゴロ石の原（ガラン岩山）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
   });
+  // 2026-12-10：ガラン岩山（森の出口の先）と 岩の町ロッカ
+  const rkA = (i, info, link) => { const R = RK_AREAS[i]; A.push({ id: 'rk' + i, fls: [OW_ROCK_FL], nm: R.nm, sub: R.sub, lv: twKsLv(R.ks), ks: R.ks, info, link }); };
+  rkA(0, ['⛰ 森の出口の先の 岩と砂の原っぱ。両わきは 低い岩山。大きな岩は のぼれないので よけて通る', '🗿 天井まで とどく 岩の柱が 地底の空を ささえている', '💰 モンスターは お金（P）と 🔶 すなの結晶も落とす'], '森がわ：🌲 森の出口（石の王の森）　奥：⛏ 岩の町ロッカ');
+  A.push({ id: 'rtown', fls: [OW_RTOWN_FL], nm: RK_NAME, sub: '岩の輪の中の町', lv: null, ks: [], town: 2, info: ['⛏ 岩の輪に かこまれた 石切りの町。まん中の 魔よけの水晶が あるので モンスターは 入ってこない', '⚔ 武器屋・🛡 防具屋（Lv38〜54 の装備）・🧪 薬屋（🍶 メガポーションは ここだけ）', `🛏 宿屋（${RK_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（岩山の たのみごと）`, '🚕 町と町を むすぶ 乗り物は じゅんび中'], link: '表の門：ゴロ石の原・森　奥の門：赤岩の谷' });
+  rkA(1, ['🏜 高さ 20m 以上の 赤いがけに はさまれた 曲がりくねった谷', '🌪 すなぼうずは 遠くから 砂の玉を なげてくる（近づいて たおそう）', '🪨 ゴロン岩は ころがって 速く ぶつかってくる'], '町がわ：⛏ 岩の町ロッカ　奥：段々岩山');
+  rkA(2, ['⛰ 9m・18m・27m の 3 だん。1・2 だんめへは 坂、3 だんめへは 奥がわの はしごで のぼる', '0.8m より高い だんは のぼれない（とびおりるのは だいじょうぶ）'], '下：赤岩の谷　上：岩山の頂（27m の だんから 坂）');
+  rkA(3, ['👑 ボス：岩山の主 ガンドロス（1 ぴきだけ）', '高さ 36m の いちばん上。地底の空が すぐ近くに 見える'], '下：段々岩山（坂）');
   return A;
 }
 function omHere() {   // いまいるエリア
@@ -24600,6 +25137,7 @@ function omHere() {   // いまいるエリア
   if (!T.blocks || !T.blocks.length) return null;
   if (!T.on2d && p.y > -1.5 && p.y < 8 && T.cx != null && Math.hypot(p.x - T.cx, p.z - T.cz) > OWG.R1 + 0.6) return { id: 'base' };
   const fl = twFlAt(p);
+  if (fl === OW_ROCK_FL) return { id: 'rk' + rkSub(p.x, p.z, p.y - RK.gy) };   // 2026-12-10
   if (fl === OW_FIELD_FL) { const lv = cstFieldLv(p.x, p.z), i = Math.max(0, CST_FIELD.reduce((r, [l], j) => lv >= l ? j : r, 0)); return { id: 'fd' + i }; }
   const a = (OM.areas || []).find((x) => x.fls && x.fls.includes(fl));
   return a ? { id: a.id } : null;
@@ -24620,7 +25158,7 @@ function omSvg() {
     if (t) g.push(`<text x="${x + 6}" y="${y + h / 2 - 3}" font-size="11.5" font-weight="800" fill="#2b2116">${a.nm}</text><text x="${x + 6}" y="${y + h / 2 + 11}" font-size="9.5" font-weight="700" fill="#7a6a52">${a.sub}</text>`);
     else g.push(`<text x="${x + 6}" y="${y + h / 2 + 4}" font-size="11" font-weight="800" fill="#2b2116"><tspan font-size="9.5" fill="#7a6a52">${a.sub} </tspan>${a.nm}</text>`);
     g.push(`<rect x="${x + w - bw - 4}" y="${t ? y + 4 : y + h / 2 - 7.5}" width="${bw}" height="15" rx="7.5" fill="${c}"/><text x="${x + w - 4 - bw / 2}" y="${(t ? y + 4 : y + h / 2 - 7.5) + 11.2}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${lv}</text>`);
-    if (t && a.ks.length && w >= 80) g.push(`<text x="${x + w - 5}" y="${y + h - 5}" font-size="10" text-anchor="end">${omKinds(a.ks).map(([k]) => OM_EMO[k] || '👾').join('')}</text>`);
+    if (t && a.ks.length && w >= 80) g.push(`<text x="${x + w - 5}" y="${y + h - 5}" font-size="10" text-anchor="end">${omKinds(a.ks).map(([k]) => omEmo(k)).join('')}</text>`);
     g.push('</g>'); a.pos = [x, y, w, h];
   };
   // 空
@@ -24677,7 +25215,31 @@ function omSvg() {
   for (const cx of [tw[0] - 84, tw[0] + 84]) g.push(`<rect x="${cx - 7}" y="${tw[1] - 38}" width="14" height="58" fill="#c4b79c" stroke="#6b5a46" stroke-width="1.5"/><path d="M${cx - 9} ${tw[1] - 38} L${cx} ${tw[1] - 48} L${cx + 9} ${tw[1] - 38} Z" fill="#b5523a"/>`);
   const ta = byId.town; plate(ta, tw[0] - 74, tw[1] - 24, 148, 40, 1);
   OM_FOREST.forEach((_, i) => { const a = byId['fd' + i]; if (a) plate(a, fd[i][0] - 75, fd[i][1] - 19, 150, 38, 1); });
-  const H = fy + 300;
+  // 2026-12-10：ガラン岩山（森の出口の先）
+  const ry = fy + 300, sand = '#e6c995';
+  g.push(`<rect x="0" y="${ry}" width="${W}" height="360" fill="${sand}"/><path d="M0 ${ry} Q 80 ${ry + 12} 170 ${ry + 4} T ${W} ${ry + 8} L ${W} ${ry - 1} L 0 ${ry - 1} Z" fill="#8fcf6a"/>`);
+  for (let i = 0; i < 30; i++) g.push(`<circle cx="${(i * 71 + 9) % W}" cy="${ry + 20 + (i * 43) % 320}" r="${1.2 + (i % 3)}" fill="#c4a06a"/>`);
+  // 谷の がけ（左右）
+  g.push(`<path d="M0 ${ry + 132} L 18 ${ry + 126} L 26 ${ry + 200} L 0 ${ry + 206} Z" fill="#b8583a"/><path d="M178 ${ry + 124} L 196 ${ry + 130} L 200 ${ry + 210} L 182 ${ry + 214} Z" fill="#a84a30"/>`);
+  for (let k = 0; k < 4; k++) g.push(`<line x1="${2}" y1="${ry + 140 + k * 15}" x2="${22}" y2="${ry + 138 + k * 15}" stroke="#d8885a" stroke-width="2"/><line x1="${181}" y1="${ry + 140 + k * 15}" x2="${197}" y2="${ry + 142 + k * 15}" stroke="#d8885a" stroke-width="2"/>`);
+  // 段々岩山
+  const mx = 195, my = ry + 352;
+  g.push(`<path d="M${mx - 10} ${my} L ${mx - 10} ${my - 52} L ${mx + 14} ${my - 52} L ${mx + 14} ${my - 96} L ${mx + 38} ${my - 96} L ${mx + 38} ${my - 132} L ${mx + 62} ${my - 132} L ${mx + 62} ${my - 166} L ${mx + 132} ${my - 166} L ${mx + 132} ${my - 132} L ${mx + 150} ${my - 132} L ${mx + 150} ${my - 96} L ${mx + 166} ${my - 96} L ${mx + 166} ${my - 52} L ${mx + 180} ${my - 52} L ${mx + 180} ${my} Z" fill="#c8784a" stroke="#8a4a2a" stroke-width="1.5"/>`);
+  g.push(`<rect x="${mx + 4}" y="${my - 132}" width="3" height="36" fill="#7a5230"/>`);
+  // 岩の柱
+  for (const cx of [150, 360]) g.push(`<path d="M${cx - 8} ${ry} L ${cx - 5} ${ry + 30} L ${cx - 6} ${ry + 70} L ${cx + 6} ${ry + 70} L ${cx + 5} ${ry + 30} L ${cx + 8} ${ry} Z" fill="#b89070" opacity=".85"/>`);
+  // 道
+  const rt = [[200, ry + 84], [100, ry + 170], [130, ry + 245], [mx + 20, my - 30]];
+  g.push(`<path d="M${fd[3][0]} ${fd[3][1]} Q ${fd[3][0] - 30} ${ry - 10} ${rt[0][0]} ${rt[0][1]} T ${rt[1][0]} ${rt[1][1]} T ${rt[2][0]} ${rt[2][1]} T ${rt[3][0]} ${rt[3][1]}" stroke="#b8925a" stroke-width="7" fill="none" stroke-linecap="round"/>`);
+  g.push(`<g transform="translate(${fd[3][0] - 52} ${ry - 4})"><rect x="0" y="-14" width="3" height="16" fill="#7a5230"/><rect x="22" y="-14" width="3" height="16" fill="#7a5230"/><rect x="-2" y="-16" width="29" height="4" fill="#4a3420"/></g>`);   // 森の出口の門
+  const B2 = Object.fromEntries(A.map((a) => [a.id, a]));
+  if (B2.rk0) plate(B2.rk0, 18, ry + 14, 150, 38, 1);
+  g.push(`<circle cx="200" cy="${ry + 84}" r="34" fill="#d8b888" stroke="#8a6a4a" stroke-width="5" stroke-dasharray="40 8"/><text x="196" y="${ry + 92}" font-size="16">💎</text>`);
+  if (B2.rtown) plate(B2.rtown, 120, ry + 64, 160, 40, 1);
+  if (B2.rk1) plate(B2.rk1, 30, ry + 148, 145, 38, 1);
+  if (B2.rk2) plate(B2.rk2, mx + 6, my - 46, 160, 38, 1);
+  if (B2.rk3) plate(B2.rk3, mx + 60, my - 164, 122, 40, 1);
+  const H = ry + 360;
   // 現在地のピン
   const hr = OM.now && byId[OM.now.id];
   if (hr && hr.pos) { const [x, y2, w] = hr.pos; g.push(`<g class="omPin"><path d="M${x + w - 10} ${y2 - 2} c -7 -9 -7 -17 0 -17 c 7 0 7 8 0 17 z" fill="#e0302a" stroke="#fff" stroke-width="1.5"/><circle cx="${x + w - 10}" cy="${y2 - 13}" r="2.6" fill="#fff"/></g>`); }
@@ -24711,7 +25273,7 @@ function owFrame(dt) {
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
   if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
@@ -24733,7 +25295,7 @@ function owFrame(dt) {
   camTarget.y = player.pos.y + 1.0;
   camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(THREE.MathUtils.clamp(camDist * 1.8, 6, 120)).add(camTarget);
   camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? OW.ug.gy : 0) + 0.4, camPos.y);
-  if (OW.ug && player.pos.y < -0.5) { camPos.y = Math.min(camPos.y, OW.ug.eb - 1); cstCam(camTarget, camPos); }   // 地底：天井の下（2026-12-04：城塞都市のかべの中に入らない）
+  if (OW.ug && player.pos.y < -0.5) { camPos.y = Math.min(camPos.y, OW.ug.eb - 1); cstCam(camTarget, camPos); rkCam(camTarget, camPos); }   // 地底：天井の下（2026-12-04：城塞都市のかべの中に入らない）
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
   camera.lookAt(camTarget);
