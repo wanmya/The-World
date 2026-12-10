@@ -20878,6 +20878,7 @@ const atkKey = () => !!(actKeys[KB.atk] || (KB.atk.startsWith('Mouse') && keys[K
 const KB_FOOT = () => plOnFoot() && !PG.open;
 const KB_WASD = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const ARW = { last: {}, run: null };
+const KB_FAKED = new Set();   // 読みかえて 元のキーを押したことにしたキー（はなすときも読みかえる）
 function kbFake(type, code) { const ev = new KeyboardEvent(type, { code, key: code === 'Space' ? ' ' : code, bubbles: true, cancelable: true }); ev.__vk = true; document.dispatchEvent(ev); }
 window.addEventListener('keydown', (e) => {
   if (e.__vk || KBCAP.on) return;
@@ -20892,7 +20893,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (act === 'heal' || (act && act.startsWith('h_'))) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) kbHeal(e.code); return; }
   if (act) {   // ジャンプ・走る・乗る…：変えたキーなら 元のキーで送りなおす（そのままなら ふつうに通す）
-    if (KB[act] !== KB_V[act]) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) kbFake('keydown', KB_V[act]); }
+    if (KB[act] !== KB_V[act]) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) { KB_FAKED.add(e.code); kbFake('keydown', KB_V[act]); } }
     return;
   }
   if (KB_WASD.has(e.code) || Object.values(KB_V).includes(e.code) || (e.code === 'ShiftRight' && KB.run !== 'ShiftLeft')) { e.stopImmediatePropagation(); e.preventDefault(); return; }   // 使わないキー（WASD・ほかに変えた元のキー）
@@ -20906,8 +20907,9 @@ window.addEventListener('keyup', (e) => {
   if (e.__vk) return;
   actKeys[e.code] = false;
   if (ARW.run === e.code) { ARW.run = null; keys.ShiftRight = false; }
+  keys[e.code] = false;   // 2026-12-10：ここで止めても、押したキーは必ずはなす（乗り物の中で C などが押されたままになり、ヘリの Space 上昇が効かなくなっていた）
   const act = Object.keys(KB_V).find((k) => KB[k] === e.code);
-  if (act && KB[act] !== KB_V[act]) { e.stopImmediatePropagation(); kbFake('keyup', KB_V[act]); }
+  if (act && KB[act] !== KB_V[act] && KB_FAKED.delete(e.code)) { e.stopImmediatePropagation(); kbFake('keyup', KB_V[act]); }   // 歩いているときに読みかえたキーだけ
 }, true);
 const wpOk = (W) => !!W && (!W.job || W.job === PL.job) && lvOk(W);   // 2026-12-04：レベルも
 const wpWhy = (W) => (!W ? '' : W.job && W.job !== PL.job ? `${JOBS[W.job].n}専用` : !lvOk(W) ? `Lv${W.lv}から` : '');
