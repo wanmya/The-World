@@ -21077,6 +21077,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return false;
+  if (RIDE.on) return false;   // 2026-12-12：のりあい車の中は 安全
   const now = clock.elapsedTime;
   if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
   // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
@@ -23459,10 +23460,10 @@ function owBuildUnder() {
   }
   const us = [];
   for (let k = 0; k < 90; k++) { const a = rr() * 6.283, d = R1 + 5 + rr() * 40, x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d; if (okAt(x, z)) us.push([x, gy, z, OW_UG_FL]); }
-  T.zones = [...L, { fl: OW_CAVE_FL, zone: 'cave', spots: cs, n: 6, chest: ch, y0: yMin, y1: yMax }, { fl: OW_UG_FL, zone: 'ug', spots: us, n: 6, y0: gy - 1, y1: EB }];
-  if (CST.on) { T.zones.push({ fl: OW_FIELD_FL, zone: 'field', spots: [], n: 6, y0: gy - 1, y1: EB }); try { cstBuild(); } catch (e) { console.warn('castle', e); } }
-  if (RK.on) { T.zones.push({ fl: OW_ROCK_FL, zone: 'rock', spots: [], n: 6, y0: gy - 1, y1: EB }); try { rkBuild(); } catch (e) { console.warn('rock area', e); } }
-  if (FK.on) { T.zones.push({ fl: OW_PIT_FL, zone: 'pit', spots: [], n: 6, y0: gy - 110, y1: EB }); try { fkBuild(); } catch (e) { console.warn('pit area', e); } }   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
+  T.zones = [...L, { fl: OW_CAVE_FL, zone: 'cave', spots: cs, n: 6, chest: ch, y0: yMin, y1: yMax }, { fl: OW_UG_FL, zone: 'ug', spots: us, n: 8, y0: gy - 1, y1: EB }];
+  if (CST.on) { T.zones.push({ fl: OW_FIELD_FL, zone: 'field', spots: [], n: 11, y0: gy - 1, y1: EB }); try { cstBuild(); } catch (e) { console.warn('castle', e); } }
+  if (RK.on) { T.zones.push({ fl: OW_ROCK_FL, zone: 'rock', spots: [], n: 11, y0: gy - 1, y1: EB }); try { rkBuild(); } catch (e) { console.warn('rock area', e); } }
+  if (FK.on) { T.zones.push({ fl: OW_PIT_FL, zone: 'pit', spots: [], n: 11, y0: gy - 110, y1: EB }); try { fkBuild(); } catch (e) { console.warn('pit area', e); } }   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
 function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
@@ -23670,6 +23671,7 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
   }
 }
 function owStepPlayer(dt) {
+  if (RIDE.on) { owFightUi(); stepRide(dt); return; }   // 2026-12-12：のりあい車に 乗っている
   ow2dCheck(); owFightUi();
   if (stepClimb(dt)) return;
   const T = OW.tower, ox = player.pos.x, oz = player.pos.z, oy = player.pos.y;
@@ -23744,7 +23746,7 @@ function owStepPlayer(dt) {
    深い階ほどレベルが高い。モンスターは自分の画面だけで動く（ほかの人の塔には ほかのモンスター）。軽くするため 1 ぴきの判定は光線 4 本ほど */
 /* 2026-12-03：モンスターは階ごとに分ける（わんみゃさんの案）。最上階（25階）= スライム、24階 = スーパースライム、23階 = コウモリ…
    下の階ほど強い種類がまざり、レベルも上がる。モンスターが出るのは、いまいる階と そのすぐ上・下の階だけ（軽くするため）。1 階に 4 ひきまで */
-const TW_N = 4;
+const TW_N = 5;   // 2026-12-12：4 → 5（モンスターを 少し ふやす）
 const TW_K = {
   slime: { n: 'スライム', lv: 1, hp: 150, atk: 6, cd: 1.4, sp: 1.5, xp: 12, r: 0.55, h: 0.9, cy: 0.45, w: 40, reach: 0.7, see: 9 },
   sslime: { n: 'スーパースライム', lv: 2, hp: 330, atk: 9, cd: 1.3, sp: 1.75, xp: 26, r: 0.8, h: 1.3, cy: 0.65, w: 30, reach: 0.8, see: 10 },
@@ -24149,7 +24151,7 @@ function twDie(m) {
   monSnd('boom', m.pos.x, y, m.pos.z, 0.35);
   OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose();
   TW.list = TW.list.filter((q) => q !== m);
-  TW.nextT[m.fl] = Math.max(TW.nextT[m.fl] || 0, clock.elapsedTime + 10 + Math.random() * 10);
+  { const out = m.fl === OW_FIELD_FL || m.fl === OW_ROCK_FL || m.fl === OW_PIT_FL; TW.nextT[m.fl] = Math.max(TW.nextT[m.fl] || 0, clock.elapsedTime + (out ? 3 + Math.random() * 4 : 10 + Math.random() * 10)); }   // 2026-12-12：外のエリアは たおしても すぐ 次が来る
   plXp(m.xp); twKillQuest(m); plSave();
   // ドロップ（ゴーレムほど よい物）
   const big = m.b === 'golem' || m.b === 'king' || !!m.K.big, u = Math.random(), got = [];
@@ -24364,7 +24366,7 @@ function stepTw(dt) {
       const n = TW.list.filter((m) => m.fl === b.fl).length, NN = b.n || TW_N;
       if (n >= NN) continue;
       if (!TW.nextT[b.fl]) { for (let k = n; k < NN; k++) { const c = TW.list.length; twSpawn(null, null, 0, 0, 0, b.fl); if (TW.list.length === c) break; } TW.nextT[b.fl] = now + 4; }
-      else if (now > TW.nextT[b.fl]) { twSpawn(null, null, 0, 0, 0, b.fl); TW.nextT[b.fl] = now + (b.fl === OW_FIELD_FL || b.fl === OW_ROCK_FL || b.fl === OW_PIT_FL ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 6); }   // 2026-12-04：外の森は 歩くと消える分 早めに出す
+      else if (now > TW.nextT[b.fl]) { twSpawn(null, null, 0, 0, 0, b.fl); TW.nextT[b.fl] = now + (b.fl === OW_FIELD_FL || b.fl === OW_ROCK_FL || b.fl === OW_PIT_FL ? 0.8 + Math.random() * 1.4 : 4 + Math.random() * 6); }   // 2026-12-12：外は もっと 多く・早く   // 2026-12-04：外の森は 歩くと消える分 早めに出す
     }
   }
   stepTwPlaces(dt);
@@ -24785,7 +24787,7 @@ function cstCam(tg, cp) {
 }
 // ---- 話す・店 ----
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
-function cstOpen(n) { CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
+function cstOpen(n) { if (RIDE.on) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
   const town = (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
@@ -24856,7 +24858,8 @@ el('twDlgB').addEventListener('click', (e) => {
   } else if (d.cride) {   // 2026-12-12：のりあい車で ほかの町へ
     const from = CST.near.town || 1, t = +d.cride, f = townFare(from, t);
     if (!townVisited()[t] || wallet.p < f) return;
-    addPoints(-f); plSave(); cstClose(); owFlash(); townWarp(t); showMsg(`🛺 のりあい車で ${TOWNS[t].n}に 着きました（${fmtP(f)}）`);
+    cstClose(); if (!rideStart(from, t)) { showMsg('🛺 いまは 走れません'); return; }
+    addPoints(-f); plSave(); showMsg(`🛺 ${TOWNS[t].n}へ 出発！（${fmtP(f)}）`);
     return;
   } else if (d.cqt) {
     if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
@@ -25687,7 +25690,7 @@ function townRideHtml(town) {
     const T = TOWNS[t], f = townFare(town, t), ok = !!tv[t];
     h += `<button type="button" class="mi" data-cride="${t}" ${!ok || wallet.p < f ? 'disabled' : ''}>${T.ic} ${T.n} へ<small>${ok ? fmtP(f) : 'まだ 行ったことがない（いちど 歩いて行くと 乗れる）'}</small></button>`;
   }
-  return h + '<p class="plnote">着くのは その町の 宿屋の前です</p>';
+  return h + '<p class="plnote">トカゲの車で 道を 走っていきます（乗っている間は 操作できませんが、モンスターの攻撃も受けません）</p>';
 }
 // ---- 大穴のギルド（大穴のモンスター・ふかみの水晶）。id は fq:日:番号、cst: 3 ----
 function fkQOffers() {
@@ -25773,6 +25776,83 @@ function stepPit(dt) {
   if (CST.near && CST.near.fk && Math.hypot(P.x - CST.near.w[0], P.z - CST.near.w[1]) > 3.6) cstClose();
   else if (CST.near && CST.near.fk && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
 }
+// ---- 2026-12-12：のりあい車は 本当に 道を走る（わんみゃさんの案：乗っている間は 操作できない・モンスターの攻撃を受けない）----
+//   カナリア（奥の門の内がわ）→ 森の道 → 森の出口 → ゴロ石の原 → 岩の町ロッカ → 赤岩の谷 → 大穴への道 → カンテラの町。この 1 本の道の上を トカゲの車で 行き来する
+const RIDE = { on: false, route: null, stops: null, G: null, s: 0, s1: 0, dir: 1, to: 0, cum: null, legT: 0, sp: 15 };
+function rideRoute() {   // 道（[x, z] の列）と 町の停留所（道の上の 何番目か）
+  if (RIDE.route) return RIDE.route;
+  const L = [], stops = {};
+  const add = (P) => { for (const q of P) { const l = L[L.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 1.5) L.push(q); } };
+  if (!CST.G || !CST.path) return null;
+  add([cstW(2.5, -22), cstW(2.5, -CST.H + 4), cstW(0, -CST.H - 1)]); stops[1] = 0;
+  add(CST.path);
+  if (RK.G && RK.path) {
+    add(RK.path.filter(([u]) => u < 668).map(([u, v]) => rkW(u, u > 180 && u < 280 ? v + 5.5 : v)));
+    let bi = 0, bd = 1e9; L.forEach((q, i) => { const d = Math.hypot(q[0] - RK.town.x, q[1] - RK.town.z); if (d < bd) { bd = d; bi = i; } }); stops[2] = bi;
+    if (FK.G && FK.path) { add(FK.path); add([FK.tw(-30, 0), FK.tw(-14, 0)]); stops[3] = L.length - 1; }
+  }
+  const cum = [0]; for (let i = 1; i < L.length; i++) cum.push(cum[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  RIDE.cum = cum; RIDE.stops = stops; RIDE.route = L; return L;
+}
+function rideAt(s) {   // 道の上の きょり s の場所と 向き
+  const L = RIDE.route, C = RIDE.cum; s = THREE.MathUtils.clamp(s, 0, C[C.length - 1]);
+  let lo = 0, hi = C.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (C[m] <= s) lo = m; else hi = m; }
+  const t = (s - C[lo]) / ((C[hi] - C[lo]) || 1), x = L[lo][0] + (L[hi][0] - L[lo][0]) * t, z = L[lo][1] + (L[hi][1] - L[lo][1]) * t;
+  return [x, z, Math.atan2(L[hi][0] - L[lo][0], L[hi][1] - L[lo][1])];
+}
+function rideModel() {   // トカゲが ひく 木の車
+  const G = new THREE.Group(), M = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const wood = M(0x8a5e34), dark = M(0x5a3a1e), cloth = M(0xc8703a), liz = M(0x4a9a5a), liz2 = M(0x3a7a48);
+  const box = (m, w, h, d, x, y, z, p = G) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y, z); p.add(q); return q; };
+  box(wood, 1.9, 0.25, 3.0, 0, 0.75, -0.6); box(dark, 1.9, 0.5, 0.12, 0, 1.1, -2.05); for (const s of [-1, 1]) box(dark, 0.12, 0.5, 3.0, s * 0.95, 1.1, -0.6);
+  box(wood, 1.4, 0.35, 0.6, 0, 1.05, -1.3);   // いす
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.6, 12, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshLambertMaterial({ color: 0xc8703a, side: THREE.DoubleSide })); roof.rotation.x = Math.PI / 2; roof.position.set(0, 2.2, -0.8); G.add(roof);
+  for (const s of [-1, 1]) for (const z of [-1.9, 0.3]) box(dark, 0.08, 1.2, 0.08, s * 0.9, 1.65, z);
+  const wheels = []; for (const s of [-1, 1]) for (const z of [-1.6, 0.4]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 14), dark); w.rotation.z = Math.PI / 2; w.position.set(s * 1.05, 0.55, z); G.add(w); wheels.push(w); }
+  for (const s of [-1, 1]) box(dark, 0.08, 0.08, 1.6, s * 0.5, 0.75, 1.5);   // かじ棒
+  const L = new THREE.Group(); L.position.set(0, 0, 3.0); G.add(L);   // トカゲ
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 8), liz); body.scale.set(0.9, 0.7, 1.8); body.position.y = 0.75; L.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), liz); head.scale.set(0.9, 0.75, 1.4); head.position.set(0, 1.05, 1.25); L.add(head);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), M(0xffe04a)); e.position.set(s * 0.25, 1.22, 1.55); L.add(e); }
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.8, 8), liz2); tail.rotation.x = -Math.PI / 2; tail.position.set(0, 0.7, -1.7); L.add(tail);
+  const legs = []; for (const s of [-1, 1]) for (const z of [-0.6, 0.6]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.6, 6), liz2); g.position.set(s * 0.55, 0.3, z); L.add(g); legs.push(g); }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex('🛺 のりあい車', null, '#ffe58a', 512, 96, 46), transparent: true, depthWrite: false })); sp.scale.set(3.2, 0.6, 1); sp.position.y = 3.6; sp.renderOrder = 7; G.add(sp);
+  Object.assign(G.userData, { wheels, legs, tail, L });
+  return G;
+}
+function rideStart(from, to) {
+  const L = rideRoute(), S = RIDE.stops; if (!L || S[from] == null || S[to] == null) return false;
+  if (!RIDE.G) { RIDE.G = rideModel(); OW.scene.add(RIDE.G); }
+  Object.assign(RIDE, { on: true, s: RIDE.cum[S[from]], s1: RIDE.cum[S[to]], to, legT: 0, wait: 1.2 });
+  RIDE.dir = Math.sign(RIDE.s1 - RIDE.s); RIDE.G.visible = true;
+  CLIMB.on = null; player.vy = 0; player.moving = false;
+  for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  return true;
+}
+function rideEnd() {
+  const [x, z, a] = rideAt(RIDE.s), h = RIDE.dir > 0 ? a : a + Math.PI, sx = Math.cos(h), sz = -Math.sin(h);
+  RIDE.on = false; if (RIDE.G) RIDE.G.visible = false;
+  player.pos.set(x + sx * 2.2, OW.ug.gy + owAreaH(x + sx * 2.2, z + sz * 2.2), z + sz * 2.2); player.vy = 0; player.onGround = true; player.face = h;
+  for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  showMsg(`🛺 ${TOWNS[RIDE.to].n}に 着きました！ おつかれさま`);
+}
+function stepRide(dt) {   // 乗っている間（owStepPlayer のかわり）
+  if ((RIDE.wait -= dt) > 0) dt = 0;
+  const left = (RIDE.s1 - RIDE.s) * RIDE.dir, v = Math.min(RIDE.sp, 2 + left * 0.6, 2 + Math.max(0, -RIDE.wait) * 6);
+  RIDE.s += RIDE.dir * Math.min(left, v * dt);
+  const [x, z, a] = rideAt(RIDE.s), h = RIDE.dir > 0 ? a : a + Math.PI, y = OW.ug.gy + owAreaH(x, z), G = RIDE.G;
+  G.position.set(x, y, z); let df = h - G.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); G.rotation.y += df * Math.min(1, dt * 6);
+  const u = G.userData, ph = (RIDE.legT += dt * v * 1.6);
+  for (const w of u.wheels) w.rotation.x += v * dt / 0.55;
+  u.legs.forEach((g, i) => { g.rotation.x = Math.sin(ph + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * 0.6 * Math.min(1, v / 4); });
+  u.tail.rotation.y = Math.sin(ph * 0.5) * 0.3;
+  const ry = G.rotation.y, sx = Math.sin(ry), sz = Math.cos(ry);
+  player.pos.set(x - sx * 1.3, y + 0.55, z - sz * 1.3); player.vy = 0; player.onGround = true; player.face = ry; player.moving = false; player.mode = 'walk';
+  const rest = Math.ceil(left / RIDE.sp);
+  if ((RIDE.msgT = (RIDE.msgT || 0) - dt) <= 0) { RIDE.msgT = 6; showMsg(`🛺 ${TOWNS[RIDE.to].n}へ むかっています（あと 約 ${rest} 秒）。乗っている間は モンスターの攻撃を受けません`); }
+  if (left <= 0.05) rideEnd();
+}
+window.__ride = RIDE; window.__rideStart = rideStart;   // テスト用
 window.__fk = FK; window.__fkH = (x, z) => fkH(x, z); window.__townWarp = townWarp;   // テスト用
 /* ---- 2026-12-04：井戸の中の世界のマップ（わんみゃさんの案：エリアごとの 名前・モンスター・レベル帯・町）----
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
