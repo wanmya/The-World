@@ -6246,6 +6246,34 @@ const WEAR = {
   uwvrobe: { slot: 'top', n: 'リヴァイアのローブ', ic: '🧙', def: 273, mp: 927, lv: 96, price: 6970000, job: 'mag', shop: 4, base: 'robe', mc: '#1a5a8a', d: 'リヴァイアのローブ' },
   uwvtights: { slot: 'bottom', n: 'リヴァイアのタイツ', ic: '🧦', def: 121, mp: 318, lv: 96, price: 3400000, job: 'mag', shop: 4, base: 'mtights', d: 'リヴァイアのタイツ' },
   uwvshoes: { slot: 'feet', n: 'リヴァイアのくつ', ic: '🥿', def: 83, mp: 229, lv: 96, price: 2270000, job: 'mag', shop: 4, base: 'mshoes', d: 'リヴァイアのくつ' },
+  // 2026-12-12：天空都市エアリアの防具屋だけで売る（shop: 5。Lv97・98・99）
+  skaarmor: { slot: 'top', n: '天空のよろい', ic: '🛡️', def: 900, lv: 97, price: 9000000, job: 'sw', shop: 5, base: 'armor', mc: '#f4f8ff', d: '天空のよろい' },
+  skagreaves: { slot: 'bottom', n: '天空のすね当て', ic: '🦿', def: 410, lv: 97, price: 4500000, job: 'sw', shop: 5, base: 'greaves', mc: '#f4f8ff', d: '天空のすね当て' },
+  skaboots: { slot: 'feet', n: '天空のブーツ', ic: '🥾', def: 255, lv: 97, price: 3000000, job: 'sw', shop: 5, base: 'iboots', mc: '#f4f8ff', d: '天空のブーツ' },
+  skavest: { slot: 'top', n: '天空ベスト', ic: '🦺', def: 585, lv: 97, price: 8800000, job: 'gun', shop: 5, base: 'vest', mc: '#f4f8ff', d: '天空ベスト' },
+  skacargo: { slot: 'bottom', n: '天空パンツ', ic: '👖', def: 275, lv: 97, price: 4400000, job: 'gun', shop: 5, base: 'cargo', mc: '#f4f8ff', d: '天空パンツ' },
+  skacboots: { slot: 'feet', n: '天空の風ブーツ', ic: '🥾', def: 168, lv: 97, price: 2900000, job: 'gun', shop: 5, base: 'cboots', mc: '#f4f8ff', d: '天空の風ブーツ' },
+  skarobe: { slot: 'top', n: '天空のローブ', ic: '🧙', def: 305, mp: 1030, lv: 97, price: 8800000, job: 'mag', shop: 5, base: 'robe', mc: '#f4f8ff', d: '天空のローブ' },
+  skatights: { slot: 'bottom', n: '天空のタイツ', ic: '🧦', def: 134, mp: 355, lv: 97, price: 4300000, job: 'mag', shop: 5, base: 'mtights', d: '天空のタイツ' },
+  skashoes: { slot: 'feet', n: '天空のくつ', ic: '🥿', def: 92, mp: 255, lv: 97, price: 2850000, job: 'mag', shop: 5, base: 'mshoes', d: '天空のくつ' },
+  skbarmor: { slot: 'top', n: '雷神のよろい', ic: '🛡️', def: 963, lv: 98, price: 10530000, job: 'sw', shop: 5, base: 'armor', mc: '#ffd84a', d: '雷神のよろい' },
+  skbgreaves: { slot: 'bottom', n: '雷神のすね当て', ic: '🦿', def: 439, lv: 98, price: 5260000, job: 'sw', shop: 5, base: 'greaves', mc: '#ffd84a', d: '雷神のすね当て' },
+  skbboots: { slot: 'feet', n: '雷神のブーツ', ic: '🥾', def: 273, lv: 98, price: 3510000, job: 'sw', shop: 5, base: 'iboots', mc: '#ffd84a', d: '雷神のブーツ' },
+  skbvest: { slot: 'top', n: '雷神ベスト', ic: '🦺', def: 626, lv: 98, price: 10300000, job: 'gun', shop: 5, base: 'vest', mc: '#ffd84a', d: '雷神ベスト' },
+  skbcargo: { slot: 'bottom', n: '雷神パンツ', ic: '👖', def: 294, lv: 98, price: 5150000, job: 'gun', shop: 5, base: 'cargo', mc: '#ffd84a', d: '雷神パンツ' },
+  skbcboots: { slot: 'feet', n: '雷神の風ブーツ', ic: '🥾', def: 180, lv: 98, price: 3390000, job: 'gun', shop: 5, base: 'cboots', mc: '#ffd84a', d: '雷神の風ブーツ' },
+  skbrobe: { slot: 'top', n: '雷神のローブ', ic: '🧙', def: 326, mp: 1102, lv: 98, price: 10300000, job: 'mag', shop: 5, base: 'robe', mc: '#ffd84a', d: '雷神のローブ' },
+  skbtights: { slot: 'bottom', n: '雷神のタイツ', ic: '🧦', def: 143, mp: 380, lv: 98, price: 5030000, job: 'mag', shop: 5, base: 'mtights', d: '雷神のタイツ' },
+  skbshoes: { slot: 'feet', n: '雷神のくつ', ic: '🥿', def: 98, mp: 273, lv: 98, price: 3330000, job: 'mag', shop: 5, base: 'mshoes', d: '雷神のくつ' },
+  skcarmor: { slot: 'top', n: 'ゼフィロスのよろい', ic: '🛡️', def: 1035, lv: 99, price: 12150000, job: 'sw', shop: 5, base: 'armor', mc: '#9af0d0', d: 'ゼフィロスのよろい' },
+  skcgreaves: { slot: 'bottom', n: 'ゼフィロスのすね当て', ic: '🦿', def: 471, lv: 99, price: 6080000, job: 'sw', shop: 5, base: 'greaves', mc: '#9af0d0', d: 'ゼフィロスのすね当て' },
+  skcboots: { slot: 'feet', n: 'ゼフィロスのブーツ', ic: '🥾', def: 293, lv: 99, price: 4050000, job: 'sw', shop: 5, base: 'iboots', mc: '#9af0d0', d: 'ゼフィロスのブーツ' },
+  skcvest: { slot: 'top', n: 'ゼフィロスベスト', ic: '🦺', def: 673, lv: 99, price: 11880000, job: 'gun', shop: 5, base: 'vest', mc: '#9af0d0', d: 'ゼフィロスベスト' },
+  skccargo: { slot: 'bottom', n: 'ゼフィロスパンツ', ic: '👖', def: 316, lv: 99, price: 5940000, job: 'gun', shop: 5, base: 'cargo', mc: '#9af0d0', d: 'ゼフィロスパンツ' },
+  skccboots: { slot: 'feet', n: 'ゼフィロスの風ブーツ', ic: '🥾', def: 193, lv: 99, price: 3920000, job: 'gun', shop: 5, base: 'cboots', mc: '#9af0d0', d: 'ゼフィロスの風ブーツ' },
+  skcrobe: { slot: 'top', n: 'ゼフィロスのローブ', ic: '🧙', def: 351, mp: 1184, lv: 99, price: 11880000, job: 'mag', shop: 5, base: 'robe', mc: '#9af0d0', d: 'ゼフィロスのローブ' },
+  skctights: { slot: 'bottom', n: 'ゼフィロスのタイツ', ic: '🧦', def: 154, mp: 408, lv: 99, price: 5800000, job: 'mag', shop: 5, base: 'mtights', d: 'ゼフィロスのタイツ' },
+  skcshoes: { slot: 'feet', n: 'ゼフィロスのくつ', ic: '🥿', def: 106, mp: 293, lv: 99, price: 3850000, job: 'mag', shop: 5, base: 'mshoes', d: 'ゼフィロスのくつ' },
   eshoes: { slot: 'feet', n: '大地のくつ', ic: '🥿', def: 32, mp: 92, lv: 54, price: 320000, job: 'mag', shop: 2, base: 'mshoes', d: '大地のくつ' },
   gshoes: { slot: 'feet', n: '大賢者のくつ', ic: '🥿', def: 14, mp: 40, lv: 28, price: 75000, job: 'mag', shop: 1, base: 'mshoes', d: '大賢者のくつ' },
 };
@@ -20925,6 +20953,16 @@ const PL_WP = {
   st13: { n: 'サンゴの杖', ic: '🪸', R: 78, dmg: 5300, cd: 1.1, lv: 84, price: 6200000, job: 'mag', mag: true, splash: 6, shop: 4, mdl: 'st2', col: { orb: '#ff8a7a', rod: '#e8e0d0' }, d: 'サンゴの 魔力が はじける' },
   st14: { n: 'しんじゅの杖', ic: '🫧', R: 80, dmg: 6300, cd: 1.1, lv: 90, price: 8000000, job: 'mag', mag: true, splash: 6.5, shop: 4, mdl: 'st2', col: { orb: '#fff8f0', rod: '#3a8ab8' }, d: '大しんじゅの 光を やどす' },
   st15: { n: '海神の杖', ic: '🔱', R: 82, dmg: 7500, cd: 1.1, lv: 96, price: 10000000, job: 'mag', mag: true, splash: 7, shop: 4, mdl: 'st2', col: { orb: '#7affea', rod: '#1a3a6a' }, d: '海の神の 力が ねむる 杖' },
+  // 2026-12-12：天空都市エアリアの武器屋だけで売る（shop: 5。Lv97・98・99）
+  sksw: { n: '天空の剣', ic: '☁', R: 8.5, dmg: 12000, cd: 0.85, lv: 97, price: 12000000, job: 'sw', melee: true, shop: 5, mdl: 'hs', col: { blade: '#f4f8ff', gem: '#9ad0ff' }, d: '雲を 切りさく 白い剣' },
+  skrsw: { n: '雷神の大剣', ic: '⚡', R: 8.5, dmg: 13600, cd: 0.9, lv: 98, price: 14000000, job: 'sw', melee: true, shop: 5, mdl: 'gs', col: { blade: '#fff27a', guard: '#3a4ab8' }, d: 'かみなりを まとう 大剣' },
+  zsw: { n: 'ゼフィロスの剣', ic: '🌪', R: 9, dmg: 15500, cd: 0.85, lv: 99, price: 16000000, job: 'sw', melee: true, shop: 5, mdl: 'hs', col: { blade: '#e8fff4', gem: '#ffd06a' }, d: '天空の主の 風を やどす 剣' },
+  ar6: { n: '天空のライフル', ic: '☁', R: 120, dmg: 1000, cd: 0.2, lv: 97, price: 12000000, job: 'gun', shop: 5, mdl: 'mg', col: { body: '#e8f0ff' }, d: '雲の 上から ねらう' },
+  gat5: { n: '雷神ガトリング', ic: '⚡', R: 100, dmg: 600, cd: 0.09, lv: 98, price: 14000000, job: 'gun', shop: 5, mdl: 'mg', col: { body: '#3a4ab8' }, d: 'かみなりを 撃ちまくる' },
+  rail5: { n: 'ゼフィロスのレールガン', ic: '🌪', R: 260, dmg: 14000, cd: 1.8, lv: 99, price: 16000000, job: 'gun', shop: 5, mdl: 'ar', col: { body: '#f4f0e0', barrel: '#ffd06a' }, d: '天空の 風で うちだす' },
+  st16: { n: '天空の杖', ic: '☁', R: 84, dmg: 8600, cd: 1.1, lv: 97, price: 12000000, job: 'mag', mag: true, splash: 7, shop: 5, mdl: 'st2', col: { orb: '#f4f8ff', rod: '#9ad0ff' }, d: '雲の 魔力が はじける' },
+  st17: { n: '雷神の杖', ic: '⚡', R: 86, dmg: 9800, cd: 1.1, lv: 98, price: 14000000, job: 'mag', mag: true, splash: 7.5, shop: 5, mdl: 'st2', col: { orb: '#fff27a', rod: '#3a4ab8' }, d: 'かみなりを よぶ 杖' },
+  st18: { n: 'ゼフィロスの杖', ic: '🌪', R: 88, dmg: 11200, cd: 1.1, lv: 99, price: 16000000, job: 'mag', mag: true, splash: 8, shop: 5, mdl: 'st2', col: { orb: '#e8fff4', rod: '#ffd06a' }, d: '天空の主の 風の 杖' },
   st9: { n: '天地の杖', ic: '🌠', R: 72, dmg: 2350, cd: 1.1, lv: 54, price: 1700000, job: 'mag', mag: true, splash: 5, shop: 2, mdl: 'st2', col: { orb: '#9affd8', rod: '#1a3a2a' }, d: '天と地の力。とても大きな玉' },
   st6: { n: '星の杖', ic: '🌠', R: 65, dmg: 980, cd: 1.1, lv: 30, price: 450000, job: 'mag', mag: true, splash: 4, shop: 1, mdl: 'st2', col: { orb: '#ffffff', rod: '#1a1a4a' }, d: '星の力の大きな玉。いちばん強い杖' },
 };
@@ -21115,7 +21153,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return false;
-  if (RIDE.on) return false;   // 2026-12-12：のりあい車の中は 安全
+  if (RIDE.on || SK.ride) return false;   // 2026-12-12：のりあい車の中は 安全
   const now = clock.elapsedTime;
   if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
   // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
@@ -21384,6 +21422,7 @@ const ITM = {
   // 2026-12-04：城塞都市カナリアの薬屋だけで売る（shop）。mp＝MP 回復、cure＝毒を消す
   expotion: { c: 'med', n: 'エクスポーション', ic: '🧉', heal: 500, buy: 8000, sell: 2400, shop: 1, d: 'HP 500 回復' },
   megapotion: { c: 'med', n: 'メガポーション', ic: '🍶', heal: 1500, buy: 22000, sell: 6600, shop: 2, d: 'HP 1500 回復（岩の町ロッカで売っている）' },   // 2026-12-10
+  skelixir: { c: 'med', n: '天空のエリクサー', ic: '✨', heal: 10000, buy: 150000, sell: 45000, shop: 5, d: 'HP 10000 回復（天空都市エアリアで売っている）' },   // 2026-12-12
   ultrapotion: { c: 'med', n: 'ウルトラポーション', ic: '🫙', heal: 6000, buy: 90000, sell: 27000, shop: 4, d: 'HP 6000 回復（あわの町マリネで売っている）' },   // 2026-12-12
   gigapotion: { c: 'med', n: 'ギガポーション', ic: '🧉', heal: 3200, buy: 52000, sell: 15600, shop: 3, d: 'HP 3200 回復（カンテラの町で売っている）' },   // 2026-12-12
   ether: { c: 'med', n: '魔力の水', ic: '💧', mp: 60, buy: 1500, sell: 450, shop: 1, d: 'MP 60 回復' },
@@ -21394,6 +21433,7 @@ const ITM = {
   scale: { c: 'mat', n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
   fang: { c: 'mat', n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
   rkcrys: { c: 'mat', n: 'すなの結晶', ic: '🔶', sell: 6000, d: 'ガラン岩山のモンスターのドロップ' },   // 2026-12-10
+  skfeather: { c: 'mat', n: '天空の羽', ic: '🪶', sell: 30000, d: 'そらの群島のモンスターのドロップ' },   // 2026-12-12
   uwpearl: { c: 'mat', n: '海のしんじゅ', ic: '🫧', sell: 20000, d: 'みなそこの海のモンスターのドロップ' },   // 2026-12-12
   fkcrys: { c: 'mat', n: 'ふかみの水晶', ic: '🔷', sell: 12000, d: 'ふかみの大穴のモンスターのドロップ' },   // 2026-12-12
   core: { c: 'mat', n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
@@ -21533,10 +21573,10 @@ function qPay(q) {
 }
 const qKn = (q) => (q.k === 'any' ? `Lv${q.lv}以上のモンスター` : TW_K[q.k].n);   // 2026-12-04
 function qTitle(q) {
-  if (q.t === 'tw') return `${q.cst === 4 ? '📜 ギルド：海の' : q.cst === 3 ? '📜 ギルド：大穴の' : q.cst === 2 ? '📜 ギルド：岩山の' : q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
+  if (q.t === 'tw') return `${q.cst === 5 ? '📜 ギルド：空の' : q.cst === 4 ? '📜 ギルド：海の' : q.cst === 3 ? '📜 ギルド：大穴の' : q.cst === 2 ? '📜 ギルド：岩山の' : q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
   if (q.t === 'hunt') return `⚔ 討伐：野良モンスターの討伐に ${q.n} 回 参加する（${q.got || 0}/${q.n}）`;
   if (q.t === 'haul') return `🚚 運搬：${q.what}を ${q.an} → ${q.bn}（${(q.dist / 1000).toFixed(1)}km）${q.st ? '・つみました' : ''}`;
-  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst === 4 ? 'マリネの冒険者ギルド' : q.cst === 3 ? 'カンテラの冒険者ギルド' : q.cst === 2 ? 'ロッカの冒険者ギルド' : q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
+  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst === 5 ? 'エアリアの冒険者ギルド' : q.cst === 4 ? 'マリネの冒険者ギルド' : q.cst === 3 ? 'カンテラの冒険者ギルド' : q.cst === 2 ? 'ロッカの冒険者ギルド' : q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
 }
 function qAccept(id) {
   if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
@@ -23129,10 +23169,10 @@ for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
 /* 2026-12-04：地下 1〜5 階（わんみゃさんの案）。fl は -1〜-5。地下 1 階のよこの出口から 洞窟（地下 1 階を抜けた先）へ、床の穴から 地下 2 階へ（分かれ道）。
    地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
    地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
-const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38;   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
+const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40;   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
 for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
-const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
-const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
+const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
+const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
 // ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
@@ -23506,10 +23546,13 @@ function owBuildUnder() {
   if (RK.on) { T.zones.push({ fl: OW_ROCK_FL, zone: 'rock', spots: [], n: 11, y0: gy - 1, y1: EB }); try { rkBuild(); } catch (e) { console.warn('rock area', e); } }
   if (FK.on) { T.zones.push({ fl: OW_PIT_FL, zone: 'pit', spots: [], n: 11, y0: gy - 110, y1: EB }); try { fkBuild(); } catch (e) { console.warn('pit area', e); } }
   if (UW.on) { T.zones.push({ fl: OW_SEA_FL, zone: 'sea', spots: [], n: 11, y0: gy - 160, y1: EB }); try { uwBuild(); } catch (e) { console.warn('sea area', e); } }   // 2026-12-12：みなそこの海   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
+  if (SK.on) { T.zones.push({ fl: OW_SKY_FL, zone: 'sky', spots: [], n: 11, y0: 200, y1: 340 }); try { skBuild(); } catch (e) { console.warn('sky area', e); } }   // 2026-12-12：そらの群島
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
 function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
   if (owCaveIn(p) && (p.z - OW.tower.cz) * OW.cave.sg > OWG.R1 + 0.2) return OW_CAVE_FL;
+  if (SK.ride) return OW_SKTOWN_FL;   // 2026-12-12：飛空船の上（モンスターは 出ない）
+  { const s = skZone(p.x, p.z, p.y); if (s) return s; }   // 2026-12-12：空の島
   const U = OW.ug; if (U && p.y < U.eb && Math.hypot(p.x - OW.tower.cx, p.z - OW.tower.cz) > OWG.R1 + 0.3 && !OW.tower.on2d) return cstZoneAt(p.x, p.z, p.y) || OW_UG_FL;   // 2026-12-04：町・外の森
   return twFloorAt(p.y);
 }
@@ -23543,6 +23586,7 @@ function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えな
   if (d > m) { p.x = T.cx + dx / d * m; p.z = T.cz + dz / d * m; if (p.x > T.cutX - P_R) p.x = T.cutX - P_R; }
 }
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
+  if (y != null && y > 100) { const h = skH(x, z, y); if (h != null) return h; }   // 2026-12-12：空の島・つり橋・町
   const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy + owAreaH(x, z, y) : 0;   // 2026-12-12：大穴も（海の洞くつは 高さ y で えらぶ）   // 2026-12-04：地面の下は 地底の野原（2026-12-10：岩山の だん・坂）
   if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return base;
   owRC.set(new THREE.Vector3(x, y + 0.6, z), new THREE.Vector3(0, -1, 0)); owRC.far = Math.min(45, y + 0.6 - B.min.y + 1);   // 2026-12-03：塔が高くなったので 45m 下まで（軽くするため）
@@ -23695,8 +23739,8 @@ window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, ow
 const OW_ISO = { yaw: Math.PI / 4, pitch: 0.72 };   // ↑ = -z（世界の北）・→ = +x
 function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
-  const U = OW.ug, on = !!(U && !OW.tower.on2d && player.pos.y < U.eb);
-  if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
+  const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride));   // 2026-12-12：空の島でも 戦える
+  if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told && player.pos.y < U.eb) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
   const f = owFight(); if (document.body.classList.contains('owf') !== f) document.body.classList.toggle('owf', f);
 }
 function ow2dCheck() {   // 塔の範囲にいれば 2D
@@ -23713,7 +23757,8 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
   }
 }
 function owStepPlayer(dt) {
-  if (RIDE.on) { owFightUi(); stepRide(dt); return; }   // 2026-12-12：のりあい車に 乗っている
+  if (RIDE.on) { owFightUi(); stepRide(dt); return; }
+  if (SK.ride) { owFightUi(); stepShipRide(dt); return; }   // 2026-12-12：飛空船に 乗っている   // 2026-12-12：のりあい車に 乗っている
   ow2dCheck(); owFightUi();
   if (stepClimb(dt)) return;
   const T = OW.tower, ox = player.pos.x, oz = player.pos.z, oy = player.pos.y;
@@ -23775,6 +23820,7 @@ function owStepPlayer(dt) {
   owRing3d(player.pos);
   cstCollide(player.pos);   // 2026-12-04：城塞都市のかべ・建物
   rkCollide(player.pos, ox, oz, oy);   // 2026-12-10：岩山の がけ・岩・家
+  skCollide(player.pos, ox, oz, oy);   // 2026-12-12：天空都市の 家・さく
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
   if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
@@ -23869,6 +23915,17 @@ Object.assign(TW_K, {   // 2026-12-12：みなそこの海（水の中。レベ�
   umikishi: twVar('skel', { n: '海の騎士', lv: 93, tint: 0x2a5ab8, vs: 1.55, max: 3 }),
   lvboss: twVar('worm', { n: '大海蛇 リヴァイア', lv: 95, tint: 0x1a6aa8, vs: 3.2, max: 1, big: 1, dig: 0, hp: 5200, xp: 600 }),   // 海底神殿のボス
 });
+Object.assign(TW_K, {   // 2026-12-12：そらの群島（風と かみなり。レベルは 種類ごとに 1 つ）
+  kumoslime: twVar('sslime', { n: 'クモスライム', lv: 97, tint: 0xf4f8ff, vs: 1.4 }),
+  kazedori: twVar('bird', { n: 'カゼドリ', lv: 98, tint: 0x9af0d0, vs: 1.3 }),
+  raimushi: twVar('bug', { n: 'カミナリカブト', lv: 100, tint: 0xffe04a, vs: 1.5 }),
+  raiboz: twVar('sandg', { n: 'カミナリぼうず', lv: 102, tint: 0xfff27a, vs: 1.4, rng: 22, shot: 0xfff27a }),   // かみなりの玉を とばす
+  kumogolem: twVar('golem', { n: 'クモゴーレム', lv: 103, tint: 0xe8eef8, vs: 1.6, max: 2 }),
+  arawashi: twVar('hawk', { n: 'アラシオオワシ', lv: 105, tint: 0x4a5a8a, vs: 1.6, max: 2, big: 1 }),
+  soraju: twVar('tree', { n: 'そらの大樹', lv: 106, tint: 0x8ae0a0, vs: 1.3, max: 2, big: 1 }),
+  tenhei: twVar('skel', { n: '天空騎士', lv: 108, tint: 0xd8c070, vs: 1.55, max: 3 }),
+  skboss: twVar('king', { n: '天空の主 ゼフィロス', lv: 112, tint: 0xfff4c0, vs: 1.8, max: 1 }),   // 天空の頂の ボス
+});
 const twB = (k) => TW_K[k].b || k;   // 見た目・動きの もとの種類
 const twKsLv = (ks) => { const L = ks.map(([k]) => TW_K[k].lv); return L.length ? [Math.min(...L), Math.max(...L)] : null; };   // その場所に出る種類の Lv（いちばん下〜上）
 const twKsTxt = (ks) => [...new Set(ks.map(([k]) => k))].sort((p, q) => TW_K[p].lv - TW_K[q].lv).map((k) => `${TW_K[k].n}(Lv${TW_K[k].lv})`).join('・');
@@ -23900,6 +23957,8 @@ const TW_FL = [
   [OW_PTOWN_FL, []],   // カンテラの町（モンスターは出ない）
   [OW_SEA_FL, [['awakura', 3], ['kibauo', 2], ['sangokani', 2]]],   // 2026-12-12：みなそこの海（ほんとうは 場所で変わる：UW_AREAS）
   [OW_STOWN_FL, []],   // あわの町マリネ（モンスターは出ない）
+  [OW_SKY_FL, [['kumoslime', 3], ['kazedori', 2], ['raimushi', 1]]],   // 2026-12-12：そらの群島（ほんとうは 島で変わる：SK_AREAS）
+  [OW_SKTOWN_FL, []],   // 天空都市エアリア（モンスターは出ない）
 ];
 const twFlKinds = (fl) => { let r = TW_FL[0][1]; for (const [f, k] of TW_FL) if (fl <= f) r = k; return r; };
 function twFloorAt(y) {   // その高さは何階か（塔の上・屋上は いちばん上の階）
@@ -24136,10 +24195,10 @@ function twLabel(m) {
 function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類・属性・場所を決めて出す）。ffl：この階に出す
   const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = owOutFl(fl0), S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
   const P = player.pos;
-  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
+  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : fl0 === OW_SKY_FL ? skSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
   for (let k = 0; k < 20 && !sp && S.length; k++) { const q = S[Math.floor(Math.random() * S.length)]; if (Math.hypot(q[0] - P.x, (q[1] - P.y) * 2, q[2] - P.z) > 8 && !TW.list.some((m) => Math.hypot(m.pos.x - q[0], m.pos.z - q[2]) < 2 && Math.abs(m.pos.y - q[1]) < 1)) sp = q; }
   if (!sp) return;
-  const fl = sp[3], fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => !TW_K[k].max || TW.list.filter((m) => m.kind === k && m.fl === fl).length < TW_K[k].max);
+  const fl = sp[3], fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fl === OW_SKY_FL && !fk ? skKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => !TW_K[k].max || TW.list.filter((m) => m.kind === k && m.fl === fl).length < TW_K[k].max);
   if (!ks.length && !fk) return;
   let u = Math.random() * ks.reduce((s, q) => s + q[1], 0), kind = ks.length ? ks[0][0] : fk;
   for (const [k, w] of ks) { u -= w; if (u <= 0) { kind = k; break; } }
@@ -24192,7 +24251,8 @@ function twStep(m, ax, d) {
   else if (m.fl === OW_FIELD_FL) { if (cstD(nx, nz) < CST.safe - 3 || dc < OWG.R1 + 80 || dc > OW.ug.hr - 85 || rkZone(nx, nz)) return 0; }   // 2026-12-04：外の森：町へは入らない
   else if (m.fl === OW_ROCK_FL) { if (rkZone(nx, nz) !== OW_ROCK_FL || dc > OW.ug.hr - 85) return 0; }
   else if (m.fl === OW_PIT_FL) { if (fkZone(nx, nz) !== OW_PIT_FL || dc > OW.ug.hr - 85) return 0; }
-  else if (m.fl === OW_SEA_FL) { if (uwZone(nx, nz, m.pos.y + 0.5) !== OW_SEA_FL || !uwInCave(nx, nz)) return 0; }   // 2026-12-12：海：あわの町・トンネルへは 入らない   // 2026-12-12：大穴：町（さくの中）へは入らない   // 2026-12-10：岩山：町（岩の輪の中）へは入らない
+  else if (m.fl === OW_SEA_FL) { if (uwZone(nx, nz, m.pos.y + 0.5) !== OW_SEA_FL || !uwInCave(nx, nz)) return 0; }
+  else if (m.fl === OW_SKY_FL) { if (skZone(nx, nz, m.pos.y + 0.5) !== OW_SKY_FL) return 0; }   // 2026-12-12：空：町へは 入らない（島の ふちは 下の がけチェックで 止まる）   // 2026-12-12：海：あわの町・トンネルへは 入らない   // 2026-12-12：大穴：町（さくの中）へは入らない   // 2026-12-10：岩山：町（岩の輪の中）へは入らない
   else if (!ow2dInside(nx, nz) || dc > Math.min(T.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
   { const gn = owGround(nx, nz, p.y + 0.1); if (gn < p.y - 0.9 || gn > p.y + 0.8) return 0; }   // がけ・穴へは行かない（2026-12-10：高い段にも のぼらない）
   return a * s;
@@ -24221,7 +24281,8 @@ function twDie(m) {
   if (Math.random() < (m.b === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.b === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
   if (m.fl === OW_ROCK_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('rkcrys');
   if (m.fl === OW_PIT_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('fkcrys');
-  if (m.fl === OW_SEA_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('uwpearl');   // 2026-12-12：海の モンスターは 海のしんじゅ   // 2026-12-12：大穴の モンスターは ふかみの水晶   // 2026-12-10：岩山の モンスターは すなの結晶
+  if (m.fl === OW_SEA_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('uwpearl');
+  if (m.fl === OW_SKY_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('skfeather');   // 2026-12-12：空の モンスターは 天空の羽   // 2026-12-12：海の モンスターは 海のしんじゅ   // 2026-12-12：大穴の モンスターは ふかみの水晶   // 2026-12-10：岩山の モンスターは すなの結晶
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
   let gp = 0; if (owOutFl(m.fl)) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
   showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${gp ? `・+${fmtP(gp)}` : ''}${got.length ? `　ドロップ：${got.map(dropIc).join('')}（拾ってね）` : ''}`);
@@ -24299,6 +24360,7 @@ function twShoot(t, now, mul = 1, sure = false) {
 function twRevive() {
   CLIMB.on = null; CLIMB.cool = 0.6;
   const ck = twSv().ck, b = ck && OW.tower.blocks.find((q) => q.fl === ck && q.terr);
+  if (ck === 'sk' && townWarp(5)) return;   // 2026-12-12：天空都市エアリアの宿屋
   if (ck === 'uw' && townWarp(4)) return;   // 2026-12-12：あわの町マリネの宿屋
   if (ck === 'fk' && townWarp(3)) return;   // 2026-12-12：カンテラの町の宿屋
   if (ck === 'rk' && RK.G && RK.inn) { player.pos.set(RK.inn[0], RK.gy, RK.inn[1]); player.vy = 0; player.onGround = true; player.face = Math.atan2(RK.town.x - RK.inn[0], RK.town.z - RK.inn[1]); TW.terIn = 0; for (const m of TW.list) { m.chase = false; m.aggro = 0; } return; }   // 2026-12-10：岩の町ロッカの宿屋
@@ -24409,12 +24471,13 @@ function stepTw(dt) {
   if (!T.ready || !T.box || !T.col.length) return;
   { // いまの階と、すぐ上・下の階にだけモンスターがいる。はじめて来た階は すぐに出す
     const pf = twFlAt(player.pos);
-    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
+    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL) || (a === OW_SKTOWN_FL && b === OW_SKY_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
     const ix = (f) => f > 0 ? f : f + 1;   // 1 階のすぐ下が 地下 1 階
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
-      if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
+      if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
+      else if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
       else if (pf === OW_PIT_FL || pf === OW_PTOWN_FL) { if (TW.fl && owFight() && pf === OW_PTOWN_FL) showMsg(`🏮 ${FK_TOWN}：モンスターは さくの中へ入ってこない`); FK.sub = -1; }   // 2026-12-12：大穴の場所の名前は stepPit で出す
       else if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
       else if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
@@ -24589,6 +24652,7 @@ function cstPlace(T, terr, gy) {
   try { rkPlace(); } catch (e) { console.warn('rock area place', e); RK.on = false; }
   try { fkPlace(); } catch (e) { console.warn('pit area place', e); FK.on = false; }   // 2026-12-12：岩山の横に ふかみの大穴   // 2026-12-10：森の出口の先に 岩山
   try { uwPlace(); } catch (e) { console.warn('sea area place', e); UW.on = false; }   // 2026-12-12：大穴の 封印の扉の先に みなそこの海
+  try { skPlace(); } catch (e) { console.warn('sky area place', e); SK.on = false; }   // 2026-12-12：塔のまわりの 空に そらの群島
 }
 function cstStoneTex() {
   return owTex((g, N) => {
@@ -24851,7 +24915,7 @@ function cstCam(tg, cp) {
 }
 // ---- 話す・店 ----
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
-function cstOpen(n) { if (RIDE.on) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
+function cstOpen(n) { if (RIDE.on || SK.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
   const town = (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
@@ -24866,6 +24930,7 @@ function cstGearHtml(kind) {
   return h;
 }
 function cstQOffers(town) {   // ギルドの 今日のたのみごと（3 つ）
+  if (town === 5) return skQOffers();   // 2026-12-12：天空都市エアリアのギルド
   if (town === 4) return uwQOffers();   // 2026-12-12：あわの町マリネのギルド
   if (town === 3) return fkQOffers();   // 2026-12-12：カンテラの町のギルド
   if (town === 2) return rkQOffers();   // 2026-12-10：岩の町ロッカのギルド
@@ -24889,13 +24954,14 @@ function rkQOffers() {
   out.push(Object.assign({ id: `rq:${day}:2`, t: 'collect', cst: 2, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 12000) / 100) * 100, xp: Math.round(500 + v / 30) }; })()));
   return out;
 }
-const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw' }, townInnP = (t) => t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
+const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw', 5: 'sk' }, townInnP = (t) => t === 5 ? SK_INN_P : t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
 function cstRender() {
   const n = CST.near; if (!n) return;
   const town = n.town || 1, innP = townInnP(town), ck = TOWN_CK[town];   // 2026-12-10：町ごと（2026-12-12：カンテラの町も）
   let h = `<p>「${escH(n.hi)}」</p><p class="plnote">💰 ${fmtP(wallet.p)}　${PL.job ? JOBS[PL.job].ic + JOBS[PL.job].n + '　' : ''}Lv${plLv()}　❤ ${Math.ceil(PL.hp)}/${plHpMax()}　💧 ${Math.floor(PL.mp)}/${plMpMax()}</p>`;
   if (n.kind === 'wp' || n.kind === 'ar') h += cstGearHtml(n.kind);
-  else if (n.kind === 'ride') h += townRideHtml(town);   // 2026-12-12：のりあい車
+  else if (n.kind === 'ride') h += townRideHtml(town);
+  else if (n.kind === 'ship') h += skShipHtml(n.side);   // 2026-12-12：飛空船   // 2026-12-12：のりあい車
   else if (n.kind === 'it') {
     for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (I.shop || 0) <= town)) h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
     h += '<p class="plnote">売るときは 🎒 持ち物（I キー）から。どこでも売れます</p>';
@@ -24920,6 +24986,9 @@ el('twDlgB').addEventListener('click', (e) => {
     addPoints(-innP); PL.hp = plHpMax(); PL.mp = plMpMax(); PL.psnT = 0; PL.uiT = 0; plSave();
     const sv = twSv(); sv.ck = TOWN_CK[town]; twSvSave();
     owFlash(); showMsg('🛏 ぐっすり休んだ。HP・MP が全回復！ やられたときは この宿屋で目がさめます');
+  } else if (d.cship) {   // 2026-12-12：飛空船に 乗る
+    if (!skBoard(d.cship)) showMsg('🚢 いまは 乗れません（船が 着くのを まってね）');
+    return;
   } else if (d.cride) {   // 2026-12-12：のりあい車で ほかの町へ
     const from = CST.near.town || 1, t = +d.cride, f = townFare(from, t);
     if (!townVisited()[t] || wallet.p < f) return;
@@ -24969,7 +25038,7 @@ function stepCastle(dt) {
     if (dp < 60) animAvatar(n.g, 'walk', spd, dt);
   }
   if (!plAlive()) { cstClose(); return; }
-  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw)) return;
+  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk)) return;
   let best = null, bd = 2.3;
   for (const n of CST.npcs) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
   if (best && best.kind === 'talk') {
@@ -25742,7 +25811,8 @@ const townFare = (a, b) => Math.abs(a - b) * 3000;
 function townVisited() { const sv = twSv(); sv.tv = sv.tv || { 1: 1 }; return sv.tv; }
 function townWarp(t) {   // その町の 宿屋の前へ
   let x, z, fx, fz, y = OW.ug.gy;
-  if (t === 4 && UW.G && UW.inn) { [x, z] = UW.inn; fx = UW.town.x; fz = UW.town.z; y = UW.gy + UW.town.fl; }   // 2026-12-12：あわの町マリネ（海の底）
+  if (t === 5 && SK.G && SK.inn) { [x, z] = SK.inn; fx = SK.city.x; fz = SK.city.z; y = SK.city.top; }   // 2026-12-12：天空都市エアリア（空の上）
+  else if (t === 4 && UW.G && UW.inn) { [x, z] = UW.inn; fx = UW.town.x; fz = UW.town.z; y = UW.gy + UW.town.fl; }   // 2026-12-12：あわの町マリネ（海の底）
   else if (t === 3 && FK.G && FK.inn) { [x, z] = FK.inn; fx = FK.town.x; fz = FK.town.z; }
   else if (t === 2 && RK.G && RK.inn) { [x, z] = RK.inn; fx = RK.town.x; fz = RK.town.z; }
   else if (t === 1 && CST.G) { [x, z] = cstW(CST.inn[0], CST.inn[1]); fx = CST.x; fz = CST.z; }
@@ -26236,6 +26306,329 @@ function stepSea(dt) {
   else if (CST.near && CST.near.uw && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
 }
 window.__uw = UW; window.__uwH = (x, z) => uwH(x, z);   // テスト用
+/* ================= 2026-12-12：空の島々「そらの群島」と 天空都市エアリア（わんみゃさんの案 B） =================
+   塔のふもと（地上の野原）の 船着き場から 飛空船（時刻表どおり・お金がいる）で 空の上の 天空都市エアリアへ。
+   飛空船は 本当に 空を とんで行く（乗っている間は 操作できないが、モンスターの攻撃も 受けない）。
+   エアリアから つり橋で つながった 島々：そよかぜの島 → かみなり雲の島 → あらしの島 → 天空の頂（ボス：天空の主 ゼフィロス）。Lv97〜112。
+   島から 落ちると 地上の野原まで 落ちる（けがは しない。飛空船で もどれる）。
+   地形は 島の形（skIslTop）・つり橋（SK.br）・町の家（SK.blocks）。空の上だけ（y で えらぶ） */
+const SK_TOWN = '天空都市エアリア', SK_INN_P = 10000, SK_FARE = 5000, SK_PER = 150, SK_SHIP_NM = '飛空船 ソラクジラ号';
+const SK = { on: false, isl: [], br: [], blocks: [], G: null, npcs: [], sub: -1, told: false, townTold: false, inT: false, ride: null, ship: null, city: null, dockG: null, dockS: null, mills: [], tvT: 0 };
+const SK_AREAS = [
+  { nm: 'そよかぜの島', sub: '町から 1・2 番目の島', ks: [['kumoslime', 3], ['kazedori', 2], ['raimushi', 1]] },
+  { nm: 'かみなり雲の島', sub: '3 番目の島', ks: [['raimushi', 2], ['raiboz', 2], ['kumogolem', 1], ['kazedori', 1]] },
+  { nm: 'あらしの島', sub: '4 番目の島', ks: [['arawashi', 1], ['soraju', 1], ['tenhei', 2], ['raiboz', 1]] },
+  { nm: '天空の頂', sub: 'いちばん高い島', ks: [['skboss', 1], ['tenhei', 2], ['kumogolem', 1]] },
+];
+const skRad = (I, th) => I.R * (1 + 0.07 * Math.sin(3 * th + I.s) + 0.04 * Math.sin(5 * th + 2 * I.s));
+function skIslTop(I, x, z) {   // 島の上の 高さ（島の外は null）
+  const dx = x - I.x, dz = z - I.z, r = Math.hypot(dx, dz); if (r > I.R * 1.15) return null;
+  const R = skRad(I, Math.atan2(dz, dx)); if (r > R) return null;
+  return I.city ? I.top : I.top + 1.2 * (1 - (r / R) ** 2);
+}
+function skBrH(B, x, z) { const [d, t] = uwSegT(x, z, B.a, B.b); return d > B.w / 2 ? null : B.ya + (B.yb - B.ya) * t; }
+function skH(x, z, y) {   // 足もとの 高さ（その人の 0.9m 上より 低い 面の うち いちばん 高い所。なければ null）
+  if (!SK.on || y == null || y < 100) return null;
+  let best = null; const lim = y + 0.9;
+  for (const I of SK.isl) { const h = skIslTop(I, x, z); if (h != null && h <= lim && (best == null || h > best)) best = h; }
+  for (const B of SK.br) { const h = skBrH(B, x, z); if (h != null && h <= lim && (best == null || h > best)) best = h; }
+  if (best != null) for (const k of SK.blocks) if (k.h <= lim && k.h > best && x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1 && rkInPoly(x, z, k.p)) best = k.h;
+  return best;
+}
+function skZone(x, z, y) {   // 空の島（モンスターが出る）・天空都市（出ない）・どちらでもない（0）
+  if (!SK.on || y == null || y < 150) return 0;
+  for (const I of SK.isl) { if (y < I.top - 15 || y > I.top + 40) continue; const r = Math.hypot(x - I.x, z - I.z); if (r < I.R * 1.15 + 6 && r < skRad(I, Math.atan2(z - I.z, x - I.x)) + 6) return I.city ? OW_SKTOWN_FL : OW_SKY_FL; }
+  for (const B of SK.br) { const h = B.ya + (B.yb - B.ya) * uwSegT(x, z, B.a, B.b)[1]; if (Math.abs(y - h) < 20 && uwSegT(x, z, B.a, B.b)[0] < B.w / 2 + 4) return B.town ? OW_SKTOWN_FL : OW_SKY_FL; }
+  return 0;
+}
+function skSub(x, z) { let bi = null, bd = 1e9; for (const I of SK.isl) { if (I.city) continue; const d = Math.hypot(x - I.x, z - I.z) - I.R; if (d < bd) { bd = d; bi = I; } } return bi ? bi.area : 0; }
+function skSpot() {
+  const P = player.pos;
+  for (let k = 0; k < 24; k++) {
+    const a = Math.random() * 6.283, r = 18 + Math.random() * 42, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
+    const I = SK.isl.find((q) => !q.city && skIslTop(q, x, z) != null); if (!I) continue;
+    const y = skIslTop(I, x, z); if (Math.abs(y - P.y) > 6 || Math.hypot(x - I.x, z - I.z) > I.R * 0.85) continue;
+    if (SK.blocks.some((b) => x >= b.x0 - 1 && x <= b.x1 + 1 && z >= b.z0 - 1 && z <= b.z1 + 1)) continue;
+    if (TW.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 4)) continue;
+    return [x, y, z, OW_SKY_FL];
+  }
+  return null;
+}
+const skKinds = (sp) => SK_AREAS[skSub(sp[0], sp[2])].ks;
+function skAddBlock(p, h, kind) { const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]); const b = { p, h, kind, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; SK.blocks.push(b); return b; }
+const skRect = (x, z, w, d, ang) => { const c = Math.cos(ang || 0), s = Math.sin(ang || 0); return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([p, q]) => [x + p * c - q * s, z + p * s + q * c]); };
+// 町の家・さくの 中へは 入れない。町の ふちからは 落ちない（さく）
+function skCollide(p, ox, oz, oy) {
+  if (!SK.on || p.y < 100 || SK.ride) return;
+  const lim = Math.max(oy, p.y) + 0.8, C = SK.city;
+  const bad = (x, z) => {
+    for (const k of SK.blocks) if (k.h > lim && k.h - 12 < lim && x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1 && rkInPoly(x, z, k.p)) return true;
+    if (C && Math.abs(oy - C.top) < 3) { const r0 = Math.hypot(ox - C.x, oz - C.z), r = Math.hypot(x - C.x, z - C.z), R = skRad(C, Math.atan2(z - C.z, x - C.x)) - 1.2; if (r0 <= R + 0.5 && r > R && !SK.br.some((B) => skBrH(B, x, z) != null)) return true; }
+    return false;
+  };
+  if (!bad(p.x, p.z)) return;
+  if (!bad(p.x, oz)) { p.z = oz; return; }
+  if (!bad(ox, p.z)) { p.x = ox; return; }
+  p.x = ox; p.z = oz;
+}
+// ---- 場所と形（塔の まわり。地上の 船着き場は 塔の 1 階の出口から 近い所） ----
+function skPlace() {
+  const T = OW.tower; if (!T || T.cx == null) return;
+  const cx = T.cx, cz = T.cz, rr = wildRng(hash32('sora-islands'));
+  SK.isl = []; SK.br = []; SK.blocks = [];
+  const isl = (dx, dz, R, top, area, city) => { const I = { x: cx + dx, z: cz + dz, R, top, area, city: !!city, s: rr() * 6.28 }; SK.isl.push(I); return I; };
+  const C = isl(-420, 380, 74, 240, -1, true); SK.city = C;
+  const L = [isl(-575, 475, 40, 246, 0), isl(-675, 575, 34, 253, 0), isl(-735, 712, 48, 263, 1), isl(-622, 830, 38, 276, 2), isl(-470, 885, 46, 290, 3)];
+  SK.chain = L;
+  const bridge = (A, B, town) => {   // 島の ふちから ふちまで
+    const dx = B.x - A.x, dz = B.z - A.z, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0;
+    const ra = skRad(A, Math.atan2(uz, ux)) - 3, rb = skRad(B, Math.atan2(-uz, -ux)) - 3;
+    const a = [A.x + ux * ra, A.z + uz * ra], b = [B.x - ux * rb, B.z - uz * rb];
+    const ya = skIslTop(A, a[0], a[1]) ?? A.top, yb = skIslTop(B, b[0], b[1]) ?? B.top;
+    SK.br.push({ a, b, ya, yb, w: 4.4, town: !!town });
+  };
+  bridge(C, L[0]); for (let i = 1; i < L.length; i++) bridge(L[i - 1], L[i]);
+  // 地上の 船着き場（塔の 南西）と 町の さん橋（地上の 方を 向く）
+  const g = [cx - 62, cz + 58];
+  SK.dockG = { x: g[0], z: g[1], y: 0 };
+  { const dx = g[0] - C.x, dz = g[1] - C.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, R = skRad(C, Math.atan2(uz, ux));
+    const a = [C.x + ux * (R - 4), C.z + uz * (R - 4)], b = [C.x + ux * (R + 12), C.z + uz * (R + 12)];
+    SK.br.push({ a, b, ya: C.top, yb: C.top, w: 7, town: true, pier: true });
+    SK.dockS = { x: b[0] - ux * 3, z: b[1] - uz * 3, y: C.top, ux, uz, ship: [b[0] + ux * 9, C.top + 1.2, b[1] + uz * 9] }; }
+  SK.dockG.ship = [g[0] - 9, 1.6, g[1] + 6];
+  // 町の 家（a：東西・b：南北の ずれ）。屋根の上には のれない（高い）
+  SK.houses = [];
+  const house = (dx, dz, w, d, h, col, roof, sign, face) => { const x = C.x + dx, z = C.z + dz; SK.houses.push({ x, z, w, d, h, col, roof, sign, face }); skAddBlock(skRect(x, z, w, d), C.top + h, 'house'); return [x, z]; };
+  SK.shop = {
+    wp: house(-22, -14, 9, 8, 6, 0xf4f0e8, 0x3a6ac8, '⚔ 武器屋', 0), ar: house(-22, 14, 9, 8, 6, 0xf4f0e8, 0x3a8ac8, '🛡 防具屋', 0),
+    it: house(22, -14, 8, 7, 5.5, 0xfff8f0, 0x4ab0c8, '🧪 薬屋', Math.PI), inn: house(22, 14, 10, 9, 7, 0xfff4e0, 0x2a5ab0, '🛏 宿屋', Math.PI),
+    guild: house(0, -36, 12, 8, 8, 0xf8f4ff, 0x5a4ab8, '📜 ギルド', Math.PI / 2),
+  };
+  for (const [dx, dz] of [[-44, -30], [-48, 18], [40, -38], [46, 30], [-12, 44], [14, 50]]) house(dx, dz, 7, 7, 5, 0xf0ece4, 0x4a7ad0, null, 0);
+  skAddBlock(skRect(C.x, C.z, 5, 5), C.top + 2, 'fountain');   // まん中の ふんすい（2m）
+  SK.mills = [[C.x - 58, C.z - 4], [C.x + 30, C.z + 56]].map(([x, z]) => { skAddBlock(skRect(x, z, 4, 4), C.top + 9, 'mill'); return { x, z, G: null }; });
+  // 島の 木（あるけない）
+  SK.trees = [];
+  for (const I of L) for (let k = 0; k < 9; k++) { const a = rr() * 6.28, r = (0.35 + rr() * 0.5) * I.R, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r; if (SK.br.some((B) => uwSegT(x, z, B.a, B.b)[0] < 6)) continue; const s = 0.8 + rr() * 0.7; SK.trees.push({ x, z, y: skIslTop(I, x, z), s }); skAddBlock(rkBlob(x, z, 0.6 * s, 0.6 * s, 7, 0, () => 0.5), skIslTop(I, x, z) + 6, 'tree'); }
+  SK.inn = [SK.shop.inn[0] - 7.5, SK.shop.inn[1]];
+  SK.on = true;
+}
+// ---- 飛空船の 時刻表（本当の 時計で きまる：だれが 見ても 同じ） ----
+function skShipState() {
+  const tt = (Date.now() / 1000) % SK_PER;
+  if (tt < 30) return { at: 'G', u: 0, go: 30 - tt, tt };
+  if (tt < 75) return { at: null, u: (tt - 30) / 45, up: true, tt };
+  if (tt < 105) return { at: 'S', u: 1, go: 105 - tt, tt };
+  return { at: null, u: 1 - (tt - 105) / 45, up: false, tt };
+}
+const skNextAt = (side) => { const tt = (Date.now() / 1000) % SK_PER; return side === 'G' ? (tt < 30 ? 0 : SK_PER - tt) : (tt >= 75 && tt < 105 ? 0 : (75 - tt + SK_PER) % SK_PER); };
+function skShipPos(u) {   // 0：地上 → 1：天空都市
+  const A = new THREE.Vector3(...SK.dockG.ship), D = new THREE.Vector3(...SK.dockS.ship), S = SK.dockS;
+  const B = A.clone().add(new THREE.Vector3(0, 150, 0)), Cc = D.clone().add(new THREE.Vector3(S.ux * 170, -30, S.uz * 170));
+  const k = u * u * (3 - 2 * u), q = 1 - k;
+  return A.multiplyScalar(q * q * q).add(B.multiplyScalar(3 * q * q * k)).add(Cc.multiplyScalar(3 * q * k * k)).add(D.multiplyScalar(k * k * k));
+}
+// ---- 見た目 ----
+function skGrassTex() { return owTex((g, N) => { g.fillStyle = '#7ac27a'; g.fillRect(0, 0, N, N); for (let i = 0; i < 1800; i++) { g.fillStyle = `hsl(${owRnd(95, 130)},${owRnd(35, 55)}%,${owRnd(48, 66)}%)`; g.fillRect(Math.random() * N, Math.random() * N, 2, 3); } for (let i = 0; i < 40; i++) { g.fillStyle = ['#fff6a8', '#ffd0e8', '#ffffff'][i % 3]; g.fillRect(Math.random() * N, Math.random() * N, 3, 3); } }); }
+function skPlazaTex() { return owTex((g, N) => { g.fillStyle = '#e8e4dc'; g.fillRect(0, 0, N, N); g.strokeStyle = 'rgba(120,110,100,.35)'; g.lineWidth = 2; for (let i = 0; i <= N; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, N); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(N, i); g.stroke(); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},0.06)`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); } }); }
+function skBuild() {
+  if (!SK.on || SK.G) return;
+  const S = OW.scene, G = new THREE.Group(); G.name = '飾り_空の島'; S.add(G); SK.G = G;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const grass = skGrassTex(); grass.repeat.set(1, 1);
+  const plaza = skPlazaTex(); const rockT = fkStoneTex('#9a8a78', 30, 256, 45, 62);
+  const gm = M(0xffffff, { map: grass }), pm = M(0xffffff, { map: plaza }), rm = M(0xb8a898, { map: rockT, flatShading: true });
+  // 島：上（草・広場）と 下（岩の さかさ山）
+  for (const I of SK.isl) {
+    const NS = 56, NR = 9, pos = [], uv = [], idx = [];
+    pos.push(I.x, skIslTop(I, I.x, I.z), I.z); uv.push(I.x / 6, I.z / 6);
+    for (let r = 1; r <= NR; r++) for (let s = 0; s < NS; s++) { const th = s / NS * FK_TAU, R = skRad(I, th) * r / NR, x = I.x + Math.cos(th) * R, z = I.z + Math.sin(th) * R; pos.push(x, I.city ? I.top : I.top + 1.2 * (1 - (r / NR) ** 2), z); uv.push(x / 6, z / 6); }
+    for (let s = 0; s < NS; s++) { const s1 = (s + 1) % NS; idx.push(0, 1 + s1, 1 + s); }
+    for (let r = 1; r < NR; r++) for (let s = 0; s < NS; s++) { const s1 = (s + 1) % NS, a = 1 + (r - 1) * NS + s, b = 1 + (r - 1) * NS + s1, c = 1 + r * NS + s, d = 1 + r * NS + s1; idx.push(a, b, d, a, d, c); }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); tg.setIndex(idx); tg.computeVertexNormals();
+    G.add(new THREE.Mesh(tg, I.city ? pm : gm));
+    // 下：ふちから 下へ ごつごつと 細くなる
+    const NK = 7, H = I.R * (I.city ? 1.0 : 1.25), bp = [], bu = [], bi = [], rr = wildRng(hash32('skb' + I.x));
+    for (let k = 0; k <= NK; k++) { const f = k / NK, y = I.top - 0.2 - H * f ** 1.15; for (let s = 0; s <= NS; s++) { const th = s / NS * FK_TAU, R = skRad(I, th) * (1 - f ** 0.85) * (k && k < NK ? 0.92 + rr() * 0.16 : 1) + (k === NK ? 0 : 0); bp.push(I.x + Math.cos(th) * R, y, I.z + Math.sin(th) * R); bu.push(s / NS * I.R / 3, y / 5); } }
+    for (let k = 0; k < NK; k++) for (let s = 0; s < NS; s++) { const a = k * (NS + 1) + s, b = a + 1, c = a + NS + 1, d = c + 1; bi.push(a, c, b, b, c, d); }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(bu, 2)); bg.setIndex(bi); bg.computeVertexNormals();
+    G.add(new THREE.Mesh(bg, rm));
+    // ふちの 土の 帯
+    { const ep = [], ei = []; for (let s = 0; s <= NS; s++) { const th = s / NS * FK_TAU, R = skRad(I, th); ep.push(I.x + Math.cos(th) * R, I.top + 0.02, I.z + Math.sin(th) * R, I.x + Math.cos(th) * R * 1.005, I.top - 1.2, I.z + Math.sin(th) * R * 1.005); }
+      for (let s = 0; s < NS; s++) { const a = s * 2; ei.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3)); eg.setIndex(ei); eg.computeVertexNormals(); G.add(new THREE.Mesh(eg, M(I.city ? 0xd8d0c4 : 0x7a5a3a, { side: THREE.DoubleSide }))); }
+  }
+  // つり橋（板・ロープ・柱）
+  { const wd = M(0x9a7048), rp = M(0xd8c098);
+    for (const B of SK.br) {
+      const [ax, az] = B.a, [bx, bz] = B.b, L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az), sl = Math.atan2(B.yb - B.ya, L);
+      const g = new THREE.Group(); g.position.set((ax + bx) / 2, (B.ya + B.yb) / 2, (az + bz) / 2); g.rotation.y = ang; G.add(g);
+      const deck = new THREE.Group(); deck.rotation.x = -sl; g.add(deck);
+      const len = Math.hypot(L, B.yb - B.ya);
+      if (B.pier) { const q = new THREE.Mesh(new THREE.BoxGeometry(B.w, 0.5, len), wd); q.position.y = -0.25; deck.add(q); for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, len), wd); r2.position.set(sx * B.w / 2, 0.45, 0); deck.add(r2); } continue; }
+      const n = Math.ceil(len / 0.9); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(B.w, 0.18, 0.75), wd); q.position.set(0, -0.09, -len / 2 + (i + 0.5) * len / n); deck.add(q); }
+      for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len, 5), rp); r2.rotation.x = Math.PI / 2; r2.position.set(sx * (B.w / 2 + 0.05), 1.0, 0); deck.add(r2); for (const sz of [-1, 1]) { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.6, 6), wd); p2.position.set(sx * (B.w / 2 + 0.05), 0.6, sz * (len / 2 - 0.3)); deck.add(p2); } }
+    } }
+  // 木（島の 上）
+  { const N = SK.trees.length, tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 3, 6), M(0x7a5a3a), N), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0), M(0x5ab86a, { flatShading: true }), N * 2), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3();
+    SK.trees.forEach((t, i) => { Mx.compose(V.set(t.x, t.y + 1.5 * t.s, t.z), Q.identity(), Sc.set(t.s, t.s, t.s)); tr.setMatrixAt(i, Mx); Mx.compose(V.set(t.x, t.y + 3.6 * t.s, t.z), Q.identity(), Sc.set(t.s * 1.1, t.s, t.s * 1.1)); cr.setMatrixAt(i * 2, Mx); Mx.compose(V.set(t.x + 0.4 * t.s, t.y + 4.8 * t.s, t.z - 0.3 * t.s), Q.identity(), Sc.set(t.s * 0.75, t.s * 0.8, t.s * 0.75)); cr.setMatrixAt(i * 2 + 1, Mx); });
+    G.add(tr, cr); owSeeAdd(tr, cr); }
+  // 雲（島の まわりと 下）
+  { const rr = wildRng(hash32('sk-cloud')), NC = 70, NP = NC * 6, cm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, emissive: 0x9aa0b8 }), NP), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(); let n = 0;
+    SK.clouds = [];
+    const C = SK.city;
+    for (let c = 0; c < NC; c++) { const a = rr() * 6.28, r = 60 + rr() * 900, x = C.x - 150 + Math.cos(a) * r, z = C.z + 250 + Math.sin(a) * r, y = 140 + rr() * 220, s = 8 + rr() * 16; SK.clouds.push({ x, y, z, s, v: 1 + rr() * 2 });
+      for (let k = 0; k < 6; k++) { Mx.compose(V.set(x + (rr() - 0.5) * s * 2.2, y + (rr() - 0.3) * s * 0.5, z + (rr() - 0.5) * s * 1.4), Q.identity(), Sc.set(s * (0.6 + rr() * 0.5), s * (0.35 + rr() * 0.2), s * (0.6 + rr() * 0.5))); cm.setMatrixAt(n++, Mx); } }
+    cm.count = n; G.add(cm); SK.cloudM = cm; }
+  // 天空都市：家・ふんすい・風車・まん中の 塔
+  { const C = SK.city;
+    for (const h of SK.houses) {
+      const g = new THREE.Group(); g.position.set(h.x, C.top, h.z); G.add(g);
+      const w = new THREE.Mesh(new THREE.BoxGeometry(h.w, h.h, h.d), M(h.col)); w.position.y = h.h / 2; g.add(w);
+      for (const [wx, wz, wr] of [[h.w / 2 + 0.03, 0, Math.PI / 2], [-h.w / 2 - 0.03, 0, -Math.PI / 2], [0, h.d / 2 + 0.03, 0], [0, -h.d / 2 - 0.03, Math.PI]]) for (const o of [-1, 1]) { const wi = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.1), M(0x7ab0e8)); wi.position.set(wx + (wz ? o * Math.min(h.w, 6) / 4 : 0), h.h * 0.62, wz + (wx ? o * Math.min(h.d, 6) / 4 : 0)); wi.rotation.y = wr; g.add(wi); }
+      const rf = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(h.w, h.d) / 2 + 0.6, h.h * 0.55, 4), M(h.roof)); rf.rotation.y = Math.PI / 4; rf.scale.set(h.w / Math.hypot(h.w, h.d) * 1.41, 1, h.d / Math.hypot(h.w, h.d) * 1.41); rf.position.y = h.h + h.h * 0.27; g.add(rf);
+      owSeeAdd(w, rf);
+      if (h.sign) { const fx = Math.cos(h.face), fz = -Math.sin(h.face), dd = (Math.abs(fx) > 0.5 ? h.w : h.d) / 2 + 0.08;
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.4, 0.2), M(0x5a4a7a)); door.position.set(fx * dd, 1.2, fz * dd); door.rotation.y = h.face + Math.PI / 2; g.add(door);
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.0), new THREE.MeshBasicMaterial({ map: cstTagTex(h.sign, '#2a4a8a', '#fffbe8', 640, 130, 64) })); sg.position.set(fx * (dd + 0.06), 3.4, fz * (dd + 0.06)); sg.rotation.y = h.face + Math.PI / 2; g.add(sg); }
+    }
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 1.2, 24), M(0xf0ece4)); f.position.set(C.x, C.top + 0.6, C.z); G.add(f);
+    const wt = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0x7ad8ff, transparent: true, opacity: 0.8 })); wt.position.set(C.x, C.top + 1.15, C.z); G.add(wt);
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.5, 10), M(0xf0ece4)); sp.position.set(C.x, C.top + 2.6, C.z); G.add(sp);
+    const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshBasicMaterial({ color: 0xbfe8ff })); cr.scale.y = 1.8; cr.position.set(C.x, C.top + 6, C.z); G.add(cr); SK.crys = cr;
+    for (const m of SK.mills) {
+      const g = new THREE.Group(); g.position.set(m.x, C.top, m.z); G.add(g);
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2, 9, 8), M(0xf4f0e8)); t.position.y = 4.5; g.add(t); owSeeAdd(t);
+      const rf = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.2, 8), M(0xc84a3a)); rf.position.y = 10.1; g.add(rf);
+      const hub = new THREE.Group(); hub.position.set(0, 8, 2.1); g.add(hub); m.G = hub;
+      for (let k = 0; k < 4; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6, 0.1), M(0xfff8e8)); bl.position.y = 3; const arm = new THREE.Group(); arm.rotation.z = k * Math.PI / 2; arm.add(bl); hub.add(arm); }
+    }
+    G.add(owSign('🚢 飛空船のりば（地上 ⇔ 天空都市）', [SK.dockS.x - SK.dockS.uz * 2.6, C.top + 1.4, SK.dockS.z + SK.dockS.ux * 2.6], Math.atan2(SK.dockS.ux, SK.dockS.uz)));
+    const L0 = SK.chain[0], dx = L0.x - C.x, dz = L0.z - C.z, l = Math.hypot(dx, dz), R = skRad(C, Math.atan2(dz, dx)) - 6;
+    G.add(owSign('🌬 そよかぜの島（Lv97〜）', [C.x + dx / l * R + dz / l * 3, C.top + 1.4, C.z + dz / l * R - dx / l * 3], Math.atan2(dx, dz) + Math.PI)); }
+  // 地上の 船着き場
+  { const D = SK.dockG, g = new THREE.Group(); g.position.set(D.x, 0, D.z); G.add(g); SK.Gdock = g;
+    const wd = M(0x9a7048), pl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.16, 8), wd); pl.position.y = 0.08; g.add(pl);
+    for (const [px, pz] of [[-5, -4], [5, -4], [-5, 4], [5, 4]]) { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 3.2, 6), wd); p2.position.set(px, 1.6, pz); g.add(p2); }
+    const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 14, 8), M(0xe8e0d0)); tw.position.set(4, 7, -3.5); g.add(tw);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.8, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe08a })); lamp.position.set(4, 14.4, -3.5); g.add(lamp);
+    G.add(owSign('🚢 飛空船のりば（天空都市エアリア行き）', [D.x + 5.6, 1.4, D.z + 3], Math.PI / 2)); }
+  // 飛空船
+  { const g = new THREE.Group(); G.add(g); SK.ship = { G: g };
+    const wd = M(0x8a5a32), wd2 = M(0xb08050), cl = M(0xfff4dc), red = M(0xc8483a), gold = M(0xe8c060);
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 18, 14, 1, false, 0, Math.PI), wd); hull.rotation.x = Math.PI / 2; hull.rotation.y = Math.PI; hull.scale.set(1, 1, 0.7); hull.position.y = 0; g.add(hull);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(2.1, 4, 14, 1, false, 0, Math.PI), wd); bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI; bow.position.set(0, -0.0, 11); bow.scale.set(1.4, 1, 1); g.add(bow);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 19), wd2); deck.position.y = -0.15; g.add(deck);
+    for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 19), wd); r2.position.set(sx * 3, 0.45, 0); g.add(r2); }
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 4), wd2); cab.position.set(0, 1.2, -6); g.add(cab);
+    const env = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), cl); env.scale.set(5.2, 4.6, 14); env.position.y = 10; g.add(env);
+    for (const z of [-6, 0, 6]) { const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 32), red); band.scale.set(5.15, 4.55, 1); band.position.set(0, 10, z); const k = Math.sqrt(1 - (z / 14) ** 2); band.scale.set(5.2 * k, 4.6 * k, 1); g.add(band); }
+    for (const [x, z] of [[-2.6, -7], [2.6, -7], [-2.6, 7], [2.6, 7]]) { const rp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7, 4), gold); rp.position.set(x, 3.8, z); rp.rotation.z = x > 0 ? 0.25 : -0.25; g.add(rp); }
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4, 3), red); fin.position.set(0, 12, -13); g.add(fin);
+    const fin2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 2.6), red); fin2.position.set(0, 10, -13.2); g.add(fin2);
+    SK.ship.props = [];
+    for (const sx of [-1, 1]) { const hub = new THREE.Group(); hub.position.set(sx * 3.9, 1.4, -8.8); g.add(hub); const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.4, 8), gold); pod.rotation.x = Math.PI / 2; hub.add(pod); for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.6, 0.08), wd2); bl.position.y = 1.3; const arm = new THREE.Group(); arm.rotation.z = k * 2.094; arm.add(bl); arm.position.z = -0.75; hub.add(arm); } SK.ship.props.push(hub); }
+    const nm = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex('🚢 ' + SK_SHIP_NM, null, '#ffe58a', 512, 96, 44), transparent: true, depthWrite: false })); nm.scale.set(8, 1.5, 1); nm.position.y = 16.5; g.add(nm);
+  }
+  skBuildNpcs(M);
+}
+function skBuildNpcs(M) {
+  const G = SK.G, C = SK.city;
+  const lk = (eye, skin, hair, hc, top, bottom, feet) => ({ eye, skin, hair, hc, top, bottom, feet });
+  const npc = (o) => {
+    const g = makeAvatar('#888888', o.look); g.position.set(o.x, o.y, o.z); g.rotation.y = o.face; G.add(g);
+    if (o.wp) avWeapon(g, o.wp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(o.tag, null, o.tc || '#ffe58a', 512, 96, 46), transparent: true, depthWrite: false })); sp.scale.set(3.2, 0.6, 1); sp.position.y = 2.3; sp.renderOrder = 7; g.add(sp);
+    const n = Object.assign({ g, face0: o.face, w: [o.x, o.z], sk: 1 }, o); SK.npcs.push(n); return n;
+  };
+  const front = (H, d, face) => { const fx = Math.cos(face), fz = -Math.sin(face); return { x: H[0] + fx * d, y: C.top, z: H[1] + fz * d, face: Math.atan2(fx, fz) + Math.PI }; };
+  const S = SK.shop;
+  npc(Object.assign(front(S.wp, 6, 0), { kind: 'wp', town: 5, tag: '⚔ 武器屋 ソラ', title: '⚔ 武器屋 ソラ', wp: 'gs', look: lk(1, 1, 4, 0, ['armor', '#d8c070'], ['greaves', '#3a4a6a'], ['iboots', '#3a4a6a']), hi: '天空の 金と 風の 力で きたえた 武器だ。Lv97 から 99 まで。これより 上は ないぞ' }));
+  npc(Object.assign(front(S.ar, 6, 0), { kind: 'ar', town: 5, tag: '🛡 防具屋 フウ', title: '🛡 防具屋 フウ', look: lk(2, 0, 3, 3, ['vest', '#9ad0ff'], ['cargo', '#3a4a6a'], ['cboots', '#3a4a6a']), hi: '風を まとう 防具よ。とても かるいの' }));
+  npc(Object.assign(front(S.it, 5.5, Math.PI), { kind: 'it', town: 5, tag: '🧪 薬屋 ミスト', title: '🧪 薬屋 ミスト', look: lk(2, 1, 6, 1, ['robe', '#e8f8ff'], ['mtights', '#ffffff'], ['mshoes', '#9ad0ff']), hi: '天空のエリクサーは 雲の しずくから 作るの。ここでしか 買えないわ' }));
+  npc(Object.assign(front(S.inn, 6.5, Math.PI), { kind: 'inn', town: 5, tag: '🛏 宿屋 クラウ', title: '🛏 宿屋 クラウ', look: lk(1, 2, 3, 2, ['tshirt', '#ffd0e8'], ['shorts', '#4a5a8a'], ['sandals', '#ffffff']), hi: '雲の ベッドで ねむっていくかい？' }));
+  npc(Object.assign(front(S.guild, 5.5, Math.PI / 2), { kind: 'guild', town: 5, tag: '📜 ギルド受付 テン', title: '📜 エアリア冒険者ギルド', look: lk(2, 1, 3, 4, ['vest', '#3a4ab8'], ['cargo', '#2a3a4a'], ['cboots', '#ffffff']), hi: 'ようこそ 空の上の ギルドへ。今日の たのみごとは これよ' }));
+  const Ds = SK.dockS, Dg = SK.dockG;
+  npc({ kind: 'ship', side: 'S', town: 5, x: Ds.x + Ds.uz * 2.2, y: C.top, z: Ds.z - Ds.ux * 2.2, face: Math.atan2(-Ds.uz, Ds.ux), tag: '🚢 飛空船 係員 ハル', title: '🚢 飛空船のりば（エアリア）', look: lk(3, 1, 2, 5, ['vest', '#2a5ab0'], ['cargo', '#2a3a4a'], ['cboots', '#2a3a4a']), hi: `${SK_SHIP_NM}は 時刻表どおりに 地上と ここを 行き来しているよ` });
+  npc({ kind: 'ship', side: 'G', x: Dg.x + 2, y: 0.1, z: Dg.z + 2.5, face: Math.PI / 2, tag: '🚢 飛空船 係員 ナギ', title: '🚢 飛空船のりば（塔のふもと）', look: lk(3, 2, 2, 5, ['vest', '#2a5ab0'], ['cargo', '#2a3a4a'], ['cboots', '#2a3a4a']), hi: `空の上の ${SK_TOWN}へ 行く ${SK_SHIP_NM}だよ。時刻表どおりに 出るからね` });
+  npc({ kind: 'talk', x: C.x + 6, y: C.top, z: C.z + 4, face: 0, tag: '風の 学者', tc: '#ffffff', look: lk(0, 1, 5, 0, ['robe', '#6a7ab8'], ['shorts', '#3a4150'], ['sandals', '#7a5236']), lines: ['この 島々は 大昔から 風の力で 浮かんでいるんだ', 'さらに 高い 雲の上には 天使の 神殿が あるという 言い伝えが あるよ'] });
+  npc({ kind: 'talk', x: C.x - 6, y: C.top, z: C.z - 5, face: Math.PI, tag: '町の子ども', tc: '#ffffff', look: lk(1, 1, 7, 2, ['tshirt', '#9ad0ff'], ['shorts', '#5a4a8a'], ['sandals', '#ffffff']), lines: ['島から 落ちても だいじょうぶ！ 地上の 野原まで ふわーって 落ちるだけ。でも 帰りは 飛空船だよ', 'カミナリぼうずの 玉は しびれるよ！'] });
+}
+// ---- ギルド（id は sq:日:番号、cst: 5） ----
+function skQOffers() {
+  const day = qDay(), r = wildRng(hash32(`sq:${day}:${wildMe()}`)), out = [];
+  const ks = ['kumoslime', 'kazedori', 'raimushi', 'raiboz', 'kumogolem', 'arawashi', 'soraju', 'tenhei'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = K.big || K.max ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
+  out.push({ id: `sq:${day}:0`, t: 'tw', cst: 5, k, n, p: Math.round(n * (K.xp * 180 + 30000) / 100) * 100, xp: Math.round(n * K.xp * 8) });
+  const lv = 98 + Math.floor(r() * 4) * 2, n2 = 3 + Math.floor(r() * 3);
+  out.push({ id: `sq:${day}:1`, t: 'tw', cst: 5, k: 'any', lv, n: n2, p: Math.round(n2 * (lv * 4500) / 100) * 100, xp: Math.round(n2 * lv * 150) });
+  const c = [['skfeather', 3], ['skfeather', 5], ['uwpearl', 6], ['fkcrys', 8]][Math.floor(r() * 4)];
+  out.push(Object.assign({ id: `sq:${day}:2`, t: 'collect', cst: 5, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 60000) / 100) * 100, xp: Math.round(2000 + v / 20) }; })()));
+  return out;
+}
+function skShipHtml(side) {
+  const st = skShipState(), here = st.at === side, f = SK_FARE, to = side === 'G' ? SK_TOWN : '塔のふもと（地上）';
+  let h = `<p class="mh">🕰 時刻表（${SK_PER / 60 * 60} 秒ごとに 1 往復）</p><p class="plnote">地上 発：毎回 0 秒〜30 秒 とまって 出発 → 45 秒で 天空都市 → 30 秒 とまって 地上へ</p>`;
+  h += here ? `<p>🚢 <b>${SK_SHIP_NM}</b> が とまっています。出発まで あと <b>${Math.ceil(st.go)} 秒</b></p>` : `<p>🚢 ${SK_SHIP_NM}は いま ${st.at ? 'むこうの のりばに とまっています' : '空を とんでいます'}。ここに 着くまで あと <b>${Math.ceil(skNextAt(side))} 秒</b></p>`;
+  h += `<button type="button" class="mi" data-cship="${side}" ${!here || wallet.p < f ? 'disabled' : ''}>🚢 ${to} へ 乗る<small>${fmtP(f)}・${here ? 'すぐ 乗れます' : '船が 着いたら 乗れます'}</small></button>`;
+  return h + '<p class="plnote">乗っている間は 操作できませんが、モンスターの攻撃も受けません。着くと 自動で おります</p>';
+}
+function skBoard(side) {
+  const st = skShipState(); if (st.at !== side || wallet.p < SK_FARE) return false;
+  addPoints(-SK_FARE); plSave(); cstClose();
+  SK.ride = { from: side, to: side === 'G' ? 'S' : 'G', left: false };
+  CLIMB.on = null; for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  showMsg(`🚢 ${SK_SHIP_NM}に 乗りました（${fmtP(SK_FARE)}）。出発まで あと ${Math.ceil(st.go)} 秒`);
+  return true;
+}
+function stepShipRide(dt) {   // 乗っている間：船の デッキの上（操作できない）
+  const R = SK.ride, g = SK.ship.G, st = skShipState();
+  if (!st.at) R.left = true;
+  if (R.left && st.at === R.to) {   // 着いた：のりばへ おりる
+    SK.ride = null; const D = R.to === 'G' ? SK.dockG : SK.dockS;
+    if (R.to === 'G') player.pos.set(D.x - 1, 0.2, D.z); else player.pos.set(D.x, D.y, D.z);
+    player.vy = 0; player.onGround = true; TW.terIn = 0; player.moving = false;
+    wildBanner(R.to === 'G' ? '🚢 塔のふもと（地上）に 着きました' : `🚢 ${SK_TOWN}に 着きました！ 空の上の 町です`, 6);
+    return;
+  }
+  const lp = new THREE.Vector3(0.8, 0.05, -1.5).applyQuaternion(g.quaternion).add(g.position);
+  player.pos.copy(lp); player.vy = 0; player.onGround = true; player.face = g.rotation.y; player.moving = false; player.mode = 'walk';
+  if ((R.msgT = (R.msgT || 0) - dt) <= 0) { R.msgT = 6; showMsg(st.at ? `🚢 まもなく 出発します（あと ${Math.ceil(st.go)} 秒）` : `🚢 ${R.to === 'S' ? SK_TOWN : '地上'}へ とんでいます…（あと 約 ${Math.ceil((st.up ? 1 - st.u : st.u) * 45)} 秒）`); }
+}
+// ---- 毎フレーム ----
+function stepSky(dt) {
+  if (!SK.G) return;
+  const P = player.pos;
+  // 飛空船：いつも 時刻表どおりに 動く
+  { const st = skShipState(), g = SK.ship.G, p = skShipPos(st.u), p2 = skShipPos(Math.min(1, Math.max(0, st.u + (st.up === false ? -0.01 : 0.01))));
+    g.position.copy(p); g.position.y += Math.sin(OW.t * 0.8) * 0.15;
+    if (!st.at) { const dx = p2.x - p.x, dz = p2.z - p.z; if (Math.hypot(dx, dz) > 0.01) { let to = Math.atan2(dx, dz), d = to - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 1.5); } }
+    else { const S = SK.dockS, to = st.at === 'S' ? Math.atan2(-S.uz, S.ux) : 0; let d = to - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 1.2); }
+    for (const h of SK.ship.props) h.rotation.z += dt * (st.at ? 2 : 14); }
+  const vis = !OW.ug || P.y > OW.ug.eb + 5; if (SK.G.visible !== vis) SK.G.visible = vis;
+  if (!vis) return;
+  for (const m of SK.mills) if (m.G) m.G.rotation.z += dt * 0.8;
+  if (SK.crys) { SK.crys.rotation.y += dt * 0.7; SK.crys.position.y = SK.city.top + 6 + Math.sin(OW.t * 1.3) * 0.3; }
+  if (SK.ride) return;
+  const z = skZone(P.x, P.z, P.y);
+  if (z && !SK.told) { SK.told = true; wildBanner('☁ そらの群島に 来ました（Lv97〜112）。島から 落ちると 地上まで 落ちます（飛空船で もどれる）', 7); }
+  const inT = z === OW_SKTOWN_FL;
+  if (inT !== SK.inT) { SK.inT = inT; if (inT) { TW.terIn = 0; if (!SK.townTold) { SK.townTold = true; wildBanner(`🏛 ${SK_TOWN}に着きました！ 武器屋・防具屋・薬屋・宿屋・ギルド・🚢 飛空船（Lv97〜99 の装備）`, 7); } } }
+  if (z === OW_SKY_FL && owFight()) { const s = skSub(P.x, P.z); if (s !== SK.sub) { SK.sub = s; const A = SK_AREAS[s]; showMsg(`${s === 3 ? '👑' : '☁'} ${A.nm}（${twLvTxt(A.ks)}）：${[...new Set(A.ks.map(([k]) => TW_K[k].n))].join('・')}が出る`); } }
+  else if (z !== OW_SKY_FL) SK.sub = -1;
+  // 人（町の人・のりばの 係員）
+  const near = SK.npcs.filter((n) => Math.abs(P.y - n.y) < 4 && Math.hypot(P.x - n.x, P.z - n.z) < 60);
+  if (!near.length) { if (CST.near && CST.near.sk) cstClose(); return; }
+  for (const n of near) { const dd = Math.hypot(P.x - n.g.position.x, P.z - n.g.position.z); let to = n.face0; if (dd < 4) to = Math.atan2(P.x - n.g.position.x, P.z - n.g.position.z); let df = to - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 5); animAvatar(n.g, 'walk', 0, dt); }
+  if (!plAlive()) { if (CST.near && CST.near.sk) cstClose(); return; }
+  let best = null, bd = 2.3;
+  for (const n of near) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
+  if (best && best.kind === 'talk') {
+    if (best !== CST.talkN || clock.elapsedTime > CST.talkT) { CST.talkN = best; CST.talkT = clock.elapsedTime + 7; showMsg(`💬 ${best.tag}「${best.lines[Math.floor(Math.random() * best.lines.length)]}」`); }
+  } else if (best && best !== CST.near) cstOpen(best);
+  if (CST.near && CST.near.sk && Math.hypot(P.x - CST.near.w[0], P.z - CST.near.w[1]) > 3.6) cstClose();
+  else if (CST.near && CST.near.sk && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const st = skShipState(); const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck, CST.near.kind === 'ship' ? [st.at, Math.ceil(st.go || skNextAt(CST.near.side))] : 0]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
+}
+window.__sk = SK; window.__skH = (x, z, y) => skH(x, z, y); window.__skBoard = skBoard; window.__skState = skShipState;   // テスト用
 window.__fk = FK; window.__fkH = (x, z) => fkH(x, z); window.__townWarp = townWarp;   // テスト用
 /* ---- 2026-12-04：井戸の中の世界のマップ（わんみゃさんの案：エリアごとの 名前・モンスター・レベル帯・町）----
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
@@ -26260,7 +26653,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
     if (f === 1) info.push('出口から 塔のふもと（地上）へ。床の穴から 地下 1 階へ');
     A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: twKsLv(ks), ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
   });
-  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない'], link: '塔の 1 階の出口' });
+  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`], link: '塔の 1 階の出口・🚢 飛空船で 天空都市' });
   for (let b = 1; b <= OW_B_FL; b++) {
     const f = -b, info = [];
     if (b === 1) info.push('⛏ よこの出口から モグラ洞窟へ。床の穴から 地下 2 階へ（分かれ道）');
@@ -26298,6 +26691,15 @@ function omAreas() {   // エリアの表（ゲームの表から）
     uwA(2, ['🌑 深さ 25m の 長い みぞ。暗くて 遠くが 見えない', '🏮 チョウチンアンコウは 遠くから 光る玉を とばしてくる', '🦈 オオザメは 大物（2 ひきまで）'], '上：しずんだ船の墓場　おく：海底神殿');
     uwA(3, ['👑 ボス：大海蛇 リヴァイア（1 ぴきだけ）', '🏛 3 だんの 台と 柱の 古い神殿。まん中に 光る玉'], '海溝の おく');
   }
+  // 2026-12-12：天空都市エアリアと そらの群島（塔のふもとから 飛空船）
+  if (SK.on) {
+    A.push({ id: 'sktown', fls: [OW_SKTOWN_FL], nm: SK_TOWN, sub: '空の上の 白い町', lv: null, ks: [], town: 5, info: [`🚢 塔のふもと（地上）の のりばから ${SK_SHIP_NM}で 来る（${SK_FARE}P・${SK_PER} 秒ごとに 1 往復の 時刻表）`, '⚔ 武器屋・🛡 防具屋（Lv97〜99 の装備）・🧪 薬屋（✨ 天空のエリクサーは ここだけ）', `🛏 宿屋（${SK_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド`, '町の ふちには さくが あって 落ちない'], link: 'のりば：🚢 塔のふもと　つり橋：そよかぜの島' });
+    const skA = (i, info, link) => { const R = SK_AREAS[i]; A.push({ id: 'sk' + i, fls: [OW_SKY_FL], nm: R.nm, sub: R.sub, lv: twKsLv(R.ks), ks: R.ks, info, link }); };
+    skA(0, ['☁ 天空都市から つり橋で つながった 草の島', '⚠ 島の ふちから 落ちると 地上の 野原まで 落ちる（飛空船で もどれる）', '💰 モンスターは お金（P）と 🪶 天空の羽も落とす'], '天空都市 ⇔ そよかぜの島 ⇔ かみなり雲の島');
+    skA(1, ['⚡ カミナリぼうずは 遠くから かみなりの玉を とばしてくる'], '下：そよかぜの島　上：あらしの島');
+    skA(2, ['🦅 アラシオオワシ・🌳 そらの大樹は 大物（2 ひきまで）'], '下：かみなり雲の島　上：天空の頂');
+    skA(3, ['👑 ボス：天空の主 ゼフィロス（1 ぴきだけ）', 'いちばん 高い 島（地上から 約 290m）'], '下：あらしの島');
+  }
   return A;
 }
 function omHere() {   // いまいるエリア
@@ -26309,7 +26711,8 @@ function omHere() {   // いまいるエリア
   const fl = twFlAt(p);
   if (fl === OW_ROCK_FL) return { id: 'rk' + rkSub(p.x, p.z, p.y - RK.gy) };   // 2026-12-10
   if (fl === OW_PIT_FL) return { id: 'fk' + fkSub(p.x, p.z) };   // 2026-12-12
-  if (fl === OW_SEA_FL) return { id: 'uw' + uwSub(p.x, p.z) };   // 2026-12-12：みなそこの海
+  if (fl === OW_SEA_FL) return { id: 'uw' + uwSub(p.x, p.z) };
+  if (fl === OW_SKY_FL) return { id: 'sk' + skSub(p.x, p.z) };   // 2026-12-12：そらの群島   // 2026-12-12：みなそこの海
   if (fl === OW_FIELD_FL) { const lv = cstFieldLv(p.x, p.z), i = Math.max(0, CST_FIELD.reduce((r, [l], j) => lv >= l ? j : r, 0)); return { id: 'fd' + i }; }
   const a = (OM.areas || []).find((x) => x.fls && x.fls.includes(fl));
   return a ? { id: a.id } : null;
@@ -26536,7 +26939,7 @@ function owFrame(dt) {
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
   if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
@@ -26563,7 +26966,7 @@ function owFrame(dt) {
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
   camera.lookAt(camTarget);
-  owSeeStep(player.pos.y < -0.5);   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
+  owSeeStep(player.pos.y < -0.5 || (SK.on && player.pos.y > 150));   // 2026-12-12：空の島でも   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
   }
   if (camera.far < 12000) { camera.far = 12000; camera.updateProjectionMatrix(); }
   avatar.visible = camera.position.distanceTo(camTarget) > 0.9;
