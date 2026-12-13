@@ -20995,15 +20995,15 @@ const JOBS = {
 };
 // sk：その職業のスキル。mp：使う MP、cd：次に使えるまでの秒
 const SKILLS = {
-  spin: { job: 'sw', n: '回転斬り', ic: '🌀', mp: 12, cd: 4, d: 'まわり 4m の敵を まとめて切る（剣の 1.6 倍）' },
-  dash: { job: 'sw', n: '突進斬り', ic: '💨', mp: 15, cd: 5, d: '前へ 6m 飛びこんで切る（剣の 2.2 倍）' },
+  spin: { job: 'sw', n: '回転斬り', ic: '🌀', mp: 12, cd: 4, d: 'まわり 4m の敵を まとめて切る（剣の 0.9 倍）' },
+  dash: { job: 'sw', n: '突進斬り', ic: '💨', mp: 15, cd: 5, d: '前へ 6m 飛びこんで切る（剣の 0.9 倍）' },
   guard: { job: 'sw', n: '鉄壁', ic: '🛡️', mp: 20, cd: 20, d: '8 秒間、受けるダメージが 4 割になる' },
-  snipe: { job: 'gun', n: '狙い撃ち', ic: '🎯', mp: 12, cd: 4, d: 'とどく距離 1.6 倍・ダメージ 3 倍の 1 発（かならず当たる）' },
-  burst: { job: 'gun', n: '連射', ic: '🔥', mp: 15, cd: 6, d: '0.6 秒で 6 発（1 発 0.7 倍）' },
-  grenade: { job: 'gun', n: 'グレネード', ic: '💣', mp: 18, cd: 8, d: '投げて爆発。まわり 4.5m の敵に 2.5 倍' },
+  snipe: { job: 'gun', n: '狙い撃ち', ic: '🎯', mp: 12, cd: 4, d: 'とどく距離 1.6 倍・ダメージ 1.08 倍の 1 発（かならず当たる）' },
+  burst: { job: 'gun', n: '連射', ic: '🔥', mp: 15, cd: 6, d: '0.6 秒で 6 発（1 発 0.18 倍）' },
+  grenade: { job: 'gun', n: 'グレネード', ic: '💣', mp: 18, cd: 8, d: '投げて爆発。まわり 4.5m の敵に 1.08 倍' },
   stop: { job: 'mag', n: 'ストップ', ic: '⏸️', mp: 15, cd: 8, d: 'いちばん近い敵（30m まで）を 5 秒 止める（大きな敵は 2.5 秒）。止まっている間は攻撃してこない' },
   warp: { job: 'mag', n: 'テレポート', ic: '✨', mp: 10, cd: 3, d: '向いている方へ 10m 瞬間移動（かべの手前まで）' },
-  fire: { job: 'mag', n: 'ファイアボール', ic: '☄️', mp: 12, cd: 3, d: '火の玉（火属性・杖の 2 倍）。まわり 3m も燃える' },
+  fire: { job: 'mag', n: 'ファイアボール', ic: '☄️', mp: 12, cd: 3, d: '火の玉（火属性・杖の 1.3 倍）。まわり 3m も燃える' },
   heal: { job: 'mag', n: 'ヒール', ic: '💚', mp: 20, cd: 10, d: 'HP を 40% 回復' },
   // 2026-12-10：必殺技（ult）。スキルブックはなく、10 Lv ごとの「🌟 才能」で覚える。クールタイム 100 秒（才能「はやわざ」でも へらない）。job: 'all' は どの職業でも
   storm: { job: 'sw', ult: true, n: '剣の嵐', ic: '🌪️', mp: 30, cd: 100, d: '2.4 秒間、まわり 7m の敵を 8 回 切りきざむ（1 回 剣の 1.5 倍）。その間は ダメージを受けない' },
@@ -21054,6 +21054,30 @@ const SK_LINES = {
     { k: 'fire5', n: '業火', ic: '🔥', mp: 46, p: { tick: 8, m: 3.2, r: 12, field: 1 }, d: 'ねらった所の まわり 12m を 業火で 8 回 焼く（1 回 3.2 倍）' },
     { k: 'fire6', n: '火の海', ic: '🌋', mp: 60, p: { tick: 12, m: 4.0, r: 30, field: 1, sea: 1 }, d: '自分のまわり 30m を 火の海にして 12 回 焼きつくす（1 回 4 倍）' }],
 };
+/* 2026-12-13：スキルが強すぎた（才能つきで Lv56 が Lv79 を一撃）ので 数字を作りなおす。
+   1 回の合計ダメージ（1 体あたり・武器の何倍）＝ SK_B[系統] × 1.45^段。上の段の Lv1 は 下の段の Lv20 より強い（Lv の伸びは 攻撃 +1.5%/Lv・クールタイム −0.5%/Lv で 秒あたり 1.42 倍まで）。
+   h：回数（段ごとに「回数がふえる」と「1 回が強くなる」を こうごに）。説明文も ここで作る */
+const SK_R = 1.45;
+const SK_B = { spin: 0.9, dash: 0.9, snipe: 1.08, burst: 1.08, grenade: 1.08, fire: 1.3 };
+const SK_H = { spin: [1, 1, 2, 2, 3, 3], dash: [1, 1, 2, 2, 3, 3], snipe: [1, 1, 1, 2, 2, 3], burst: [6, 8, 10, 12, 14, 16], grenade: [1, 2, 3, 4, 6, 8], fire: [1, 2, 3, 3, 4, 5] };
+const skTot = (ln, t) => SK_B[ln] * Math.pow(SK_R, t);
+const skM = (ln, t) => Math.round((skTot(ln, t) / SK_H[ln][t]) * 100) / 100;
+const fx2 = (v) => String(Math.round(v * 100) / 100);
+const SK_DT = {
+  spin: (p, t) => `まわり ${p.r}m の敵を ${p.h} 回 切る（1 回 剣の ${fx2(p.m)} 倍）${t >= 5 ? '。あたりを 炎の海にする' : t >= 3 ? '。竜巻の演出' : ''}`,
+  dash: (p, t) => `前へ ${p.len}m 突きぬけ、通り道の敵を ${p.h} 回 切る（1 回 剣の ${fx2(p.m)} 倍）${t >= 5 ? '。炎の道' : t >= 4 ? '。いなずま' : ''}`,
+  snipe: (p, t) => `${p.n > 1 ? `${p.n} 体まで、` : ''}${p.sky ? '空から 光の柱を' : 'つらぬく弾を'} ${p.h} 発ずつ（1 発 ${fx2(p.m)} 倍${p.rk ? `・とどく距離 ${p.rk} 倍` : ''}）`,
+  burst: (p, t) => `${p.n > 1 ? `${p.n} 体まで いっしょに、` : ''}${p.h} 発（1 発 ${fx2(p.m)} 倍）${p.boom ? '。当たると 爆発' : ''}`,
+  grenade: (p, t) => `${p.sky ? '空から 爆弾を' : 'グレネードを'} ${p.h} 個（1 個 ${fx2(p.m)} 倍・まわり ${p.r}m）${p.sea ? '。あたり一面 火の海' : p.fire ? '。燃える' : ''}`,
+  fire: (p, t) => (p.field ? `${p.sea ? '自分のまわり' : 'ねらった所の まわり'} ${p.r}m を ${p.tick} 回 焼く（1 回 杖の ${fx2(p.m)} 倍）${p.sea ? '。火の海' : ''}` : `${p.n > 1 ? `${p.n} 体まで、` : ''}火の玉を ${p.h} 発${p.n > 1 ? 'ずつ' : ''}（1 発 杖の ${fx2(p.m)} 倍・まわり ${p.r}m も燃える）`),
+};
+for (const [ln, L] of Object.entries(SK_LINES)) L.forEach((T, t) => {
+  if (!T) return;
+  const p = T.p;
+  if (p.field) p.tick = SK_H[ln][t]; else p.h = SK_H[ln][t];
+  p.m = skM(ln, t);
+  T.d = SK_DT[ln](p, t);
+});
 for (const [ln, L] of Object.entries(SK_LINES)) {
   const B = SKILLS[ln]; B.line = ln; B.tier = 0; B.lv = 1;
   L.forEach((T, i) => { if (!T) return; SKILLS[T.k] = { job: B.job, n: T.n, ic: T.ic, mp: T.mp, cd: B.cd, d: T.d, line: ln, tier: i, lv: SK_TIER_LV[i], p: T.p }; });
@@ -21065,8 +21089,8 @@ const skJobOk = (S) => !!S && !!PL.job && (S.job === PL.job || S.job === 'all');
 const SK_MAX = 20;
 const skLv = (k) => Math.max(1, Math.min(SK_MAX, Math.floor((PL.skl && PL.skl[k]) || 1)));
 // 2026-12-13：段階スキルを入れたので Lv の伸びを小さく（上の段の Lv1 が 下の段の Lv20 より強くなるように）。攻撃 +2.5%/Lv、クールタイム −0.75%/Lv
-const skPow = (k) => 1 + (skLv(k) - 1) * 0.025;         // Lv20 で 1.475 倍
-const skCd = (k) => SKILLS[k].ult ? SKILLS[k].cd : SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.0075) * (1 - 0.08 * pkR('cd'));   // Lv20 で 0.8575 倍（必殺技は 100 秒のまま）
+const skPow = (k) => 1 + (skLv(k) - 1) * 0.015;         // Lv20 で 1.285 倍（2026-12-13：もう一度 小さく）
+const skCd = (k) => SKILLS[k].ult ? SKILLS[k].cd : SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.005) * (1 - 0.08 * pkR('cd'));   // Lv20 で 0.905 倍（必殺技は 100 秒のまま）
 const skGuardT = (k) => 8 + (skLv(k) - 1) * 0.25;        // 鉄壁：8 秒 → Lv20 で 12.75 秒
 const skStopK = (k) => 1 + (skLv(k) - 1) * 0.03;         // ストップ：止める時間 Lv20 で 1.57 倍
 const skHealP = (k) => 0.4 + (skLv(k) - 1) * 0.01;       // ヒール：40% → Lv20 で 59%
@@ -22066,7 +22090,7 @@ const SK_RUN = {
     plActAnim('sw'); setTimeout(() => plActAnim('sw'), 220); PL.cdT = now + 0.6;
     monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z);
     skRing(2.2, c, 1.1); setTimeout(() => skRing(3.6, c, 0.9), 120);
-    for (const { t } of skFoes(4)) skHit(t, W.dmg * 1.6 * skPow('spin') * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, false, W);
+    for (const { t } of skFoes(4)) skHit(t, W.dmg * SK_B.spin * skPow('spin') * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, false, W);
     return true;
   },
   dash(now) {
@@ -22078,7 +22102,7 @@ const SK_RUN = {
     setTimeout(() => {
       const L = skFoes(3).filter((q) => q.a < 1.2);
       if (L.length) monSnd('clang', player.pos.x, player.pos.y + 1, player.pos.z);
-      for (const { t } of L) { const p = foeTop(t); for (let k = 0; k < 16; k++) fxEmit(true, p.x, p.y, p.z, rnd(5), rnd(4) + 1, rnd(5), 1, 0.9, 0.5, 0.22, 0, 0.35, 1, 9.8, 0.5); skHit(t, W.dmg * 2.2 * m * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, false, W); }
+      for (const { t } of L) { const p = foeTop(t); for (let k = 0; k < 16; k++) fxEmit(true, p.x, p.y, p.z, rnd(5), rnd(4) + 1, rnd(5), 1, 0.9, 0.5, 0.22, 0, 0.35, 1, 9.8, 0.5); skHit(t, W.dmg * SK_B.dash * m * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, false, W); }
     }, 150);
     return true;
   },
@@ -22087,7 +22111,7 @@ const SK_RUN = {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
     const W = PL_WP[w.k], L = skFoes(plR(W) * 1.6);
     if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
-    plShoot(L[0].t, now, 3 * skPow('snipe') * wpSkK(W), true);
+    plShoot(L[0].t, now, SK_B.snipe * skPow('snipe') * wpSkK(W), true);
     const p = foeTop(L[0].t); for (let k = 0; k < 12; k++) fxEmit(true, p.x, p.y, p.z, rnd(2), rnd(2), rnd(2), 1, 0.3, 0.2, 0.2, 0, 0.4, 1, 0, 0);
     return true;
   },
@@ -22096,7 +22120,7 @@ const SK_RUN = {
     const W = PL_WP[w.k], L = skFoes(plR(W));
     if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
     const t = L[0].t, m = skPow('burst');
-    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct()) plShoot(t, clock.elapsedTime, 0.7 * m * wpSkK(W), false); }, i * 100);
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct()) plShoot(t, clock.elapsedTime, (SK_B.burst / 6) * m * wpSkK(W), false); }, i * 100);
     return true;
   },
   grenade(now) {
@@ -22108,7 +22132,7 @@ const SK_RUN = {
     const T = 0.7, o = new THREE.Vector3(P.x, P.y + 1.5, P.z);
     fxEmit(true, o.x, o.y, o.z, (to.x - o.x) / T, (to.y - o.y + 0.5 * 9.8 * T * T) / T, (to.z - o.z) / T, 0.3, 0.4, 0.2, 0.3, 0, T, 1, 9.8, 0);
     plActAnim('gun'); PL.cdT = now + 0.6; monSnd('swing', o.x, o.y, o.z, 0.6);
-    const base = W.dmg * 2.5 * skPow('grenade') * plAtkK() * plWpK(W) * wpSkK(W);   // 速い銃は 1 発が弱いので そのぶん強く（2026-12-13）
+    const base = W.dmg * SK_B.grenade * skPow('grenade') * plAtkK() * plWpK(W) * wpSkK(W);   // 速い銃は 1 発が弱いので そのぶん強く（2026-12-13）
     setTimeout(() => {
       fxBoom(to.x, to.y + 0.3, to.z, 0.55); monSnd('boom', to.x, to.y, to.z, 0.5);
       const hits = OW.on ? TW.list.filter((m) => m.pos.distanceTo(to) < 4.5 + m.K.r) : [...WILD.ms.values()].filter((m) => MONS.includes(m) && Math.hypot(m.pos.x - to.x, m.pos.z - to.z) - monRad(m) < 4.5);
@@ -22132,7 +22156,7 @@ const SK_RUN = {
   warp() { if (plWarp(10) < 0.5) { showMsg('前がふさがっています'); return false; } return true; },
   fire(now) {
     const w = plW(), Wc = PL_WP[w.k], L = skFoes(45), P = player.pos;
-    const base = (Wc.mag ? Wc.dmg : 120) * 2 * skPow('fire') * plAtkK() * jobK('mag'), crit = skCrit();
+    const base = (Wc.mag ? Wc.dmg : 120) * SK_B.fire * skPow('fire') * plAtkK() * jobK('mag'), crit = skCrit();
     plActAnim('gun'); PL.cdT = now + 0.5; monSnd('missile', P.x, P.y + 1.3, P.z, 0.6);
     const o = new THREE.Vector3(P.x + Math.sin(player.face) * 0.6, P.y + 1.3, P.z + Math.cos(player.face) * 0.6);
     if (!L.length) { for (let k = 0; k < 6; k++) fxEmit(true, o.x, o.y, o.z, Math.sin(player.face) * 22 + rnd(0.6), rnd(0.6), Math.cos(player.face) * 22 + rnd(0.6), 1, 0.45, 0.1, 0.6 - k * 0.07, 0, 1.4, 1, 0, 0); return true; }
@@ -24582,8 +24606,11 @@ function twStep(m, ax, d) {
   { const gn = owGround(nx, nz, p.y + 0.1); if (gn < p.y - 0.9 || gn > p.y + 0.8) return 0; }   // がけ・穴へは行かない（2026-12-10：高い段にも のぼらない）
   return a * s;
 }
+// 2026-12-13：自分より Lv が上の敵には ダメージが へる（1 Lv ごとに ×0.97、いちばん下は ×0.3）。Lv 差が大きいと スキルでも たおしにくい
+const twGapK = (lv) => Math.max(0.3, Math.pow(0.97, Math.max(0, (lv || 1) - plLv())));
 function twHit(m, dmg, crit) {
   if (m.hp <= 0) return;
+  dmg *= twGapK(m.lv);
   m.hp -= dmg; m.flash = 0.12; m.aggro = 8;
   dmgPopAt(m.pos.x, m.pos.y + m.K.h + 0.2, m.pos.z, dmg, crit ? 'c' : '');
   if (m.hp <= 0) twDie(m); else twLabel(m);
