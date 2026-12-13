@@ -8310,8 +8310,9 @@ document.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (OW.on) {   // べつの世界：歩く・上り下り・ひとことだけ
     if (e.code === 'KeyT' || e.code === 'Enter') { e.preventDefault(); keys[e.code] = false; openChat(); return; }
-    if ((e.code === KB.map || e.code === 'Escape') && !e.repeat && (e.code === KB.map || !el('omDlg').hidden)) { keys[e.code] = false; omOpen(); return; }   // 2026-12-04：マップ（M・Esc でとじる）
-    if (e.code === KB.swap && !e.repeat && plCanAct()) plSwap();   // 2026-12-02：塔の中では武器が使える（J 攻撃・X 持ちかえ。キーは設定できる）
+    const mapK = e.__vk ? e.code === KB_V.map : e.code === KB.map;   // 2026-12-13：読みかえたキーは 元のキー（M）で見る
+    if ((mapK || e.code === 'Escape') && !e.repeat && (mapK || !el('omDlg').hidden)) { keys[e.code] = false; omOpen(); return; }   // 2026-12-04：マップ（M・Esc でとじる）
+    if (e.code === KB.swap && !e.repeat && !e.__vk && plCanAct()) plSwap();   // 2026-12-02：塔の中では武器が使える（J 攻撃・X 持ちかえ。キーは設定できる）
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     return;
   }
@@ -8331,7 +8332,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') loadTubes();
   if (e.code === 'KeyN') sendPing();
   if (e.code === 'KeyX' && ride && vtype(ride) === 'robot') ejectRobot();
-  if (e.code === KB.swap && !e.repeat && plCanAct()) plSwap();   // 2026-12-02：歩いているとき 武器・道具の持ちかえ（キーは設定できる）
+  if (e.code === KB.swap && !e.repeat && !e.__vk && plCanAct()) plSwap();   // 2026-12-02：歩いているとき 武器・道具の持ちかえ（キーは設定できる）
   if (e.code === 'KeyT' || e.code === 'Enter') { e.preventDefault(); keys[e.code] = false; openChat(); return; }
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
@@ -22150,7 +22151,7 @@ const skKeyIdx = (code) => { const a = Object.keys(KB).find((k) => /^s\d+$/.test
 // キー：スキル（キーボード）。攻撃は押している間（keys）、持ちかえは もとの入力のところ
 const KBCAP = { on: null };
 document.addEventListener('keydown', (e) => {
-  if (e.repeat || KBCAP.on || PG.open) return;
+  if (e.repeat || KBCAP.on || PG.open || e.__vk) return;   // 2026-12-13：読みかえて送りなおしたキー（ジャンプ C → Space など）では スキルを出さない（Space に入れた必殺技が C で出ていた）
   const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || !el('lookDlg').hidden || !placeEl.hidden) return;
   if (e.code === KB.skpg && plCanAct()) { e.preventDefault(); skPage(); return; }
   const i = skKeyIdx(e.code); if (i < 0 || !plCanAct()) return;
