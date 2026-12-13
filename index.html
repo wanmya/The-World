@@ -20903,9 +20903,9 @@ function stepDmgPops(dt) {
 const PL_WP = {
   hg: { n: 'ハンドガン', ic: '🔫', R: 60, dmg: 30, cd: 0.45, price: 0, d: 'はじめから持っている。速く撃てる' },
   sg: { n: 'ショットガン', ic: '💥', R: 28, dmg: 120, cd: 1.0, lv: 5, price: 20000, job: 'gun', d: '近いと強い。5 発ずつ広がる' },
-  ar: { n: 'ライフル', ic: '🎯', R: 160, dmg: 95, cd: 1.3, lv: 10, price: 40000, job: 'gun', d: '遠くから撃てる' },
+  ar: { n: 'ライフル', ic: '🎯', R: 160, dmg: 180, cd: 1.3, lv: 10, price: 40000, job: 'gun', d: '遠くから撃てる' },
   mg: { n: 'マシンガン', ic: '💨', R: 70, dmg: 40, cd: 0.16, lv: 12, price: 60000, job: 'gun', d: 'とても速く撃てる' },
-  bz: { n: 'バズーカ', ic: '🚀', R: 120, dmg: 460, cd: 4.5, lv: 15, price: 90000, job: 'gun', d: '追いかけるロケット。まわりもまきこむ' },
+  bz: { n: 'バズーカ', ic: '🚀', R: 120, dmg: 1200, cd: 4.5, lv: 15, price: 90000, job: 'gun', d: '追いかけるロケット。まわりもまきこむ' },
   sw: { n: '剣', ic: '🗡️', R: 6, dmg: 170, cd: 0.8, price: 0, melee: true, d: 'すぐそばまで近づいて切る。いちばん強い' },   // 2026-12-02：はじめから持っている（属性つきは買う）
   gs: { n: '大剣', ic: '⚔️', R: 6.5, dmg: 300, cd: 1.0, lv: 5, price: 30000, job: 'sw', melee: true, d: '重くて強い剣' },
   hs: { n: '聖剣', ic: '🌟', R: 7, dmg: 480, cd: 0.85, lv: 15, price: 90000, job: 'sw', melee: true, d: '光る伝説の剣' },
@@ -20918,7 +20918,7 @@ const PL_WP = {
   dsw: { n: '竜殺しの剣', ic: '⚔️', R: 7, dmg: 1050, cd: 0.95, lv: 26, price: 300000, job: 'sw', melee: true, shop: 1, mdl: 'gs', col: { blade: '#ffb39a', guard: '#7a1a10' }, d: '竜のうろこも切りさく 大きな剣' },
   bsw: { n: '勇者の剣', ic: '🌟', R: 7, dmg: 1400, cd: 0.85, lv: 30, price: 450000, job: 'sw', melee: true, shop: 1, mdl: 'hs', col: { blade: '#fff6c8', gem: '#ff4a6a' }, d: 'はじまりの町で いちばん強い剣' },
   ar2: { n: 'アサルトライフル', ic: '💨', R: 90, dmg: 75, cd: 0.2, lv: 18, price: 120000, job: 'gun', shop: 1, mdl: 'mg', col: { body: '#4a5236' }, d: '速く撃てて 遠くまでとどく' },
-  sr: { n: 'スナイパーライフル', ic: '🎯', R: 230, dmg: 560, cd: 1.5, lv: 22, price: 200000, job: 'gun', shop: 1, mdl: 'ar', col: { body: '#2b3a4a' }, d: 'とても遠くから 大きなダメージ' },
+  sr: { n: 'スナイパーライフル', ic: '🎯', R: 230, dmg: 640, cd: 1.5, lv: 22, price: 200000, job: 'gun', shop: 1, mdl: 'ar', col: { body: '#2b3a4a' }, d: 'とても遠くから 大きなダメージ' },
   gat: { n: 'ガトリングガン', ic: '🌀', R: 80, dmg: 55, cd: 0.09, lv: 26, price: 300000, job: 'gun', shop: 1, mdl: 'mg', col: { body: '#5a5f68' }, d: '回る銃身で ものすごく速く撃つ' },
   rail: { n: 'レールガン', ic: '⚡', R: 200, dmg: 1300, cd: 1.8, lv: 30, price: 450000, job: 'gun', shop: 1, mdl: 'ar', col: { body: '#3a4a7a', barrel: '#8fe8ff' }, d: '光の速さの弾。いちばん強い銃' },
   st3: { n: '賢者の杖', ic: '🪄', R: 50, dmg: 430, cd: 1.0, lv: 18, price: 120000, job: 'mag', mag: true, shop: 1, mdl: 'st', col: { orb: '#5affc8' }, d: '賢者が使っていた杖' },
@@ -20957,7 +20957,7 @@ const PL_WP = {
   sksw: { n: '天空の剣', ic: '☁', R: 8.5, dmg: 12000, cd: 0.85, lv: 97, price: 12000000, job: 'sw', melee: true, shop: 5, mdl: 'hs', col: { blade: '#f4f8ff', gem: '#9ad0ff' }, d: '雲を 切りさく 白い剣' },
   skrsw: { n: '雷神の大剣', ic: '⚡', R: 8.5, dmg: 13600, cd: 0.9, lv: 98, price: 14000000, job: 'sw', melee: true, shop: 5, mdl: 'gs', col: { blade: '#fff27a', guard: '#3a4ab8' }, d: 'かみなりを まとう 大剣' },
   zsw: { n: 'ゼフィロスの剣', ic: '🌪', R: 9, dmg: 15500, cd: 0.85, lv: 99, price: 16000000, job: 'sw', melee: true, shop: 5, mdl: 'hs', col: { blade: '#e8fff4', gem: '#ffd06a' }, d: '天空の主の 風を やどす 剣' },
-  ar6: { n: '天空のライフル', ic: '☁', R: 120, dmg: 1000, cd: 0.2, lv: 97, price: 12000000, job: 'gun', shop: 5, mdl: 'mg', col: { body: '#e8f0ff' }, d: '雲の 上から ねらう' },
+  ar6: { n: '天空のライフル', ic: '☁', R: 120, dmg: 1200, cd: 0.2, lv: 97, price: 12000000, job: 'gun', shop: 5, mdl: 'mg', col: { body: '#e8f0ff' }, d: '雲の 上から ねらう' },
   gat5: { n: '雷神ガトリング', ic: '⚡', R: 100, dmg: 600, cd: 0.09, lv: 98, price: 14000000, job: 'gun', shop: 5, mdl: 'mg', col: { body: '#3a4ab8' }, d: 'かみなりを 撃ちまくる' },
   rail5: { n: 'ゼフィロスのレールガン', ic: '🌪', R: 260, dmg: 14000, cd: 1.8, lv: 99, price: 16000000, job: 'gun', shop: 5, mdl: 'ar', col: { body: '#f4f0e0', barrel: '#ffd06a' }, d: '天空の 風で うちだす' },
   st16: { n: '天空の杖', ic: '☁', R: 84, dmg: 8600, cd: 1.1, lv: 97, price: 12000000, job: 'mag', mag: true, splash: 7, shop: 5, mdl: 'st2', col: { orb: '#f4f8ff', rod: '#9ad0ff' }, d: '雲の 魔力が はじける' },
@@ -20966,6 +20966,12 @@ const PL_WP = {
   st9: { n: '天地の杖', ic: '🌠', R: 72, dmg: 2350, cd: 1.1, lv: 54, price: 1700000, job: 'mag', mag: true, splash: 5, shop: 2, mdl: 'st2', col: { orb: '#9affd8', rod: '#1a3a2a' }, d: '天と地の力。とても大きな玉' },
   st6: { n: '星の杖', ic: '🌠', R: 65, dmg: 980, cd: 1.1, lv: 30, price: 450000, job: 'mag', mag: true, splash: 4, shop: 1, mdl: 'st2', col: { orb: '#ffffff', rod: '#1a1a4a' }, d: '星の力の大きな玉。いちばん強い杖' },
 };
+// 2026-12-13：町で売る武器（mdl のある物）は ぜんぶ 元の形で手に持つ（岩の町ロッカ より先の武器が 手に出なかった）
+for (const [k, W] of Object.entries(PL_WP)) if (W.mdl && !AV_BASE[k]) { AV_BASE[k] = W.mdl; AV_WP[k] = k; }
+// 2026-12-13：スキルの強さ。速く撃つ銃は 1 発が弱いので、そのぶん強くする（1.8 秒ごとの 1 発と同じ強さ＝1 秒あたりの火力 × 1.8）
+const wpSkK = (W) => (!W || W.melee || W.mag || W.tool ? 1 : Math.max(1, 1.8 / W.cd));
+// 2026-12-13：撃ちつづけているときは 待ち時間の あまりを 次へ持ちこす（速い銃が 画面のコマに合わせて 遅くならない）
+const plCdSet = (now, cd) => { PL.cdT = (now >= PL.cdT && now - PL.cdT < 0.05 ? PL.cdT : now) + cd; };
 // 2026-12-04：装備のレベル（lv）。そのレベルにならないと持てない・着られない（買うことはできる）
 let plLvReady = false;   // プレイヤーのレベルが計算できるようになったら true（読みこみの途中は 職業だけ見る）
 const lvOk = (X) => !X || !X.lv || !plLvReady || plLv() >= X.lv;
@@ -21204,7 +21210,7 @@ function plPick(W) {
 function plShoot(t, now, mul = 1, sure = false) {
   if (t.tw) { twShoot(t, now, mul, sure); return; }
   const w = plW(), W = PL_WP[w.k], P = plProxy(), R = plR(W) * (sure ? 1.6 : 1);
-  PL.cdT = now + W.cd;
+  plCdSet(now, W.cd);
   const from = new THREE.Vector3(player.pos.x, player.pos.y + 1.3, player.pos.z), aim = monCenter(t, new THREE.Vector3());
   player.face = Math.atan2(aim.x - from.x, aim.z - from.z);
   from.x += Math.sin(player.face) * 0.6; from.z += Math.cos(player.face) * 0.6;
@@ -21993,7 +21999,7 @@ const SK_RUN = {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
     const W = PL_WP[w.k], L = skFoes(plR(W) * 1.6);
     if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
-    plShoot(L[0].t, now, 3 * skPow('snipe'), true);
+    plShoot(L[0].t, now, 3 * skPow('snipe') * wpSkK(W), true);
     const p = foeTop(L[0].t); for (let k = 0; k < 12; k++) fxEmit(true, p.x, p.y, p.z, rnd(2), rnd(2), rnd(2), 1, 0.3, 0.2, 0.2, 0, 0.4, 1, 0, 0);
     return true;
   },
@@ -22002,7 +22008,7 @@ const SK_RUN = {
     const W = PL_WP[w.k], L = skFoes(plR(W));
     if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
     const t = L[0].t, m = skPow('burst');
-    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct()) plShoot(t, clock.elapsedTime, 0.7 * m, false); }, i * 100);
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct()) plShoot(t, clock.elapsedTime, 0.7 * m * wpSkK(W), false); }, i * 100);
     return true;
   },
   grenade(now) {
@@ -22014,7 +22020,7 @@ const SK_RUN = {
     const T = 0.7, o = new THREE.Vector3(P.x, P.y + 1.5, P.z);
     fxEmit(true, o.x, o.y, o.z, (to.x - o.x) / T, (to.y - o.y + 0.5 * 9.8 * T * T) / T, (to.z - o.z) / T, 0.3, 0.4, 0.2, 0.3, 0, T, 1, 9.8, 0);
     plActAnim('gun'); PL.cdT = now + 0.6; monSnd('swing', o.x, o.y, o.z, 0.6);
-    const base = W.dmg * 2.5 * skPow('grenade') * plAtkK() * plWpK(W) * (W.cd < 0.5 ? 2 : 1);   // 速い銃は 1 発が弱いので 2 倍
+    const base = W.dmg * 2.5 * skPow('grenade') * plAtkK() * plWpK(W) * wpSkK(W);   // 速い銃は 1 発が弱いので そのぶん強く（2026-12-13）
     setTimeout(() => {
       fxBoom(to.x, to.y + 0.3, to.z, 0.55); monSnd('boom', to.x, to.y, to.z, 0.5);
       const hits = OW.on ? TW.list.filter((m) => m.pos.distanceTo(to) < 4.5 + m.K.r) : [...WILD.ms.values()].filter((m) => MONS.includes(m) && Math.hypot(m.pos.x - to.x, m.pos.z - to.z) - monRad(m) < 4.5);
@@ -22073,12 +22079,12 @@ const SK_RUN = {
   },
   volley(now) {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const L = skFoes(plR(PL_WP[w.k]) * 1.3).slice(0, 12);
+    const L = skFoes(plR(PL_WP[w.k]) * 1.3).slice(0, 12), sk = wpSkK(PL_WP[w.k]);
     if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
     for (let i = 0; i < 12; i++) setTimeout(() => {
       if (!plCanAct()) return;
       const A = L.map((q) => q.t).filter(foeAlive); if (!A.length) return;
-      const t = A[i % A.length]; plShoot(t, clock.elapsedTime, 2.5, true);
+      const t = A[i % A.length]; plShoot(t, clock.elapsedTime, 2.5 * sk, true);
       const p = foeTop(t); for (let k = 0; k < 8; k++) fxEmit(true, p.x, p.y, p.z, rnd(3), rnd(3), rnd(3), 1, 0.6 + Math.random() * 0.4, 0.2, 0.2, 0, 0.4, 1, 0, 0);
     }, i * 110);
     showMsg('🎆 一斉射撃！');
@@ -24322,7 +24328,7 @@ function twPick(W) {
 }
 function twShoot(t, now, mul = 1, sure = false) {
   const w = plW(), W = PL_WP[w.k], c = PL_ELC[w.el] || PL_ELC.n, R = plR(W) * (sure ? 1.6 : 1);
-  PL.cdT = now + W.cd;
+  plCdSet(now, W.cd);
   const aim = new THREE.Vector3(t.pos.x, t.pos.y + (t.K.fly || 0) + t.K.cy, t.pos.z);
   player.face = Math.atan2(aim.x - player.pos.x, aim.z - player.pos.z);
   const crit = Math.random() < critP(plProxy()), ek = elemK(w.el, t.el);
