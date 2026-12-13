@@ -7320,7 +7320,7 @@ const blds = [];
 const CLIMB_RE = /^(はしご|梯子|ハシゴ|ロープ|縄|なわ|ladder|rope)/i;
 const CLIMBS = [];   // { x, z, y0, y1, thin, r, w: 0 もとの世界・1 べつの世界, rope, top: 'portal'|null, pr }
 const CLIMB = { on: null, ang: 0, dist: 0.5, cool: 0, lock: false, told: 0 };
-const OW = { on: false, scene: null, ret: null, well: null, rope: null, swirl: null, t: 0, sky: null };
+const OW = { on: false, town: false, scene: null, ret: null, well: null, rope: null, swirl: null, t: 0, sky: null };
 function bldRole(name) {
   const s = String(name || '').toLowerCase();
   if (/^(ドア|とびら|扉|door|引き戸|引戸|ひきど|sliding)/.test(s)) return 'door';
@@ -21243,7 +21243,7 @@ function plShoot(t, now, mul = 1, sure = false) {
   }
 }
 /* ---- 2026-12-02：武器はいつも手に持つ。歩いているときなら、相手がいなくても ふる・撃つ。スコップで地面を掘る・盛る ---- */
-function plCanAct() { return plOnFoot() && PL.hp > 0 && (!OW.on || owFight()) && !aboard && !CLIMB.on && !vehSit && !bldSeat && player.mode === 'walk' && !PG.open; }
+function plCanAct() { return plOnFoot() && PL.hp > 0 && (!OW.on || (owFight() && !OW.town)) && !aboard && !CLIMB.on && !vehSit && !bldSeat && player.mode === 'walk' && !PG.open; }
 function plActAnim(kind) { avAct(avatar, kind); PL.ac = (PL.ac + 1) % 1000; PL.acK = kind; }
 // 持ちかえ（スコップは「掘る」→「盛る」→ 次の武器）
 function plSwap() {
@@ -22154,7 +22154,7 @@ document.addEventListener('keydown', (e) => {
 cv.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse') return;
   const c = 'Mouse' + e.button; keys[c] = true;
-  if (!plCanAct()) return;
+  if (!plCanAct()) { if (OW.town) kbHeal(c); return; }
   const i = skKeyIdx(c); if (i >= 0) plSkill(i);
   if (c === KB.skpg) skPage();
   if (c === KB.swap) plSwap();
@@ -23170,6 +23170,7 @@ for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
    地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
    地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
 const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40;   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
+const OW_TOWNS = new Set([OW_TOWN_FL, OW_RTOWN_FL, OW_PTOWN_FL, OW_STOWN_FL, OW_SKTOWN_FL]);   // 2026-12-13：町（安全な場所。攻撃できない・経験値は入らない）。新しい町は ここにも足す
 for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
 const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
 const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
@@ -23741,6 +23742,7 @@ function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
   const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride));   // 2026-12-12：空の島でも 戦える
   if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told && player.pos.y < U.eb) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
+  { const t = OW_TOWNS.has(twFlAt(player.pos)); if (t !== !!OW.town) { OW.town = t; PL.fire = false; PL.uiT = 0; } }   // 2026-12-13：町の中では 攻撃できない（攻撃ボタン押しっぱなしでのレベル上げを防ぐ）
   const f = owFight(); if (document.body.classList.contains('owf') !== f) document.body.classList.toggle('owf', f);
 }
 function ow2dCheck() {   // 塔の範囲にいれば 2D
@@ -24271,7 +24273,7 @@ function twDie(m) {
   OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose();
   TW.list = TW.list.filter((q) => q !== m);
   { const out = owOutFl(m.fl); TW.nextT[m.fl] = Math.max(TW.nextT[m.fl] || 0, clock.elapsedTime + (out ? 3 + Math.random() * 4 : 10 + Math.random() * 10)); }   // 2026-12-12：外のエリアは たおしても すぐ 次が来る
-  plXp(m.xp); twKillQuest(m); plSave();
+  if (!OW.town) plXp(m.xp); twKillQuest(m); plSave();   // 2026-12-13：町の中にいるときは 経験値なし
   // ドロップ（ゴーレムほど よい物）
   const big = m.b === 'golem' || m.b === 'king' || !!m.K.big, u = Math.random(), got = [];
   const k1 = u < (big ? 0.1 : 0.3) ? null : u < 0.6 ? 'herb' : u < 0.78 ? 'potion' : u < 0.9 ? 'scale' : u < 0.96 ? (big ? 'hipotion' : 'fang') : big ? 'core' : 'hipotion';
@@ -24476,12 +24478,12 @@ function stepTw(dt) {
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
-      if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
-      else if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
-      else if (pf === OW_PIT_FL || pf === OW_PTOWN_FL) { if (TW.fl && owFight() && pf === OW_PTOWN_FL) showMsg(`🏮 ${FK_TOWN}：モンスターは さくの中へ入ってこない`); FK.sub = -1; }   // 2026-12-12：大穴の場所の名前は stepPit で出す
-      else if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
+      if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない（町の中では 攻撃できません）`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
+      else if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない（町の中では 攻撃できません）`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
+      else if (pf === OW_PIT_FL || pf === OW_PTOWN_FL) { if (TW.fl && owFight() && pf === OW_PTOWN_FL) showMsg(`🏮 ${FK_TOWN}：モンスターは さくの中へ入ってこない（町の中では 攻撃できません）`); FK.sub = -1; }   // 2026-12-12：大穴の場所の名前は stepPit で出す
+      else if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない（町の中では 攻撃できません）`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
       else if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
-      else if (TW.fl && owFight() && pf === OW_TOWN_FL) showMsg(`🏰 ${CST_NAME}：モンスターは かべの中へ入ってこない`);
+      else if (TW.fl && owFight() && pf === OW_TOWN_FL) showMsg(`🏰 ${CST_NAME}：モンスターは かべの中へ入ってこない（町の中では 攻撃できません）`);
       else if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${twKsTxt(twFlKinds(pf))}が出る`);
       TW.fl = pf;
       for (const m of [...TW.list]) if (!act(m.fl)) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); }
