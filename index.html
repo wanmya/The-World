@@ -21489,7 +21489,7 @@ el('plList').addEventListener('click', (e) => {
 { const f = el('plFire'), on = (e) => { e.preventDefault(); PL.fire = true; }, off = () => { PL.fire = false; };
   f.addEventListener('pointerdown', on); f.addEventListener('pointerup', off); f.addEventListener('pointercancel', off); f.addEventListener('pointerleave', off); }
 el('plSwap').addEventListener('click', (e) => { e.preventDefault(); plSwap(); });
-window.__pl = PL; window.__plXp = plXp; window.__plHurt = plHurt; window.__dig = DIG; window.__digApply = digApply; window.__digBlocked = digBlocked;   // テスト用
+window.__pl = PL; window.__plShoot = plShoot; window.__plWp = () => PL_WP[plW().k]; window.__plXp = plXp; window.__plHurt = plHurt; window.__dig = DIG; window.__digApply = digApply; window.__digBlocked = digBlocked;   // テスト用
 /* ================= アイテム・クエスト・アイテム屋（2026-11-30 わんみゃさんの案） =================
    持ち物（PL.inv）：回復アイテム（使うと HP が回復）と、モンスターの素材・野菜・果物。
    手に入れ方：野良モンスターを討伐（削った割合が 3% 以上）するとドロップ／アイテム屋で買う／畑で野菜・果物を育てて つくる。
@@ -24464,6 +24464,40 @@ function twLabel(m) {
   }
   m.tex.needsUpdate = true;
 }
+/* 2026-12-13：モンスターの強さを プレイヤーの強さに合わせる（わんみゃさん：Lv51 で Lv70 の敵が かんたんに たおせてしまう）。
+   その Lv で使える いちばんよい武器・防具を持ったプレイヤー（3 職業の平均）を基準にして、
+   ・HP：同じ Lv なら ふつうの攻撃で 数秒〜十数秒。Lv が 1 上がるごとに 基準プレイヤーの強さと同じだけ ふえる
+   ・攻撃：同じ Lv の銃使い（防具あり）に 1 回 約 12%。Lv が上の敵ほど 防具をつらぬいて 大きく効く
+   Lv25 までは 今までどおり、Lv25〜40 で だんだん 新しい強さへ（はじめの方は かわらない） */
+const TW_BAL = { hp: null, atk: null };
+function twBalInit() {
+  if (TW_BAL.hp) return;
+  const JK = { sw: ['melee', 1.3], gun: [null, 1.15], mag: ['mag', 1.3] }, HK = { sw: 1.5, gun: 1.1, mag: 0.85 };
+  const dps = (j, L) => {   // その Lv のいちばんよい武器 × Lv の攻撃 × 職業
+    let b = 0;
+    for (const W of Object.values(PL_WP)) {
+      if (W.tool || (W.job && W.job !== j) || (W.lv || 1) > L) continue;
+      if (j === 'sw' ? !W.melee : j === 'mag' ? !W.mag : W.melee || W.mag) continue;
+      b = Math.max(b, W.dmg / W.cd);
+    }
+    if (!b) b = PL_WP.hg.dmg / PL_WP.hg.cd;
+    return b * (1 + 0.05 * (L - 1)) * JK[j][1];
+  };
+  const def = (j, L) => WEAR_SLOTS.reduce((s, [sl]) => s + Math.max(0, ...Object.values(WEAR).filter((W) => W.slot === sl && (!W.job || W.job === j) && (W.lv || 1) <= L).map((W) => W.def || 0)), 0);
+  const N = 131, ref = [], hp = [], atk = [];
+  for (let L = 0; L < N; L++) { const c = Math.max(1, Math.min(99, L)); ref[L] = ((dps('sw', c) + dps('gun', c) + dps('mag', c)) / 3) * Math.pow(1.045, Math.max(0, L - 99)); }
+  const sm = (L) => { let s = 0, n = 0; for (let q = L - 3; q <= L + 3; q++) { s += Math.log(ref[Math.max(1, Math.min(N - 1, q))]); n++; } return Math.exp(s / n); };
+  const r1 = sm(1);
+  for (let L = 1; L < N; L++) {
+    const c = Math.min(99, L), w = THREE.MathUtils.clamp((L - 25) / 15, 0, 1);
+    const h0 = 1 + 0.35 * (L - 1), h1 = Math.max(h0, 1.3 * sm(L) / r1);
+    const a0 = 1 + 0.2 * (L - 1), a1 = Math.max(a0, (0.06 * (100 + 15 * (c - 1)) * HK.gun * (100 + def('gun', c)) / 100) / 20 * Math.pow(1.03, Math.max(0, L - 99)));
+    hp[L] = h0 + w * (h1 - h0); atk[L] = a0 + w * (a1 - a0);
+  }
+  TW_BAL.hp = hp; TW_BAL.atk = atk;
+}
+const twHpK = (lv) => { twBalInit(); return TW_BAL.hp[Math.max(1, Math.min(TW_BAL.hp.length - 1, lv))]; };
+const twAtkK = (lv) => { twBalInit(); return TW_BAL.atk[Math.max(1, Math.min(TW_BAL.atk.length - 1, lv))]; };
 function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類・属性・場所を決めて出す）。ffl：この階に出す
   const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = owOutFl(fl0), S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
   const P = player.pos;
@@ -24480,8 +24514,8 @@ function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類�
   const md = twModel(kind, el);
   const m = Object.assign(md, { tw: true, kind, b: twB(kind), K, el, lv, fl, pos: new THREE.Vector3(sp[0], sp[1], sp[2]), vy: 0, face: Math.random() * 6.28, ph: Math.random() * 10,
     dir: [0, 0], dirT: 0, cdT: 0, atkT: 0, flash: 0, chase: false, aggro: 0, moving: false });
-  m.hpMax = m.hp = Math.round(K.hp * (1 + 0.35 * (lv - 1)));
-  m.atk = K.atk * (1 + 0.2 * (lv - 1)); m.xp = Math.round(K.xp * (1 + 0.3 * (lv - 1)));
+  m.hpMax = m.hp = Math.round(K.hp * twHpK(lv));   // 2026-12-13：twHpK・twAtkK（Lv25 までは 今までと同じ）
+  m.atk = K.atk * twAtkK(lv); m.xp = Math.round(K.xp * (1 + 0.3 * (lv - 1)) * Math.sqrt(twHpK(lv) / (1 + 0.35 * (lv - 1))));   // 2026-12-13：かたくなった分 経験値も少し多く（HP の ふえ方の √）
   m.lab.position.y = K.h + 0.45;
   twLabel(m);
   OW.scene.add(m.G); m.G.position.copy(m.pos);
@@ -24846,7 +24880,7 @@ function stepTw(dt) {
     }
   }
 }
-window.__tw = TW; window.__twSpawn = twSpawn; window.__twSpots = twSpots; window.__twStep = stepTw; window.__twDbg = () => ({ can: plCanAct(), foot: plOnFoot(), tgt: PL.tgt && PL.tgt.kind, fire: el("plFire").textContent, hid: el("plFire").hidden, mode: player.mode, climb: !!CLIMB.on, on2d: OW.tower.on2d, pick: (() => { const t = twPick(PL_WP[plW().k]); return t && t.kind; })() });   // テスト用
+window.__tw = TW; window.__twK = TW_K; window.__twBal = () => { twBalInit(); return TW_BAL; }; window.__twSpawn = twSpawn; window.__twSpots = twSpots; window.__twStep = stepTw; window.__twDbg = () => ({ can: plCanAct(), foot: plOnFoot(), tgt: PL.tgt && PL.tgt.kind, fire: el("plFire").textContent, hid: el("plFire").hidden, mode: player.mode, climb: !!CLIMB.on, on2d: OW.tower.on2d, pick: (() => { const t = twPick(PL_WP[plW().k]); return t && t.kind; })() });   // テスト用
 /* ================= 2026-12-04：城塞都市カナリア（はじまりの町）と 外の森（わんみゃさんの案） =================
    地底の野原（地下 5 階の出口・たき火）から 森を少し行った所にある、城壁にかこまれた小さな町。塔を降りきった人が さいしょに着く町。
    中の NPC：武器屋・防具屋・薬屋・宿屋（泊まると全回復。やられたら ここで起きる）・冒険者ギルド（クエスト）・門番・町の人。近づくと話しかけてくる。
