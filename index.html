@@ -25018,7 +25018,7 @@ function stepCastle(dt) {
     if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は 岩と砂の ガラン岩山。少し行くと 岩の町ロッカ があります', 7); }
     else if (de > 40) CST.exitTold = false;
   }
-  if (!vis || d > 140) { if (!(CST.near && CST.near.rk)) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る
+  if (!vis || d > 140) { if (!(CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk))) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る（2026-12-13：カンテラ・マリネ・エアリアの 店も それぞれが見る。ここで閉じると 毎フレーム 開きなおして ボタンも ✕ も 押せなかった）
   if (CST.water) { CST.water.scale.set(1 + Math.sin(OW.t * 6) * 0.06, 1 + Math.sin(OW.t * 9) * 0.1, 1 + Math.cos(OW.t * 6) * 0.06); CST.water.rotation.y += dt; }
   const [pa, pb] = cstL(P.x, P.z);
   for (const n of CST.npcs) {
