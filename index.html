@@ -21004,12 +21004,62 @@ const SKILLS = {
   meteor: { job: 'mag', ult: true, n: 'メテオ', ic: '🌠', mp: 40, cd: 100, d: '45m 以内の敵 みんなに 空から いん石が落ちる（火属性・杖の 6 倍。まわりもまきこむ）' },
   awake: { job: 'all', ult: true, n: '覚醒', ic: '🔥', mp: 20, cd: 100, d: '15 秒間、攻撃 1.5 倍・移動の速さ 1.2 倍' },
 };
+/* 2026-12-13：段階スキル（わんみゃさんの案）。同じ系統（line）の上の段は Lv で解放され、完全上位互換。
+   上の段の Lv1 は、下の段の Lv20（MAX）より 1 回のダメージも 秒あたりのダメージも強い（skPow・skCd の Lv の伸びより 段の伸び ×1.85〜1.95 が大きい）。
+   系統の 1 段目は 今までのスキル（spin など。キーは そのまま）。上の段は 下の段を覚えていれば その Lv になると自動で覚える（スロットも入れかえ）。
+   p：h 回数・m 1 回の倍率・r 半径・n 同時にねらう数・len 突進の長さ。fx：演出の強さ（6 段目は 火の海など） */
+const SK_TIER_LV = [1, 15, 30, 50, 70, 90];
+const SK_LINES = {
+  spin: [null,
+    { k: 'spin2', n: '大回転斬り', ic: '🌀', mp: 17, p: { h: 2, m: 1.5, r: 5 }, d: 'まわり 5m の敵を 2 回 切る（1 回 剣の 1.5 倍）' },
+    { k: 'spin3', n: '旋風剣', ic: '🌪️', mp: 24, p: { h: 3, m: 1.9, r: 6 }, d: 'まわり 6m の敵を 3 回 切る（1 回 1.9 倍）' },
+    { k: 'spin4', n: '竜巻斬り', ic: '🌪️', mp: 34, p: { h: 5, m: 2.15, r: 8 }, d: '竜巻を起こし、まわり 8m の敵を 5 回 切る（1 回 2.15 倍）' },
+    { k: 'spin5', n: '烈風千刃', ic: '⚔️', mp: 46, p: { h: 8, m: 2.55, r: 10 }, d: '風の刃が まわり 10m の敵を 8 回 切りきざむ（1 回 2.55 倍）' },
+    { k: 'spin6', n: '紅蓮剣舞', ic: '🔥', mp: 60, p: { h: 12, m: 3.25, r: 16 }, d: 'まわり 16m を 炎の海にして 12 回 切りまくる（1 回 3.25 倍・火の演出）' }],
+  dash: [null,
+    { k: 'dash2', n: '疾風突き', ic: '💨', mp: 21, p: { h: 2, m: 2.1, len: 8 }, d: '前へ 8m 突きぬけ、通り道の敵を 2 回 切る（1 回 2.1 倍）' },
+    { k: 'dash3', n: '三段突き', ic: '💨', mp: 30, p: { h: 3, m: 2.65, len: 10 }, d: '前へ 10m 突きぬけ、通り道の敵を 3 回 切る（1 回 2.65 倍）' },
+    { k: 'dash4', n: '閃光斬り', ic: '✴️', mp: 42, p: { h: 5, m: 3.0, len: 12 }, d: '光になって 12m 突きぬけ、通り道の敵を 5 回 切る（1 回 3 倍）' },
+    { k: 'dash5', n: '雷光一閃', ic: '⚡', mp: 57, p: { h: 7, m: 4.1, len: 14 }, d: 'いなずまのように 14m 突きぬけ、7 回 切る（1 回 4.1 倍）' },
+    { k: 'dash6', n: '天裂斬', ic: '☄️', mp: 75, p: { h: 10, m: 5.5, len: 18 }, d: '18m を 炎の道にして突きぬけ、10 回 切る（1 回 5.5 倍・火の演出）' }],
+  snipe: [null,
+    { k: 'snipe2', n: '貫通弾', ic: '🎯', mp: 17, p: { h: 1, m: 5.7, n: 1, pierce: 1 }, d: '敵をつらぬく 1 発（5.7 倍）。うしろの敵にも当たる' },
+    { k: 'snipe3', n: '二連狙撃', ic: '🎯', mp: 24, p: { h: 2, m: 5.4, n: 2, pierce: 1 }, d: '2 体まで、つらぬく弾を 2 発ずつ（1 発 5.4 倍）' },
+    { k: 'snipe4', n: 'レールショット', ic: '⚡', mp: 34, p: { h: 3, m: 6.8, n: 3, pierce: 1, rk: 2 }, d: 'とどく距離 2 倍。3 体まで、つらぬく弾を 3 発ずつ（1 発 6.8 倍）' },
+    { k: 'snipe5', n: 'ロックオン狙撃', ic: '🔒', mp: 46, p: { h: 4, m: 9.7, n: 4, pierce: 1, rk: 2 }, d: '4 体まで ロックオンして 4 発ずつ撃つ（1 発 9.7 倍・つらぬく）' },
+    { k: 'snipe6', n: '天の狙撃', ic: '🌟', mp: 60, p: { h: 5, m: 14.5, n: 5, pierce: 1, rk: 2.5, sky: 1 }, d: '5 体まで、1 体に 光の柱を 5 本ずつ 空から落とす（1 本 14.5 倍・まわりもまきこむ）' }],
+  burst: [null,
+    { k: 'burst2', n: '速射', ic: '🔥', mp: 21, p: { h: 10, m: 0.8, n: 1, gap: 80 }, d: '0.8 秒で 10 発（1 発 0.8 倍）' },
+    { k: 'burst3', n: '乱れ撃ち', ic: '🔥', mp: 30, p: { h: 16, m: 0.95, n: 3, gap: 70 }, d: '16 発を 3 体まで いっしょに撃つ（1 体に 1 発 0.95 倍）' },
+    { k: 'burst4', n: '弾幕', ic: '🎇', mp: 42, p: { h: 24, m: 1.2, n: 5, gap: 60 }, d: '24 発の弾幕を 5 体まで いっしょに（1 発 1.2 倍）' },
+    { k: 'burst5', n: 'ガトリングストーム', ic: '🎇', mp: 57, p: { h: 32, m: 1.7, n: 8, gap: 50 }, d: '32 発を 8 体まで いっしょに撃ちまくる（1 発 1.7 倍）' },
+    { k: 'burst6', n: '殲滅掃射', ic: '💥', mp: 75, p: { h: 40, m: 2.6, n: 10, gap: 45, boom: 1 }, d: 'とどく所の敵 10 体まで 40 発ずつ。当たると 爆発（1 発 2.6 倍）' }],
+  grenade: [null,
+    { k: 'grenade2', n: 'クラスター', ic: '💣', mp: 25, p: { h: 2, m: 2.4, r: 4.5 }, d: 'グレネードを 2 個 投げる（1 個 2.4 倍・まわり 4.5m）' },
+    { k: 'grenade3', n: 'ばらまきグレネード', ic: '💣', mp: 36, p: { h: 4, m: 2.3, r: 5 }, d: 'グレネードを 4 個 敵へ ばらまく（1 個 2.3 倍・まわり 5m）' },
+    { k: 'grenade4', n: 'ナパーム弾', ic: '🧨', mp: 50, p: { h: 6, m: 2.95, r: 6, fire: 1 }, d: '燃えるナパームを 6 個 ばらまく（1 個 2.95 倍・まわり 6m）' },
+    { k: 'grenade5', n: '絨毯爆撃', ic: '✈️', mp: 68, p: { h: 10, m: 3.4, r: 7, sky: 1 }, d: '空から 爆弾が 10 発 ふってくる（1 発 3.4 倍・まわり 7m）' },
+    { k: 'grenade6', n: '焦土作戦', ic: '🔥', mp: 90, p: { h: 16, m: 4.1, r: 9, sky: 1, fire: 1, sea: 1 }, d: 'あたり一面を 16 発の爆撃で 火の海にする（1 発 4.1 倍・まわり 9m）' }],
+  fire: [null,
+    { k: 'fire2', n: 'ダブルファイア', ic: '☄️', mp: 17, p: { h: 2, m: 1.9, n: 2, r: 3.5 }, d: '2 体まで、火の玉を 2 発ずつ（1 発 杖の 1.9 倍・まわり 3.5m も燃える）' },
+    { k: 'fire3', n: 'ファイアストーム', ic: '☄️', mp: 24, p: { h: 3, m: 2.4, n: 3, r: 4 }, d: '3 体まで、火の玉を 3 発ずつ（1 発 2.4 倍・まわり 4m）' },
+    { k: 'fire4', n: 'インフェルノ', ic: '🔥', mp: 34, p: { tick: 5, m: 2.7, r: 7, field: 1 }, d: 'ねらった所に 炎の柱。まわり 7m を 5 回 焼く（1 回 2.7 倍）' },
+    { k: 'fire5', n: '業火', ic: '🔥', mp: 46, p: { tick: 8, m: 3.2, r: 12, field: 1 }, d: 'ねらった所の まわり 12m を 業火で 8 回 焼く（1 回 3.2 倍）' },
+    { k: 'fire6', n: '火の海', ic: '🌋', mp: 60, p: { tick: 12, m: 4.0, r: 30, field: 1, sea: 1 }, d: '自分のまわり 30m を 火の海にして 12 回 焼きつくす（1 回 4 倍）' }],
+};
+for (const [ln, L] of Object.entries(SK_LINES)) {
+  const B = SKILLS[ln]; B.line = ln; B.tier = 0; B.lv = 1;
+  L.forEach((T, i) => { if (!T) return; SKILLS[T.k] = { job: B.job, n: T.n, ic: T.ic, mp: T.mp, cd: B.cd, d: T.d, line: ln, tier: i, lv: SK_TIER_LV[i], p: T.p }; });
+}
+const skLine = (k) => (SKILLS[k] && SKILLS[k].line) || k;
+const skReq = (k) => (SKILLS[k] && SKILLS[k].lv) || 1;
 const skJobOk = (S) => !!S && !!PL.job && (S.job === PL.job || S.job === 'all');
 // 2026-12-06：スキルのレベル（1〜20）。同じスキルブックをもう一度読むと +1。攻撃力が上がり、クールタイムが短くなる
 const SK_MAX = 20;
 const skLv = (k) => Math.max(1, Math.min(SK_MAX, Math.floor((PL.skl && PL.skl[k]) || 1)));
-const skPow = (k) => 1 + (skLv(k) - 1) * 0.05;          // Lv20 で 1.95 倍
-const skCd = (k) => SKILLS[k].ult ? SKILLS[k].cd : SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.025) * (1 - 0.08 * pkR('cd'));   // Lv20 で 0.525 倍（必殺技は 100 秒のまま）
+// 2026-12-13：段階スキルを入れたので Lv の伸びを小さく（上の段の Lv1 が 下の段の Lv20 より強くなるように）。攻撃 +2.5%/Lv、クールタイム −0.75%/Lv
+const skPow = (k) => 1 + (skLv(k) - 1) * 0.025;         // Lv20 で 1.475 倍
+const skCd = (k) => SKILLS[k].ult ? SKILLS[k].cd : SKILLS[k].cd * (1 - (skLv(k) - 1) * 0.0075) * (1 - 0.08 * pkR('cd'));   // Lv20 で 0.8575 倍（必殺技は 100 秒のまま）
 const skGuardT = (k) => 8 + (skLv(k) - 1) * 0.25;        // 鉄壁：8 秒 → Lv20 で 12.75 秒
 const skStopK = (k) => 1 + (skLv(k) - 1) * 0.03;         // ストップ：止める時間 Lv20 で 1.57 倍
 const skHealP = (k) => 0.4 + (skLv(k) - 1) * 0.01;       // ヒール：40% → Lv20 で 59%
@@ -21108,6 +21158,7 @@ try {
   const o = JSON.parse(localStorage.getItem('world.pl') || 'null');
   if (o) {
     PL.xp = Math.max(0, Number(o.xp) || 0);
+    PL.xpv = Math.floor(Number(o.xpv) || 1);   // 2026-12-13：2 = 新しい経験値の表
     if (JOBS[o.job]) PL.job = o.job;
     if (o.pk && typeof o.pk === 'object') for (const k of Object.keys(o.pk)) { const v = Math.floor(Number(o.pk[k]) || 0); if (v > 0 && /^[a-z_]{1,20}$/.test(k)) PL.pk[k] = Math.min(5, v); }
     if (Array.isArray(o.sk)) PL.sk = o.sk.filter((k) => skJobOk(SKILLS[k]) && (!SKILLS[k].ult || pkR('u_' + k)));
@@ -21121,14 +21172,39 @@ try {
     PL.hp = Number.isFinite(o.hp) && o.hp > 0 ? o.hp : 1e9;
   } else PL.hp = PL.mp = 1e9;
 } catch (e) { PL.hp = PL.mp = 1e9; }
-const plNeed = (lv) => Math.round(80 * Math.pow(lv, 1.6));   // lv → lv+1 にいる経験値
-function plLvOf(xp) { let lv = 1, b = 0; while (lv < 99 && xp >= b + plNeed(lv)) { b += plNeed(lv); lv++; } return { lv, b, need: plNeed(lv) }; }
+// lv → lv+1 にいる経験値。2026-12-13（わんみゃさんの案）：Lv30 までは 今までどおり サクサク、そこから先は どんどん重く（Lv40 ×2.4・Lv50 ×4・Lv70 ×8.2・Lv90 ×13.6）
+const plNeedOld = (lv) => Math.round(80 * Math.pow(lv, 1.6));
+const plNeed = (lv) => Math.round(80 * Math.pow(lv, 1.6) * (lv <= 30 ? 1 : 1 + 0.12 * (lv - 30) + 0.0015 * (lv - 30) * (lv - 30)));
+function plLvOf(xp, f = plNeed) { let lv = 1, b = 0; while (lv < 99 && xp >= b + f(lv)) { b += f(lv); lv++; } return { lv, b, need: f(lv) }; }
+// 前の表で ためた経験値：レベルと そのレベルの中の進み（%）は そのままにして 新しい表へ
+if ((PL.xpv || 1) < 2 && PL.xp > 0) { const o = plLvOf(PL.xp, plNeedOld), fr = o.lv >= 99 ? 0 : Math.min(0.999, (PL.xp - o.b) / o.need); let b = 0; for (let l = 1; l < o.lv; l++) b += plNeed(l); PL.xp = b + fr * plNeed(o.lv); }
+PL.xpv = 2;
 const plLv = () => plLvOf(PL.xp).lv;
 const plHpMax = () => Math.round((100 + 15 * (plLv() - 1)) * jobK('hp') * (1 + 0.1 * pkR('hp')));
 const plMpMax = () => Math.round((40 + 4 * (plLv() - 1)) * jobK('mp') * (1 + 0.15 * pkR('mp'))) + WEAR_SLOTS.reduce((s, [sl]) => s + ((WEAR[myLook[sl][0]] || {}).mp || 0), 0);
 const plAtkK = () => (1 + 0.05 * (plLv() - 1)) * (1 + 0.06 * pkR('atk')) * (plWake() ? 1.5 : 1);
 PL.hp = Math.min(PL.hp, plHpMax()); PL.mp = Math.min(PL.mp, plMpMax());
 plLvReady = true;
+/* 2026-12-13：段階スキル。系統の下の段を覚えていて、上の段の Lv になったら 上の段を自動で覚える（Lv1）。
+   スロットに下の段が入っていれば 上の段に入れかえる（下の段は 覚えたまま。🧙 でまた入れられる）。覚えたスキルを返す */
+function skTierSync() {
+  const got = []; if (!PL.job) return got;
+  const lv = plLv();
+  for (const [ln, L] of Object.entries(SK_LINES)) {
+    if (SKILLS[ln].job !== PL.job) continue;
+    const ks = [ln, ...L.filter(Boolean).map((T) => T.k)];
+    let top = -1; ks.forEach((k, i) => { if (PL.sk.includes(k)) top = i; });
+    if (top < 0) continue;
+    for (let i = top + 1; i < ks.length; i++) {
+      const k = ks[i]; if (SKILLS[k].lv > lv || PL.sk.includes(k)) continue;
+      PL.sk.push(k); PL.skl[k] = 1; got.push(k);
+      const si = PL.slot.findIndex((q) => skLine(q) === ln && q !== k);
+      if (si >= 0) { if (PL.slot.includes(k)) PL.slot.splice(si, 1); else PL.slot[si] = k; }
+    }
+  }
+  return got;
+}
+{ const g = skTierSync(); if (g.length) { plSave(); setTimeout(() => { try { showMsg(`✨ 上のスキルを覚えました：${g.map((k) => SKILLS[k].ic + SKILLS[k].n).join('・')}（スロットも入れかえました）`); } catch (e) { /* そのまま */ } }, 2500); } }
 if (!wpOk(PL_WP[PL.own[PL.cur].k])) PL.cur = Math.max(0, PL.own.findIndex((w) => wpOk(PL_WP[w.k])));   // 2026-12-04：レベルが足りない武器は持てない
 { // 2026-12-04：レベルが足りない服・防具を着ていたら、ふつうの服に着がえる（持ち物には のこる）
   const off = [];
@@ -21137,15 +21213,16 @@ if (!wpOk(PL_WP[PL.own[PL.cur].k])) PL.cur = Math.max(0, PL.own.findIndex((w) =>
 }
 const plW = () => PL.own[PL.cur] || PL.own[0];
 const plOnFoot = () => !ride && !busRide && !MB.on;
-function plSave() { try { localStorage.setItem('world.pl', JSON.stringify({ xp: Math.round(PL.xp * 10) / 10, own: PL.own, cur: PL.cur, hp: Math.round(PL.hp), job: PL.job, mp: Math.round(PL.mp), sk: PL.sk, skl: PL.skl, slot: PL.slot, pk: PL.pk })); } catch (e) { /* 覚えられなくても遊べる */ } }
+function plSave() { try { localStorage.setItem('world.pl', JSON.stringify({ xp: Math.round(PL.xp * 10) / 10, xpv: 2, own: PL.own, cur: PL.cur, hp: Math.round(PL.hp), job: PL.job, mp: Math.round(PL.mp), sk: PL.sk, skl: PL.skl, slot: PL.slot, pk: PL.pk })); } catch (e) { /* 覚えられなくても遊べる */ } }
 function plXp(n) {
   if (!(n > 0)) return;
   n *= 1 + 0.1 * pkR('xp');   // 2026-12-10：才能「けいけん」
   const lv0 = plLv(); PL.xp += n; const lv = plLv();
   if (lv > lv0) {
     PL.hp = plHpMax(); PL.mp = plMpMax(); plSave();
-    const pkNew = pkGot(lv) > pkGot(lv0);
-    wildBanner(`⬆ レベルアップ！ Lv${lv}（HP ${plHpMax()}・MP ${plMpMax()}・攻撃 +${Math.round((plAtkK() - 1) * 100)}%）${pkNew ? '　🌟 才能を 1 つ えらべます（☰ → 🧙 → 🌟 才能）' : ''}`, pkNew ? 9 : 6);
+    const pkNew = pkGot(lv) > pkGot(lv0), skNew = skTierSync();
+    if (skNew.length) { plSave(); try { skUi(true); } catch (e) { /* そのまま */ } }
+    wildBanner(`⬆ レベルアップ！ Lv${lv}（HP ${plHpMax()}・MP ${plMpMax()}・攻撃 +${Math.round((plAtkK() - 1) * 100)}%）${skNew.length ? `　✨ 上のスキル ${skNew.map((k) => SKILLS[k].ic + SKILLS[k].n).join('・')} を覚えた！` : ''}${pkNew ? '　🌟 才能を 1 つ えらべます（☰ → 🧙 → 🌟 才能）' : ''}`, pkNew || skNew.length ? 9 : 6);
     for (let k = 0; k < 40; k++) fxEmit(true, player.pos.x + rnd(1.2), player.pos.y + Math.random() * 2.2, player.pos.z + rnd(1.2), 0, 1.5 + Math.random(), 0, 1, 0.9, 0.4, 0.3, 0, 1, 1, 0, 1);
   }
   PL.uiT = 0;
@@ -21447,10 +21524,11 @@ const ITM = {
 };
 const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
 // 2026-12-03：スキルブック（モンスターがまれに落とす。読むと そのスキルを覚える。職業が合わないと読めない）
-for (const [k, S] of Object.entries(SKILLS)) if (!S.ult) ITM['bk_' + k] = { c: 'book', sk: k, n: `スキルブック「${S.n}」`, ic: { sw: '📕', gun: '📘', mag: '📗' }[S.job], sell: 4000, d: `${JOBS[S.job].n}のスキル「${S.ic}${S.n}」を覚える：${S.d}（MP ${S.mp}）。覚えていれば読むたびにスキル Lv +1（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）` };
+for (const [k, S] of Object.entries(SKILLS)) if (!S.ult) ITM['bk_' + k] = { c: 'book', sk: k, n: `スキルブック「${S.n}」`, ic: { sw: '📕', gun: '📘', mag: '📗' }[S.job], sell: [4000, 8000, 15000, 30000, 60000, 120000][S.tier || 0], d: `${JOBS[S.job].n}のスキル「${S.ic}${S.n}」${(S.lv || 1) > 1 ? `（Lv${S.lv}から）` : ''}を覚える：${S.d}（MP ${S.mp}）。覚えていれば読むたびにスキル Lv +1（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）` };
 // 落とす本：職業が決まっていれば、自分の職業の本（まだ Lv MAX でないもの。覚えていないものは さらに出やすい）
-function bookPick() {
-  const all = Object.keys(SKILLS).filter((k) => !SKILLS[k].ult), own = all.filter((k) => SKILLS[k].job === PL.job && (!PL.sk.includes(k) || skLv(k) < SK_MAX)), nw = own.filter((k) => !PL.sk.includes(k));
+// 2026-12-13：段階スキルの本は、自分の Lv で使える物が出やすい。上の段の本は そのくらい強い敵（mlv）からだけ
+function bookPick(mlv) {
+  const lv = plLv(), all = Object.keys(SKILLS).filter((k) => !SKILLS[k].ult && skReq(k) <= Math.max(15, (mlv || lv) + 5)), own = all.filter((k) => SKILLS[k].job === PL.job && skReq(k) <= lv && (!PL.sk.includes(k) || skLv(k) < SK_MAX)), nw = own.filter((k) => !PL.sk.includes(k));
   const mine = nw.length && Math.random() < 0.5 ? nw : own;
   return 'bk_' + (mine.length && Math.random() < 0.6 ? mine[Math.floor(Math.random() * mine.length)] : all[Math.floor(Math.random() * all.length)]);
 }
@@ -21500,7 +21578,7 @@ function wildDrops(ci, share, killer) {
     const k = u < 0.3 ? 'potion' : u < 0.42 ? 'herb' : u < 0.42 + 0.06 * (ci + 1) ? 'hipotion' : u < 0.7 + 0.03 * ci ? 'scale' : u < 0.86 ? 'fang' : ci >= 2 && u < 0.9 ? 'elixir' : ci >= 1 && u < 0.93 ? 'core' : 'scale';
     got[k] = (got[k] || 0) + 1; invAdd(k, 1);
   }
-  if (Math.random() < [0.04, 0.07, 0.1, 0.15][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0))) { const b = bookPick(); got[b] = (got[b] || 0) + 1; invAdd(b, 1); }   // 2026-12-03：まれに スキルブック
+  if (Math.random() < [0.012, 0.02, 0.032, 0.05][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0))) { const b = bookPick(); got[b] = (got[b] || 0) + 1; invAdd(b, 1); }   // 2026-12-03：まれに スキルブック
   plSave();
   let wt = '';
   if (Math.random() < [0.015, 0.03, 0.06, 0.1][ci] * Math.min(1, share * 2 + (killer ? 0.3 : 0))) wt = ' ' + wpGain(wpDropPick(ci / 3 + 0.1));   // 2026-12-04：まれに 武器
@@ -21785,7 +21863,7 @@ function invInfoHtml(e) {
     const I = ITM[e.k];
     d = `${I.d}<br>売ると 1 こ ${fmtP(I.sell)}`;
     if (itmUsable(I)) b += btn('use', '使う', 'go', PL.hp <= 0 || !!itmNoNeed(I));
-    if (I.sk) { const S = SKILLS[I.sk], why = PL.sk.includes(I.sk) && skLv(I.sk) >= SK_MAX ? '（Lv MAX）' : !PL.job ? '（職業を決めると読める）' : S.job !== PL.job ? `（${JOBS[S.job].n}だけ）` : ''; b += btn('read', `📖 読む${why || (PL.sk.includes(I.sk) ? `（Lv${skLv(I.sk)} → ${skLv(I.sk) + 1}）` : '')}`, 'go', !!why); }
+    if (I.sk) { const S = SKILLS[I.sk], why = PL.sk.includes(I.sk) && skLv(I.sk) >= SK_MAX ? '（Lv MAX）' : !PL.job ? '（職業を決めると読める）' : S.job !== PL.job ? `（${JOBS[S.job].n}だけ）` : skReq(I.sk) > plLv() ? `（Lv${skReq(I.sk)}から）` : ''; b += btn('read', `📖 読む${why || (PL.sk.includes(I.sk) ? `（Lv${skLv(I.sk)} → ${skLv(I.sk) + 1}）` : '')}`, 'go', !!why); }
     b += btn('sell1', `1 こ売る +${fmtP(I.sell)}`);
     if (e.cnt > 1) b += btn('sellAll', `ぜんぶ売る +${fmtP(I.sell * e.cnt)}`);
   } else if (e.kind === 'wp') {
@@ -21862,6 +21940,7 @@ function plLearn(bk) {
   const S = SKILLS[I.sk];
   if (!PL.job) { showMsg('職業を決めると スキルブックが読めます（☰ → 🧙 職業・スキル）'); return false; }
   if (S.job !== PL.job) { showMsg(`${JOBS[S.job].n}のスキルブックです（${JOBS[PL.job].n}は読めません。売ることはできます）`); return false; }
+  if (skReq(I.sk) > plLv()) { showMsg(`${S.ic}${S.n}は Lv${skReq(I.sk)}から読めます（いまは Lv${plLv()}。売ることもできます）`); return false; }
   if (PL.sk.includes(I.sk)) {
     const lv = skLv(I.sk);
     if (lv >= SK_MAX) { showMsg(`${S.ic}${S.n}は もう Lv${SK_MAX}（MAX）です。本は売れます`); return false; }
@@ -21874,6 +21953,7 @@ function plLearn(bk) {
   }
   invAdd(bk, -1); PL.sk.push(I.sk); PL.skl[I.sk] = 1;
   PL.slot.push(I.sk); const free = PL.slot.length - 1;
+  skTierSync();   // 2026-12-13：上の段にも届いていれば いっしょに
   plSave(); skUi(true);
   wildBanner(`📖 スキル「${S.ic}${S.n}」を覚えた！ ${free >= 0 ? `スキル ${free + 1} に入れました（${coarse || !KB['s' + (free + 1)] ? '画面のボタン' + (free >= 3 ? '・⟳ でページ切りかえ' : '') : keyName(KB['s' + (free + 1)]) + ' キー'}）` : ''}`, 7);
   for (let k = 0; k < 40; k++) fxEmit(true, player.pos.x + rnd(0.8), player.pos.y + Math.random() * 2.2, player.pos.z + rnd(0.8), 0, 1.4, 0, 0.6, 0.85, 1, 0.25, 0, 1, 1, 0, 1);
@@ -22130,6 +22210,186 @@ const SK_RUN = {
     return true;
   },
 };
+// ---- 2026-12-13：段階スキル（2 段目から）の動き。数字は SK_LINES の p ----
+const skGy = (x, z) => (OW.on ? owGround(x, z, player.pos.y + 1.5) : groundAt(x, z, player.pos.y + 2));
+const skFoeR = (t) => (t.tw ? t.K.r : monRad(t));
+function skFoesAt(c, r) {   // c のまわり r の敵（見えている敵だけ）
+  const out = [];
+  for (const { t } of skFoes(r + Math.hypot(c.x - player.pos.x, c.z - player.pos.z) + 2)) if (Math.hypot(t.pos.x - c.x, t.pos.z - c.z) - skFoeR(t) <= r) out.push(t);
+  return out;
+}
+// 炎（立ちのぼる）。s：大きさ
+function fxFlame(x, y, z, s = 1) {
+  fxEmit(true, x + rnd(0.3 * s), y + 0.1, z + rnd(0.3 * s), rnd(0.4), 1.2 + Math.random() * 1.6 * s, rnd(0.4), 1, 0.3 + Math.random() * 0.4, 0.05, 0.45 * s, 0.7 * s, 0.45 + Math.random() * 0.45, 0.95, -1.2, 1.4);
+  if (Math.random() < 0.15) fxEmit(false, x + rnd(0.4 * s), y + 1.2 * s, z + rnd(0.4 * s), rnd(0.4), 1 + Math.random(), rnd(0.4), 0.18, 0.16, 0.15, 0.8 * s, 1.6 * s, 1.6, 0.4, -0.3, 0.8);
+}
+// まわり r を 火の海に（n 個の炎）。cx,cz：まん中
+function fxFireSea(cx, cz, r, n) {
+  n = Math.round(n * (coarse ? 0.5 : 1));
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, d = r * Math.sqrt(Math.random()), x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d; fxFlame(x, skGy(x, z), z, 1 + Math.random() * 0.8); }
+}
+function skShake(p, t) { shakePow = Math.max(shakePow, p); shakeUntil = Math.max(shakeUntil, clock.elapsedTime + t); }
+// 1 回のダメージ（剣・銃・杖）。会心もここで
+function skDmgW(k, w, W, t, m) { const c = skCrit(); return [W.dmg * m * skPow(k) * plAtkK() * plWpK(W) * (W.melee ? 1 : wpSkK(W)) * elemK(w.el, elOf(t)) * (c ? CRIT_K : 1), c]; }
+function skDmgM(k, t, m) { const Wc = PL_WP[plW().k], c = skCrit(); return [(Wc.mag ? Wc.dmg : 120) * m * skPow(k) * plAtkK() * jobK('mag') * elemK('f', elOf(t)) * (c ? CRIT_K : 1), c]; }
+// 続けて出す時間（才能「+1 回」の間）
+function skDur(k) {
+  const S = SKILLS[k], P = S.p; if (!P) return k === 'burst' ? 500 : k === 'grenade' ? 300 : 0;
+  return S.line === 'spin' ? P.h * Math.min(220, 1800 / P.h) : S.line === 'burst' ? P.h * P.gap : S.line === 'snipe' ? P.h * 160 : S.line === 'grenade' ? P.h * 110 + 700 : S.line === 'dash' ? P.h * 90 + 200 : P.field ? P.tick * 250 : P.h * 150;
+}
+// 狙い撃ちの上の段：1 体への 1 発（つらぬく・空から）
+function skSnipe1(k, S, P, w, W, R, t, T) {   // T：いっしょにねらっている敵（その敵には 自分の弾だけ当たる）
+  if (!plCanAct() || !foeAlive(t)) return;
+  const Q = player.pos, p = foeTop(t);
+      player.face = Math.atan2(p.x - Q.x, p.z - Q.z); plActAnim('gun');
+      if (P.sky) {   // 空から 光の柱
+        for (let q = 0; q < (coarse ? 20 : 40); q++) fxEmit(true, p.x + rnd(0.4), p.y + q * 0.8, p.z + rnd(0.4), 0, -30, 0, 1, 0.95, 0.6, 0.6, 0, 0.35, 1, 0, 0);
+        fxBoom(p.x, p.y, p.z, 0.7, _fxC.setRGB(1, 0.9, 0.5)); monSnd('boom', p.x, p.y, p.z, 0.5); skShake(0.2, 0.3);
+        for (const o of skFoesAt(p, 3.5)) { if (o !== t && T.includes(o)) continue; const [d, cr] = skDmgW(k, w, W, o, P.m); skHit(o, o === t ? d : d * 0.5, cr, true, W); }
+        return;
+  }
+      monSnd('gun', Q.x, Q.y + 1.3, Q.z);
+      const fx = Math.sin(player.face), fz = Math.cos(player.face), col = P.rk ? [0.5, 0.8, 1] : [1, 0.6, 0.3];
+      for (let s = 1; s < R; s += 0.7) fxEmit(true, Q.x + fx * s, Q.y + 1.3 + (p.y - Q.y - 1.3) * Math.min(1, s / Math.max(1, Math.hypot(p.x - Q.x, p.z - Q.z))), Q.z + fz * s, 0, 0, 0, col[0], col[1], col[2], 0.18, 0, 0.3, 1, 0, 0);
+      for (const { t: o } of skFoes(R)) {   // つらぬく：線の上の敵 みんな
+        const dx = o.pos.x - Q.x, dz = o.pos.z - Q.z, u = dx * fx + dz * fz, v = Math.abs(dx * fz - dz * fx);
+        if (o !== t && (T.includes(o) || !(u > 0 && v < 1.2 + skFoeR(o)))) continue;
+        const [d, cr] = skDmgW(k, w, W, o, P.m); skHit(o, d, cr, true, W);
+        const op = foeTop(o); for (let q = 0; q < 10; q++) fxEmit(true, op.x, op.y, op.z, rnd(2), rnd(2), rnd(2), col[0], col[1], col[2], 0.2, 0, 0.4, 1, 0, 0);
+      }
+}
+const SK_TIER_RUN = {
+  spin(k, now) {
+    const S = SKILLS[k], P = S.p, w = plEquipKind('melee'); if (!w) { showMsg('剣を持っていません'); return false; }
+    const W = PL_WP[w.k], c = PL_ELC[w.el] || PL_ELC.n, gap = Math.min(220, 1800 / P.h), big = S.tier >= 3, sea = S.tier >= 5;
+    PL.cdT = now + (P.h * gap) / 1000 + 0.2;
+    if (sea) { showMsg(`${S.ic} ${S.n}！`); skShake(0.35, P.h * gap / 1000); }
+    for (let i = 0; i < P.h; i++) setTimeout(() => {
+      if (PL.hp <= 0 || !plOnFoot()) return;
+      const Q = player.pos; player.face += 1.1; plActAnim('sw'); if (i % 2 === 0) monSnd('swing', Q.x, Q.y + 1, Q.z, 0.7);
+      skRing(P.r * (0.45 + 0.55 * ((i % 3) + 1) / 3), sea ? [1, 0.4 + Math.random() * 0.3, 0.1] : c, 0.5 + (i % 3) * 0.6);
+      if (big) for (let q = 0; q < (coarse ? 10 : 22); q++) { const a = Math.random() * Math.PI * 2, d = Math.random() * P.r; fxEmit(true, Q.x + Math.sin(a) * d, Q.y + Math.random() * 3, Q.z + Math.cos(a) * d, Math.cos(a) * 6, 1 + Math.random() * 2, -Math.sin(a) * 6, c[0], c[1], c[2], 0.2, 0, 0.5, 0.9, 0, 0.5); }
+      if (sea) { fxFireSea(Q.x, Q.z, P.r, 26); if (i % 3 === 0) monSnd('boom', Q.x, Q.y, Q.z, 0.25); }
+      const L = skFoes(P.r); if (L.length && i % 2 === 0) monSnd('clang', Q.x, Q.y + 1, Q.z, 0.5);
+      for (const { t } of L) { const [d, cr] = skDmgW(k, w, W, t, P.m); skHit(t, d, cr, i > 0, W); }
+    }, i * gap);
+    return true;
+  },
+  dash(k, now) {
+    const S = SKILLS[k], P = S.p, w = plEquipKind('melee'); if (!w) { showMsg('剣を持っていません'); return false; }
+    const W = PL_WP[w.k], c = S.tier >= 5 ? [1, 0.45, 0.1] : S.tier >= 4 ? [1, 1, 0.5] : S.tier >= 3 ? [1, 1, 1] : PL_ELC[w.el] || PL_ELC.n;
+    const L0 = skFoes(P.len + 2).filter((q) => q.a < 0.7)[0];
+    if (L0) player.face = Math.atan2(L0.t.pos.x - player.pos.x, L0.t.pos.z - player.pos.z);
+    const x0 = player.pos.x, z0 = player.pos.z, y0 = player.pos.y, fx = Math.sin(player.face), fz = Math.cos(player.face);
+    const pre = skFoes(P.len + 4).map((q) => q.t);
+    const moved = plWarp(P.len);
+    PL.invT = Math.max(PL.invT || 0, now + 0.5); PL.cdT = now + 0.6; plActAnim('sw'); monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z);
+    for (let s = 0; s <= moved; s += 0.4) { const x = x0 + fx * s, z = z0 + fz * s, y = y0 + 1; for (let q = 0; q < (S.tier >= 3 ? 3 : 1); q++) fxEmit(true, x + rnd(0.3), y + rnd(0.5), z + rnd(0.3), rnd(1), rnd(1), rnd(1), c[0], c[1], c[2], 0.35, 0, 0.5 + Math.random() * 0.3, 1, 0, 1); if (S.tier >= 5) fxFlame(x + rnd(1), skGy(x, z), z + rnd(1), 1.4); }
+    if (S.tier >= 4) skShake(0.25, 0.4);
+    const inPath = (t) => { const dx = t.pos.x - x0, dz = t.pos.z - z0, u = dx * fx + dz * fz, v = Math.abs(dx * fz - dz * fx); return u > -1 && u < moved + 3 && v < 2.2 + skFoeR(t); };
+    const tg = [...new Set([...pre.filter(inPath), ...skFoes(3.5).map((q) => q.t)])];
+    for (let i = 0; i < P.h; i++) setTimeout(() => {
+      if (PL.hp <= 0) return;
+      if (i % 2 === 0) monSnd('clang', player.pos.x, player.pos.y + 1, player.pos.z, 0.6);
+      for (const t of tg) { if (!foeAlive(t)) continue; const p = foeTop(t); for (let q = 0; q < 6; q++) fxEmit(true, p.x, p.y, p.z, rnd(5), rnd(4) + 1, rnd(5), c[0], c[1], c[2], 0.22, 0, 0.35, 1, 9.8, 0.5); const [d, cr] = skDmgW(k, w, W, t, P.m); skHit(t, d, cr, i > 0, W); }
+    }, 150 + i * 90);
+    if (S.tier >= 5) showMsg(`${S.ic} ${S.n}！`);
+    return true;
+  },
+  snipe(k, now) {
+    const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
+    const W = PL_WP[w.k], R = plR(W) * 1.6 * (P.rk || 1), L = skFoes(R);
+    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    const T = L.slice(0, P.n).map((q) => q.t);
+    PL.cdT = now + P.h * 0.16 + 0.2;
+    for (let i = 0; i < P.h; i++) setTimeout(() => {
+      if (!plCanAct()) return;
+      const A = T.filter(foeAlive); if (!A.length) { const q = skFoes(R)[0]; if (q) A.push(q.t); }
+      for (const t of A) skSnipe1(k, S, P, w, W, R, t, A);
+    }, i * 160);
+    if (P.sky) showMsg(`${S.ic} ${S.n}！`);
+    return true;
+  },
+  burst(k, now) {
+    const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
+    const W = PL_WP[w.k], L = skFoes(plR(W));
+    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    const T = L.slice(0, P.n).map((q) => q.t), mul = P.m * skPow(k) * wpSkK(W);
+    if (P.boom) { showMsg(`${S.ic} ${S.n}！`); skShake(0.15, P.h * P.gap / 1000); }
+    for (let i = 0; i < P.h; i++) setTimeout(() => {
+      if (!plCanAct()) return;
+      for (const t of T.filter(foeAlive)) {   // 1 発ごとに ねらった敵 みんなへ（敵が多くても 1 体あたりは へらない）
+        plShoot(t, clock.elapsedTime, mul, true);
+        if (P.boom && i % 3 === 0) setTimeout(() => { if (!foeAlive(t)) return; const p = foeTop(t); fxBoom(p.x + rnd(0.6), p.y + rnd(0.4), p.z + rnd(0.6), 0.35); }, 120);
+      }
+    }, i * P.gap);
+    return true;
+  },
+  grenade(k, now) {
+    const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
+    const W = PL_WP[w.k], Q = player.pos, L = skFoes(32).map((q) => q.t);
+    if (L.length) { const p = foeTop(L[0]); player.face = Math.atan2(p.x - Q.x, p.z - Q.z); }
+    plActAnim('gun'); PL.cdT = now + 0.6; monSnd('swing', Q.x, Q.y + 1.5, Q.z, 0.6);
+    if (P.sea || P.sky) showMsg(`${S.ic} ${S.n}！`);
+    for (let i = 0; i < P.h; i++) {
+      const t = L.length ? L[i % L.length] : null, sp = 1.2;
+      let to;
+      if (t) { to = foeTop(t); to.x += rnd(sp); to.z += rnd(sp); }
+      else { const a = player.face + rnd(0.6), d = 8 + Math.random() * 10; to = new THREE.Vector3(Q.x + Math.sin(a) * d, 0, Q.z + Math.cos(a) * d); to.y = skGy(to.x, to.z); }
+      const T = P.sky ? 0.6 : 0.7, dl = i * 110;
+      setTimeout(() => {
+        if (P.sky) for (let q = 0; q < 6; q++) fxEmit(true, to.x + 8, to.y + 30, to.z + 4, -8 / T, -30 / T, -4 / T, 0.4, 0.4, 0.4, 0.5 - q * 0.05, 0, T, 1, 0, 0);
+        else { const o = new THREE.Vector3(player.pos.x, player.pos.y + 1.5, player.pos.z); fxEmit(true, o.x, o.y, o.z, (to.x - o.x) / T, (to.y - o.y + 0.5 * 9.8 * T * T) / T, (to.z - o.z) / T, 0.3, 0.4, 0.2, 0.3, 0, T, 1, 9.8, 0); }
+        setTimeout(() => {
+          fxBoom(to.x, to.y + 0.3, to.z, 0.45 + P.r * 0.05); if (i % 2 === 0) monSnd('boom', to.x, to.y, to.z, 0.5);
+          if (P.fire) { fxFireSea(to.x, to.z, P.r * 0.7, 18); setTimeout(() => fxFireSea(to.x, to.z, P.r * 0.6, 12), 400); }
+          for (const o of skFoesAt(to, P.r)) { const [d, cr] = skDmgW(k, w, W, o, P.m); skHit(o, d, cr, true, W); }
+        }, T * 1000);
+      }, dl);
+    }
+    if (P.sea) { skShake(0.4, 2.4); for (let j = 0; j < 8; j++) setTimeout(() => fxFireSea(player.pos.x, player.pos.z, 24, 50), 700 + j * 250); }
+    return true;
+  },
+  fire(k, now) {
+    const S = SKILLS[k], P = S.p, Q = player.pos;
+    plActAnim('gun'); PL.cdT = now + 0.5;
+    if (P.field) {   // 炎の柱・業火・火の海：その場所を 何回も焼く
+      const L = skFoes(45), c0 = P.sea ? null : L.length ? foeTop(L[0].t) : new THREE.Vector3(Q.x + Math.sin(player.face) * 12, 0, Q.z + Math.cos(player.face) * 12);
+      if (c0 && !L.length) c0.y = skGy(c0.x, c0.z);
+      if (c0) player.face = Math.atan2(c0.x - Q.x, c0.z - Q.z);
+      monSnd('charge', Q.x, Q.y + 1, Q.z, 0.9);
+      if (P.sea) { showMsg(`${S.ic} ${S.n}！`); skShake(0.45, P.tick * 0.25); } else if (S.tier >= 4) showMsg(`${S.ic} ${S.n}！`);
+      for (let i = 0; i < P.tick; i++) setTimeout(() => {
+        if (PL.hp <= 0) return;
+        const c = c0 || player.pos;
+        fxFireSea(c.x, c.z, P.r, P.sea ? 150 : Math.min(90, 14 + P.r * P.r * 0.5));
+        if (!P.sea && i === 0) for (let q = 0; q < (coarse ? 30 : 60); q++) fxEmit(true, c.x + rnd(P.r * 0.25), c.y + Math.random() * 2, c.z + rnd(P.r * 0.25), rnd(1), 8 + Math.random() * 8, rnd(1), 1, 0.5, 0.1, 0.8, 1.2, 0.9, 1, 0, 1);
+        if (i % 3 === 0) { fxBoom(c.x + rnd(P.r * 0.5), c.y + 0.3, c.z + rnd(P.r * 0.5), P.sea ? 0.9 : 0.5); monSnd('boom', c.x, c.y, c.z, 0.35); }
+        for (const t of skFoesAt(c, P.r)) { const [d, cr] = skDmgM(k, t, P.m); skHit(t, d, cr, true, { mag: true }); }
+      }, 200 + i * 250);
+      return true;
+    }
+    const L = skFoes(45);
+    monSnd('missile', Q.x, Q.y + 1.3, Q.z, 0.6);
+    if (!L.length) { for (let k2 = 0; k2 < 6; k2++) fxEmit(true, Q.x, Q.y + 1.3, Q.z, Math.sin(player.face) * 22 + rnd(0.6), rnd(0.6), Math.cos(player.face) * 22 + rnd(0.6), 1, 0.45, 0.1, 0.6 - k2 * 0.07, 0, 1.4, 1, 0, 0); return true; }
+    const T = L.slice(0, P.n).map((q) => q.t);
+    for (let i = 0; i < P.h; i++) setTimeout(() => {
+      if (PL.hp <= 0) return;
+      for (const t of T.filter(foeAlive)) {   // 1 回ごとに ねらった敵 みんなへ
+      const aim = foeTop(t), [dmg, crit] = skDmgM(k, t, P.m), P0 = player.pos;
+      const o = new THREE.Vector3(P0.x + Math.sin(player.face) * 0.6, P0.y + 1.3, P0.z + Math.cos(player.face) * 0.6);
+      player.face = Math.atan2(aim.x - P0.x, aim.z - P0.z);
+      if (t.tw) {
+        const dist = o.distanceTo(aim), dv = new THREE.Vector3().subVectors(aim, o).normalize().multiplyScalar(22);
+        for (let q = 0; q < 6; q++) fxEmit(true, o.x, o.y, o.z, dv.x, dv.y, dv.z, 1, 0.45, 0.1, 0.6 - q * 0.07, 0, dist / 22, 1, 0, 0);
+        setTimeout(() => { fxBoom(aim.x, aim.y, aim.z, 0.4); for (const m of skFoesAt(aim, P.r)) if (m === t || !T.includes(m)) skHit(m, m === t ? dmg : dmg * 0.5, m === t && crit, false, { mag: true }); }, Math.min(900, (dist / 22) * 1000));
+      } else MSH.push({ n: 0, p: o, p0: o.clone(), v: new THREE.Vector3().subVectors(aim, o).setLength(26), w: { homing: true, sp: 34, splash: T.length > 1 ? 0 : P.r, col: [1, 0.45, 0.1], sure: true }, from: plProxy(), tgt: t, t: 0, life: 4, real: true, dmg, turn: 4, crit });
+      }
+    }, i * 150);
+    return true;
+  },
+};
+for (const [ln, L] of Object.entries(SK_LINES)) for (const T of L) if (T) SK_RUN[T.k] = (now) => SK_TIER_RUN[ln](T.k, now);
 function plSkill(i) {
   const k = PL.slot[i];
   if (!k) { showMsg(PL.job ? `スキル ${i + 1} は空です（☰ → 🧙 職業・スキル で入れる）` : '職業を決めると スキルが使えます（☰ → 🧙 職業・スキル）'); return; }
@@ -22137,10 +22397,11 @@ function plSkill(i) {
   const S = SKILLS[k], now = clock.elapsedTime;
   if ((PL.skCd[k] || 0) > now) { showMsg(`${S.ic}${S.n}：あと ${Math.ceil(PL.skCd[k] - now)} 秒`); return; }
   if (PL.mp < S.mp) { showMsg(`💧 MP が足りません（${S.n}は ${S.mp}・いま ${Math.floor(PL.mp)}）`); return; }
+  if (skReq(k) > plLv()) { showMsg(`${S.ic}${S.n}は Lv${skReq(k)}から使えます`); return; }
   if (!SK_RUN[k](now)) return;   // できなかった（MP はへらない）
   PL.mp -= S.mp; PL.skCd[k] = now + skCd(k); PL.uiT = 0; skUi(true);
   // 2026-12-10：🌟 才能「◯◯ +1 回」：攻撃スキルが続けて もう 1 回（MP・クールタイムは 1 回分）
-  const ex = S.ult || SK_SUP[k] ? 0 : pkR('x_' + k), gap = k === 'burst' ? 700 : k === 'grenade' ? 500 : 380;
+  const ex = S.ult || SK_SUP[k] ? 0 : pkR('x_' + skLine(k)), gap = Math.max(380, skDur(k) + 200);   // 2026-12-13：才能は 系統ごと（上の段にも効く）
   for (let j = 1; j <= ex; j++) setTimeout(() => { if (plCanAct()) SK_RUN[k](clock.elapsedTime); }, j * gap);
 }
 for (let i = 0; i < 3; i++) el('sk' + i).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); plSkill(PL.skPg * 3 + i); });
@@ -22185,6 +22446,8 @@ function kbSet(act, code) {
   if (plOnFoot() && !aboard) el('keys').innerHTML = KEYS_HTML.walk;   // 下のキーの説明も
 }
 /* ---- 🧙 職業・スキル の画面（☰ から） ---- */
+// 2026-12-13：スキルの並び（系統ごとに 段の順。そのあと 補助スキル・必殺技）
+function skOrd(k, S) { const li = Object.keys(SK_LINES).indexOf(skLine(k)); return S.ult ? 900 : li >= 0 ? li * 10 + (S.tier || 0) : 500 + Object.keys(SKILLS).indexOf(k); }
 const JB = { tab: 'job', pick: null, pk: null, sure: false, iv: 0, st: '' };
 function jbOpen(tab) {
   const D = el('jobDlg'); if (!D.hidden && !tab) { jbClose(); return; }
@@ -22216,13 +22479,13 @@ function jbRender() {
   } else if (JB.tab === 'skill') {
     if (!PL.job) h = `<p class="jbNote">職業を決めると スキルが使えます（🧙 職業 のタブ）。スキルは モンスターが まれに落とす 📕 スキルブックを読んで覚えます。</p>`;
     else {
-      h = `<p class="jbNote">モンスターが まれに落とす 📕 スキルブックを読んで覚えます。同じ本をもう一度読むと スキル Lv が上がります（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）。「＋ 入れる」でスロットに入れると使えます（いくつでも。▲ で前へ）。${coarse ? '画面のボタンは 3 つずつで、4 つ以上は ⟳ でページを切りかえます。' : 'キーは ⌨ キー のタブで スキルごとに決められます（4 番目から先は はじめはキーなし。画面のボタンと ⟳ ページ切りかえでも使えます）。'}MP は少しずつもどります。</p>`
-        + Object.entries(SKILLS).filter(([k, S]) => skJobOk(S) && (!S.ult || PL.sk.includes(k))).map(([k, S]) => {
-          const has = PL.sk.includes(k), bk = 'bk_' + k, lv = skLv(k), nb = S.ult ? 0 : invN(bk);
+      h = `<p class="jbNote">モンスターが まれに落とす 📕 スキルブックを読んで覚えます。同じ本をもう一度読むと スキル Lv が上がります（最大 ${SK_MAX}。攻撃力アップ・クールタイム短く）。<b>上の段のスキル</b>は Lv${SK_TIER_LV.slice(1).join('・')} で 自動で覚えます（下の段を覚えていれば。スロットも入れかわります）。上の段は Lv1 でも 下の段の Lv MAX より強い完全上位互換です。「＋ 入れる」でスロットに入れると使えます（いくつでも。▲ で前へ）。${coarse ? '画面のボタンは 3 つずつで、4 つ以上は ⟳ でページを切りかえます。' : 'キーは ⌨ キー のタブで スキルごとに決められます（4 番目から先は はじめはキーなし。画面のボタンと ⟳ ページ切りかえでも使えます）。'}MP は少しずつもどります。</p>`
+        + Object.entries(SKILLS).filter(([k, S]) => skJobOk(S) && (!S.ult || PL.sk.includes(k))).sort(([a, A], [b, B]) => skOrd(a, A) - skOrd(b, B)).map(([k, S]) => {
+          const has = PL.sk.includes(k), bk = 'bk_' + k, lv = skLv(k), nb = S.ult ? 0 : invN(bk), lock = !has && skReq(k) > plLv();
           const si = PL.slot.indexOf(k), kk = si >= 0 ? KB['s' + (si + 1)] : '';
-          const slots = has ? (si >= 0 ? (si > 0 ? `<button type="button" data-up="${k}" aria-label="前へ">▲</button>` : '') + `<button type="button" data-out="${k}" aria-pressed="true" title="はずす">${si + 1}${kk && !coarse ? `<small style="color:#fff;font-size:9px"> ${escH(keyName(kk))}</small>` : ''} ✕</button>` : `<button type="button" data-in="${k}">＋ 入れる</button>`) + (nb && lv < SK_MAX ? `<button type="button" data-read="${bk}" class="go">📖 Lv+1${nb > 1 ? `（${nb}冊）` : ''}</button>` : '') : nb ? `<button type="button" data-read="${bk}" class="go">📖 読む</button>` : '<i>📕 未習得</i>';
+          const slots = has ? (si >= 0 ? (si > 0 ? `<button type="button" data-up="${k}" aria-label="前へ">▲</button>` : '') + `<button type="button" data-out="${k}" aria-pressed="true" title="はずす">${si + 1}${kk && !coarse ? `<small style="color:#fff;font-size:9px"> ${escH(keyName(kk))}</small>` : ''} ✕</button>` : `<button type="button" data-in="${k}">＋ 入れる</button>`) + (nb && lv < SK_MAX ? `<button type="button" data-read="${bk}" class="go">📖 Lv+1${nb > 1 ? `（${nb}冊）` : ''}</button>` : '') : lock ? `<i>🔒 Lv${skReq(k)}で解放${nb ? `（📕${nb}冊）` : ''}</i>` : nb ? `<button type="button" data-read="${bk}" class="go">📖 読む</button>` : S.tier ? `<i>📕 未習得（下の段を覚えると Lv${skReq(k)}で自動）</i>` : '<i>📕 未習得</i>';
           const e = has ? skEff(k) : '', bar = has && S.ult ? `<span class="jbLv"><b>🌟 必殺技</b></span>` : has ? `<span class="jbLv"><b>Lv${lv}${lv >= SK_MAX ? ' MAX' : ''}</b><span style="--p:${(lv / SK_MAX).toFixed(3)}"></span>${e ? `<small>${e}</small>` : ''}</span>` : '';
-          return `<div class="jbSk${has ? '' : ' off'}"><span class="jbIc">${S.ic}</span><span><b>${S.n}</b> <small>💧${S.mp}・${has ? skCd(k).toFixed(1) : S.cd}秒</small>${bar}<small class="d">${S.d}</small></span><span class="jbSl">${slots}</span></div>`;
+          return `<div class="jbSk${has ? '' : ' off'}"><span class="jbIc">${S.ic}</span><span><b>${S.n}</b> ${S.tier ? `<small style="color:#b86b00;font-weight:700">${S.tier + 1}段・Lv${S.lv}〜</small> ` : ''}<small>💧${S.mp}・${has ? skCd(k).toFixed(1) : S.cd}秒</small>${bar}<small class="d">${S.d}</small></span><span class="jbSl">${slots}</span></div>`;
         }).join('');
     }
   } else if (JB.tab === 'perk') {
@@ -22280,14 +22543,14 @@ function pkList() {
   for (const [k, S] of Object.entries(SKILLS)) {
     if (!skJobOk(S)) continue;
     if (S.ult) L.push({ id: 'u_' + k, ic: S.ic, n: `必殺技「${S.n}」`, max: 1, lv: S.job === 'all' ? 40 : 20, ult: k, d: () => `${S.d}（💧${S.mp}・クールタイム ${S.cd}秒。覚えたら スキルに入ります）` });
-    else if (!SK_SUP[k]) L.push({ id: 'x_' + k, ic: '🔁', n: `${S.ic}${S.n} +1 回`, max: 2, sk: k, d: (r) => `${S.n}が 続けて ${r + 1} 回 出る（MP・クールタイムは 1 回分）` });
+    else if (!SK_SUP[k] && !S.tier) L.push({ id: 'x_' + k, ic: '🔁', n: `${S.ic}${S.n}系 +1 回`, max: 2, sk: k, d: (r) => `${S.n}${SK_LINES[k] ? 'と その上のスキル' : ''}が 続けて ${r + 1} 回 出る（MP・クールタイムは 1 回分）` });
   }
   return L;
 }
 function pkWhy(P) {
   if (pkR(P.id) >= P.max) return 'MAX';
   if (P.lv && plLv() < P.lv) return `Lv${P.lv}から`;
-  if (P.sk && !PL.sk.includes(P.sk)) return 'スキルを覚えると';
+  if (P.sk && !PL.sk.some((q) => skLine(q) === P.sk)) return 'スキルを覚えると';
   return '';
 }
 function pkTake(id) {
@@ -22324,7 +22587,7 @@ function pkBadge() {
   el('menuBtn').classList.toggle('pkNew', n > 0); el('jobBtn').classList.toggle('pkNew', n > 0);
 }
 setTimeout(() => { try { pkBadge(); if (PL.job && pkLeft()) wildBanner(`🌟 才能を ${pkLeft()} つ えらべます（☰ → 🧙 職業・スキル → 🌟 才能）`, 8); } catch (e) { /* そのまま */ } }, 5000);
-window.__job = { pkList, pkTake, pkLeft, pkR, ARW, PL, JOBS, SKILLS, KB, skPage, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
+window.__job = { skTierSync, SK_LINES, SK_TIER_LV, plNeed, plLvOf, skDur, pkList, pkTake, pkLeft, pkR, ARW, PL, JOBS, SKILLS, KB, skPage, skLv, skPow, skCd, SK_MAX, plJobSet, plLearn, plSkill, jbOpen, skFoes, plWarp, bookPick };   // テスト用
 /* ================= 野良モンスター（2026-11-30 わんみゃさんの案） =================
    みんなが置いたモンスター（共有の .glb）から、ゲームが「野良モンスター」を出す。街を歩きまわって、家・マンション・会社・畑・空き地（プレイヤーの建物）・
    道路・高速道路・空港をこわす。出るのはゲームの時計で決まる（4 時間ごとに 75%）ので、だれの画面でも同じ場所に同じ動きで出る。
@@ -24286,7 +24549,7 @@ function twDie(m) {
   const k1 = u < (big ? 0.1 : 0.3) ? null : u < 0.6 ? 'herb' : u < 0.78 ? 'potion' : u < 0.9 ? 'scale' : u < 0.96 ? (big ? 'hipotion' : 'fang') : big ? 'core' : 'hipotion';
   if (k1) got.push(k1);
   if (big || Math.random() < 0.08 + 0.02 * m.lv) got.push(big ? (Math.random() < 0.5 ? 'fang' : 'potion') : 'scale');
-  if (Math.random() < (big ? 0.12 : 0.025 + 0.004 * m.lv)) got.push(bookPick());   // 2026-12-03：まれに スキルブック
+  if (Math.random() < (big ? 0.05 : Math.min(0.035, 0.006 + 0.0003 * m.lv))) got.push(bookPick(m.lv));   // 2026-12-03：まれに スキルブック（2026-12-13：へらした）
   if (Math.random() < (m.b === 'king' ? 0.25 : big ? 0.04 : 0.006 + 0.001 * m.lv)) got.push(wpDropPick((m.lv - 1) / 14 + (m.b === 'king' ? 0.5 : big ? 0.2 : 0)));   // 2026-12-04：まれに 武器
   if (m.fl === OW_ROCK_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('rkcrys');
   if (m.fl === OW_PIT_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('fkcrys');
