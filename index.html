@@ -6469,7 +6469,7 @@ function makeAvatar(color, look, g) {
   const face = mesh(avBase().face, head, 0, 0, 0, avFaceTex(L.eye, L.skin)); face.castShadow = false; face.renderOrder = 2;
   const arms = [], legs = [], feet = [];
   for (const s of [-1, 1]) {
-    const a = new THREE.Group(); a.position.set(s * 0.22, 0.41, 0); a.rotation.z = s * 0.08; torso.add(a);
+    const a = new THREE.Group(); a.position.set(s * 0.22, 0.41, 0); a.rotation.order = 'YXZ'; a.rotation.z = s * 0.08; torso.add(a);   // YXZ：腕を上げてから 左右へ向けられる（2026-12-14）
     mesh(S.arm, a); arms.push(a);
     const l = new THREE.Group(); l.position.set(s * 0.095, -0.02, 0); hips.add(l);
     mesh(S.leg, l);
@@ -6508,6 +6508,31 @@ function avWpGeo(k) {
   const geo = avMerge(P);
   AV_WPGEO.set(kk, geo);
   return geo;
+}
+/* 2026-12-14（わんみゃさん）：スキルを使っても 体の向き（進む向き player.face）は変えない。
+   ・ねらって撃つ・投げる・切るスキル：上半身と腕だけ 敵へ向ける。体の向きから 左右 90° まで（その外の敵には当たらない）→ AIM.rel
+   ・まわり全部への技（回転斬り・剣の嵐・一斉射撃など）：見かけだけ 体ごと回す → AIM.off（player.face は そのまま） */
+var AIM = { rel: 0, relT: -1, off: 0, offT: -1, cur: 0, up: 0 };
+const AIM_ARC = Math.PI / 2;
+function plAngTo(p) { return wrapA(Math.atan2(p.x - player.pos.x, p.z - player.pos.z) - player.face); }
+// 前の左右 90° にいる？（体の大きい敵は はしが入っていればよい）
+function plInArc(t) { const d = Math.hypot(t.pos.x - player.pos.x, t.pos.z - player.pos.z), r = t.tw ? t.K.r : monRad(t); return d <= r || Math.abs(plAngTo(t.pos)) <= AIM_ARC + Math.atan2(r, d); }
+// 腕だけ p へ（±90° まで）。かえす値：ねらう向き（世界）
+function plAim(p, hold = 0.7) { AIM.rel = THREE.MathUtils.clamp(plAngTo(p), -AIM_ARC, AIM_ARC); AIM.relT = clock.elapsedTime + hold; return player.face + AIM.rel; }
+// 見かけだけ 体ごと p へ（全方位の技）
+function plLook(p, hold = 0.7) { AIM.off = plAngTo(p); AIM.offT = clock.elapsedTime + hold; AIM.relT = -1; return player.face + AIM.off; }
+// 見かけだけ くるっと回る（回転斬り）
+function plSpinVis(da, hold = 0.45) { AIM.cur += da; AIM.off = AIM.cur; AIM.offT = clock.elapsedTime + hold; AIM.relT = -1; }
+// 毎フレーム：見かけの向き（体の向きとの差）を返す。上半身のひねりは avatar の aimY へ
+function stepAim(dt) {
+  const now = clock.elapsedTime, k = 1 - Math.exp(-14 * dt);
+  if (!plOnFoot() || PL.hp <= 0) AIM.relT = AIM.offT = -1;
+  if (now >= AIM.offT) AIM.cur = wrapA(AIM.cur);
+  AIM.cur += wrapA((now < AIM.offT ? AIM.off : 0) - AIM.cur) * k;
+  if (Math.abs(AIM.cur) < 1e-3 && now >= AIM.offT) AIM.cur = 0;
+  AIM.up += ((now < AIM.relT ? AIM.rel : 0) - AIM.up) * k;
+  const a = avatar.userData.av; if (a) a.aimY = AIM.up;
+  return AIM.cur;
 }
 // 持たせる武器（null で持たない）。ふる・撃つ・掘る：avAct
 function avWeapon(g, k) { const a = g.userData.av; if (a) a.wp = AV_WP[k] || null; }
@@ -6581,12 +6606,14 @@ function animAvatar(g, st, spd, dt) {
   const LK = (cur, to) => cur + (to - cur) * kk;
   a.hips.position.y = L(a.hips.position.y, hy);
   a.torso.rotation.x = LK(a.torso.rotation.x, tx); a.torso.position.y = 0.06 + br;
-  a.torso.rotation.y = LK(a.torso.rotation.y, ty);
+  const aimY = a.aimY || 0;   // 2026-12-14：スキルでねらう向き（体の向きとの差・±90°）。上半身と腕を半分ずつ
+  a.torso.rotation.y = LK(a.torso.rotation.y, ty + aimY * 0.5);
   a.head.rotation.x = L(a.head.rotation.x, hx);
   for (let i = 0; i < 2; i++) {
     a.legs[i].rotation.x = L(a.legs[i].rotation.x, lx[i]);
     a.arms[i].rotation.x = LK(a.arms[i].rotation.x, ax[i]);
     a.arms[i].rotation.z = LK(a.arms[i].rotation.z, (i ? 1 : -1) * az[i]);
+    a.arms[i].rotation.y = L(a.arms[i].rotation.y, aimY * 0.5);
     a.foot[i].rotation.x = L(a.foot[i].rotation.x, st === 'sit' ? 1.45 : st === 'swim' || st === 'dive' ? 0.9 : Math.max(0, -lx[i]) * 0.4);
   }
   if (a.grip) a.grip.rotation.x = AV_GUNS.has(wk) ? -(a.arms[0].rotation.x + a.torso.rotation.x) : wk === 'sv' ? 1.0 : wk === 'st' || wk === 'st2' ? -(a.arms[0].rotation.x + a.torso.rotation.x) - 1.35 : 0.64;   // 杖は ほぼ立てて持つ   // 銃はいつも前（水平）へ向ける
@@ -13231,7 +13258,7 @@ function sendPresence() {
   const at = ride ? [ride.pos.x, ride.y, ride.pos.y] : [player.pos.x, player.pos.y, player.pos.z];
   const runShown = !ride ? (RUNS.find((R) => R.v.shared && R.v.id) || {}).v : null;
   const msg = {
-    p: at.map((v) => r(v)), f: r(wrapA(ride ? ride.h : player.face)), m: ride ? 'drive' : aboard ? 'ride' : busRide ? 'bus' : player.mode, col: myColor,
+    p: at.map((v) => r(v)), f: r(wrapA(ride ? ride.h : player.face + AIM.cur)), m: ride ? 'drive' : aboard ? 'ride' : busRide ? 'bus' : player.mode, col: myColor,
     bb: busRide ? busRide.b.id : null, bl: busRide ? [r(busRide.lx), r(busRide.lz), busRide.seat ? 1 : 0] : null,   // 乗っている路線バスと、車内の位置
     pv: aboard && aboard.v.shared ? aboard.v.id : null, ps: aboard ? aboard.seat : null,   // 相乗りしている船と、立っている場所
     rv: onVehMsg(r),
@@ -21316,13 +21343,14 @@ function plPick(W) {
   }
   return best;
 }
-function plShoot(t, now, mul = 1, sure = false) {
-  if (t.tw) { twShoot(t, now, mul, sure); return; }
+// aim：なし＝ふつうの攻撃（体ごと敵へ向く）、'arc'＝スキル（腕だけ ±90°）、'omni'＝全方位の技（見かけだけ体ごと）。2026-12-14
+function plShoot(t, now, mul = 1, sure = false, aim0) {
+  if (t.tw) { twShoot(t, now, mul, sure, aim0); return; }
   const w = plW(), W = PL_WP[w.k], P = plProxy(), R = plR(W) * (sure ? 1.6 : 1);
   plCdSet(now, W.cd);
   const from = new THREE.Vector3(player.pos.x, player.pos.y + 1.3, player.pos.z), aim = monCenter(t, new THREE.Vector3());
-  player.face = Math.atan2(aim.x - from.x, aim.z - from.z);
-  from.x += Math.sin(player.face) * 0.6; from.z += Math.cos(player.face) * 0.6;
+  const ay = aim0 === 'arc' ? plAim(aim) : aim0 === 'omni' ? plLook(aim) : (player.face = Math.atan2(aim.x - from.x, aim.z - from.z));
+  from.x += Math.sin(ay) * 0.6; from.z += Math.cos(ay) * 0.6;
   const dist = from.distanceTo(aim), ek = elemK(w.el, elOf(t)), c = PL_ELC[w.el] || PL_ELC.n;
   const crit = Math.random() < critP(P);   // クリティカル（レベルが上がるほど出やすい）
   const dmg = mul * W.dmg * plAtkK() * plWpK(W) * ek * (crit ? CRIT_K : 1) * (W.melee || sure ? 1 : 1 - 0.4 * ss(R * 0.5, R, Math.max(0, dist - monRad(t))));
@@ -22039,6 +22067,10 @@ function skFoes(R) {
   }
   return out.sort((x, y) => x.d + x.a * 3 - (y.d + y.a * 3));
 }
+// 2026-12-14：前の左右 90° の敵だけ（ねらうスキル用）
+const skFoesArc = (R) => skFoes(R).filter((q) => plInArc(q.t));
+// 体の向き（進む向き）は そのままで、dir の向きへ瞬間移動
+function plWarpDir(dir, dist) { const f0 = player.face; player.face = dir; const d = plWarp(dist); player.face = f0; return d; }
 const foeAlive = (t) => (t.tw ? t.hp > 0 && TW.list.includes(t) : MONS.includes(t) && t.hp > 0);
 const foeTop = (t) => (t.tw ? new THREE.Vector3(t.pos.x, t.pos.y + (t.K.fly || 0) + t.K.cy, t.pos.z) : monCenter(t, new THREE.Vector3()));
 function skHit(t, dmg, crit, sure, W) {
@@ -22096,11 +22128,11 @@ const SK_RUN = {
   dash(now) {
     const w = plEquipKind('melee'); if (!w) { showMsg('剣を持っていません'); return false; }
     const W = PL_WP[w.k], m = skPow('dash'), L0 = skFoes(9).filter((q) => q.a < 0.7)[0];
-    if (L0) player.face = Math.atan2(L0.t.pos.x - player.pos.x, L0.t.pos.z - player.pos.z);
-    plWarp(L0 ? Math.max(0, Math.min(6, L0.d - 0.8)) : 6);
+    const dir = L0 ? Math.atan2(L0.t.pos.x - player.pos.x, L0.t.pos.z - player.pos.z) : player.face;   // 2026-12-14：敵の方へ とぶが、体の向きは変えない
+    plWarpDir(dir, L0 ? Math.max(0, Math.min(6, L0.d - 0.8)) : 6);
     plActAnim('sw'); PL.cdT = now + 0.6; monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z);
     setTimeout(() => {
-      const L = skFoes(3).filter((q) => q.a < 1.2);
+      const L = skFoes(3).filter((q) => q.a < 1.2 || (L0 && q.t === L0.t));
       if (L.length) monSnd('clang', player.pos.x, player.pos.y + 1, player.pos.z);
       for (const { t } of L) { const p = foeTop(t); for (let k = 0; k < 16; k++) fxEmit(true, p.x, p.y, p.z, rnd(5), rnd(4) + 1, rnd(5), 1, 0.9, 0.5, 0.22, 0, 0.35, 1, 9.8, 0.5); skHit(t, W.dmg * SK_B.dash * m * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, false, W); }
     }, 150);
@@ -22109,26 +22141,26 @@ const SK_RUN = {
   guard(now) { const g = skGuardT('guard'); PL.guardT = now + g; skRing(1, [0.6, 0.85, 1], 1); monSnd('charge', player.pos.x, player.pos.y + 1, player.pos.z, 0.6); showMsg(`🛡️ 鉄壁！ ${g.toFixed(1)} 秒間 受けるダメージが 4 割`); return true; },
   snipe(now) {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], L = skFoes(plR(W) * 1.6);
-    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
-    plShoot(L[0].t, now, SK_B.snipe * skPow('snipe') * wpSkK(W), true);
+    const W = PL_WP[w.k], L = skFoesArc(plR(W) * 1.6);
+    if (!L.length) { showMsg('前の とどく所に敵がいません'); return false; }
+    plShoot(L[0].t, now, SK_B.snipe * skPow('snipe') * wpSkK(W), true, 'arc');
     const p = foeTop(L[0].t); for (let k = 0; k < 12; k++) fxEmit(true, p.x, p.y, p.z, rnd(2), rnd(2), rnd(2), 1, 0.3, 0.2, 0.2, 0, 0.4, 1, 0, 0);
     return true;
   },
   burst(now) {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], L = skFoes(plR(W));
-    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    const W = PL_WP[w.k], L = skFoesArc(plR(W));
+    if (!L.length) { showMsg('前の とどく所に敵がいません'); return false; }
     const t = L[0].t, m = skPow('burst');
-    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct()) plShoot(t, clock.elapsedTime, (SK_B.burst / 6) * m * wpSkK(W), false); }, i * 100);
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (foeAlive(t) && plCanAct() && plInArc(t)) plShoot(t, clock.elapsedTime, (SK_B.burst / 6) * m * wpSkK(W), false, 'arc'); }, i * 100);
     return true;
   },
   grenade(now) {
     const w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], L = skFoes(30), P = player.pos;
+    const W = PL_WP[w.k], L = skFoesArc(30), P = player.pos;
     const to = L.length ? foeTop(L[0].t) : new THREE.Vector3(P.x + Math.sin(player.face) * 12, 0, P.z + Math.cos(player.face) * 12);
     if (!L.length) to.y = OW.on ? owGround(to.x, to.z, P.y + 0.5) : groundAt(to.x, to.z, P.y + 2);
-    else player.face = Math.atan2(to.x - P.x, to.z - P.z);
+    else plAim(to);
     const T = 0.7, o = new THREE.Vector3(P.x, P.y + 1.5, P.z);
     fxEmit(true, o.x, o.y, o.z, (to.x - o.x) / T, (to.y - o.y + 0.5 * 9.8 * T * T) / T, (to.z - o.z) / T, 0.3, 0.4, 0.2, 0.3, 0, T, 1, 9.8, 0);
     plActAnim('gun'); PL.cdT = now + 0.6; monSnd('swing', o.x, o.y, o.z, 0.6);
@@ -22141,13 +22173,13 @@ const SK_RUN = {
     return true;
   },
   stop(now) {
-    const L = skFoes(30).filter((q) => !(q.t.stunT > now));
-    if (!L.length) { showMsg('止められる敵がいません（30m まで）'); return false; }
+    const L = skFoesArc(30).filter((q) => !(q.t.stunT > now));
+    if (!L.length) { showMsg('止められる敵がいません（前の 30m まで）'); return false; }
     const t = L[0].t, big = t.tw ? t.b === 'golem' || t.b === 'king' : monRad(t) > 4;
     const st = (big ? 2.5 : 5) * skStopK('stop');
     t.stunT = now + st;
     if (t.tw) { t.chase = false; t.stunVis = false; }
-    plActAnim('gun'); monSnd('charge', player.pos.x, player.pos.y + 1, player.pos.z, 0.7);
+    plAim(t.pos); plActAnim('gun'); monSnd('charge', player.pos.x, player.pos.y + 1, player.pos.z, 0.7);
     const p = foeTop(t), r = t.tw ? t.K.r + 0.4 : monRad(t) * 0.8;
     for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2; fxEmit(true, p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r, 0, 0.4, 0, 0.55, 0.8, 1, 0.3, 0, 0.9, 1, 0, 0); }
     dmgPopAt(p.x, p.y + 0.8, p.z, 0, 'm', `⏸ ${st.toFixed(1)}秒`);
@@ -22155,13 +22187,13 @@ const SK_RUN = {
   },
   warp() { if (plWarp(10) < 0.5) { showMsg('前がふさがっています'); return false; } return true; },
   fire(now) {
-    const w = plW(), Wc = PL_WP[w.k], L = skFoes(45), P = player.pos;
+    const w = plW(), Wc = PL_WP[w.k], L = skFoesArc(45), P = player.pos;
     const base = (Wc.mag ? Wc.dmg : 120) * SK_B.fire * skPow('fire') * plAtkK() * jobK('mag'), crit = skCrit();
     plActAnim('gun'); PL.cdT = now + 0.5; monSnd('missile', P.x, P.y + 1.3, P.z, 0.6);
     const o = new THREE.Vector3(P.x + Math.sin(player.face) * 0.6, P.y + 1.3, P.z + Math.cos(player.face) * 0.6);
     if (!L.length) { for (let k = 0; k < 6; k++) fxEmit(true, o.x, o.y, o.z, Math.sin(player.face) * 22 + rnd(0.6), rnd(0.6), Math.cos(player.face) * 22 + rnd(0.6), 1, 0.45, 0.1, 0.6 - k * 0.07, 0, 1.4, 1, 0, 0); return true; }
     const t = L[0].t, aim = foeTop(t), dmg = base * elemK('f', elOf(t)) * (crit ? CRIT_K : 1);
-    player.face = Math.atan2(aim.x - P.x, aim.z - P.z);
+    { const ay = plAim(aim); o.set(P.x + Math.sin(ay) * 0.6, P.y + 1.3, P.z + Math.cos(ay) * 0.6); }
     if (t.tw) {
       const dist = o.distanceTo(aim), dv = new THREE.Vector3().subVectors(aim, o).normalize().multiplyScalar(22);
       for (let k = 0; k < 6; k++) fxEmit(true, o.x, o.y, o.z, dv.x, dv.y, dv.z, 1, 0.45, 0.1, 0.6 - k * 0.07, 0, dist / 22, 1, 0, 0);
@@ -22181,7 +22213,7 @@ const SK_RUN = {
     PL.invT = now + 2.7; PL.cdT = now + 2.4;
     for (let i = 0; i < 8; i++) setTimeout(() => {
       if (PL.hp <= 0 || !plOnFoot()) return;
-      player.face += 0.8; plActAnim('sw'); monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z, 0.7);
+      plSpinVis(0.8); plActAnim('sw'); monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z, 0.7);   // 見かけだけ回る
       skRing(2 + (i % 3) * 2.2, c, 0.6 + (i % 2) * 0.8);
       const L = skFoes(7); if (L.length) monSnd('clang', player.pos.x, player.pos.y + 1, player.pos.z, 0.5);
       for (const { t } of L) skHit(t, W.dmg * 1.5 * plAtkK() * plWpK(W) * elemK(w.el, elOf(t)) * (skCrit() ? CRIT_K : 1), false, true, W);
@@ -22196,7 +22228,7 @@ const SK_RUN = {
     for (let i = 0; i < 12; i++) setTimeout(() => {
       if (!plCanAct()) return;
       const A = L.map((q) => q.t).filter(foeAlive); if (!A.length) return;
-      const t = A[i % A.length]; plShoot(t, clock.elapsedTime, 2.5 * sk, true);
+      const t = A[i % A.length]; plShoot(t, clock.elapsedTime, 2.5 * sk, true, 'omni');   // 必殺技：全方位（見かけだけ その敵へ向く）
       const p = foeTop(t); for (let k = 0; k < 8; k++) fxEmit(true, p.x, p.y, p.z, rnd(3), rnd(3), rnd(3), 1, 0.6 + Math.random() * 0.4, 0.2, 0.2, 0, 0.4, 1, 0, 0);
     }, i * 110);
     showMsg('🎆 一斉射撃！');
@@ -22272,7 +22304,7 @@ function skDur(k) {
 function skSnipe1(k, S, P, w, W, R, t, T) {   // T：いっしょにねらっている敵（その敵には 自分の弾だけ当たる）
   if (!plCanAct() || !foeAlive(t)) return;
   const Q = player.pos, p = foeTop(t);
-      player.face = Math.atan2(p.x - Q.x, p.z - Q.z); plActAnim('gun');
+      const ay = P.sky ? plLook(p) : plAim(p); plActAnim('gun');   // 2026-12-14：体の向きは変えない（空からの柱は 全方位）
       if (P.sky) {   // 空から 光の柱
         for (let q = 0; q < (coarse ? 20 : 40); q++) fxEmit(true, p.x + rnd(0.4), p.y + q * 0.8, p.z + rnd(0.4), 0, -30, 0, 1, 0.95, 0.6, 0.6, 0, 0.35, 1, 0, 0);
         fxBoom(p.x, p.y, p.z, 0.7, _fxC.setRGB(1, 0.9, 0.5)); monSnd('boom', p.x, p.y, p.z, 0.5); skShake(0.2, 0.3);
@@ -22280,7 +22312,7 @@ function skSnipe1(k, S, P, w, W, R, t, T) {   // T：いっしょにねらって
         return;
   }
       monSnd('gun', Q.x, Q.y + 1.3, Q.z);
-      const fx = Math.sin(player.face), fz = Math.cos(player.face), col = P.rk ? [0.5, 0.8, 1] : [1, 0.6, 0.3];
+      const fx = Math.sin(ay), fz = Math.cos(ay), col = P.rk ? [0.5, 0.8, 1] : [1, 0.6, 0.3];
       for (let s = 1; s < R; s += 0.7) fxEmit(true, Q.x + fx * s, Q.y + 1.3 + (p.y - Q.y - 1.3) * Math.min(1, s / Math.max(1, Math.hypot(p.x - Q.x, p.z - Q.z))), Q.z + fz * s, 0, 0, 0, col[0], col[1], col[2], 0.18, 0, 0.3, 1, 0, 0);
       for (const { t: o } of skFoes(R)) {   // つらぬく：線の上の敵 みんな
         const dx = o.pos.x - Q.x, dz = o.pos.z - Q.z, u = dx * fx + dz * fz, v = Math.abs(dx * fz - dz * fx);
@@ -22297,7 +22329,7 @@ const SK_TIER_RUN = {
     if (sea) { showMsg(`${S.ic} ${S.n}！`); skShake(0.35, P.h * gap / 1000); }
     for (let i = 0; i < P.h; i++) setTimeout(() => {
       if (PL.hp <= 0 || !plOnFoot()) return;
-      const Q = player.pos; player.face += 1.1; plActAnim('sw'); if (i % 2 === 0) monSnd('swing', Q.x, Q.y + 1, Q.z, 0.7);
+      const Q = player.pos; plSpinVis(1.1); plActAnim('sw');   // 2026-12-14：見かけだけ回る（進む向きは そのまま） if (i % 2 === 0) monSnd('swing', Q.x, Q.y + 1, Q.z, 0.7);
       skRing(P.r * (0.45 + 0.55 * ((i % 3) + 1) / 3), sea ? [1, 0.4 + Math.random() * 0.3, 0.1] : c, 0.5 + (i % 3) * 0.6);
       if (big) for (let q = 0; q < (coarse ? 10 : 22); q++) { const a = Math.random() * Math.PI * 2, d = Math.random() * P.r; fxEmit(true, Q.x + Math.sin(a) * d, Q.y + Math.random() * 3, Q.z + Math.cos(a) * d, Math.cos(a) * 6, 1 + Math.random() * 2, -Math.sin(a) * 6, c[0], c[1], c[2], 0.2, 0, 0.5, 0.9, 0, 0.5); }
       if (sea) { fxFireSea(Q.x, Q.z, P.r, 26); if (i % 3 === 0) monSnd('boom', Q.x, Q.y, Q.z, 0.25); }
@@ -22310,10 +22342,10 @@ const SK_TIER_RUN = {
     const S = SKILLS[k], P = S.p, w = plEquipKind('melee'); if (!w) { showMsg('剣を持っていません'); return false; }
     const W = PL_WP[w.k], c = S.tier >= 5 ? [1, 0.45, 0.1] : S.tier >= 4 ? [1, 1, 0.5] : S.tier >= 3 ? [1, 1, 1] : PL_ELC[w.el] || PL_ELC.n;
     const L0 = skFoes(P.len + 2).filter((q) => q.a < 0.7)[0];
-    if (L0) player.face = Math.atan2(L0.t.pos.x - player.pos.x, L0.t.pos.z - player.pos.z);
-    const x0 = player.pos.x, z0 = player.pos.z, y0 = player.pos.y, fx = Math.sin(player.face), fz = Math.cos(player.face);
+    const dir = L0 ? Math.atan2(L0.t.pos.x - player.pos.x, L0.t.pos.z - player.pos.z) : player.face;   // 2026-12-14：とぶ向き（体の向きは変えない）
+    const x0 = player.pos.x, z0 = player.pos.z, y0 = player.pos.y, fx = Math.sin(dir), fz = Math.cos(dir);
     const pre = skFoes(P.len + 4).map((q) => q.t);
-    const moved = plWarp(P.len);
+    const moved = plWarpDir(dir, P.len);
     PL.invT = Math.max(PL.invT || 0, now + 0.5); PL.cdT = now + 0.6; plActAnim('sw'); monSnd('swing', player.pos.x, player.pos.y + 1, player.pos.z);
     for (let s = 0; s <= moved; s += 0.4) { const x = x0 + fx * s, z = z0 + fz * s, y = y0 + 1; for (let q = 0; q < (S.tier >= 3 ? 3 : 1); q++) fxEmit(true, x + rnd(0.3), y + rnd(0.5), z + rnd(0.3), rnd(1), rnd(1), rnd(1), c[0], c[1], c[2], 0.35, 0, 0.5 + Math.random() * 0.3, 1, 0, 1); if (S.tier >= 5) fxFlame(x + rnd(1), skGy(x, z), z + rnd(1), 1.4); }
     if (S.tier >= 4) skShake(0.25, 0.4);
@@ -22329,13 +22361,13 @@ const SK_TIER_RUN = {
   },
   snipe(k, now) {
     const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], R = plR(W) * 1.6 * (P.rk || 1), L = skFoes(R);
-    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    const W = PL_WP[w.k], R = plR(W) * 1.6 * (P.rk || 1), fl = (r) => (P.sky ? skFoes(r) : skFoesArc(r)), L = fl(R);   // 2026-12-14：前の左右 90° だけ（空からの柱は 全方位）
+    if (!L.length) { showMsg(P.sky ? 'とどく所に敵がいません' : '前の とどく所に敵がいません'); return false; }
     const T = L.slice(0, P.n).map((q) => q.t);
     PL.cdT = now + P.h * 0.16 + 0.2;
     for (let i = 0; i < P.h; i++) setTimeout(() => {
       if (!plCanAct()) return;
-      const A = T.filter(foeAlive); if (!A.length) { const q = skFoes(R)[0]; if (q) A.push(q.t); }
+      const A = T.filter((t) => foeAlive(t) && (P.sky || plInArc(t))); if (!A.length) { const q = fl(R)[0]; if (q) A.push(q.t); }
       for (const t of A) skSnipe1(k, S, P, w, W, R, t, A);
     }, i * 160);
     if (P.sky) showMsg(`${S.ic} ${S.n}！`);
@@ -22343,14 +22375,14 @@ const SK_TIER_RUN = {
   },
   burst(k, now) {
     const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], L = skFoes(plR(W));
-    if (!L.length) { showMsg('とどく所に敵がいません'); return false; }
+    const W = PL_WP[w.k], L = skFoesArc(plR(W));   // 2026-12-14：前の左右 90° だけ
+    if (!L.length) { showMsg('前の とどく所に敵がいません'); return false; }
     const T = L.slice(0, P.n).map((q) => q.t), mul = P.m * skPow(k) * wpSkK(W);
     if (P.boom) { showMsg(`${S.ic} ${S.n}！`); skShake(0.15, P.h * P.gap / 1000); }
     for (let i = 0; i < P.h; i++) setTimeout(() => {
       if (!plCanAct()) return;
-      for (const t of T.filter(foeAlive)) {   // 1 発ごとに ねらった敵 みんなへ（敵が多くても 1 体あたりは へらない）
-        plShoot(t, clock.elapsedTime, mul, true);
+      for (const t of T.filter((t) => foeAlive(t) && plInArc(t))) {   // 1 発ごとに ねらった敵 みんなへ（敵が多くても 1 体あたりは へらない）
+        plShoot(t, clock.elapsedTime, mul, true, 'arc');
         if (P.boom && i % 3 === 0) setTimeout(() => { if (!foeAlive(t)) return; const p = foeTop(t); fxBoom(p.x + rnd(0.6), p.y + rnd(0.4), p.z + rnd(0.6), 0.35); }, 120);
       }
     }, i * P.gap);
@@ -22358,8 +22390,8 @@ const SK_TIER_RUN = {
   },
   grenade(k, now) {
     const S = SKILLS[k], P = S.p, w = plEquipKind('gun'); if (!w) { showMsg('銃を持っていません'); return false; }
-    const W = PL_WP[w.k], Q = player.pos, L = skFoes(32).map((q) => q.t);
-    if (L.length) { const p = foeTop(L[0]); player.face = Math.atan2(p.x - Q.x, p.z - Q.z); }
+    const W = PL_WP[w.k], Q = player.pos, L = (P.sky ? skFoes(32) : skFoesArc(32)).map((q) => q.t);   // 2026-12-14：投げるのは 前の左右 90° だけ（空からの爆撃は 全方位）
+    if (L.length && !P.sky) plAim(foeTop(L[0]), 0.4 + P.h * 0.11);
     plActAnim('gun'); PL.cdT = now + 0.6; monSnd('swing', Q.x, Q.y + 1.5, Q.z, 0.6);
     if (P.sea || P.sky) showMsg(`${S.ic} ${S.n}！`);
     for (let i = 0; i < P.h; i++) {
@@ -22385,9 +22417,9 @@ const SK_TIER_RUN = {
     const S = SKILLS[k], P = S.p, Q = player.pos;
     plActAnim('gun'); PL.cdT = now + 0.5;
     if (P.field) {   // 炎の柱・業火・火の海：その場所を 何回も焼く
-      const L = skFoes(45), c0 = P.sea ? null : L.length ? foeTop(L[0].t) : new THREE.Vector3(Q.x + Math.sin(player.face) * 12, 0, Q.z + Math.cos(player.face) * 12);
+      const L = P.sea ? [] : skFoesArc(45), c0 = P.sea ? null : L.length ? foeTop(L[0].t) : new THREE.Vector3(Q.x + Math.sin(player.face) * 12, 0, Q.z + Math.cos(player.face) * 12);   // 2026-12-14：ねらうのは 前の左右 90°（火の海は 自分のまわり）
       if (c0 && !L.length) c0.y = skGy(c0.x, c0.z);
-      if (c0) player.face = Math.atan2(c0.x - Q.x, c0.z - Q.z);
+      if (c0) plAim(c0, 1);
       monSnd('charge', Q.x, Q.y + 1, Q.z, 0.9);
       if (P.sea) { showMsg(`${S.ic} ${S.n}！`); skShake(0.45, P.tick * 0.25); } else if (S.tier >= 4) showMsg(`${S.ic} ${S.n}！`);
       for (let i = 0; i < P.tick; i++) setTimeout(() => {
@@ -22400,16 +22432,15 @@ const SK_TIER_RUN = {
       }, 200 + i * 250);
       return true;
     }
-    const L = skFoes(45);
+    const L = skFoesArc(45);   // 2026-12-14：前の左右 90° だけ
     monSnd('missile', Q.x, Q.y + 1.3, Q.z, 0.6);
     if (!L.length) { for (let k2 = 0; k2 < 6; k2++) fxEmit(true, Q.x, Q.y + 1.3, Q.z, Math.sin(player.face) * 22 + rnd(0.6), rnd(0.6), Math.cos(player.face) * 22 + rnd(0.6), 1, 0.45, 0.1, 0.6 - k2 * 0.07, 0, 1.4, 1, 0, 0); return true; }
     const T = L.slice(0, P.n).map((q) => q.t);
     for (let i = 0; i < P.h; i++) setTimeout(() => {
       if (PL.hp <= 0) return;
-      for (const t of T.filter(foeAlive)) {   // 1 回ごとに ねらった敵 みんなへ
-      const aim = foeTop(t), [dmg, crit] = skDmgM(k, t, P.m), P0 = player.pos;
-      const o = new THREE.Vector3(P0.x + Math.sin(player.face) * 0.6, P0.y + 1.3, P0.z + Math.cos(player.face) * 0.6);
-      player.face = Math.atan2(aim.x - P0.x, aim.z - P0.z);
+      for (const t of T.filter((t) => foeAlive(t) && plInArc(t))) {   // 1 回ごとに ねらった敵 みんなへ
+      const aim = foeTop(t), [dmg, crit] = skDmgM(k, t, P.m), P0 = player.pos, ay = plAim(aim);
+      const o = new THREE.Vector3(P0.x + Math.sin(ay) * 0.6, P0.y + 1.3, P0.z + Math.cos(ay) * 0.6);
       if (t.tw) {
         const dist = o.distanceTo(aim), dv = new THREE.Vector3().subVectors(aim, o).normalize().multiplyScalar(22);
         for (let q = 0; q < 6; q++) fxEmit(true, o.x, o.y, o.z, dv.x, dv.y, dv.z, 1, 0.45, 0.1, 0.6 - q * 0.07, 0, dist / 22, 1, 0, 0);
@@ -24670,11 +24701,11 @@ function twPick(W) {
   }
   return best;
 }
-function twShoot(t, now, mul = 1, sure = false) {
+function twShoot(t, now, mul = 1, sure = false, aim0) {
   const w = plW(), W = PL_WP[w.k], c = PL_ELC[w.el] || PL_ELC.n, R = plR(W) * (sure ? 1.6 : 1);
   plCdSet(now, W.cd);
   const aim = new THREE.Vector3(t.pos.x, t.pos.y + (t.K.fly || 0) + t.K.cy, t.pos.z);
-  player.face = Math.atan2(aim.x - player.pos.x, aim.z - player.pos.z);
+  if (aim0 === 'arc') plAim(aim); else if (aim0 === 'omni') plLook(aim); else player.face = Math.atan2(aim.x - player.pos.x, aim.z - player.pos.z);
   const crit = Math.random() < critP(plProxy()), ek = elemK(w.el, t.el);
   let dmg = mul * W.dmg * plAtkK() * plWpK(W) * ek * (crit ? CRIT_K : 1);
   const miss = !sure && Math.random() < plMissP(t.lv, W);   // 2026-12-03：レベルの高い相手には外れることがある
@@ -27294,7 +27325,7 @@ function owFrame(dt) {
   stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
-  avatar.position.copy(player.pos); avatar.rotation.y = player.face; avatar.rotation.x = 0;
+  avatar.position.copy(player.pos); avatar.rotation.y = player.face + stepAim(dt); avatar.rotation.x = 0;
   stepMyAvatar(dt);
   stepOthers(dt);
   // カメラ（自分のまわりを回る。歩くと後ろへ）
@@ -27365,7 +27396,7 @@ function frame() {
   if (aboard) { player.pos.copy(seatWorld(aboard.v, aboard.seat)); player.vy = 0; player.face = visYaw(aboard.v); player.mode = 'walk'; }
   avatar.visible = camera.position.distanceTo(camTarget) > 0.9 && !driving && !busRide && !(aboard && (vtype(aboard.v) === 'sub' || vtype(aboard.v) === 'car')) && !(pod && pod.mine && !pod.landed);
   avatar.position.copy(player.pos);
-  avatar.rotation.y = player.face;
+  avatar.rotation.y = player.face + stepAim(dt);
   avatar.rotation.x = player.mode === 'dive' ? 0.9 : 0;
   stepMyAvatar(dt);
   stepOthers(dt);
