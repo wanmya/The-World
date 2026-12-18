@@ -25959,16 +25959,16 @@ function fkPlace() {
   for (let k = 0; k < 16; k++) {
     const th = rr() * FK_TAU, rf = fkRk(th, P.K), r = 36 + rr() * Math.max(4, rf - 44), [x, z] = fkAt(th, r), R = 1.4 + rr() * 1.8;
     if (FK.crys.some((c) => Math.hypot(c.x - x, c.z - z) < c.R + R + 6) || (th < 0.5 || th > FK_TAU - 0.5) || Math.abs(th - Math.PI) < 0.3) continue;
-    FK.crys.push({ x, z, R, h: 3 + rr() * 5, y: -P.D }); fkAddBlock(rkBlob(x, z, R, R, 9, 0.15, rr), -P.D + 3, 'crys');
+    const C = { x, z, R, h: 3 + rr() * 5, y: -P.D }; FK.crys.push(C); C.p = fkAddBlock(rkBlob(x, z, R, R, 9, 0.15, rr), -P.D + 3, 'crys').p;
   }
   // 岩だなの かべぎわの 水晶（道は ふさがない）
   for (let k = 0; k < 26; k++) {
     const th = rr() * FK_TAU, kk = rr() < 0.5 ? 0 : 1, r = fkRk(th, kk) - 1.3, [x, z] = fkAt(th, r), R = 0.8 + rr() * 0.5, h = fkHk(th, kk);
     if ((kk === 0 && th < 0.25) || (kk === 1 && th > FK_TAU - 0.45) || (kk === 1 && Math.abs(th - Math.PI) < 0.25)) continue;
-    FK.crys.push({ x, z, R, h: 2 + rr() * 2.5, y: h }); fkAddBlock(rkBlob(x, z, R, R, 7, 0.1, rr), h + 2.2, 'crys');
+    const C = { x, z, R, h: 2 + rr() * 2.5, y: h }; FK.crys.push(C); C.p = fkAddBlock(rkBlob(x, z, R, R, 7, 0.1, rr), h + 2.2, 'crys').p;
   }
   // 島のまわり：ボスの 玉座の 水晶（8 本の 柱）
-  for (let k = 0; k < 8; k++) { const a = k / 8 * FK_TAU, [x, z] = fkAt(a, 15); FK.crys.push({ x, z, R: 1.1, h: 6 + (k % 2) * 3, y: -P.D, big: 1 }); fkAddBlock(rkBlob(x, z, 1.1, 1.1, 8, 0, () => 0.5), -P.D + 5, 'crys'); }
+  for (let k = 0; k < 8; k++) { const a = k / 8 * FK_TAU, [x, z] = fkAt(a, 15); const C = { x, z, R: 1.1, h: 6 + (k % 2) * 3, y: -P.D, big: 1 }; FK.crys.push(C); C.p = fkAddBlock(rkBlob(x, z, 1.1, 1.1, 8, 0, () => 0.5), -P.D + 5, 'crys').p; }
   // つるべ（底 ⇔ ふち）：ふちから 穴の上へ 腕を出して、ロープで 底の 板まで
   { const th = FK_TAU - 0.12, rt = fkRk(th, 0), [x1, z1] = fkAt(th, rt + 3.2), [x0, z0] = fkAt(th, rt - 11);
     FK.lift = { th, top: [x1, z1], bot: [x0, z0], rt, botY: fkPitH(x0, z0), arm: fkAt(th, rt - 11), arm0: fkAt(th, rt + 1.5) }; }
@@ -26065,7 +26065,7 @@ function fkBuild() {
     const rt = owTex((q, Nn) => { q.fillStyle = '#7a7466'; q.fillRect(0, 0, Nn, Nn); for (let i = 0; i < 900; i++) { q.fillStyle = `hsl(${owRnd(30, 50)},${owRnd(6, 16)}%,${owRnd(36, 54)}%)`; q.fillRect(Math.random() * Nn, Math.random() * Nn, 3, 3); } for (const x of [Nn * 0.3, Nn * 0.7]) { q.fillStyle = 'rgba(40,30,20,.18)'; q.fillRect(x - 9, 0, 18, Nn); } });
     G.add(fkMesh(pos, uv, null, idx, M(0xffffff, { map: rt, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); }
   // 光る 水晶（かべ・岩だな・底。光るので ライトなしで 見える）
-  { const rr = wildRng(hash32('fukami-crys')), NC = 900, im = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), NC);
+  { const rr = wildRng(hash32('fukami-crys')), NC = 2400, im = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), NC);
     const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color(), cs = [0x7ae8ff, 0x9ab8ff, 0xd8a0ff, 0x7affd8, 0xffb0f0];
     let n = 0;
     const put = (x, y, z, s, ax, az, c, fat = 0.45) => { if (n >= NC) return; Mx.compose(V.set(x, y, z), Q.setFromEuler(E.set(ax, rr() * 6, az)), Sc.set(s * fat, s * 1.8, s * fat)); im.setMatrixAt(n, Mx); im.setColorAt(n, col.setHex(c)); n++; };
@@ -26074,7 +26074,7 @@ function fkBuild() {
       const y = lo + 0.5 + rr() * (up - lo - 1), r = fkRk(th, k) + 0.15, [x, z] = fkAt(th, r), c = cs[Math.floor(rr() * cs.length)];
       for (let j = 0; j < 3; j++) put(x + rnd(0.6), gy + y + rnd(0.6), z + rnd(0.6), 0.9 + rr() * 1.8, rnd(1.1), rnd(1.1), c);
     }
-    for (const c of FK.crys) {   // のぼれない 大きな水晶の かたまり
+    for (const c of FK.crys) {   // のぼれない 大きな水晶の かたまり（2026-12-18：前は 900 こで 足りず、ここが 1 つも 出ないで「見えない かべ」に なっていた）
       const cc = c.big ? 0x9af4ff : cs[Math.floor(rr() * cs.length)], nn = c.big ? 1 : 3 + Math.floor(rr() * 3);
       for (let j = 0; j < nn; j++) { const s = c.big ? c.h / 1.8 : c.h * (0.45 + rr() * 0.45); put(c.x + (c.big ? 0 : rnd(c.R * 0.5)), gy + c.y + s * 0.7, c.z + (c.big ? 0 : rnd(c.R * 0.5)), s, c.big ? 0 : rnd(0.45), c.big ? 0 : rnd(0.45), cc, c.big ? 0.5 : 0.75); }
     }
@@ -26083,6 +26083,11 @@ function fkBuild() {
       put(x, gy - P.D + 0.2, z, 0.3 + rr() * 0.7, rnd(0.6), rnd(0.6), cs[Math.floor(rr() * cs.length)]);
     }
     im.count = n; G.add(im);
+    // 2026-12-18：水晶の 根もとの 岩（ぶつかる 形と 同じ 大きさ。見えない所で ぶつからないように）
+    const bg = []; for (const c of FK.crys) { if (!c.p || c.big) continue;
+      const sh = new THREE.Shape(c.p.map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.25, bevelSegments: 1, curveSegments: 1 });
+      g.rotateX(-Math.PI / 2); g.translate(0, gy + c.y - 0.25, 0); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4); bg.push(g.index ? g.toNonIndexed() : g); }
+    if (bg.length) G.add(new THREE.Mesh(mergeGeometries(bg), M(0x7c8aa8, { map: stone2 })));
   }
   // 島：ボスの 玉座（まん中の 大きな水晶）
   { const c = new THREE.Mesh(new THREE.OctahedronGeometry(2.2), new THREE.MeshBasicMaterial({ color: 0xb8f4ff, transparent: true, opacity: 0.9 })); c.scale.set(0.8, 1.9, 0.8); c.position.set(P.x, gy - P.D + 9, P.z); G.add(c); FK.core = c; }
