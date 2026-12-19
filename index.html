@@ -111,6 +111,8 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #qHud { display: block; font: 800 11px var(--font-ui); color: #1d7a42; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #shopDlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 6px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 7; font: 500 14px var(--font-ui); }
 #twDlg { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); width: min(360px, calc(100vw - 32px)); max-height: calc(100% - 160px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 8px; padding: 12px 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 7; font: 500 14px var(--font-ui); }
+#elvHud { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); padding: 6px 14px; border-radius: 12px; background: rgba(16, 32, 48, 0.82); color: #bfe9ff; font: 800 16px var(--font-ui); z-index: 6; pointer-events: none; white-space: nowrap; } #elvHud[hidden] { display: none; }
+#twDlg .elvG { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; } #twDlg .elvG button.mi { padding: 7px 2px; text-align: center; font-size: 13px; background: #eef7ff; } #twDlg .elvG button.here { background: #ffe9a8; opacity: 1; }
 #twDlg[hidden] { display: none; } #twDlg .shead { display: flex; justify-content: space-between; align-items: center; } #twDlg .ptitle { margin: 0; font-weight: 800; font-size: 15px; } #twDlgX { border: 0; background: none; font-size: 18px; cursor: pointer; }
 #twDlgB { display: grid; gap: 6px; } #twDlg button.mi:disabled { opacity: .55; cursor: default; }
 #twDlg p { margin: 0; } #twDlg button.mi { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: #f3fbf5; font: 700 14px var(--font-ui); text-align: left; cursor: pointer; } #twDlg small { display: block; font-weight: 500; color: #555; }
@@ -858,6 +860,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 <button type="button" id="plHeal" hidden aria-label="回復アイテムを使う">💊</button>
 <button type="button" class="skB" id="sk0" hidden></button><button type="button" class="skB" id="sk1" hidden></button><button type="button" class="skB" id="sk2" hidden></button><button type="button" id="skPg" hidden aria-label="スキルのページを切りかえ"></button>
 <button type="button" id="shopBtn" hidden>🏪 アイテム屋</button>
+<div id="elvHud" hidden></div>
 <div id="twDlg" role="dialog" aria-labelledby="twDlgT" hidden><div class="shead"><p class="ptitle" id="twDlgT">塔の案内人</p><button type="button" id="twDlgX" aria-label="閉じる">✕</button></div><div id="twDlgB"></div></div>
 <div id="shopDlg" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden><div class="shead"><p class="ptitle" id="shopT">アイテム屋</p><button type="button" id="shopX" aria-label="閉じる">✕</button></div><div id="shopBody"></div></div>
 <div id="wildHud" hidden><span id="wildHudTxt"></span><i><b id="wildHudBar"></b></i><small id="wildHudMe"></small></div>
@@ -21881,7 +21884,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return false;
-  if (RIDE.on || SK.ride || TI.ride || AM.ride) return false;   // 2026-12-12：のりあい車の中は 安全（2026-12-18：連絡船も）
+  if (RIDE.on || SK.ride || TI.ride || AM.ride || ELV.on) return false;   // 2026-12-19：エレベーターも   // 2026-12-12：のりあい車の中は 安全（2026-12-18：連絡船も）
   const now = clock.elapsedTime;
   if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
   // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
@@ -24183,7 +24186,7 @@ function owStone(mesh, cx, cz) {   // 塔の形にそって UV をつけなお�
   mesh.geometry = geo; mesh.material = owStoneMats;
 }
 // ---- 22〜1 階をつくる（.glb と同じ向き：半円柱は断面 x=0 の +x がわ、円のまん中は原点。あとで 180° まわる） ----
-const OWG = { R0: 6, R1: 7, holeX: 1.15, holeZ: 0.75, door: 0.42, doorC: 0.5, ter: 0.75, terR: 9.4 };
+const OWG = { R0: 6, R1: 7, holeX: 1.15, holeZ: 0.75, door: 0.42, doorC: 0.5, ter: 0.75, terR: 9.4, elv: 0.45 };   // elv：エレベーターの入口（t = π−elv 〜 π、出口・テラスの反対がわ）
 function owSign(txt, pos, ry) {   // 2026-12-04：木の立てふだ（飾り）
   const G = new THREE.Group(); G.name = '飾り_ふだ';
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80; const g = cv.getContext('2d');
@@ -24208,13 +24211,15 @@ function owGenBlock(fl) {
     const a = g.attributes.position.array; for (let i = 0; i < a.length; i++) P.push(a[i]); g.dispose();
   };
   // かべ（出口の所は 3m の上だけ）
-  const dt = door ? (b1 ? OWG.doorC : OWG.door) : 0, dh = yF + 3;
-  for (const rr of [OWG.R0, OWG.R1]) { wall(rr, dt, Math.PI, yB, 10); if (door) wall(rr, 0, dt, dh, 10); }
+  const dt = door ? (b1 ? OWG.doorC : OWG.door) : 0, dh = yF + 3, te = Math.PI - OWG.elv;   // 2026-12-19：どの階にも エレベーターの入口（高さ 3m）
+  for (const rr of [OWG.R0, OWG.R1]) { wall(rr, dt, te, yB, 10); wall(rr, te, Math.PI, dh, 10); if (door) wall(rr, 0, dt, dh, 10); }
   ring(OWG.R0, OWG.R1, 0, Math.PI, 10, true);   // かべの上
   if (door) { radial(OWG.R0, OWG.R1, dt, yB, dh); ring(OWG.R0, OWG.R1, 0, dt, dh, false); }
+  radial(OWG.R0, OWG.R1, te, yB, dh); ring(OWG.R0, OWG.R1, te, Math.PI, dh, false);
   // 床（断面のはしに 下の階への穴。1 階は穴なし）
   const arc = (rr, t0, t1, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; o.push([rr * Math.sin(t), rr * Math.cos(t)]); } return o; };
   ext(bot ? arc(OWG.R1, 0, Math.PI, 24) : [...arc(OWG.R1, 0, Math.PI, 24), [0, -OWG.holeZ], [OWG.holeX, -OWG.holeZ], [OWG.holeX, OWG.holeZ], [0, OWG.holeZ]], yB, yF);
+  ext([[0.05, -5.6], [3.25, -5.6], [3.25, -7.42], [0.05, -7.42]], yB, yF);   // 2026-12-19：エレベーターの乗り場（かべの外の たて穴の前まで）
   // テラス（外がわ・手すり）
   if (ter) {
     ext([...arc(OWG.R1 - 0.1, 0, OWG.ter, 6), ...arc(OWG.terR, OWG.ter, 0, 6)], yB, yF);
@@ -24245,7 +24250,7 @@ function owGenBlock(fl) {
   // 飾り（当たり判定なし）：宝箱・テラスの人
   const deco = [], side = lv.filter((L) => L.s), L = side.length ? side[Math.floor(r() * side.length)] : lv[0];
   const cz = L.s ? L.s * 3.2 : 0, ch = twChestModel(); ch.position.set(Math.min(2.2, xr(cz) - 0.8), L.y, cz); ch.rotation.y = -Math.PI / 2; deco.push(ch);
-  const info = { fl, chest: ch, terr: null, npc: null, gate: one || bot ? { t0: 0, t1: OWG.door } : null, yF, door: b1 ? new THREE.Vector3(...at(OWG.R1, dt * 0.5, yF)) : null };
+  const info = { fl, chest: ch, terr: null, npc: null, gate: one || bot ? { t0: 0, t1: OWG.door } : null, yF, door: b1 ? new THREE.Vector3(...at(OWG.R1, dt * 0.5, yF)) : null, elv: new THREE.Vector3(1.6, yF, -6.7) };
   if (one) deco.push(owSign('⬇ 地下1階', [0.6, yF + 1.6, -1.25], -Math.PI / 2));
   if (b1) { deco.push(owSign('⛏ 洞窟へ →', at(OWG.R0 - 0.5, dt + 0.12, yF + 2.6), -Math.PI / 2)); deco.push(owSign('⬇ 地下2階', [0.6, yF + 1.6, -1.25], -Math.PI / 2)); }
   if (bot) { const n = twNpcModel(); n.position.set(...at(9.6, OWG.door * 0.95, yF - 0.25)); n.rotation.y = Math.atan2(-n.position.x, -n.position.z) + Math.PI; deco.push(n); info.npc = n; info.terr = new THREE.Vector3(...at(8.6, OWG.door * 0.5, yF - 0.25)); }
@@ -24292,7 +24297,7 @@ async function owLoadTower() {
     { const R = (wb.max.z - wb.min.z) / 2; for (const m of col) owStone(m, Math.min(wb.max.x, wb.min.x + R), (wb.max.z + wb.min.z) / 2); }   // 石レンガ
     below = wb.min.y;
     const BK = { fl: B0.gen || OW_TOP_FL - i, y0: wb.min.y, y1: wb.max.y, col, root };
-    if (GN) { const I = GN.info; BK.chest = I.chest; BK.npc = I.npc; BK.yF = root.localToWorld(new THREE.Vector3(0, I.yF, 0)).y; if (I.terr) BK.terr = root.localToWorld(I.terr.clone()); if (I.gate) T.gates.push({ y: BK.yF, fl: BK.fl }); if (I.door) BK.door = root.localToWorld(I.door.clone()); }
+    if (GN) { const I = GN.info; BK.chest = I.chest; BK.npc = I.npc; BK.yF = root.localToWorld(new THREE.Vector3(0, I.yF, 0)).y; if (I.terr) BK.terr = root.localToWorld(I.terr.clone()); if (I.gate) T.gates.push({ y: BK.yF, fl: BK.fl }); if (I.door) BK.door = root.localToWorld(I.door.clone()); BK.elv = root.localToWorld(I.elv.clone()); BK.c = root.localToWorld(new THREE.Vector3()); }
     T.blocks.push(BK);
     T.box = T.box ? T.box.union(wb.clone()) : wb.clone();
     T.col.push(...col); T.cut.push(...cut);
@@ -24303,6 +24308,7 @@ async function owLoadTower() {
     const B = T.box; T.cutX = B.max.x; T.R = (B.max.z - B.min.z) / 2; T.cz = (B.max.z + B.min.z) / 2; T.cx = Math.min(B.max.x, B.min.x + T.R);
     T.gb = B.clone();
     try { owBuildUnder(); } catch (e) { console.warn('under', e); }   // 2026-12-04：地下の土・洞窟・地底の世界
+    try { elvBuild(); } catch (e) { console.warn('elevator', e); }   // 2026-12-19：高速エレベーター
   }
 }
 /* ================= 2026-12-04：塔の地下（土・洞窟・地底世界） =================
@@ -24405,13 +24411,13 @@ function owBuildUnder() {
   const capM = new THREE.MeshLambertMaterial({ map: soil, vertexColors: true, emissive: 0x2a1e12 }), sideM = new THREE.MeshLambertMaterial({ map: rock, vertexColors: true, emissive: 0x241e18 });
   const right = [[R1, YT], ...C, ...F.slice().reverse(), [R1, EB], [SF, EB], [SF, YT]];
   const cave = owSlab(right, sg, band + 0.4, [capM, sideM], EB); cave.name = '洞窟';
-  owSlab([[R1, YT], [R1, EB], [SF, EB], [SF, YT]], -sg, 1, [capM, sideM], EB);   // 左の土
+  owSlab([[R1 + ELV_W, YT], [R1 + ELV_W, EB], [SF, EB], [SF, YT]], -sg, 1, [capM, sideM], EB);   // 左の土（2026-12-19：塔のすぐ横は エレベーターの たて穴）
   // 奥のかべ（洞窟の中）
   { const sh = new THREE.Shape([[OWG.R0 - 0.2, y1 + 3], ...C, ...F.slice().reverse(), [OWG.R0 - 0.2, y1]].map(([q, yy]) => new THREE.Vector2(-(T.cz + sg * q), yy))); const g = new THREE.ShapeGeometry(sh); g.rotateY(Math.PI / 2); g.translate(T.cutX - band - 0.02, 0, 0);
     { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, uv.getY(i) / 3); }
     S.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: rock, color: 0xb8aa98, emissive: 0x1e1812 }))); }
   // 地面の すぐ下の草の根の帯
-  for (const sd of [sg, -sg]) { const g = new THREE.PlaneGeometry(SF - R1, 0.55); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x4f7a34 })); m.rotation.y = Math.PI / 2; m.position.set(T.cutX + 0.04, YT - 0.27, T.cz + sd * (R1 + SF) / 2); S.add(m); }
+  for (const sd of [sg, -sg]) { const r0 = sd === sg ? R1 : R1 + ELV_W, g = new THREE.PlaneGeometry(SF - r0, 0.55); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x4f7a34 })); m.rotation.y = Math.PI / 2; m.position.set(T.cutX + 0.04, YT - 0.27, T.cz + sd * (r0 + SF) / 2); S.add(m); }
   // 光る水晶（飾り）
   { const cm = new THREE.MeshLambertMaterial({ color: 0x8fe8ff, emissive: 0x3ab8e8, emissiveIntensity: 0.9 }), cm2 = new THREE.MeshLambertMaterial({ color: 0xd8a0ff, emissive: 0x9a50e0, emissiveIntensity: 0.9 });
     for (let q = 14; q < sEnd - 3; q += 7 + r() * 9) { const f = caveY(F, q), cc = caveY(C, q); for (let k = 0; k < 3; k++) { const top = r() < 0.4, m = new THREE.Mesh(new THREE.ConeGeometry(0.12 + r() * 0.1, 0.5 + r() * 0.6, 5), r() < 0.5 ? cm : cm2); m.position.set(T.cutX - band + 0.15 + r() * 0.3, top ? cc - 0.2 : f + 0.2, T.cz + sg * (q + k * 0.35)); if (top) m.rotation.x = Math.PI; m.rotation.z = (r() - 0.5) * 0.6; S.add(m); } } }
@@ -24642,6 +24648,7 @@ function owLeave() {
   if (!OW.on) return;
   const R = OW.ret;
   OW.on = false; document.body.classList.remove('ow'); el('owBackBtn').hidden = true;
+  if (ELV.on) { ELV.on = false; el('elvHud').hidden = true; } elvClose();
   el('tClimb').hidden = true; OW.tower.on2d = false; document.body.classList.remove('ow2d', 'owf'); if (OW.ug) OW.ug.on = false;
   for (const P of [FXP.add, FXP.norm]) if (P) scene.add(P.pts);   // つぶの入れ物をもとの世界へ
   setMenu(false);
@@ -24689,7 +24696,7 @@ function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟
 function ow2dCheck() {   // 塔の範囲にいれば 2D
   const T = OW.tower, B = T.box, P = player.pos;
   const low = owLow(P.y);   // 2026-12-03：1 階（地面の高さ）は、かべの内がわにいるときだけ 2D（出口から外の野原へ出られる）
-  const on = owCaveIn(P) || !!(B && (low ? P.y > low.y - 1 && P.x <= T.cutX + 0.3 && Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R0 + 0.3
+  const on = owCaveIn(P) || !!(B && (low ? P.y > low.y - 1 && P.x <= T.cutX + 0.3 && (Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R0 + 0.3 || elvHallIn(P))
     : P.z > B.min.z - 0.5 && P.z < B.max.z + 0.5 && P.y > B.min.y - 1 && P.y < B.max.y + 2 && (P.x > T.cx ? P.x - T.cutX < 14 : Math.hypot(P.x - T.cx, P.z - T.cz) < T.R + 0.3)));
   if (on === T.on2d) return;
   T.on2d = on; ow2dKeys(on); document.body.classList.toggle('ow2d', on); PL.uiT = 0;
@@ -24700,6 +24707,7 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
   }
 }
 function owStepPlayer(dt) {
+  if (ELV.on) { owFightUi(); stepElv(dt); return; }   // 2026-12-19：高速エレベーターに 乗っている
   if (RIDE.on) { owFightUi(); stepRide(dt); return; }
   if (SK.ride) { owFightUi(); stepShipRide(dt); return; }
   if (AM.ride) { owFightUi(); stepTrainRide(dt); return; }   // 2026-12-18：銀色急行に 乗っている
@@ -24762,7 +24770,7 @@ function owStepPlayer(dt) {
     const U = OW.ug, dx = player.pos.x - T.cx, dz = player.pos.z - T.cz, d = Math.hypot(dx, dz), m = U.hr - 80;
     if (d > m) { player.pos.x = T.cx + dx / d * m; player.pos.z = T.cz + dz / d * m; }
   }
-  owRing3d(player.pos);
+  owRing3d(player.pos); elvPush3d(player.pos);
   cstCollide(player.pos);   // 2026-12-04：城塞都市のかべ・建物
   rkCollide(player.pos, ox, oz, oy);   // 2026-12-10：岩山の がけ・岩・家
   skCollide(player.pos, ox, oz, oy);   // 2026-12-12：天空都市の 家・さく
@@ -25552,7 +25560,7 @@ function stepTwPlaces(dt) {   // 宝箱・テラス・案内人（いまの階�
     }
     if (b.fl !== pf || !b.terr) continue;
     // テラス：かべの外に出たら 休む（HP 全回復・ここで起きる）
-    const out = Math.hypot(P.x - T.cx, P.z - T.cz) > OWG.R1 - 0.3 && Math.abs(P.y - b.yF) < 2 && (b.fl > 0 || Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R1 + 30);   // 2026-12-04：地下 5 階は たき火のまわりだけ
+    const out = Math.hypot(P.x - T.cx, P.z - T.cz) > OWG.R1 - 0.3 && Math.abs(P.y - b.yF) < 2 && (b.fl > 0 || Math.hypot(P.x - T.cx, P.z - T.cz) < OWG.R1 + 30) && !ELV.on && !elvHallIn(P);   // 2026-12-19：エレベーターの乗り場・かごは テラスではない   // 2026-12-04：地下 5 階は たき火のまわりだけ
     if (out && TW.terIn !== b.fl) {
       TW.terIn = b.fl; PL.hp = plHpMax(); PL.mp = plMpMax(); PL.uiT = 0; plSave();
       if (sv.ck !== b.fl) { sv.ck = b.fl; twSvSave(); }
@@ -25578,6 +25586,213 @@ function twChestOpen(b, w) {
   monSnd('charge', w.x, w.y, w.z, 0.5);
   showMsg(`🎁 宝箱：${p.toLocaleString()}P と ${itxt(k, 1)}（ゲームの 1 日ごとに また入る）`);
 }
+/* ================= 2026-12-19：塔の 高速エレベーター（わんみゃさんの案） =================
+   塔の外がわ（出口・テラスの 反対がわ）に ガラスの たて穴。最上階（25階）から 地下5階まで、どの階にも止まる。
+   22〜地下5 階は かべに 入口（高さ 3m）があって、乗り場の 前に 立つと 行き先の ボタンが出る（23〜25 階は 中のかべに とびら）。
+   止まれるのは いちど 自分の足で来た階だけ（world.tw の ev）。乗っている間は 操作できず、モンスターの攻撃も 受けない。
+   いちばん速いと 50m/s（地下5階 → 最上階 約 15 秒）。かごは 自分の画面だけ（ほかの人には 動いている人が見える） */
+const ELV_W = 2.9, ELV_VMAX = 50, ELV_ACC = 14;
+const ELV = { on: false, built: false, stops: [], car: null, eg: 1, x: 0, z: 0, y: 0, v: 0, ph: '', t: 0, from: null, to: null, near: null, tick: 0, hudS: '' };
+function elvMat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.45, metalness: 0.6 }, o || {})); }
+function elvDoor(w, h) {   // 2 まいの 引き戸（左右へ ひらく）
+  const G = new THREE.Group(), m = elvMat(0xb9c2cc), fr = elvMat(0x59626c);
+  const L = new THREE.Mesh(new THREE.BoxGeometry(w / 2, h, 0.06), m), R = L.clone();
+  L.position.set(-w / 4, h / 2, 0); R.position.set(w / 4, h / 2, 0); G.add(L, R);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.18, 0.1), fr); top.position.y = h + 0.09; G.add(top);
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, h + 0.1, 0.1), fr); p.position.set(s * (w / 2 + 0.09), h / 2, 0); G.add(p); }
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: 0x334048 })); lamp.position.set(0, h + 0.32, 0); G.add(lamp);
+  G.userData = { L, R, w, lamp, open: 0 };
+  return G;
+}
+function elvTag(txt) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(txt, null, '#bfe9ff', 512, 96, 44), transparent: true, depthWrite: false }));
+  sp.scale.set(2.6, 0.49, 1); sp.renderOrder = 7; return sp;
+}
+function elvBuild() {
+  const T = OW.tower, gen = T.blocks.filter((b) => b.elv), S = OW.scene;
+  if (!gen.length) return;
+  const C = gen[0].c, eg = Math.sign(gen[0].elv.z - C.z) || 1, hx = gen[0].elv.x;   // 塔のまん中・たて穴の向き（+z か −z）
+  const cx = T.cutX - 1.65, cz = C.z + eg * 8.5;   // かごの まん中
+  Object.assign(ELV, { eg, x: cx, z: cz, cz: C.z });
+  const stops = [];
+  for (const b of T.blocks) {
+    if (b.elv) { stops.push({ fl: b.fl, y: b.yF, hx: b.elv.x, hz: b.elv.z, gen: true }); continue; }
+    // .glb の階（23〜25 階）：中のかべの前の 床（いちばん下の床）
+    const hz = C.z + eg * 5.0;
+    owRC.set(new THREE.Vector3(hx, b.y0 + 7, hz), new THREE.Vector3(0, -1, 0)); owRC.far = 8;
+    const hs = owRC.intersectObjects(b.col, false).filter((q) => owNy(q) > 0.5 && q.point.y > b.y0 - 0.5);
+    if (!hs.length) continue;
+    stops.push({ fl: b.fl, y: hs[hs.length - 1].point.y, hx, hz, gen: false });
+  }
+  if (!stops.length) return;
+  ELV.stops = stops;
+  const yTop = Math.max(...stops.map((s) => s.y)) + 3.6, yBot = Math.min(...stops.map((s) => s.y)) - 0.8, H = yTop - yBot;
+  // たて穴：4 本の柱・10m ごとの はり・おくと 外がわの ガラス
+  const post = elvMat(0x6c7884), hx0 = cx - 1.5, hx1 = cx + 1.5, hz0 = cz - eg * 1.05, hz1 = cz + eg * 1.1;
+  for (const [x, z] of [[hx0, hz0], [hx0, hz1], [hx1, hz0], [hx1, hz1]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, H, 0.16), post); m.position.set(x, yBot + H / 2, z); S.add(m); }
+  const nb = Math.floor(H / 10) + 1, beam = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.14, 0.14), post, nb * 3), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3();
+  for (let i = 0; i < nb; i++) {
+    const y = yBot + i * 10;
+    M.compose(V.set(cx, y, hz0), Q.identity(), Sc.set(3, 1, 1)); beam.setMatrixAt(i * 3, M);
+    M.compose(V.set(cx, y, hz1), Q.identity(), Sc.set(3, 1, 1)); beam.setMatrixAt(i * 3 + 1, M);
+    M.compose(V.set(hx0, y, cz + eg * 0.025), Q.setFromAxisAngle(OW_UP, Math.PI / 2), Sc.set(2.15, 1, 1)); beam.setMatrixAt(i * 3 + 2, M);
+  }
+  S.add(beam);
+  const glass = new THREE.MeshBasicMaterial({ color: 0x9ad8ff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  { const g = new THREE.Mesh(new THREE.PlaneGeometry(2.15, H), glass); g.rotation.y = Math.PI / 2; g.position.set(hx0 - 0.02, yBot + H / 2, cz + eg * 0.025); S.add(g); }
+  { const g = new THREE.Mesh(new THREE.PlaneGeometry(3, H), glass); g.position.set(cx, yBot + H / 2, hz1); S.add(g); }
+  { const top = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.5, 2.4), post); top.position.set(cx, yTop + 0.25, cz + eg * 0.025); S.add(top); }
+  // 地下 1〜3 階（土の中）：たて穴の おくに 岩のかべ
+  const U = OW.ug;
+  if (U) {
+    const top = Math.min(-0.05, yTop), bot = Math.max(U.eb, yBot), h = top - bot;
+    if (h > 1) {
+      const rm = new THREE.MeshLambertMaterial({ color: 0x6a5c4e, emissive: 0x1e1812 });
+      const bk = new THREE.Mesh(new THREE.PlaneGeometry(3.2, h), rm); bk.rotation.y = Math.PI / 2; bk.position.set(hx0 - 0.15, bot + h / 2, cz); S.add(bk);
+      const sd = new THREE.Mesh(new THREE.PlaneGeometry(T.cutX - hx0 + 0.15, h), rm); sd.position.set((T.cutX + hx0 - 0.15) / 2, bot + h / 2, hz1 + eg * 0.15); S.add(sd);
+    }
+  }
+  // かご（ガラスの はこ）
+  const car = new THREE.Group(), fm = elvMat(0x8e99a5), cg = new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+  { const f = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.18, 1.9), fm); f.position.y = -0.09; car.add(f); const r = f.clone(); r.position.y = 2.75; car.add(r); }
+  for (const [x, z] of [[-1.38, -0.93], [-1.38, 0.93], [1.38, -0.93], [1.38, 0.93]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.75, 0.08), fm); p.position.set(x, 1.37, z); car.add(p); }
+  { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 2.66), cg); b.rotation.y = Math.PI / 2; b.position.set(-1.38, 1.37, 0); car.add(b); const s = new THREE.Mesh(new THREE.PlaneGeometry(2.76, 2.66), cg); s.position.set(0, 1.37, 0.93 * eg); car.add(s); }
+  { const rail = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.05, 0.05), fm); rail.position.set(0, 1.0, 0.9 * eg); car.add(rail); }
+  { const l = new THREE.PointLight(0xdff4ff, 1.6, 7, 1.5); l.position.y = 2.4; car.add(l); const lp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.3), new THREE.MeshBasicMaterial({ color: 0xf4fbff })); lp.position.y = 2.64; car.add(lp); }
+  const tag = elvTag('🛗 高速エレベーター'); tag.position.y = 3.4; car.add(tag);
+  car.position.set(cx, stops[0].y, cz); S.add(car); ELV.car = car; ELV.y = stops[0].y;
+  // 階ごとの とびら（22〜地下5 階は たて穴の前、.glb の階は 中のかべ）と 名札
+  const colM = new THREE.MeshBasicMaterial({ visible: false });
+  for (const s of stops) {
+    const w = s.gen ? 2.5 : 1.6, d = elvDoor(w, 2.5);
+    if (s.gen) d.position.set(cx, s.y, C.z + eg * 7.47);
+    else d.position.set(s.hx, s.y, C.z + eg * 5.55);
+    d.rotation.y = eg > 0 ? Math.PI : 0;   // 塔の中から見える向き
+    S.add(d); s.door = d;
+    const tg = elvTag(`🛗 ${flNm(s.fl)}`); tg.position.set(d.position.x, s.y + 3.25, d.position.z - eg * 0.4); tg.scale.multiplyScalar(0.8); S.add(tg);
+    if (s.gen) {   // 当たり判定：とびらの所の 見えないかべ・乗り場の よこ
+      const c1 = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3), colM); c1.position.set(T.cutX - 1.6, s.y + 1.5, C.z + eg * 7.44); S.add(c1);
+      const c2 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 3), colM); c2.rotation.y = Math.PI / 2; c2.position.set(T.cutX - 3.27, s.y + 1.5, C.z + eg * 6.8); S.add(c2);
+      c1.updateMatrixWorld(); c2.updateMatrixWorld(); T.col.push(c1, c2);
+    }
+  }
+  ELV.shaft = { x0: Math.min(hx0, hx1) - 0.1, x1: Math.max(hx0, hx1) + 0.1, z0: Math.min(hz0, hz1) - 0.1, z1: Math.max(hz0, hz1) + 0.1, y0: yBot, y1: yTop + 0.5 };
+  ELV.built = true;
+  elvSv();
+}
+function elvSv() {   // 止まれる階（いちど来た階）。前から遊んでいた人は、休んだ所（テラス・町）までの階を ぜんぶ
+  const sv = twSv();
+  if (!Array.isArray(sv.ev)) {
+    const ck = sv.ck, all = ELV.stops.map((s) => s.fl);
+    sv.ev = typeof ck === 'string' || (typeof ck === 'number' && ck < 0) ? all : all.filter((f) => f === OW_TOP_FL || (typeof ck === 'number' && f >= ck));
+    twSvSave();
+  }
+  return sv.ev;
+}
+function elvStopAt(P) {   // 乗り場（入口のところ）に 立っているか
+  if (!ELV.built) return null;
+  for (const s of ELV.stops) if (Math.abs(P.y - s.y) < 1.3 && Math.hypot(P.x - s.hx, P.z - s.hz) < 1.25) return s;
+  return null;
+}
+function elvHallIn(P) {   // 入口・乗り場のあたり（1 階・地下 5 階でも 横スクロールのまま、テラスで休んだことにしない）
+  if (!ELV.built) return false;
+  for (const s of ELV.stops) if (Math.abs(P.y - s.y) < 1.6 && Math.hypot(P.x - s.hx, P.z - s.hz) < 1.9) return true;
+  return false;
+}
+function elvOpen(s) {
+  const ev = elvSv(), D = el('twDlg');
+  ELV.near = s; TW.npcB = null; CST.near = null;
+  el('twDlgT').textContent = '🛗 高速エレベーター';
+  let h = `<p class="plnote">いま：${flNm(s.fl)}。行きたい階を えらんでね（いちど 来た階だけ 止まれる）</p><div class="elvG">`;
+  for (const t of ELV.stops) {
+    const here = t === s, ok = ev.includes(t.fl);
+    h += `<button type="button" class="mi${here ? ' here' : ''}" data-elv="${t.fl}" ${here || !ok ? 'disabled' : ''}>${ok ? flNm(t.fl).replace('地下', 'B') : '？？'}</button>`;
+  }
+  h += '</div>';
+  el('twDlgB').innerHTML = h; D.hidden = false;
+  for (const b of el('twDlgB').querySelectorAll('[data-elv]')) b.onclick = () => { const t = ELV.stops.find((q) => q.fl === +b.dataset.elv); if (t) elvStart(s, t); };
+}
+function elvClose() { if (ELV.near) { ELV.near = null; if (!TW.npcB && !CST.near) el('twDlg').hidden = true; } }
+function elvStart(a, b) {
+  if (ELV.on || !plAlive()) return;
+  elvClose();
+  Object.assign(ELV, { on: true, from: a, to: b, ph: 'in', t: 0, v: 0, y: a.y, px: player.pos.x, pz: player.pos.z });
+  CLIMB.on = null; player.vy = 0; player.moving = false; PL.fire = false;
+  for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.3);
+  showMsg(`🛗 ${flNm(b.fl)}へ（乗っている間は モンスターの攻撃を受けません）`);
+}
+function elvDoorStep(s, open, dt) {
+  const u = s.door.userData; u.open += ((open ? 1 : 0) - u.open) * Math.min(1, dt * 7);
+  const k = u.open * u.w * 0.48; u.L.position.x = -u.w / 4 - k; u.R.position.x = u.w / 4 + k;
+}
+function stepElv(dt) {   // 乗っている間（owStepPlayer のかわり）
+  const A = ELV.from, B = ELV.to, car = ELV.car, sm = (k) => k * k * (3 - 2 * k);
+  ELV.t += dt;
+  const inside = (k, s) => {   // 乗り場 ⇔ かごの中
+    const tx = ELV.x, tz = ELV.z - ELV.eg * 0.2;
+    player.pos.set(s.hx + (tx - s.hx) * k, s.y + (ELV.y - s.y) * k, s.hz + (tz - s.hz) * k);
+  };
+  if (ELV.ph === 'in') {   // かごが来て、とびらが あき、乗る
+    const dy = A.y - ELV.y; ELV.y += Math.sign(dy) * Math.min(Math.abs(dy), 60 * dt);
+    elvDoorStep(A, Math.abs(dy) < 0.05, dt);
+    const k = Math.abs(dy) < 0.05 ? sm(Math.min(1, Math.max(0, ELV.t - 0.35) / 0.6)) : 0;
+    inside(k, A); player.moving = k > 0 && k < 1; player.face = Math.atan2(ELV.x - A.hx, ELV.z - A.hz);
+    if (k >= 1) { ELV.ph = 'close'; ELV.t = 0; player.face = Math.atan2(A.hx - ELV.x, A.hz - ELV.z); }
+  } else if (ELV.ph === 'close') {
+    elvDoorStep(A, false, dt); inside(1, A); player.moving = false;
+    if (ELV.t > 0.45) { ELV.ph = 'move'; ELV.t = 0; }
+  } else if (ELV.ph === 'move') {   // 高速で 上へ・下へ（だんだん速く、着く前に だんだん おそく）
+    elvDoorStep(A, false, dt);
+    const left = B.y - ELV.y, d = Math.abs(left);
+    ELV.v = Math.min(ELV_VMAX, ELV.v + ELV_ACC * dt, Math.sqrt(2 * ELV_ACC * d) + 0.4);
+    ELV.y += Math.sign(left) * Math.min(d, ELV.v * dt);
+    player.pos.set(ELV.x, ELV.y, ELV.z - ELV.eg * 0.2); player.moving = false;
+    if (d < 0.02) { ELV.y = B.y; ELV.ph = 'out'; ELV.t = 0; ELV.v = 0; }
+  } else if (ELV.ph === 'out') {   // とびらが あいて 降りる
+    elvDoorStep(B, true, dt);
+    const k = sm(Math.min(1, Math.max(0, ELV.t - 0.35) / 0.6));
+    inside(1 - k, B); player.moving = k > 0 && k < 1; if (k > 0) player.face = Math.atan2(B.hx - ELV.x, B.hz - ELV.z);
+    if (k >= 1) { car.position.set(ELV.x, ELV.y, ELV.z); elvEnd(); return; }
+  }
+  player.vy = 0; player.onGround = true; player.mode = 'walk';
+  car.position.set(ELV.x, ELV.y, ELV.z);
+  { const f = twFloorAt(ELV.y + 0.5), s = ELV.ph === 'move' ? `🛗 ${flNm(f)}　${B.y > A.y ? '▲' : '▼'} ${Math.round(ELV.v)}m/s` : `🛗 ${flNm(ELV.ph === 'out' ? B.fl : A.fl)}`;
+    if (s !== ELV.hudS) { ELV.hudS = s; const h = el('elvHud'); h.textContent = s; h.hidden = false; } }
+}
+function elvEnd() {
+  const B = ELV.to; ELV.on = false; ELV.ph = '';
+  player.pos.set(B.hx, B.y + 0.02, B.hz); player.vy = 0; player.onGround = true;
+  for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  el('elvHud').hidden = true; ELV.hudS = ''; ELV.skip = B;   // 降りた所では ボタンを すぐには出さない（いちど はなれてから）
+  showMsg(`🛗 ${flNm(B.fl)}に 着きました`);
+}
+function elvStepIdle(dt) {   // 乗っていないとき：乗り場に来たら ボタン、来た階を おぼえる、かごは いまの階へ
+  if (!ELV.built || ELV.on) return;
+  const P = player.pos, T = OW.tower;
+  const s = T.on2d && plAlive() && !CLIMB.on ? elvStopAt(P) : null;
+  if (ELV.skip && s !== ELV.skip) ELV.skip = null;
+  if (s && s !== ELV.near && s !== ELV.skip) elvOpen(s);
+  else if (!s && ELV.near) elvClose();
+  if ((ELV.tick -= dt) <= 0) {
+    ELV.tick = 0.5;
+    if (T.on2d && !owCaveIn(P)) {
+      const f = twFloorAt(P.y), st = ELV.stops.find((q) => q.fl === f), ev = elvSv();
+      if (st && !ev.includes(f) && player.onGround && Math.abs(P.y - st.y) < 4) { ev.push(f); twSvSave(); if (ELV.near) elvOpen(ELV.near); }
+    }
+  }
+  // かごは いまいる階に よってくる（遠いと 見えないので すぐ）
+  const f = twFloorAt(P.y), st = ELV.stops.find((q) => q.fl === f);
+  if (st && T.on2d) { const dy = st.y - ELV.y; ELV.y += Math.abs(dy) > 40 ? dy : Math.sign(dy) * Math.min(Math.abs(dy), ELV_VMAX * dt); ELV.car.position.y = ELV.y; }
+  for (const q of ELV.stops) if (q.door.userData.open > 0.001 || q === ELV.near) elvDoorStep(q, q === ELV.near && Math.abs(ELV.y - q.y) < 0.05, dt);
+}
+function elvPush3d(p) {   // 3D（塔の外）：たて穴の中へは 入れない
+  const S = ELV.shaft; if (!S || p.y < S.y0 - 2 || p.y > S.y1) return;
+  if (p.x < S.x0 - P_R || p.x > S.x1 + P_R || p.z < S.z0 - P_R || p.z > S.z1 + P_R) return;
+  const c = [[S.x0 - P_R - p.x, 'x'], [S.x1 + P_R - p.x, 'x'], [S.z0 - P_R - p.z, 'z'], [S.z1 + P_R - p.z, 'z']].sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]))[0];
+  p[c[1]] += c[0];
+}
+window.__elv = ELV; window.__elvStart = elvStart;   // テスト用
 function stepTw(dt) {
   const T = OW.tower, now = clock.elapsedTime;
   if (!T.ready || !T.box || !T.col.length) return;
@@ -25596,12 +25811,13 @@ function stepTw(dt) {
       else if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない（町の中では 攻撃できません）`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
       else if (TW.fl && owFight() && pf === OW_FIELD_FL) showMsg(`🌲 外の森：町から遠いほど 強いモンスター（ここは ${twLvTxt(cstFieldKinds(cstFieldLv(player.pos.x, player.pos.z)))}）`);
       else if (TW.fl && owFight() && pf === OW_TOWN_FL) showMsg(`🏰 ${CST_NAME}：モンスターは かべの中へ入ってこない（町の中では 攻撃できません）`);
-      else if (TW.fl && owFight()) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${twKsTxt(twFlKinds(pf))}が出る`);
+      else if (TW.fl && owFight() && !ELV.on) showMsg(pf === OW_TOP_FL ? `🏯 最上階（${pf}階）` : `${pf === OW_CAVE_FL ? '⛏' : pf === OW_UG_FL ? '🌼' : '🏯'} ${flNm(pf)}${intro}　${twKsTxt(twFlKinds(pf))}が出る`);
       TW.fl = pf;
       for (const m of [...TW.list]) if (!act(m.fl)) { OW.scene.remove(m.G); m.tex.dispose(); m.lab.material.dispose(); TW.list = TW.list.filter((q) => q !== m); }
     }
     for (const b of (T.zones.length ? T.zones : T.blocks)) {
       if (!act(b.fl)) { TW.nextT[b.fl] = 0; continue; }
+      if (ELV.on && ELV.ph === 'move') continue;   // 2026-12-19：エレベーターで 通りすぎる階には 出さない
       const n = TW.list.filter((m) => m.fl === b.fl).length, NN = b.n || TW_N;
       if (n >= NN) continue;
       if (!TW.nextT[b.fl]) { for (let k = n; k < NN; k++) { const c = TW.list.length; twSpawn(null, null, 0, 0, 0, b.fl); if (TW.list.length === c) break; } TW.nextT[b.fl] = now + 4; }
@@ -26032,7 +26248,7 @@ function cstCam(tg, cp) {
 }
 // ---- 話す・店 ----
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
-function cstOpen(n) { if (RIDE.on || SK.ride || TI.ride || AM.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
+function cstOpen(n) { if (RIDE.on || SK.ride || TI.ride || AM.ride || ELV.on) return; ELV.near = null; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
   const town = TOWN_SHOP[(CST.near && CST.near.town) || 1] || (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-18：TOWN_SHOP = ほかの町と 同じ 品ぞろえの 町   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
@@ -30107,8 +30323,8 @@ function owFrame(dt) {
   OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
-  if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume && !TI.ride) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepCity(dt); stepTrop(dt); try { stepFld(dt); } catch (e) { if (!FLD.err) { FLD.err = 1; console.warn('field deco step', e); } }   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume && !TI.ride && !ELV.on) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
+  stepPl(dt); stepTw(dt); try { elvStepIdle(dt); } catch (e) { if (!ELV.err) { ELV.err = 1; console.warn('elevator step', e); } } stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepCity(dt); stepTrop(dt); try { stepFld(dt); } catch (e) { if (!FLD.err) { FLD.err = 1; console.warn('field deco step', e); } }   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face + stepAim(dt); avatar.rotation.x = 0;
@@ -30122,7 +30338,7 @@ function owFrame(dt) {
     camTarget.set(tx, player.pos.y + 1.2, player.pos.z);
     camPos.set(tx + D, player.pos.y + 1.2 + D * 0.28, player.pos.z);
     if (player.pos.y < -0.5 && camPos.y > -0.25) camPos.y = -0.25;   // 2026-12-04：地下では カメラも地面の下（野原の地面は下から見えない）
-    camera.position.lerp(camPos, 1 - Math.exp(-6 * dt));
+    camera.position.lerp(camPos, 1 - Math.exp(-(ELV.on ? 30 : 6) * dt));   // 2026-12-19：エレベーターは 速いので カメラも すぐ ついていく
     camera.lookAt(camTarget);
     camYaw = Math.PI / 2;   // 3D にもどったときも、この向きから
     owSeeStep(false);
