@@ -3151,6 +3151,7 @@ const LIGHT_RE = /^(ライト|light|lamp|headlight)/i, PERI_RE = /^(潜望鏡|pe
 // イージス艦：船の glTF に「主砲」「CIWS」「前方」があればイージス艦として読む。前方のブロックがある側が前
 const GUN_RE = /^(主砲|main.?gun)/i, CIWS_RE = /^ciws/i, BOW_RE = /^(前方|bow|front)$/i;
 const AEGIS_LIMITS = { length: 200, width: 30, height: 60 };
+const SUB_LIMITS = { length: 200, width: 30, height: 60 };   // 2026-12-19：潜水艦は全長 200m・幅 30m まで
 function rigBoat(item, root, model, gltf, def) {
   const kind = def.rig === 'sub' ? 'sub' : 'ship';
   let box = modelBox(root, model);
@@ -3194,7 +3195,7 @@ function rigBoat(item, root, model, gltf, def) {
   // 上から見た縦横比：長いほうを進む向き（Z）にそろえる。ほぼ正方形なら、どの向きにも進める
   const square = kind === 'ship' && !aegis && Math.max(size.x, size.z) / Math.max(0.01, Math.min(size.x, size.z)) < 1.15;
   if (kind === 'ship' && !aegis && !square && size.x > size.z) { model.rotation.y = Math.PI / 2; box = modelBox(root, model); size = box.getSize(new THREE.Vector3()); }
-  const LIM = aegis ? AEGIS_LIMITS : BOAT_LIMITS;
+  const LIM = aegis ? AEGIS_LIMITS : kind === 'sub' ? SUB_LIMITS : BOAT_LIMITS;
   if (size.z > LIM.length) reasons.push(`長さが ${size.z.toFixed(1)}m です（${LIM.length}m まで）`);
   if (size.x > LIM.width) reasons.push(`幅が ${size.x.toFixed(1)}m です（${LIM.width}m まで）`);
   if (size.y > LIM.height) reasons.push(`高さが ${size.y.toFixed(1)}m です（${LIM.height}m まで）`);
@@ -8185,7 +8186,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <p>町の家や会社・置いた建物と置物・町の車とバス・置いた乗り物に、銃・ビーム・大砲・ミサイルが当たると止まります。かげにいると爆風は 1/4。銃とビームは相手が見えないと撃たず、<b>大砲</b>は高く投げて上からこえ、<b>ミサイル</b>は上にあがって上から落ちます。地面を動くモンスターは、背たけの 1/3 より高い物を通りぬけません（低い物はまたぐ）。<b>バトル中は、物かげはぜんぶこわれます</b>（町の家・マンション・会社・置いた建物と置物・町の車とバス・置いた乗り物、バトルフィールドの物。運転中の乗り物はのぞく）。弾・爆風のダメージがたまるか、進もうとしてぶつかっていると<b>重さに合わせて体当たりのダメージ</b>が入り（1 秒に 重さ 1t あたり 25。2t なら車は約 1 秒・家は数秒）、こなごなになって通れるようになります。大きい物ほどかたい（ビルやマンションは重いモンスターでないとなかなかこわせない）。<b>バトルが終わると元どおり</b>になります。</p>`;
 const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr><th>種類</th><th>きまり</th></tr>
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
-<tr><td>潜水艦</td><td><code>潜望鏡</code> がいる。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
+<tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
 <tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
