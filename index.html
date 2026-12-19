@@ -27671,14 +27671,30 @@ function amBlocked(x, z, r, y) {
   for (const q of L) if (x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r && (y == null || q.h > y + 0.5)) return true;
   return false;
 }
-function amTaxiHit(x, z) { for (const t of AM.taxis) { if (Math.abs(x - t.x) > 4 || Math.abs(z - t.z) > 4) continue; for (const s of [-1.2, 0, 1.2]) if (Math.hypot(x - t.x - Math.sin(t.yaw) * s, z - t.z - Math.cos(t.yaw) * s) < 1.25) return true; } return false; }
-function amCollide(p, ox, oz) {   // ビル・さく・柱・タクシーの 中へは 入れない
+function amTaxiOut(x, z) {   // 2026-12-19：タクシーに めりこんでいたら 外へ出す 位置（はさまれて 動けなくなる バグ対策）
+  for (const t of AM.taxis) {
+    if (Math.abs(x - t.x) > 5 || Math.abs(z - t.z) > 5) continue;
+    const fx = Math.sin(t.yaw), fz = Math.cos(t.yaw), dx = x - t.x, dz = z - t.z, a = THREE.MathUtils.clamp(dx * fx + dz * fz, -1.2, 1.2);
+    const qx = dx - fx * a, qz = dz - fz * a, d = Math.hypot(qx, qz), R = 1.62;
+    if (d >= R) continue;
+    const nx = d > 0.01 ? qx / d : fz, nz = d > 0.01 ? qz / d : -fx;
+    return [[t.x + fx * a + nx * R, t.z + fz * a + nz * R], [t.x + fx * a - nx * R, t.z + fz * a - nz * R], [t.x + fx * (1.2 + R), t.z + fz * (1.2 + R)], [t.x - fx * (1.2 + R), t.z - fz * (1.2 + R)]];
+  }
+  return null;
+}
+function amCollide(p, ox, oz) {   // ビル・さく・柱の 中へは 入れない（タクシーは 外へ 押し出す）
   if (!AM.on || AM.ride || p.y > 25 || p.y < -1) return;
-  const bad = (x, z) => amBlocked(x, z, 0.35, p.y) || amTaxiHit(x, z);
-  if (!bad(p.x, p.z)) return;
-  if (!bad(p.x, oz)) { p.z = oz; return; }
-  if (!bad(ox, p.z)) { p.x = ox; return; }
-  p.x = ox; p.z = oz;
+  const bad = (x, z) => amBlocked(x, z, 0.35, p.y);
+  if (bad(p.x, p.z)) {
+    if (!bad(p.x, oz)) p.z = oz;
+    else if (!bad(ox, p.z)) p.x = ox;
+    else { p.x = ox; p.z = oz; }
+  }
+  if (!AM.G || !AM.G.visible) return;
+  const out = amTaxiOut(p.x, p.z);
+  if (!out) return;
+  for (const [x, z] of out) if (!bad(x, z) && !amTaxiOut(x, z)) { p.x = x; p.z = z; return; }
+  for (const [x, z] of out) if (!bad(x, z)) { p.x = x; p.z = z; return; }   // タクシーに かこまれても とにかく 外へ
 }
 function amSpot() {
   const P = player.pos;
@@ -28182,7 +28198,7 @@ function amStepTaxis(dt) {
     const A = N[t.A], B = N[t.B], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
     let want = t.sp;
     const hx = t.x + ux * 3.5, hz = t.z + uz * 3.5, f = (P.x - t.x) * ux + (P.z - t.z) * uz, side = Math.abs((P.x - t.x) * uz - (P.z - t.z) * ux);
-    const pBlock = OW.on && P.y < 4 && f > 0 && f < 9 && side < 2.4;
+    const pBlock = OW.on && P.y < 4 && f > -3 && f < 9 && side < 2.6;   // 2026-12-19：横に いるときも 止まる（はさまないように）
     if (pBlock) want = 0;
     for (const o of AM.taxis) if (o !== t && o.A === t.A && o.B === t.B && o.t > t.t && o.t - t.t < 9) want = Math.min(want, Math.max(0, o.v - 1));
     void hx; void hz;
