@@ -3293,7 +3293,7 @@ function rigBoat(item, root, model, gltf, def) {
   const vol = Math.max(1, size.x * size.y * size.z);
   V0.kg = Math.round(vol * 0.5 * 1000 * (0.5 + 0.5 * V0.maxDepth / 500));
   V0.massK = THREE.MathUtils.clamp(Math.cbrt(V0.kg / BOAT_KG_REF), 0.5, 3);
-  V0.hpMax = Math.max(5, Math.round(15 * Math.cbrt(vol / (60 * 8 * 8))));
+  V0.hpBase = V0.hpMax = Math.max(5, Math.round(15 * Math.cbrt(vol / (60 * 8 * 8))));   // 潜水艦は設計の最大深度でも変わる（applySubCfg）
   item.size = size;
   if (kind === 'sub') applySubCfg(item, { kt: ktOk ? ktUser : 30, dep: V0.maxDepth });   // 2026-12-19：設計（置くときに決め直す。カスタムプロパティはそのはじめの値）
 }
@@ -3320,15 +3320,17 @@ function subCfgFix(c0, size) {
 function subCfgStats(item, c) {   // 設計から決まる数（画面の説明にも使う）
   const sz = item.size, vol = Math.max(1, sz.x * sz.y * sz.z), base = vol * 0.5 * 1000, hull = base * (0.5 + 0.5 * c.dep / 500);
   const kg = Math.round(hull + base * (0.01 * (c.war + c.guide + c.decoy) + 0.03 * c.sonar) + (c.tile ? hull * 0.15 : 0));
-  return { S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST, kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: item.def.vehicle.hpMax,
+  return { S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST, kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: subHpMax(item, c),
     safeR: Math.round(THREE.MathUtils.clamp(1500 - 1000 * (c.dep / 500 - 1), 500, 2000)), tgt: subTgtK(c, 1), obs: subObsK(c), deaf: subDeafT(c) };
 }
+// 2026-12-19：HP ＝ 大きさ × 頑丈さ。最大深度 500m で大きさどおり、1000m で 1.7 倍、50m で 0.37 倍（最低 3）。直撃は HP の 1/3 なので、どの艦も 3 発で沈む
+const subHpMax = (item, c) => Math.max(3, Math.round((item.def.vehicle.hpBase || item.def.vehicle.hpMax || HP_MAX) * (0.3 + 0.7 * c.dep / 500)));
 const subTgtK = (c, hpF) => Math.pow(30 / c.kt, 0.6) * (1 + (c.tile ? 1.5 * Math.max(0, hpF) : 0));   // 相手に映る位置のずれ（倍）
 const subObsK = (c) => THREE.MathUtils.clamp(1.6 / (0.6 + 0.5 * c.sonar), 0.3, 2.7);   // 自分のソナーで見る位置のずれ（倍）
 const subDeafT = (c) => Math.max(6, 40 - 5 * c.sonar);   // 爆発のあと聞こえない秒
 function applySubCfg(item, c0) {
   const V = item.def.vehicle, c = subCfgFix(c0, item.size), st = subCfgStats(item, c);
-  V.sc = c; V.maxSpeed = c.kt * 1852 / 3600; V.maxDepth = c.dep; V.kg = st.kg; V.massK = st.massK;
+  V.sc = c; V.maxSpeed = c.kt * 1852 / 3600; V.maxDepth = c.dep; V.kg = st.kg; V.massK = st.massK; V.hpMax = st.hpMax;
   return c;
 }
 // 設計の画面。決めたら設計（c）、やめたら null
@@ -3340,7 +3342,7 @@ function openSubDesign(item, c0, title) {
     const row = (k, label, min, max, step, unit, note) => `<div class="sr"><span>${label}</span><input type="range" id="sd_${k}" min="${min}" max="${max}" step="${step}" aria-label="${label}"><b id="sdv_${k}"></b></div>${note ? `<small>${note}</small>` : ''}`;
     box.innerHTML = `<h3>🛠 ${escH(title || '潜水艦の設計')}</h3><small>艦の大きさ ${sz.z.toFixed(0)}×${sz.x.toFixed(0)}×${sz.y.toFixed(0)}m・スペース ${S}（魚雷 1 本 = 1、ソナー 1 個 = ${SONAR_COST}）</small>
       <h4>艦体</h4>${row('kt', '最高速度', 5, 50, 1, 'kt', '速いほどスクリューと機関の音が大きく、相手に位置を正確に知られやすい。深く潜れる艦体ほど上限が下がる（最大 50 ノット）')}
-      ${row('dep', '最大深度', 50, 1000, 10, 'm', '深いほど頑丈（圧壊しにくく、爆圧に強い）。そのぶん重い')}
+      ${row('dep', '最大深度', 50, 1000, 10, 'm', '深いほど頑丈で HP が多い（圧壊しにくく、爆圧に強い）。そのぶん重い')}
       <div class="sr"><span>無反響タイル</span><label><input type="checkbox" id="sd_tile"> 貼る</label><b></b></div><small>相手に映る位置がずれやすくなる。重くなり、ダメージを受けるとこわれて効き目が落ちる</small>
       <h4>武装（魚雷の種類と本数）</h4>${row('war', '弾頭魚雷', 0, S, 1, '本')}${row('guide', '誘導魚雷', 0, S, 1, '本')}${row('decoy', 'デコイ', 0, S, 1, '本', '1 本ごとに重くなる（頑丈さは変わらない）')}
       <h4>ソナー</h4>${row('sonar', 'ソナー装置', 0, Math.floor(S / SONAR_COST), 1, '個', '多いほど遠くの相手の位置が正確で、爆発のあと早く聞こえるようになる。重くなり、魚雷のスペースが減る')}
@@ -8101,7 +8103,7 @@ function movedSharedProp(d) {
   if (movedSharedMonster(d)) return;
   const v = vehicles.find((x) => x.id === d.id);
   if (v && 'share' in d) v.share = !!d.share;   // 持ち主が「みんな使える」を切りかえた
-  if (v && 'snd' in d && vtype(v) === 'sub') { const c = subCfgParse(d.snd); if (c && v.scOwner) v.scOwner = c; else if (c && JSON.stringify(c) !== JSON.stringify(subScOf(v))) { applySubCfg(v.item, c); if (!v.sunk) v.ammo = null; } }   // 持ち主が設計を変えた
+  if (v && 'snd' in d && vtype(v) === 'sub') { const c = subCfgParse(d.snd); if (c && v.scOwner) v.scOwner = c; else if (c && JSON.stringify(c) !== JSON.stringify(subScOf(v))) { applySubCfg(v.item, c); if (v.hp != null) v.hp = Math.min(v.hp, hpMaxOf(v)); if (!v.sunk) v.ammo = null; } }   // 持ち主が設計を変えた
   const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), rot = num(d.rot, -100, 100), now = performance.now();
   if (!v) {   // 置物：押された・運ばれた（自分の画面で動かしている間は、そちらを使う）
     const pr = props.find((p) => p.id === d.id), L = pr && pr.loose;
@@ -8326,7 +8328,7 @@ const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr
 <tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>船・潜水艦の喫水</td><td>水面は艦体の<b>重心の高さ</b>（<code>船体</code> の部品があればその形、なければ全体の形の重心）。重心より下が水に沈みます。</td></tr>
 <tr><td>潜水艦の設計</td><td>置くときに、ゲームの中で <b>艦体</b>（最高速度・最大深度・無反響タイル）・<b>武装</b>（弾頭魚雷・誘導魚雷・デコイの本数）・<b>ソナー</b>（個数）を決めます（あとから ☰ →「🛠 潜水艦の設計を変える」。自分の潜水艦はいちばん新しい設計を保存、ほかの人の潜水艦は乗っている間だけ自分の設計）。スペースは艦の大きさで決まり（魚雷 1 本 = 1、ソナー 1 個 = 4）、積むほど重くにぶくなります。速いほど音が大きく位置を知られやすく、無反響タイルは位置をわかりにくくし、ソナーが多いほど相手の位置が正確で爆発のあと早く聞こえます。下の <code>最高速度</code>・<code>最大深度</code> は設計のはじめの値になります。</td></tr>
-<tr><td>潜水艦の最大深度</td><td>艦体に <code>最大深度</code>＝<b>m</b>（10〜1000。例：<code>800</code>）。書かなければ 500m。深く潜れる艦体ほど頑丈で重く（回頭・加速・減速がにぶい）、近くの爆発にも強くなります。HP は艦の大きさに比例し、魚雷の直撃 3 発で沈みます。</td></tr>
+<tr><td>潜水艦の最大深度</td><td>艦体に <code>最大深度</code>＝<b>m</b>（10〜1000。例：<code>800</code>）。書かなければ 500m。深く潜れる艦体ほど頑丈で HP が多く重く（回頭・加速・減速がにぶい）、近くの爆発にも強くなります。HP は艦の大きさと最大深度で決まり、魚雷の直撃 3 発で沈みます。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
 <tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。<b>ミサイルと魚雷の爆発はとても強く</b>、町を歩くモンスター（ミサイル：25m 以内は一撃・60m 6 割・100m 2 割5分、魚雷はその半分の距離）と建物（ミサイル 45m・魚雷 22m 以内。10 分で元にもどる）もこわします。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
@@ -8905,7 +8907,7 @@ function leaveRide(force) {
   if (!car) return;
   if (!force && vtype(car) === 'plane' && car.y > floorAt(car.pos.x, car.pos.y) + 0.5) { showMsg('着陸してから降りてください'); return; }
   if (!force && Math.abs(car.vF) > 3) { showMsg('止まってから降りてください'); return; }
-  if (car.scOwner) { applySubCfg(car.item, car.scOwner); car.scOwner = null; car.ammo = null; }   // 2026-12-19：ほかの人の潜水艦は、降りたら持ち主の設計にもどる
+  if (car.scOwner) { applySubCfg(car.item, car.scOwner); car.scOwner = null; car.ammo = null; if (car.hp != null) car.hp = Math.min(car.hp, hpMaxOf(car)); }   // 2026-12-19：ほかの人の潜水艦は、降りたら持ち主の設計にもどる
   if (!hollowExit(car)) dropPlayerAt(exitPoint(car), visYaw(car), car.y);   // 中から運転していたら、席の横に
   if (car.item.moves) car.mpMine = true;   // 動く部品の値（開けたままのゲートなど）を、ほかの人に知らせつづける
   ride = null; driving = false; avatar.visible = true;
@@ -15428,11 +15430,11 @@ el('subRedesign').addEventListener('click', async () => {
   if (!c || helmSub() !== v) return;
   if (!v.mine) {
     if (!v.scOwner) v.scOwner = subScOf(v);
-    applySubCfg(v.item, c); v.ammo = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
+    applySubCfg(v.item, c); v.ammo = null; v.hp = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
     showMsg('自分が乗っている間だけ、この設計で動かします（降りると持ち主の設計にもどります）');
     return;
   }
-  applySubCfg(v.item, c); v.ammo = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
+  applySubCfg(v.item, c); v.ammo = null; v.hp = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
   if (v.shared && v.id && net.db && net.db.sndSet) net.db.sndSet(v.id, JSON.stringify({ sc: c })).then(() => showMsg('設計を変えて保存しました（魚雷は新しい本数に入れかえました）')).catch(() => showMsg('設計を変えました（保存はできませんでした）'));
   else showMsg('設計を変えました（魚雷は新しい本数に入れかえました）');
 });
