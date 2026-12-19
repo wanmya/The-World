@@ -3202,7 +3202,9 @@ function rigBoat(item, root, model, gltf, def) {
   if (Math.min(size.x, size.z) < 0.5) reasons.push('小さすぎます（幅 0.5m 以上にしてください）');
   if (reasons.length) throw new RuleError(kind, reasons);
   // 船底から 1/4 くらいが水に沈む。原点を水面の高さにする
-  const draft = THREE.MathUtils.clamp(size.y * 0.25, 0.2, 2);
+  // 2026-12-19：喫水は艦体の重心の高さ（水面＝重心）。船体の部品があればその形、なければ全体の形の体積の重心
+  const cy = hullCentroidY(root, model, box);
+  const draft = THREE.MathUtils.clamp(cy - box.min.y, 0.2, Math.max(0.2, size.y * 0.95));
   const c = box.getCenter(new THREE.Vector3());
   model.position.x -= c.x; model.position.z -= c.z; model.position.y -= box.min.y + draft;
   box = modelBox(root, model);
@@ -3325,6 +3327,26 @@ function rigSubWeapons(item, root, model) {
   item.subMsls = found.m.sort(sortF).map((f) => mk(f, 'm')).filter(Boolean);
   if (!item.subTubes.length) item.subTubes = null;
   if (!item.subMsls.length) item.subMsls = null;
+}
+
+// 形の体積の重心の高さ（root から見て）。閉じていない形・平らな形は、面の広さの重心、それもなければ箱のまん中
+function hullCentroidY(root, model, box) {
+  root.updateMatrixWorld(true);
+  let body = null; model.traverse((o) => { if (!body && BODY_RE.test(o.name || '')) body = o; });
+  const rootInv = root.matrixWorld.clone().invert(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
+  let V = 0, VY = 0, A = 0, AY = 0;
+  (body || model).traverse((q) => {
+    const g = q.isMesh && q.geometry, P = g && g.attributes.position; if (!P) return;
+    const m = new THREE.Matrix4().multiplyMatrices(rootInv, q.matrixWorld), idx = g.index, n = idx ? idx.count : P.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      a.fromBufferAttribute(P, idx ? idx.getX(i) : i).applyMatrix4(m); b.fromBufferAttribute(P, idx ? idx.getX(i + 1) : i + 1).applyMatrix4(m); c.fromBufferAttribute(P, idx ? idx.getX(i + 2) : i + 2).applyMatrix4(m);
+      const v6 = a.dot(t1.crossVectors(b, c)); V += v6; VY += v6 * (a.y + b.y + c.y) / 4;
+      const ar = t2.crossVectors(t1.subVectors(b, a), c.clone().sub(a)).length(); A += ar; AY += ar * (a.y + b.y + c.y) / 3;
+    }
+  });
+  const mid = (box.min.y + box.max.y) / 2, h = box.max.y - box.min.y;
+  if (Math.abs(V) > 1e-6 * Math.max(1, h * h * h)) { const y = VY / V; if (y >= box.min.y - 0.01 && y <= box.max.y + 0.01) return y; }
+  return A > 0 ? AY / A : mid;
 }
 
 const PLANE_LIMITS = { length: 80, width: 80, height: 25 };   // 旅客機（DC-10-30 は 55×50×18m）も入る
@@ -8187,6 +8209,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr><th>種類</th><th>きまり</th></tr>
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
 <tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
+<tr><td>船・潜水艦の喫水</td><td>水面は艦体の<b>重心の高さ</b>（<code>船体</code> の部品があればその形、なければ全体の形の重心）。重心より下が水に沈みます。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
 <tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
