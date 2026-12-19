@@ -14822,6 +14822,7 @@ function fireTorpedo() {
   const v = helmSub();
   if (!v) return;
   if (!tubeCount(tube, 'r')) { showMsg(tube.st.includes('l') ? '装填中です。終わるまで待ってください' : '魚雷が入っていません。「装填」を押してください'); return; }
+  if (subDepth(v) > TORP_CRUSH) { showMsg(`⚠ 深さ ${TORP_CRUSH}m より深いと魚雷を撃てません（いま ${Math.round(subDepth(v))}m）。浅くしてください`); return; }   // 2026-12-19：魚雷の圧壊深度
   const type = ord.ttype, am = ammoOf(v);
   if (!am[type]) { showMsg(`${TNAME[type]}の残弾がありません。ほかの種類を選んでください`); return; }
   const aim = type === 'decoy' ? null : subAim(v);   // 目標が映っていれば、その方位へ（深度は設定の値）。いなければ艦首の向き。デコイはいつも艦首の向き
@@ -15680,7 +15681,7 @@ function stopAiBattle(quiet) {
 }
 function aiFire(v, type, h, dp, dist) {
   const a = v.ai, V = v.item.def.vehicle;
-  if (Math.abs(wrapA(h - v.h)) > Math.PI / 2) return false;   // 艦首の前 ±90° だけ
+  if (Math.abs(wrapA(h - v.h)) > Math.PI / 2 || SEA - v.y > TORP_CRUSH) return false;   // 艦首の前 ±90° だけ。深さ 600m より深いと撃てない
   const TL = subTubeLaunch(v, Math.max(0, a.tube.st.indexOf('r')), h);
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5 || !tubeCount(a.tube, 'r') || !a.ammo[type]) return false;
