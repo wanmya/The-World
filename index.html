@@ -14745,6 +14745,7 @@ helmEl.addEventListener('click', (e) => {
 /* ================= 魚雷：艦首の向きへ発射。弾頭は最高 80 ノット・決めた距離で爆発、誘導は最高 60 ノットで音を追い当たると爆発、デコイは艦の最高速度（被害なし） ================= */
 // 2026-12-19：弾頭 最高 80 ノット・誘導 60 ノット・デコイはその潜水艦の最高速度。発射管から 10 ノットで出て、約 9 秒で最高速度まで加速する
 const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 30000, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの射程（2026-12-19：デコイも 30km 進んでから消える）
+const TORP_CRUSH = 600;   // 2026-12-19：魚雷の圧壊深度（m）
 const SAFE_FIRE = 1500;   // 2026-12-19：爆発安全距離 ふつう 1500m。艦ごとの安全距離（blastSafeR）より近い敵には撃てない（爆圧に巻き込まれる）。デコイは別
 // 誘導魚雷：前 ±80°・300m 以内の音（動いている潜水艦とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
 const SEEK_R = 300, SEEK_CONE = (80 * Math.PI) / 180, SEEK_TURN = (20 * Math.PI) / 180;
@@ -14893,7 +14894,9 @@ function explode(t, hit) {
   const near = t.decoy ? [] : nearSubs(t.x, t.y, t.z, hv);
   const data = { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), dc: t.decoy ? 1 : 0,
     hit: !t.decoy && hv && hv.shared ? hv.id : null, near: near.filter((v) => v.shared && v.id).map((v) => v.id) };
-  boom(t.x, t.y, t.z, t.decoy ? null : hv, near, t.decoy);
+  const pw = t.crushed ? 1 / 3 : 1;
+  if (t.crushed) data.pw = 0.333;
+  boom(t.x, t.y, t.z, t.decoy ? null : hv, near, t.decoy, pw);
   if (t.ai) { /* コンピュータの魚雷：被害は damageSub が知らせる */ }
   else if (t.decoy) showMsg(hv ? `デコイが ${hv.name} に当たりました（被害なし）` : 'デコイが爆発しました（被害なし）');
   else {
@@ -14901,7 +14904,7 @@ function explode(t, hit) {
     const nm = (v) => (isMine(v) ? '自分の艦' : v.name);
     if (hv) parts.push(hv.sunk ? `${nm(hv)} を撃沈！` : isBoat(hv) ? `${nm(hv)} に直撃！（HP ${subHp(hv)}）` : `${nm(hv)} に命中`);
     for (const v of near) parts.push(v.sunk ? `${nm(v)} が沈没！` : `${nm(v)} の近くで爆発（HP ${subHp(v)}）`);
-    showMsg(parts.length ? parts.join('　') : t.chained ? '魚雷がほかの爆発に巻き込まれて誘爆しました' : hit ? '魚雷は海底か陸・置物に当たりました' : `魚雷は ${Math.round(t.dist)}m 進んで爆発しました`);
+    showMsg(parts.length ? (t.crushed ? '魚雷が水圧でつぶれて爆発（威力 1/3）　' : '') + parts.join('　') : t.crushed ? `魚雷が深さ ${TORP_CRUSH}m をこえて水圧でつぶれ、爆発しました（威力 1/3）` : t.chained ? '魚雷がほかの爆発に巻き込まれて誘爆しました' : hit ? '魚雷は海底か陸・置物に当たりました' : `魚雷は ${Math.round(t.dist)}m 進んで爆発しました`);
   }
   if (net.room && !t.ai) net.room.emit('boom', data).catch(() => {});
   if (!t.decoy && !t.ai) weaponBlast(t.x, Math.max(t.y, SEA - 3), t.z, 'torp');   // 2026-12-19：町のモンスター・建物にも効く
@@ -14976,6 +14979,11 @@ function stepTorps(dt) {
     t.wakeT += dt;
     if (t.wakeT > 0.25 && !t.decoy) { t.wakeT = 0; addWake(t.x - Math.sin(t.h) * 2, t.z - Math.cos(t.h) * 2); }   // デコイは水面に泡の筋を残さない
     placeTorp(t);
+    if (t.mine && SEA - t.y > TORP_CRUSH) {   // 2026-12-19：魚雷の圧壊深度 600m。こえるとつぶれて爆発（威力 1/3）。デコイは消える
+      if (t.decoy) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
+      else { t.crushed = true; explode(t, null); }
+      continue;
+    }
     if (t.mine && t.chainAt && clock.elapsedTime >= t.chainAt) {   // 爆発に巻き込まれた
       if (t.decoy) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
       else { t.chained = true; explode(t, null); }
@@ -15004,7 +15012,7 @@ const boomGeo = new THREE.SphereGeometry(1, 16, 10), colGeo = new THREE.Cylinder
 colGeo.translate(0, 0.5, 0);
 let shakeUntil = 0, shakePow = 0;
 const isMine = (v) => v && (v === ride || (aboard && aboard.v === v));
-function boom(x, y, z, hitV, near, decoy) {
+function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（水圧でつぶれた魚雷は 1/3）
   const meB = ride || (aboard && aboard.v);
   if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + (meB ? deafTOf(meB) : DEAF_TIME));   // ソナーが多いほど短い
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
@@ -15027,7 +15035,7 @@ function boom(x, y, z, hitV, near, decoy) {
   if (hitV && isBoat(hitV) && !hitV.sunk) damageSub(hitV, hitDmg(hitV), '魚雷が直撃！');
   // 近くの魚雷は巻き込まれて誘爆する（デコイは消える）。自分の画面で動かしている魚雷だけ
   for (const t of torps) if (t.mine && !t.chainAt && Math.hypot(t.x - x, t.y - y, t.z - z) < CHAIN_R) t.chainAt = clock.elapsedTime + 0.15 + Math.random() * 0.1;
-  for (const v of near || []) { const dm = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v); if (!v.sunk && dm) damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); }
+  for (const v of near || []) { const dm0 = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v), dm = dm0 ? Math.max(1, Math.round(dm0 * pw)) : 0; if (!v.sunk && dm) damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); }
 }
 const SINK_LIFE = 180;   // 沈んでから 3 分で消える
 function damageSub(v, dmg, what) {
@@ -15084,12 +15092,12 @@ function onBoom(p) {
   if (!d || typeof d.id !== 'string') return;
   const t = torps.find((t) => t.id === d.id);
   if (t) removeTorp(t);
-  const x = num(d.x, X0, X1), y = num(d.y, Y_BOTTOM, SEA), z = num(d.z, Z0, Z1), decoy = d.dc === 1;
+  const x = num(d.x, X0, X1), y = num(d.y, Y_BOTTOM, SEA), z = num(d.z, Z0, Z1), decoy = d.dc === 1, pw = num(d.pw, 0.1, 1, 1);
   const hv = !decoy && typeof d.hit === 'string' ? vehicles.find((v) => v.id === d.hit) : null;
   const ids = Array.isArray(d.near) ? d.near.filter((s) => typeof s === 'string' && OK_ID.test(s)).slice(0, 20) : [];
   // 知らせにある「みんなの潜水艦」と、自分だけの潜水艦で近くにあるもの
   const near = decoy ? [] : vehicles.filter((v) => v !== hv && isBoat(v) && (ids.includes(v.id) || (!v.shared && Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z) < NEAR_R)));
-  boom(x, y, z, hv, near, decoy);
+  boom(x, y, z, hv, near, decoy, pw);
 }
 
 /* ================= 2026-12-19：潜水艦のミサイル（ミサイル_N の部品）=================
