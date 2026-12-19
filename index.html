@@ -24069,7 +24069,7 @@ function owEnter() {
   const a = Math.random() * Math.PI * 2;
   player.pos.set(Math.sin(a) * 0.5, OW_PORTAL_Y - 3.2, Math.cos(a) * 0.5); player.vy = 0; player.onGround = false; player.base = null;
   climbGrab(OW.rope, a);
-  owIsoReset();   // 2026-12-10：塔の外は 右うしろ・斜め上からの視点
+  owIsoReset();   // 2026-12-19：塔の外は もとの世界と同じ うしろからの視点
   tAct.hidden = false; tAct.textContent = 'はなす';
   OW.tower.on2d = false; ow2dKeys(false);
   owFlash(); netTick = 1;
@@ -24113,12 +24113,10 @@ function owResume() {
 }
 owResume();
 window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, owGround, touch, owWallZ, owCaveIn, get cam() { return { camYaw, camPitch, camDist }; }, setCam(y, p, d) { camYaw = y; camPitch = p; camDist = d; } };   // テスト用
-/* 2026-12-10（わんみゃさんの案）：塔の外（町・野原・森）は、右うしろの斜め上から見る視点。カメラは歩いてもついて回らない。
-   PC：←→ で体の向きを変えて ↑ で前へ・↓ で後ろ歩き。はじめは右上を向いているので ↑ で画面の右上へ、↓ で左下へ（後ろ歩き）。
-   スマホ：スティックをたおした画面の向きへ。
-   ドラッグで回したり、ピンチ・ホイールで遠く／近くもできる（塔に入って出ると もとの角度にもどる） */
-const OW_ISO = { yaw: Math.PI / 4, pitch: 0.72 };   // ↑ = -z（世界の北）・→ = +x
-function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
+/* 2026-12-10 の「右うしろ・斜め上から（ついて回らない）」視点は、2026-12-19 に もとの世界と同じ視点へもどした */
+/* 2026-12-19（わんみゃさん）：塔の外も もとの世界と同じ視点にもどす。うしろからついて回り、歩くと うしろへもどる。
+   ドラッグで好きな向きに回せる（ドラッグしてから 1.2 秒は そのまま）。操作（←→ で向き・↑ 前・↓ 後ろ歩き）は今までどおり。塔の中は横スクロールのまま */
+function owIsoReset() { camYaw = player.face + Math.PI; camPitch = 0.35; camTurn = null; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
   const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride || TI.ride || amZone(player.pos.x, player.pos.z, player.pos.y) || AM.ride || tpZone(player.pos.x, player.pos.z, player.pos.y)));   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも 戦える
   if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told && player.pos.y < U.eb) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
@@ -28813,9 +28811,13 @@ function owFrame(dt) {
     camYaw = Math.PI / 2;   // 3D にもどったときも、この向きから
     owSeeStep(false);
   } else {
-  // 2026-12-10：塔の外は 右うしろ・斜め上から（歩いても回らない）。いつもより少し遠く
-  camTarget.y = player.pos.y + 1.0;
-  camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(THREE.MathUtils.clamp(camDist * 1.8, 6, 120)).add(camTarget);
+  // 2026-12-19：塔の外は もとの世界と同じ（うしろから。歩くと うしろへもどる・ドラッグで自由に）
+  if (player.moving && !camTurn && clock.elapsedTime - camDrag.last > 1.2) {
+    let d = player.face + (rearView ? 0 : Math.PI) - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    camYaw += d * Math.min(1, dt * 2.5);
+  }
+  applyCamTurn(dt, player.face);
+  camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist).add(camTarget);
   camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? (uwCamFloor(camPos.x, camPos.z) ?? OW.ug.gy + (player.pos.y < OW.ug.gy - 1.5 ? Math.min(0, fkPitH(camPos.x, camPos.z)) : 0)) : 0) + 0.4, camPos.y);   // 2026-12-12：海の洞くつも   // 2026-12-12：大穴の中では 穴の中まで カメラが下りられる
   if (OW.ug && player.pos.y < -0.5) { camPos.y = Math.min(camPos.y, OW.ug.eb - 1); cstCam(camTarget, camPos); rkCam(camTarget, camPos); fkCam(camTarget, camPos); uwCam(camTarget, camPos); }   // 地底：天井の下（2026-12-04：城塞都市のかべの中に入らない）
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
