@@ -3155,7 +3155,7 @@ function rigBoat(item, root, model, gltf, def) {
   if (box.isEmpty()) throw new RuleError(kind, ['形が入っていません']);
   let size = box.getSize(new THREE.Vector3());
   const reasons = [];
-  // 潜水艦は「船体・ライト・潜望鏡」。ライトのある側が前になる
+  // 潜水艦は「船体・潜望鏡」（ライトはなくてもよい）。ライトか前方のある側が前になる
   let lightPart = null, periPart = null, bowPart = null;
   const gunParts = [], ciwsParts = [];
   if (kind === 'ship') model.traverse((o) => {
@@ -3177,12 +3177,17 @@ function rigBoat(item, root, model, gltf, def) {
   }
   if (kind === 'sub') {
     model.traverse((o) => { if (!lightPart && LIGHT_RE.test(o.name || '')) lightPart = o; if (!periPart && PERI_RE.test(o.name || '')) periPart = o; });
-    if (!lightPart) reasons.push('「ライト」という名前の部品がありません');
+    // 2026-12-19：ライトはなくてもよい。前は ライト → 前方 の部品 → なければ Blender の −Y（車と同じ）
+    if (!lightPart) model.traverse((o) => { if (!bowPart && BOW_RE.test((o.name || '').trim())) bowPart = o; });
     if (!periPart) reasons.push('「潜望鏡」という名前の部品がありません');
     if (reasons.length) throw new RuleError(kind, reasons);
-    const c0 = box.getCenter(new THREE.Vector3()), lc = new THREE.Box3().setFromObject(lightPart).getCenter(new THREE.Vector3());
-    const turn = Math.round(-Math.atan2(lc.x - c0.x, lc.z - c0.z) / (Math.PI / 2)) * (Math.PI / 2);   // ライトを +Z 側へ（90° 単位）
-    model.rotation.y = turn; box = modelBox(root, model); size = box.getSize(new THREE.Vector3());
+    const fp = lightPart || bowPart;
+    if (fp) {
+      const c0 = box.getCenter(new THREE.Vector3()), lc = new THREE.Box3().setFromObject(fp).getCenter(new THREE.Vector3());
+      const turn = Math.round(-Math.atan2(lc.x - c0.x, lc.z - c0.z) / (Math.PI / 2)) * (Math.PI / 2);   // ライト（前方）を +Z 側へ（90° 単位）
+      model.rotation.y = turn; box = modelBox(root, model); size = box.getSize(new THREE.Vector3());
+    }
+    if (bowPart && !lightPart) bowPart.visible = false;
   }
   // 上から見た縦横比：長いほうを進む向き（Z）にそろえる。ほぼ正方形なら、どの向きにも進める
   const square = kind === 'ship' && !aegis && Math.max(size.x, size.z) / Math.max(0.01, Math.min(size.x, size.z)) < 1.15;
@@ -3213,13 +3218,16 @@ function rigBoat(item, root, model, gltf, def) {
   if (kind === 'sub') {
     // ライト：前を照らすスポットライト（ふだんは消しておく。数を変えないので、つけ消しで画面が止まらない）
     root.updateMatrixWorld(true);
-    const lb = new THREE.Box3().setFromObject(lightPart), lc = lb.getCenter(new THREE.Vector3());
+    let lb;
+    if (lightPart) lb = new THREE.Box3().setFromObject(lightPart);
+    else { const hb = modelBox(root, model), hc = hb.getCenter(new THREE.Vector3()); lb = new THREE.Box3(new THREE.Vector3(hc.x - 0.1, hc.y - 0.1, hb.max.z - 0.2), new THREE.Vector3(hc.x + 0.1, hc.y + 0.1, hb.max.z)); }   // ライトがない：艦首の真ん中から照らす
+    const lc = lb.getCenter(new THREE.Vector3());
     const spot = new THREE.SpotLight(0xfff1c8, 0, 60, 0.55, 0.5, 1);
     spot.position.copy(lc); spot.position.z = Math.max(lc.z, lb.max.z);
     spot.target.position.set(lc.x, lc.y - 2.5, spot.position.z + 10);
     root.add(spot, spot.target);
     const glow = [];
-    lightPart.traverse((o) => { if (o.isMesh) { o.material = [].concat(o.material).map((m) => m.clone()); if (o.material.length === 1) o.material = o.material[0]; for (const m of [].concat(o.material)) if (m.emissive) glow.push(m); } });
+    if (lightPart) lightPart.traverse((o) => { if (o.isMesh) { o.material = [].concat(o.material).map((m) => m.clone()); if (o.material.length === 1) o.material = o.material[0]; for (const m of [].concat(o.material)) if (m.emissive) glow.push(m); } });
     // 光の筋（つけているのが遠くからも見える）
     const beamGeo = new THREE.ConeGeometry(2.6, 14, 20, 1, true);
     beamGeo.translate(0, -7, 0); beamGeo.rotateX(-Math.PI / 2 - 0.2);
@@ -8116,7 +8124,7 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <p>町の家や会社・置いた建物と置物・町の車とバス・置いた乗り物に、銃・ビーム・大砲・ミサイルが当たると止まります。かげにいると爆風は 1/4。銃とビームは相手が見えないと撃たず、<b>大砲</b>は高く投げて上からこえ、<b>ミサイル</b>は上にあがって上から落ちます。地面を動くモンスターは、背たけの 1/3 より高い物を通りぬけません（低い物はまたぐ）。<b>バトル中は、物かげはぜんぶこわれます</b>（町の家・マンション・会社・置いた建物と置物・町の車とバス・置いた乗り物、バトルフィールドの物。運転中の乗り物はのぞく）。弾・爆風のダメージがたまるか、進もうとしてぶつかっていると<b>重さに合わせて体当たりのダメージ</b>が入り（1 秒に 重さ 1t あたり 25。2t なら車は約 1 秒・家は数秒）、こなごなになって通れるようになります。大きい物ほどかたい（ビルやマンションは重いモンスターでないとなかなかこわせない）。<b>バトルが終わると元どおり</b>になります。</p>`;
 const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr><th>種類</th><th>きまり</th></tr>
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
-<tr><td>潜水艦</td><td><code>ライト</code>（ある側が前）と <code>潜望鏡</code> がいる。</td></tr>
+<tr><td>潜水艦</td><td><code>潜望鏡</code> がいる。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
 <tr><td>人型ロボット</td><td><code>胴体</code>・<code>コックピット</code>・<code>左足</code>・<code>右足</code> がいる。<code>左肩</code> <code>左上腕</code> <code>左手</code> <code>左もも</code> <code>左ひざ</code>（右も）で手足が動く。</td></tr></table>`;
 const HELP_AIR = `<h4>航空機の種類（ボディに <code>種類</code>）</h4>
