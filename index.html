@@ -812,7 +812,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
   <div id="aiMenu" hidden>
     <p class="mh">コンピュータと対戦</p>
     <div id="aiStart">
-      <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：800m 離れて（押すとランダム）</button>
+      <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 離れて（押すとランダムな海）</button>
       <div class="aibtns"><button class="mi" type="button" data-ai="easy">やさしい</button><button class="mi" type="button" data-ai="normal">ふつう</button><button class="mi" type="button" data-ai="hard">つよい</button></div>
     </div>
     <button class="mi" type="button" data-ai="stop" id="aiStop" hidden>対戦をやめる</button>
@@ -14597,8 +14597,9 @@ helmEl.addEventListener('click', (e) => {
   clampOrders(v); helmShown = '';
 });
 
-/* ================= 魚雷：艦首の向きへ発射。弾頭は 20 ノット・決めた距離で爆発、誘導は 20 ノットで音を追い当たると爆発、デコイは 15 ノット・決めた秒数で爆発（被害なし） ================= */
-const TORP_SPEED = 60 * KT, GUIDE_SPEED = 50 * KT, DECOY_SPEED = 25 * KT, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 400, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの時間
+/* ================= 魚雷：艦首の向きへ発射。弾頭は最高 80 ノット・決めた距離で爆発、誘導は最高 60 ノットで音を追い当たると爆発、デコイは艦の最高速度（被害なし） ================= */
+// 2026-12-19：弾頭 最高 80 ノット・誘導 60 ノット・デコイはその潜水艦の最高速度。発射管から 10 ノットで出て、約 9 秒で最高速度まで加速する
+const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 400, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの時間
 const SAFE_FIRE = 300;   // これより近い敵には撃てない（爆発に巻き込まれる）。デコイは別
 // 誘導魚雷：前 ±80°・300m 以内の音（動いている潜水艦とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
 const SEEK_R = 300, SEEK_CONE = (80 * Math.PI) / 180, SEEK_TURN = (20 * Math.PI) / 180;
@@ -14634,8 +14635,9 @@ function stepWakes() {
 function launchTorpedo(d, mine) {
   const decoy = d.k === 'decoy', guide = d.k === 'guide';
   const h0 = d.h0 != null && isFinite(d.h0) ? d.h0 : d.h;
-  const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? DECOY_SPEED : guide ? GUIDE_SPEED : TORP_SPEED,
-    maxDist: decoy ? DECOY_RANGE : guide ? GUIDE_RANGE : d.dist, maxTime: decoy ? DECOY_TIME : (guide ? GUIDE_RANGE / GUIDE_SPEED : d.dist / TORP_SPEED) + 30, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
+  const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_SPEED : TORP_SPEED, v: 0,
+    maxDist: decoy ? Math.max(DECOY_RANGE, (d.sp > 0 ? d.sp * KT : DECOY_SPEED) * DECOY_TIME) : guide ? GUIDE_RANGE : d.dist, maxTime: decoy ? DECOY_TIME : (guide ? GUIDE_RANGE / GUIDE_SPEED : d.dist / TORP_SPEED) + 30, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
+  t.v = Math.min(TORP_V0, t.speed);
   torps.push(t);
   placeTorp(t);
   return t;
@@ -14698,8 +14700,8 @@ function fireTorpedo() {
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   // まっすぐ進んだとき、陸地や海底に当たらないか（当たるなら警告。もう一度押すと撃つ）
   const dp0 = Math.round(ord.tdp);
-  const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : DECOY_SPEED * DECOY_TIME;
-  const bump = torpPathHit(x, y, z, h, dp0, type === 'decoy' ? DECOY_SPEED : type === 'guide' ? GUIDE_SPEED : TORP_SPEED, reach);
+  const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : maxKt(v) * KT * DECOY_TIME;
+  const bump = torpPathHit(x, y, z, h, dp0, type === 'decoy' ? maxKt(v) * KT : type === 'guide' ? GUIDE_SPEED : TORP_SPEED, reach);
   if (bump && clock.elapsedTime > fireConfirmUntil) {
     fireConfirmUntil = clock.elapsedTime + 6;
     showMsg(`⚠ このまま撃つと、約 ${Math.round(bump.d)}m 先で${bump.what}に当たります。艦の向きや深度を変えてください（6 秒以内にもう一度「発射」で、そのまま撃ちます）`);
@@ -14710,6 +14712,7 @@ function fireTorpedo() {
   if (type !== 'decoy') tube.firedAt = clock.elapsedTime;   // デコイだけは発射音がしない
   const dp = Math.round(ord.tdp);
   const d = { id: newId().slice(0, 12), k: type, x, y, z, h, dp, dist: Math.round(ord.tdist), time: Math.round(ord.ttime), src: v.id || 'local' };
+  if (type === 'decoy') d.sp = maxKt(v);   // デコイはこの潜水艦の最高速度
   if (TL) { d.h0 = +TL.h0.toFixed(3); d.ti = TL.ti; }
   launchTorpedo(d, true);
   showMsg(`${tn} 番 ${TNAME[type]}発射！ 方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m（装填ずみのこり ${tubeCount(tube, 'r')} 門・${TNAME[type]}の残弾 ${am[type]}）`);
@@ -14822,7 +14825,8 @@ function stepTorps(dt) {
       if (t.dist > 6) { const a = wrapA(t.goal - t.h), k = (40 * Math.PI / 180) * dt; if (Math.abs(a) <= k) { t.h = t.goal; t.goal = null; } else t.h += Math.sign(a) * k; }
     } else if (t.guide && t.mine) steerGuide(t, dt);
     t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -3 * dt, 3 * dt);
-    const step = Math.min(t.speed * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
+    t.v = Math.min(t.speed, t.v + Math.max(t.speed - TORP_V0, 0) / TORP_ACC_T * dt);   // 加速しながら進む
+    const step = Math.min(t.v * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
     t.x += Math.sin(t.h) * step; t.z += Math.cos(t.h) * step; t.dist += step;
     t.wakeT += dt;
     if (t.wakeT > 0.25 && !t.decoy) { t.wakeT = 0; addWake(t.x - Math.sin(t.h) * 2, t.z - Math.cos(t.h) * 2); }   // デコイは水面に泡の筋を残さない
@@ -14927,7 +14931,7 @@ function onTorp(p) {
   if (torps.length > 40) return;
   launchTorpedo({ id: d.id, k: d.k === 'decoy' || d.k === 'guide' ? d.k : 'war', x: num(d.x, X0, X1), y: num(d.y, Y_BOTTOM, SEA), z: num(d.z, Z0, Z1), h: num(d.h, -10, 10), dp: num(d.dp, 1, 200, 10),
     h0: d.h0 != null ? num(d.h0, -10, 10) : null, ti: d.ti != null ? num(d.ti, 0, 15) | 0 : null,
-    dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '' }, false);
+    dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), sp: d.sp != null ? num(d.sp, 1, 80, 25) : 0, time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '' }, false);
 }
 function onBoom(p) {
   const d = p && p.data;
@@ -15432,11 +15436,11 @@ const AI_LV = {
   hard: { name: 'つよい', hear: 1, err: 2, react: 1, decoy: true, guide: true, maxKt: 30, ping: true, evade: true, quiet: true },
 };
 let aiSub = null;
-let aiRandomStart = false;   // 対戦のスタート：800m 離れて／ランダム（400〜800m）
+let aiRandomStart = false;   // 対戦のスタート：5km 離れて／ランダムな海で 5km（2026-12-19：800m → 5km）
 el('aiPos').addEventListener('click', () => {
   aiRandomStart = !aiRandomStart;
   el('aiPos').setAttribute('aria-pressed', String(aiRandomStart));
-  el('aiPos').textContent = aiRandomStart ? 'スタート：ランダムな海・1000〜1500m（押すと 800m）' : 'スタート：800m 離れて（押すとランダム）';
+  el('aiPos').textContent = aiRandomStart ? 'スタート：ランダムな海・5km（押すといまの場所）' : 'スタート：5km 離れて（押すとランダムな海）';
 });
 const now_ = () => clock.elapsedTime;
 // コンピュータの潜水艦の音（スクリューを回して進む・装填中・撃った直後）
@@ -15452,17 +15456,18 @@ function aiHeardByMe(v) {
   const d = Math.hypot(v.pos.x - me.pos.x, v.pos.y - me.pos.y);
   return aiNoisy(v) && sonarHears(d, Math.abs(v.vF) / KT <= 5, 'a:' + v.id);
 }
+const AI_START = 5000;   // 対戦のスタート距離（m）
 async function startAiBattle(lvKey) {
   const me = helmSub();
   if (!me) { showMsg('潜水艦に乗ってから「コンピュータと対戦」を選んでください'); return; }
   if (aiSub) stopAiBattle(true);
-  // 800m 離れた深い海をさがす。ランダムなら、自分も海のどこかへ移り、1000〜1500m 離れる
+  // 5km 離れた深い海をさがす。ランダムなら、自分も海のどこかへ移ってから 5km 離れる
   let spot = null, mine = null;
   const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45;
   for (let i = 0; i < 600 && !spot; i++) {
     let mx = me.pos.x, mz = me.pos.y;
     if (aiRandomStart) { mx = (Math.random() * 2 - 1) * 4600; mz = (Math.random() * 2 - 1) * 4600; if (!deep(mx, mz)) continue; }
-    const a = Math.random() * Math.PI * 2, r = aiRandomStart ? 1000 + Math.random() * 500 : 800, x = mx + Math.sin(a) * r, z = mz + Math.cos(a) * r;
+    const a = Math.random() * Math.PI * 2, r = AI_START, x = mx + Math.sin(a) * r, z = mz + Math.cos(a) * r;
     if (deep(x, z)) { spot = [x, z]; mine = [mx, mz]; }
   }
   if (spot && aiRandomStart) {   // 自分の潜水艦を移す（向きもランダム）
@@ -15479,7 +15484,7 @@ async function startAiBattle(lvKey) {
   v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: Object.assign({}, AMMO),
     contact: null, think: 0, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60, over: false };
   aiSub = v; lastSubSunk = false;
-  showMsg(`コンピュータと対戦（${lv.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。1000〜1500m' : '800m'} 先のどこかに敵の潜水艦がいます。音を立てずに探しましょう`);
+  showMsg(`コンピュータと対戦（${lv.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦がいます。音を立てずに探しましょう`);
 }
 function stopAiBattle(quiet) {
   if (!aiSub) return;
@@ -15497,7 +15502,7 @@ function aiFire(v, type, h, dp, dist) {
   if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 100), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
   tubeFire(a.tube); a.ammo[type]--;
   if (type !== 'decoy') a.tube.firedAt = now_();
-  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 100), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, src: v.id }, true);
+  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 100), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
   t.ai = true;
   return true;
 }
