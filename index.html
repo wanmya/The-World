@@ -23923,6 +23923,7 @@ function owBuildUnder() {
   if (SK.on) { T.zones.push({ fl: OW_SKY_FL, zone: 'sky', spots: [], n: 11, y0: 200, y1: 340 }); try { skBuild(); } catch (e) { console.warn('sky area', e); } }   // 2026-12-12：そらの群島
   if (AM.on) { T.zones.push({ fl: OW_CITY_FL, zone: 'city', spots: [], n: 12, y0: -1, y1: 30 }); try { amBuild(); } catch (e) { console.warn('city area', e); } }   // 2026-12-18：さびれ街ダストン
   if (TI.on) { T.zones.push({ fl: OW_TROP_FL, zone: 'trop', spots: [], n: 12, y0: -2, y1: 60 }); try { tpBuild(); } catch (e) { console.warn('tropical area', e); } }   // 2026-12-18：とこなつ諸島
+  try { fldBuild(); } catch (e) { console.warn('field deco', e); }   // 2026-12-19：野原のかざり・道・寄り道
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
 function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
@@ -23968,7 +23969,7 @@ function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えな
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
   if (y != null && y > 100) { const h = skH(x, z, y); if (h != null) return h; }   // 2026-12-12：空の島・つり橋・町
   if (TI.on && y != null && y > -2 && y < 60) { const h = tpH(x, z); if (h != null) return h; }   // 2026-12-18：常夏の島・浅瀬・さん橋
-  const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy + owAreaH(x, z, y) : 0;   // 2026-12-12：大穴も（海の洞くつは 高さ y で えらぶ）   // 2026-12-04：地面の下は 地底の野原（2026-12-10：岩山の だん・坂）
+  const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy + owAreaH(x, z, y) : (y == null || y < 90 ? fldH(0, x, z) : 0);   // 2026-12-19：地上の ゆるい丘   // 2026-12-12：大穴も（海の洞くつは 高さ y で えらぶ）   // 2026-12-04：地面の下は 地底の野原（2026-12-10：岩山の だん・坂）
   if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return base;
   owRC.set(new THREE.Vector3(x, y + 0.6, z), new THREE.Vector3(0, -1, 0)); owRC.far = Math.min(45, y + 0.6 - B.min.y + 1);   // 2026-12-03：塔が高くなったので 45m 下まで（軽くするため）
   for (const h of owRC.intersectObjects(T.col, false)) if (owNy(h) > 0.5) return h.point.y;
@@ -24207,6 +24208,7 @@ function owStepPlayer(dt) {
   skCollide(player.pos, ox, oz, oy);   // 2026-12-12：天空都市の 家・さく
   amCollide(player.pos, ox, oz);   // 2026-12-18：ダストンの ビル・さく・タクシー
   tpCollide(player.pos, ox, oz, oy);   // 2026-12-18：常夏の島の 家・ヤシ・深い海
+  fldCollide(player.pos);   // 2026-12-19：野原の 木の みき・大きな岩・寄り道の 建物
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
   if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
@@ -25331,7 +25333,7 @@ function cstBuild() {
       Mx.compose(V.set(x, CST.gy + (2.6 + 1.5) * sc, z), Q.setFromAxisAngle(OW_UP, rr() * 6), Sc.set(sc, sc * (0.9 + rr() * 0.3), sc)); crown.setMatrixAt(n, Mx);
       crown.setColorAt(n, col.setHSL(0.3 + rr() * 0.06, 0.45, 0.36 - Math.min(0.16, d / 900 * 0.16) + rr() * 0.05)); n++;
     }
-    trunk.count = crown.count = n; S.add(trunk); S.add(crown); owSeeAdd(trunk, crown);
+    trunk.count = crown.count = n; S.add(trunk); S.add(crown); owSeeAdd(trunk, crown); CST.trees = { trunk, crown };
   }
   // ---- NPC（人の形。見た目はプレイヤーと同じ作り） ----
   const lk = (eye, skin, hair, hc, top, bottom, feet) => ({ eye, skin, hair, hc, top, bottom, feet });
@@ -26074,7 +26076,7 @@ function fkH(x, z) {
   for (const b of FK.blocks) if (b.h > h && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && rkInPoly(x, z, b.p)) h = b.h;
   return h;
 }
-const owAreaH = (x, z, y) => uwIn(x, z, y) ? uwH(x, z) : rkH(x, z) + fkH(x, z);   // 2026-12-12：y が 海の洞くつ・トンネルの中なら 海の底   // 岩山の だん・坂 ＋ 大穴（場所は かさならない）
+const owAreaH = (x, z, y) => uwIn(x, z, y) ? uwH(x, z) : rkH(x, z) + fkH(x, z) + fldH(1, x, z);   // 2026-12-19：外の森の ゆるい丘   // 2026-12-12：y が 海の洞くつ・トンネルの中なら 海の底   // 岩山の だん・坂 ＋ 大穴（場所は かさならない）
 function fkIn(x, z) {   // 大穴のエリアの中か（岩山より こちらが 先）
   if (!FK.on) return false;
   const P = FK.pit; if (Math.hypot(x - P.x, z - P.z) < P.R0 + 45) return true;
@@ -28405,7 +28407,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
     if (f === 1) info.push('出口から 塔のふもと（地上）へ。床の穴から 地下 1 階へ');
     A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: twKsLv(ks), ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
   });
-  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`, `🌴 南へ 砂の道を 約 400m：南の浜の 連絡船のりば（${TP_TOWN}へ ${TP_FARE}P）`], link: '塔の 1 階の出口・🚢 飛空船で 天空都市・🚤 南の浜から 常夏の島' });
+  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`, `🌴 南へ 砂の道を 約 400m：南の浜の 連絡船のりば（${TP_TOWN}へ ${TP_FARE}P）`, '🪧 道しるべに そって 歩くと：見晴らしの丘・古い石の輪・水辺の小屋・風車の丘・ひだまり池・さびれ街ダストン（寄り道に 宝箱）'], link: '塔の 1 階の出口・🚢 飛空船で 天空都市・🚤 南の浜から 常夏の島' });
   A[A.length - 1].info.push(`🚇 塔のふもと駅（塔の すぐ東）：東の ${AM_NAME}へ ${AM_FARE}P（銀色急行・時刻表どおり）`);   // 2026-12-18
   for (let b = 1; b <= OW_B_FL; b++) {
     const f = -b, info = [];
@@ -28416,7 +28418,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
   }
   A.push({ id: 'cave', fls: [OW_CAVE_FL], nm: 'モグラ洞窟', sub: '地下1階の先', lv: twKsLv(twFlKinds(OW_CAVE_FL)), ks: twFlKinds(OW_CAVE_FL), info: ['土の中の 曲がりくねった洞窟。モグラ・大ミミズは 土にもぐる', '🎁 宝箱あり'], link: '地下 1 階の よこの出口' });
   A.push({ id: 'ug', fls: [OW_UG_FL], nm: '地底の野原', sub: '地下5階の外', lv: twKsLv(twFlKinds(OW_UG_FL)), ks: twFlKinds(OW_UG_FL), info: ['🔥 たき火：休むと HP 全回復・やられたら ここで起きる。案内人のクエスト', '🌺 ドクバナに 気をつけて（毒）'], link: '塔の地下 5 階の出口・森の道を少し行くと 城塞都市カナリア' });
-  A.push({ id: 'town', fls: [OW_TOWN_FL], nm: CST_NAME, sub: 'はじまりの町', lv: null, ks: [], town: 1, info: ['🏰 城壁にかこまれた はじまりの町。モンスターは かべの中へ入ってこない', '⚔ 武器屋・🛡 防具屋・💊 薬屋（Lv30 くらいまでの装備）', `🛏 宿屋（${CST_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（クエスト）・門番・町の人`], link: '表の門：地底の野原・塔　奥の門：外の森' });
+  A.push({ id: 'town', fls: [OW_TOWN_FL], nm: CST_NAME, sub: 'はじまりの町', lv: null, ks: [], town: 1, info: ['🪧 町のまわりの 森の小道：分かれ道の 道しるべに 区画の名前と Lv。区画ごとに 寄り道（宝箱つき）', '🏰 城壁にかこまれた はじまりの町。モンスターは かべの中へ入ってこない', '⚔ 武器屋・🛡 防具屋・💊 薬屋（Lv30 くらいまでの装備）', `🛏 宿屋（${CST_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド（クエスト）・門番・町の人`], link: '表の門：地底の野原・塔　奥の門：外の森' });
   CST_FIELD.forEach(([l, ks], i) => {
     const hi = i + 1 < CST_FIELD.length ? CST_FIELD[i + 1][0] - 1 : 60, d0 = CST.field + (l - 27) * 45;
     A.push({ id: 'fd' + i, fls: [OW_FIELD_FL], fd: [l, hi], nm: OM_FOREST[i] || `外の森 ${i + 1}`, sub: `町から ${d0}m〜`, lv: twKsLv(ks), ks, info: ['🌲 町から遠いほど 強い種類が出る。モンスターは お金（P）も落とす', ...(i ? [] : ['🛤 奥の門から 森の道が 森の出口（約 1km）まで つづいている']), ...(ks.some(([k]) => twB(k) === 'king') ? [`👑 ${ks.filter(([k]) => twB(k) === 'king').map(([k]) => TW_K[k].n).join('・')}が うろついている`] : [])], link: i ? `町がわ：${OM_FOREST[i - 1]}　奥：${OM_FOREST[i + 1] || '🛤 森の道の先の 森の出口 → ゴロ石の原（ガラン岩山）'}` : `町がわ：${CST_NAME}（奥の門）　奥：${OM_FOREST[1]}` });
@@ -28773,12 +28775,764 @@ function owSeeStep(on) {   // 毎フレーム：キャラ・カメラの位置�
     if (v && e.o.isInstancedMesh && e.g.count !== e.o.count) e.g.count = e.o.count;
   }
 }
+/* ================= 2026-12-19：野原のかざり・道・寄り道（わんみゃさんの案：何もない原っぱが さみしい） =================
+   地上の野原（塔のまわり）と 地底の外の森（カナリアのまわり）に：
+   1. 地面の色むら：草の濃い・うすい・かれ草・土・花畑の色を 大きなテクスチャ（FLD.L[i].mac）で。地底は 区画ごとに 色が ちがう（毒沼・石切り場…）
+   2. ゆるい丘：歩いて のぼれる（fldH → owGround / owAreaH）。道の上と 町・ほかのエリアには 作らない
+   3. 木・岩・草むら・花などを ちらす：区画（地上は 林・花畑・浜・かれ野）の テーマで。近くの 400m 四方だけ 作る（遠くは 間引く）
+   4. 町と町・エリアをつなぐ 土の道 と 分かれ道の 道しるべ（行き先・Lv。近づくと 画面にも 出る）
+   5. 道の先の 寄り道（小屋・遺跡・キャンプ・池・大木・古戦場・石切り場…）と 宝箱（ゲームの 1 日ごとに また入る）
+   木の みき・大きな岩・寄り道の 建物には ぶつかる（fldCollide）。モンスターは とおりぬける */
+const FLD = { on: false, L: [], sgn: [], poi: [], pcol: [], mills: [], fires: [], sgnCur: null, mat: null, geo: null, bq: [], t: 0 };
+const FLD_CH = 600, FLD_VIS = 1100, FLD_MID = 600, FLD_NCH = 120, FLD_NEAR = 130, FLD_TAU = Math.PI * 2;
+const fldKey = (i, j) => (i + 4096) * 8192 + (j + 4096);
+function fldHash(i, j) { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function fldVN(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = fldHash(i, j), b = fldHash(i + 1, j), c = fldHash(i, j + 1), d = fldHash(i + 1, j + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fldFbm = (x, z, s, sd) => { x = x / s + sd * 17.3; z = z / s - sd * 9.1; return fldVN(x, z) * 0.57 + fldVN(x * 2.1 + 5.2, z * 2.1 - 1.7) * 0.29 + fldVN(x * 4.3 - 3.1, z * 4.3 + 7.7) * 0.14; };
+const fldSm = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// ---- テーマ（1ha＝100m 四方あたりの数・地面の色） ----
+// g：地面の色 [ふつう, むら, ところどころ（p＝しきい値）]、cr：木の葉の色、fc：花の色、ts：木の大きさ
+const FLD_TH = {
+  meadow: { g: ['#5a9660', '#72a862', '#98a05e', 0.68], tree: 2.5, pine: 0.6, bush: 5, rock: 1.6, tuft: 480, flower: 50, log: 0.3, stump: 0.3 },
+  grove: { g: ['#4a8450', '#5c9858', '#768c4c', 0.7], tree: 26, pine: 7, bush: 14, rock: 3, tuft: 420, flower: 14, log: 1.5, stump: 1.2, mush: 3 },
+  flowers: { g: ['#66a462', '#80b066', '#a49cb0', 0.72], tree: 0.8, bush: 3, rock: 0.8, tuft: 500, flower: 650 },
+  coast: { g: ['#c8b986', '#a8b070', '#d8caa0', 0.6], tree: 0.2, bush: 2, rock: 3, tuft: 500, flower: 4 },
+  scrub: { g: ['#7a9058', '#88985e', '#86805a', 0.7], tree: 0.8, dead: 1.2, bush: 6, rock: 4, tuft: 600, flower: 4, stump: 0.6 },
+  lawn: { g: ['#5e9e62', '#70aa66', '#629a5c', 0.8], tree: 0.6, bush: 1.5, tuft: 380, flower: 70 },
+  ugmeadow: { g: ['#93b24e', '#a8bc58', '#b8a858', 0.7], tree: 3, bush: 5, rock: 1.5, tuft: 600, flower: 160, warm: 1 },
+  fd0_0: { g: ['#7aa444', '#8cb04c', '#8a7a48', 0.74], tree: 28, bush: 10, rock: 2, tuft: 420, flower: 25, log: 3, stump: 2, mush: 3, warm: 1 },
+  fd0_1: { g: ['#9aa860', '#a89aa4', '#b08ab0', 0.55], tree: 1.5, bush: 3, tuft: 420, flower: 900, fc: ['#c45ad8', '#ff6ab4', '#9a5aff', '#ff9ad0', '#e04a8a'] },
+  fd0_2: { g: ['#86a548', '#96ae52', '#8a7448', 0.72], tree: 13, stump: 6, log: 2, bush: 8, tuft: 480, flower: 30, mush: 2, warm: 1 },
+  fd1_0: { g: ['#6f9a3e', '#7ea646', '#7a6e42', 0.74], tree: 32, pine: 5, bush: 10, log: 3, stump: 2, tuft: 360, mush: 4 },
+  fd1_1: { g: ['#7d8a46', '#7a6a44', '#6a5638', 0.5], tree: 3, dead: 3, puddle: 18, pc: ['#5a4630', '#6a5238'], reed: 14, tuft: 300, rock: 2 },
+  fd1_2: { g: ['#4f8a3a', '#5f9a42', '#3f7a34', 0.62], rock: 18, mossy: 1, bush: 10, tree: 5, mush: 9, tuft: 720 },
+  fd2_0: { g: ['#55604a', '#5a4a62', '#4a5640', 0.5], dead: 10, puddle: 22, pc: ['#5a2a6a', '#6a3a7a', '#3a5a2a'], reed: 9, mush: 12, mushP: 1, tuft: 210, tree: 1.5 },
+  fd2_1: { g: ['#4e7a38', '#5a8a3e', '#6a6a40', 0.72], tree: 16, pine: 14, ts: 1.8, log: 4, mush: 5, tuft: 330, bush: 6 },
+  fd2_2: { g: ['#8a8a5e', '#7e7a54', '#6e6648', 0.6], sword: 14, grave: 5, rock: 6, dead: 2, tuft: 360, dry: 1, bush: 2 },
+  fd3_0: { g: ['#9a968a', '#8a8c70', '#aaa69a', 0.55], block: 12, rock: 18, tuft: 168, pine: 2, dry: 1 },
+  fd3_1: { g: ['#3f6630', '#4a7236', '#38502c', 0.66], pine: 38, tree: 10, ts: 1.5, dead: 4, mush: 6, tuft: 168, rock: 4 },
+  fd3_2: { g: ['#6e5e40', '#5a7a38', '#5a4a34', 0.55], hole: 10, rock: 10, dead: 3, puddle: 6, pc: ['#4a3a28'], tuft: 240 },
+};
+const FLD_TYPES = ['tree', 'pine', 'dead', 'bush', 'rock', 'log', 'stump', 'block'];   // 遠くでも 見える
+const FLD_NEARK = ['tuft', 'flower', 'mush', 'puddle', 'reed', 'sword', 'grave', 'hole'];   // 近くだけ
+const FLD_MAX = {}; for (const T of Object.values(FLD_TH)) for (const k of [...FLD_TYPES, ...FLD_NEARK]) FLD_MAX[k] = Math.max(FLD_MAX[k] || 0, T[k] || 0);
+// ---- 形と 材質（いちどだけ） ----
+function fldGeoBase() {
+  if (FLD.geo) return;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const vc = (g, hex) => { g = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); return g; };
+  const nouv = (g) => { g = g.index ? g.toNonIndexed() : g; if (g.attributes.uv) g.deleteAttribute('uv'); return g; };
+  const tr = (g, x, y, z) => { g.translate(x, y, z); return g; };
+  const tuftG = () => { const P = []; for (let k = 0; k < 5; k++) { const a = k * 2.4, cx = Math.cos(a * 1.7) * 0.1, cz = Math.sin(a * 1.7) * 0.1, ux = Math.cos(a) * 0.07, uz = Math.sin(a) * 0.07, h = 0.45 + (k % 3) * 0.1, lx = Math.cos(a + 1.2) * 0.12 * ((k % 2) * 2 - 1), lz = Math.sin(a + 1.2) * 0.12 * ((k % 2) * 2 - 1); P.push(cx - ux, 0, cz - uz, cx + ux, 0, cz + uz, cx + lx, h, cz + lz, cx + ux, 0, cz + uz, cx - ux, 0, cz - uz, cx + lx, h, cz + lz); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.25, 1, n.getZ(i) * 0.25); n.needsUpdate = true; return g; };
+  const reedG = () => { const L = []; for (let k = 0; k < 5; k++) { const c = new THREE.ConeGeometry(0.035, 1.5, 3); c.translate(0, 0.75, 0); c.rotateZ((k - 2) * 0.08); c.rotateY(k * 1.3); c.translate(Math.cos(k * 2.4) * 0.18, 0, Math.sin(k * 2.4) * 0.18); L.push(vc(c, '#7a8a44')); const h = new THREE.CylinderGeometry(0.05, 0.05, 0.22, 5); h.translate(Math.cos(k * 2.4) * 0.18, 1.35, Math.sin(k * 2.4) * 0.18); L.push(vc(h, '#6a4a2a')); } return mergeGeometries(L); };
+  const deadG = () => { const t = new THREE.CylinderGeometry(0.12, 0.26, 3.2, 5, 1, true); t.translate(0, 1.6, 0); const L = [nouv(t)]; for (const [a, y, l] of [[0.7, 2.1, 1.3], [-0.9, 2.6, 1.0], [2.4, 1.6, 0.9]]) { const b = new THREE.CylinderGeometry(0.04, 0.09, l, 3, 1, true); b.translate(0, l / 2, 0); b.rotateZ(0.85); b.rotateY(a); b.translate(0, y, 0); L.push(nouv(b)); } return mergeGeometries(L); };
+  const mushG = (cap) => mergeGeometries([vc(tr(new THREE.CylinderGeometry(0.05, 0.07, 0.22, 6), 0, 0.11, 0), '#f2ead8'), vc(tr(new THREE.SphereGeometry(0.16, 8, 4, 0, FLD_TAU, 0, Math.PI / 2), 0, 0.2, 0), cap)]);
+  const swordG = () => mergeGeometries([vc(tr(new THREE.BoxGeometry(0.09, 1.0, 0.025), 0, 0.5, 0), '#b8bcc4'), vc(tr(new THREE.BoxGeometry(0.42, 0.06, 0.07), 0, 1.02, 0), '#7a6a3a'), vc(tr(new THREE.CylinderGeometry(0.03, 0.03, 0.28, 5), 0, 1.18, 0), '#4a2a1a'), vc(tr(new THREE.SphereGeometry(0.05, 5, 4), 0, 1.34, 0), '#7a6a3a')]);
+  const holeG = () => { const d = new THREE.CircleGeometry(1, 14); d.rotateX(-Math.PI / 2); d.translate(0, 0.03, 0); const r = new THREE.TorusGeometry(1.05, 0.28, 5, 14); r.rotateX(Math.PI / 2); r.scale(1, 0.55, 1); return mergeGeometries([vc(d, '#1e140c'), vc(r, '#6a5034')]); };
+  const pud = new THREE.CircleGeometry(1, 14); pud.rotateX(-Math.PI / 2); pud.translate(0, 0.035, 0);
+  FLD.geo = {
+    tree: mergeGeometries([vc(tr(new THREE.CylinderGeometry(0.17, 0.27, 2.4, 5, 1, true), 0, 1.2, 0), '#9a7050'), vc(tr(new THREE.IcosahedronGeometry(1.5, 0), 0, 3.25, 0), '#ffffff')]),
+    pine: mergeGeometries([vc(tr(new THREE.CylinderGeometry(0.15, 0.24, 1.8, 5, 1, true), 0, 0.9, 0), '#b08a6a'), vc(tr(new THREE.ConeGeometry(1.55, 3.0, 7, 1, true), 0, 2.9, 0), '#ffffff'), vc(tr(new THREE.ConeGeometry(1.15, 2.4, 7, 1, true), 0, 4.3, 0), '#ffffff')]),
+    dead: deadG(),
+    bush: (() => { const g = nouv(new THREE.IcosahedronGeometry(0.85, 0)); g.scale(1, 0.62, 1); g.translate(0, 0.4, 0); return g; })(),
+    rock: (() => { const g = nouv(new THREE.IcosahedronGeometry(0.8, 0)); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const k = 0.85 + 0.3 * fldHash(Math.round(P.getX(i) * 50), Math.round(P.getY(i) * 50 + P.getZ(i) * 30)); P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k); } g.computeVertexNormals(); g.scale(1, 0.7, 0.9); g.translate(0, 0.25, 0); return g; })(),
+    log: (() => { const g = nouv(new THREE.CylinderGeometry(0.3, 0.33, 3.2, 7)); g.rotateZ(Math.PI / 2); g.translate(0, 0.28, 0); return g; })(),
+    stump: tr(nouv(new THREE.CylinderGeometry(0.42, 0.55, 0.6, 8)), 0, 0.3, 0),
+    block: tr(nouv(new THREE.BoxGeometry(1.3, 0.85, 0.95)), 0, 0.42, 0),
+    tuft: tuftG(), flower: (() => { const g = nouv(new THREE.OctahedronGeometry(0.15, 0)); g.scale(1.3, 0.5, 1.3); g.translate(0, 0.32, 0); return g; })(),
+    mush: mushG('#d8403a'), mushP: mushG('#9a4ad8'), puddle: pud, reed: reedG(), sword: swordG(),
+    grave: tr(nouv(new THREE.BoxGeometry(0.6, 0.9, 0.16)), 0, 0.4, 0), hole: holeG(),
+  };
+  FLD.mat = {
+    tree: M(0xffffff, { flatShading: true, vertexColors: true }), pine: M(0xffffff, { flatShading: true, vertexColors: true }), dead: M(0xffffff),
+    bush: M(0xffffff, { flatShading: true }), rock: M(0xffffff, { flatShading: true }), log: M(0xffffff), stump: M(0xffffff), block: M(0xffffff, { flatShading: true }),
+    tuft: M(0xffffff), flower: M(0xffffff, { emissive: 0x221a10 }), mush: M(0xffffff, { vertexColors: true }), mushP: M(0xffffff, { vertexColors: true, emissive: 0x2a0a3a }),
+    puddle: M(0xffffff, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), reed: M(0xffffff, { vertexColors: true }), sword: M(0xffffff, { vertexColors: true }),
+    grave: M(0xffffff), hole: M(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  };
+}
+// ---- 地面：色むらテクスチャ（mac）を 草の材質に まぜる（地面と 丘で 同じ材質なので つぎ目が 見えない） ----
+function fldPatchGround(mat, L) {
+  if (!mat || mat.userData.fld) return; mat.userData.fld = true;
+  const U = { uMac: { value: L.mac }, uMacO: { value: new THREE.Vector2(L.cx - L.R, L.cz - L.R) }, uMacS: { value: 2 * L.R }, uTile: { value: 1 / L.tile }, uBase: { value: L.base } };
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vFldW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFldW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vFldW;\nuniform sampler2D uMac; uniform vec2 uMacO; uniform float uMacS; uniform float uTile; uniform vec3 uBase;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec4 sampledDiffuseColor = texture2D(map, vec2(vFldW.x, -vFldW.z) * uTile);
+      vec2 fmu = (vFldW.xz - uMacO) / uMacS;
+      vec4 fm = (fmu.x > 0.0 && fmu.x < 1.0 && fmu.y > 0.0 && fmu.y < 1.0) ? texture2D(uMac, fmu) : vec4(0.0);
+      float fdet = dot(sampledDiffuseColor.rgb, vec3(0.3, 0.59, 0.11)) / max(0.001, dot(uBase, vec3(0.3, 0.59, 0.11)));
+      sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, fm.rgb * mix(1.0, fdet, 0.75), fm.a);
+      diffuseColor *= sampledDiffuseColor;`);
+  };
+  mat.customProgramCacheKey = () => 'fldg' + L.id;
+  mat.needsUpdate = true;
+}
+// ---- 丘（高さ）：64m ごとの ます目に 入れて すばやく さがす ----
+function fldH(i, x, z) {
+  const L = FLD.L[i]; if (!L || !L.mg) return 0;
+  const a = L.mg.get(fldKey(Math.floor(x / 64), Math.floor(z / 64))); if (!a) return 0;
+  let h = 0;
+  for (const m of a) { const dx = x - m.x, dz = z - m.z, d2 = dx * dx + dz * dz; if (d2 < m.r2) { const y = m.h * (0.5 + 0.5 * Math.cos(Math.PI * Math.sqrt(d2) / m.r)); if (y > h) h = y; } }
+  return h;
+}
+function fldAddMound(L, x, z, r, h) {
+  const m = { x, z, r, r2: r * r, h }; L.mounds.push(m);
+  for (let i = Math.floor((x - r) / 64); i <= Math.floor((x + r) / 64); i++) for (let j = Math.floor((z - r) / 64); j <= Math.floor((z + r) / 64); j++) { const k = fldKey(i, j); let a = L.mg.get(k); if (!a) L.mg.set(k, a = []); a.push(m); }
+  return m;
+}
+// ---- 道：点（3m ごと）を 16m の ます目に ----
+function fldPathAdd(L, P) {
+  P.id = L.paths.length; L.paths.push(P);
+  P.pts.forEach(([x, z], k) => { const key = fldKey(Math.floor(x / 16), Math.floor(z / 16)); let a = L.pg.get(key); if (!a) L.pg.set(key, a = []); a.push([x, z, P, k]); });
+  return P;
+}
+function fldPathD(L, x, z, lim = 24) {   // いちばん近い 道までの きょり（lim まで）
+  let best = lim; const i0 = Math.floor((x - lim) / 16), i1 = Math.floor((x + lim) / 16), j0 = Math.floor((z - lim) / 16), j1 = Math.floor((z + lim) / 16);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = L.pg.get(fldKey(i, j)); if (a) for (const q of a) { const d = Math.hypot(x - q[0], z - q[1]) - (q[2].w || 3) / 2; if (d < best) best = d; } }
+  return best;
+}
+function fldNearPt(L, x, z, lim, skip) {   // いちばん近い 道の点 [x, z, P, k]
+  let best = null, bd = lim; const i0 = Math.floor((x - lim) / 16), i1 = Math.floor((x + lim) / 16), j0 = Math.floor((z - lim) / 16), j1 = Math.floor((z + lim) / 16);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = L.pg.get(fldKey(i, j)); if (a) for (const q of a) { if (skip && skip(q[2])) continue; const d = Math.hypot(x - q[0], z - q[1]); if (d < bd) { bd = d; best = q; } } }
+  return best;
+}
+function fldSmooth(C, step = 3) {
+  if (C.length < 2) return C.map((q) => q.slice());
+  const cv = new THREE.CatmullRomCurve3(C.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  return cv.getSpacedPoints(Math.max(2, Math.ceil(cv.getLength() / step))).map((v) => [v.x, v.z]);
+}
+function fldWiggle(A, B, amp, seed, seg = 40) {   // A → B を ゆるく まがった 道に
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(L / seg)), nx = -(B[1] - A[1]) / (L || 1), nz = (B[0] - A[0]) / (L || 1), P = [];
+  for (let k = 0; k <= n; k++) { const t = k / n, w = Math.sin(t * Math.PI) * amp * (fldVN(t * L / 90 + seed * 3.1, seed * 7.7) * 2 - 1); P.push([A[0] + (B[0] - A[0]) * t + nx * w, A[1] + (B[1] - A[1]) * t + nz * w]); }
+  return P;
+}
+// ---- 寄り道（建物・飾り）。p.G に 足す（ローカル座標）。ぶつかる所は col ----
+function fldPoiBuild(p) {
+  const G = new THREE.Group(); G.name = '飾り_寄り道'; G.position.set(p.x, p.y, p.z); G.rotation.y = p.ry || 0; p.G = G;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const add = (g, m, x, y, z, ry) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); if (ry) q.rotation.y = ry; G.add(q); return q; };
+  const col = (x, z, r) => { const c = Math.cos(p.ry || 0), s = Math.sin(p.ry || 0); FLD.pcol.push({ L: p.L, x: p.x + x * c + z * s, z: p.z - x * s + z * c, r, y: p.y }); };
+  const wood = M(0x8a5a32), dwood = M(0x5e3c22), stone = M(0xa49e92, { flatShading: true }), mstone = M(0x7a8a66, { flatShading: true }), cloth = M(p.cloth || 0xd8c49a, { side: THREE.DoubleSide, flatShading: true });
+  const fire = (x, z) => {
+    for (let k = 0; k < 4; k++) { const l = add(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 6), dwood, x, 0.08, z); l.rotation.z = Math.PI / 2; l.rotation.y = k * Math.PI / 4; }
+    for (let k = 0; k < 8; k++) add(new THREE.DodecahedronGeometry(0.16, 0), stone, x + Math.cos(k / 8 * FLD_TAU) * 0.55, 0.08, z + Math.sin(k / 8 * FLD_TAU) * 0.55);
+    const f = add(new THREE.ConeGeometry(0.26, 0.7, 7), new THREE.MeshBasicMaterial({ color: 0xffa83a, transparent: true, opacity: 0.88 }), x, 0.45, z); FLD.fires.push(f);
+    const f2 = add(new THREE.ConeGeometry(0.14, 0.45, 6), new THREE.MeshBasicMaterial({ color: 0xffe07a }), x, 0.38, z); FLD.fires.push(f2);
+  };
+  const bench = (x, z, ry) => { const b = add(new THREE.BoxGeometry(1.8, 0.12, 0.45), wood, x, 0.45, z, ry); for (const s of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.4), dwood); l.position.set(s, -0.22, 0); b.add(l); } return b; };
+  const pillar = (x, z, h, r, m = stone) => { const c = add(new THREE.CylinderGeometry(r * 0.9, r, h, 8), m, x, h / 2, z); add(new THREE.BoxGeometry(r * 2.4, 0.3, r * 2.4), m, x, 0.15, z); col(x, z, r + 0.1); return c; };
+  const tent = (x, z, ry, c) => { const t = add(new THREE.ConeGeometry(1.9, 2.3, 4, 1, true), M(c, { side: THREE.DoubleSide, flatShading: true }), x, 1.15, z, ry + Math.PI / 4); t.scale.set(1, 1, 1.35); col(x, z, 1.4); };
+  const water = (x, z, r, c = 0x3f8ac8) => { const w = add(new THREE.CircleGeometry(r, 28), M(c, { transparent: true, opacity: 0.85, emissive: 0x0a1a2a, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), x, 0.06, z); w.rotation.x = -Math.PI / 2; return w; };
+  const chest = (x, z, ry) => { const c = twChestModel(); c.position.set(x, 0, z); c.rotation.y = ry || 0; G.add(c); p.chest = c; };
+  const K = p.kind;
+  if (K === 'camp') {
+    fire(0, 0); tent(-3.6, -1.5, 0.4, 0xd86a3a); tent(3.2, -2.4, -0.5, 0x4a8ad8);
+    bench(0, 2.4, 0); const lg = add(new THREE.CylinderGeometry(0.3, 0.3, 2.2, 7), wood, -2.2, 0.3, 1.6); lg.rotation.z = Math.PI / 2; lg.rotation.y = 0.9;
+    for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(0.5, 0.5, 0.5), wood, 2.6 + k * 0.3, 0.25 + (k === 2 ? 0.5 : 0), 1.8 - (k === 2 ? 0.15 : k * 0.55));
+    chest(1.2, -3.6, 0.3);
+  } else if (K === 'hut') {
+    const wl = M(0xc8a070), rf = M(p.roof || 0xa8503a, { flatShading: true });
+    add(new THREE.BoxGeometry(5.4, 3.0, 4.4), wl, 0, 1.5, 0); const r = add(new THREE.ConeGeometry(4.3, 2.3, 4), rf, 0, 4.15, 0, Math.PI / 4); r.scale.set(1.05, 1, 0.85);
+    add(new THREE.BoxGeometry(1.1, 2.0, 0.08), dwood, 0, 1.0, 2.23); add(new THREE.BoxGeometry(0.9, 0.7, 0.06), M(0xffe7a0, { emissive: 0x6a4a10 }), 1.7, 1.8, 2.23); add(new THREE.BoxGeometry(0.9, 0.7, 0.06), M(0xffe7a0, { emissive: 0x6a4a10 }), -1.7, 1.8, 2.23);
+    add(new THREE.BoxGeometry(0.6, 1.6, 0.6), stone, 1.6, 4.6, -0.8);
+    for (let k = -3; k <= 3; k++) { add(new THREE.BoxGeometry(0.12, 0.9, 0.12), wood, k * 1.3, 0.45, 4.6); } add(new THREE.BoxGeometry(7.9, 0.1, 0.08), wood, 0, 0.75, 4.6); add(new THREE.BoxGeometry(7.9, 0.1, 0.08), wood, 0, 0.4, 4.6);
+    for (const [x, z] of [[-2, 0], [0, 0], [2, 0], [-2, -1.6], [2, -1.6], [-2, 1.6], [2, 1.6]]) col(x, z, 1.25);
+    const pile = (x, z) => { for (let k = 0; k < 5; k++) { const l = add(new THREE.CylinderGeometry(0.2, 0.2, 1.6, 7), M(0x9a6a3a), x, 0.2 + Math.floor(k / 3) * 0.38, z + (k % 3) * 0.42 - 0.42 + (k >= 3 ? 0.2 : 0)); l.rotation.z = Math.PI / 2; } };
+    pile(-4.2, 0.5); bench(3.6, 2.9, 0);
+    chest(-3.8, 2.6, 0.5);
+  } else if (K === 'ruins') {
+    add(new THREE.CylinderGeometry(7.5, 7.8, 0.25, 24), M(0x9a968c), 0, 0.12, 0);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * FLD_TAU, h = [4.2, 1.4, 3.6, 0.8, 4.4, 2.2, 0.6, 3.1][k]; pillar(Math.cos(a) * 6.2, Math.sin(a) * 6.2, h, 0.45, k % 3 ? stone : mstone); }
+    const fp = add(new THREE.CylinderGeometry(0.42, 0.42, 3.4, 8), stone, 8.6, 0.42, 2.5); fp.rotation.z = Math.PI / 2; fp.rotation.y = 0.6;
+    const lin = add(new THREE.BoxGeometry(4.9, 0.5, 0.9), stone, (Math.cos(0) + Math.cos(FLD_TAU / 8 * 7)) * 3.1, 4.45, (Math.sin(0) + Math.sin(FLD_TAU / 8 * 7)) * 3.1); lin.rotation.y = FLD_TAU / 16 + Math.PI / 2;
+    add(new THREE.BoxGeometry(1.6, 0.9, 1.0), mstone, 0, 0.7, 0); chest(0, 1.4, Math.PI);
+  } else if (K === 'pond') {
+    water(0, 0, p.r || 9);
+    for (let k = 0; k < 18; k++) { const a = k / 18 * FLD_TAU + Math.sin(k) * 0.1, r = (p.r || 9) + 0.4; add(new THREE.DodecahedronGeometry(0.35 + (k % 3) * 0.15, 0), stone, Math.cos(a) * r, 0.1, Math.sin(a) * r); }
+    for (let k = 0; k < 6; k++) { const a = k * 1.1, r = (p.r || 9) * 0.55; const lp = add(new THREE.CircleGeometry(0.45, 9), M(0x4a9a3a, { side: THREE.DoubleSide }), Math.cos(a) * r, 0.09, Math.sin(a) * r); lp.rotation.x = -Math.PI / 2; if (k % 2) add(new THREE.SphereGeometry(0.12, 6, 4), M(0xffa0c8, { emissive: 0x3a1020 }), Math.cos(a) * r, 0.16, Math.sin(a) * r); }
+    for (let k = 0; k < 7; k++) { const a = 2.2 + k * 0.17, r = (p.r || 9) - 0.6; const rd = new THREE.Mesh(FLD.geo.reed, FLD.mat.reed); rd.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); G.add(rd); }
+    if (p.chestAt) chest(...p.chestAt, 0);
+  } else if (K === 'mill') {
+    const body = add(new THREE.CylinderGeometry(2.2, 3.0, 9, 10), M(0xeee4cc), 0, 4.5, 0); col(0, 0, 3.0);
+    add(new THREE.ConeGeometry(2.9, 2.6, 10), M(0xa8503a, { flatShading: true }), 0, 10.3, 0);
+    add(new THREE.BoxGeometry(1.2, 2.0, 0.1), dwood, 0, 1.0, 2.75);
+    const hub = new THREE.Group(); hub.position.set(0, 8.2, 2.6); G.add(hub);
+    for (let k = 0; k < 4; k++) { const b = new THREE.Group(); b.rotation.z = k * Math.PI / 2; hub.add(b); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 6.2, 0.15), dwood); arm.position.y = 3.1; b.add(arm); const sail = new THREE.Mesh(new THREE.BoxGeometry(1.3, 4.6, 0.06), cloth); sail.position.set(0.72, 3.6, 0); b.add(sail); }
+    add(new THREE.SphereGeometry(0.35, 8, 6), dwood, 0, 8.2, 2.7); FLD.mills.push(hub);
+    for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(0.7, 0.8, 0.7), M(0xd8b878), 3.4 + (k % 3) * 0.75, 0.4 + Math.floor(k / 3) * 0.8, 1.2);
+    chest(-3.4, 2.0, 0.4); bench(-3.8, -2.5, 1.2);
+  } else if (K === 'view') {   // 丘の上の あずまや＋望遠鏡
+    for (const [x, z] of [[-2.2, -2.2], [2.2, -2.2], [2.2, 2.2], [-2.2, 2.2]]) { add(new THREE.CylinderGeometry(0.14, 0.16, 3.0, 7), wood, x, 1.5, z); col(x, z, 0.3); }
+    add(new THREE.ConeGeometry(3.9, 1.8, 4), M(0x3f7a5a, { flatShading: true }), 0, 3.9, 0, Math.PI / 4);
+    add(new THREE.CylinderGeometry(3.4, 3.4, 0.18, 4), wood, 0, 0.09, 0, Math.PI / 4);
+    bench(0, -1.4, 0); bench(0, 1.4, Math.PI);
+    const ts = add(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), dwood, 4.4, 0.6, 0); const tl = add(new THREE.CylinderGeometry(0.09, 0.13, 0.9, 8), M(0xc8a040), 4.4, 1.3, 0.1); tl.rotation.x = -1.1;
+    chest(-3.2, 3.6, 0);
+  } else if (K === 'beetle') {   // 大きな切り株と みつ
+    add(new THREE.CylinderGeometry(3.2, 3.8, 2.4, 14), M(0x7a5232), 0, 1.2, 0); add(new THREE.CylinderGeometry(3.0, 3.0, 0.06, 14), M(0xd8b07a), 0, 2.43, 0); col(0, 0, 3.7);
+    for (let k = 0; k < 5; k++) { const a = k * 1.3; const r = add(new THREE.CylinderGeometry(0.35, 0.6, 3.0, 6), M(0x6a4428), Math.cos(a) * 3.6, 0.3, Math.sin(a) * 3.6); r.rotation.z = Math.PI / 2 - 0.35; r.rotation.y = -a; }
+    for (let k = 0; k < 4; k++) add(new THREE.SphereGeometry(0.35, 8, 6), M(0xf0a020, { emissive: 0x6a3a00, transparent: true, opacity: 0.85 }), Math.cos(k * 1.6 + 0.4) * 3.3, 1.2 + k * 0.25, Math.sin(k * 1.6 + 0.4) * 3.3);
+    chest(5.2, 1.0, -1.2);
+  } else if (K === 'flowerring') {   // 大きな花の 輪
+    for (let k = 0; k < 9; k++) { const a = k / 9 * FLD_TAU, x = Math.cos(a) * 5.2, z = Math.sin(a) * 5.2; add(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), M(0x3a7a2a), x, 0.9, z); const h = add(new THREE.OctahedronGeometry(0.75, 0), M([0xc45ad8, 0xff6ab4, 0x9a5aff][k % 3], { emissive: 0x2a0a2a, flatShading: true }), x, 1.95, z); h.scale.set(1, 0.45, 1); add(new THREE.SphereGeometry(0.25, 8, 6), M(0xffe04a, { emissive: 0x4a3a00 }), x, 2.1, z); }
+    add(new THREE.DodecahedronGeometry(1.0, 0), mstone, 0, 0.5, 0); col(0, 0, 1.0);
+    chest(0, 2.2, Math.PI);
+  } else if (K === 'mudhole') {
+    for (let k = 0; k < 4; k++) { const a = k * 1.7, r = k ? 5.5 : 0, s = k ? 1.3 : 2.4; const h = new THREE.Mesh(FLD.geo.hole, FLD.mat.hole); h.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); h.scale.set(s, 1, s); G.add(h); }
+    for (let k = 0; k < 6; k++) { const m = add(new THREE.SphereGeometry(1.2, 8, 5, 0, FLD_TAU, 0, Math.PI / 2), M(0x6a5034, { flatShading: true }), Math.cos(k + 0.5) * 8, 0, Math.sin(k + 0.5) * 8); m.scale.set(1.3, 0.6, 1); }
+    const sg = add(new THREE.BoxGeometry(0.1, 1.4, 0.1), dwood, 3.5, 0.7, 3); const bd = add(new THREE.BoxGeometry(1.3, 0.5, 0.06), wood, 3.5, 1.3, 3); bd.rotation.y = 0.4;
+    chest(-3.8, 4.2, 0.6);
+  } else if (K === 'moss') {   // 苔むした 岩の庭と 石どうろう
+    for (let k = 0; k < 7; k++) { const a = k / 7 * FLD_TAU, r = 4.5 + (k % 2) * 1.6, s = 0.9 + (k % 3) * 0.5; const b = add(new THREE.DodecahedronGeometry(s, 0), mstone, Math.cos(a) * r, s * 0.4, Math.sin(a) * r); b.scale.set(1, 0.75, 1.1); col(Math.cos(a) * r, Math.sin(a) * r, s * 0.9); }
+    for (const [x, z] of [[-2, 1.8], [2, 1.8]]) { add(new THREE.BoxGeometry(0.4, 1.0, 0.4), stone, x, 0.5, z); add(new THREE.BoxGeometry(0.7, 0.45, 0.7), M(0xfff0b0, { emissive: 0x8a7020 }), x, 1.2, z); add(new THREE.ConeGeometry(0.7, 0.5, 4), stone, x, 1.65, z, Math.PI / 4); col(x, z, 0.4); }
+    water(0, -1.5, 2.2, 0x3a7a8a); chest(0, 2.6, Math.PI);
+  } else if (K === 'swamp') {
+    water(0, 0, 8, 0x4a2a5a); water(7, 5, 3.5, 0x4a2a5a);
+    for (let k = 0; k < 5; k++) { const a = k * 1.25 + 0.3, r = 9.5; const d = new THREE.Mesh(FLD.geo.dead, M(0x4a3a3a)); d.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); d.rotation.y = a; d.scale.setScalar(1.3); G.add(d); col(Math.cos(a) * r, Math.sin(a) * r, 0.35); }
+    for (let k = 0; k < 10; k++) { const b = add(new THREE.SphereGeometry(0.12 + (k % 3) * 0.05, 6, 4), M(0xb05ad8, { emissive: 0x4a1a6a, transparent: true, opacity: 0.8 }), Math.cos(k * 2.3) * k * 0.7, 0.1, Math.sin(k * 2.3) * k * 0.7); FLD.fires.push(b); b.userData.bub = k; }
+    const wk = add(new THREE.BoxGeometry(1.2, 0.12, 7), wood, -9.5, 0.2, -2); wk.rotation.y = 0.2;
+    chest(-10, -5.6, 0.3);
+  } else if (K === 'bigtree') {
+    const tk = add(new THREE.CylinderGeometry(1.6, 2.6, 16, 10), M(0x6a4528), 0, 8, 0); col(0, 0, 2.5);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * FLD_TAU + 0.3; const r = add(new THREE.CylinderGeometry(0.3, 0.9, 4.5, 6), M(0x6a4528), Math.cos(a) * 2.8, 0.5, Math.sin(a) * 2.8); r.rotation.z = Math.PI / 2 - 0.3; r.rotation.y = -a; }
+    const cm = M(p.leaf || 0x3f7a34, { flatShading: true });
+    for (const [x, y, z, s] of [[0, 18, 0, 7], [4.5, 15, 1, 5], [-4, 15.5, -1.5, 5.2], [1, 14.5, -4.5, 4.6], [-1.5, 14, 4.2, 4.8]]) add(new THREE.IcosahedronGeometry(s, 1), cm, x, y, z);
+    add(new THREE.BoxGeometry(0.06, 0.9, 0.6), M(0x2a1a10), 0, 1.6, 2.55);
+    if (p.bones) for (let k = 0; k < 6; k++) { const b = add(new THREE.CylinderGeometry(0.08, 0.08, 1.1, 5), M(0xeee8d8), 5 + Math.cos(k) * 1.5, 0.08, 3 + Math.sin(k * 1.7) * 1.5); b.rotation.z = Math.PI / 2; b.rotation.y = k; }
+    chest(3.8, 3.2, -0.8);
+  } else if (K === 'battle') {   // 古戦場：くずれた とりで・やぶれた 旗
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI + 0.2, x = Math.cos(a) * 7, z = -Math.sin(a) * 7, h = [2.6, 1.2, 3.2, 0.9, 2.2, 1.6][k]; add(new THREE.BoxGeometry(3.4, h, 0.9), stone, x, h / 2, z, -a + Math.PI / 2); col(x, z, 1.4); }
+    for (const [x, z, c] of [[-3, 3, 0xa83030], [4, 2, 0x3050a8]]) { add(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), dwood, x, 2, z); const f = add(new THREE.PlaneGeometry(1.6, 1.0, 3, 1), M(c, { side: THREE.DoubleSide }), x + 0.8, 3.3, z); f.rotation.z = -0.15; f.rotation.y = 0.3; }
+    for (let k = 0; k < 7; k++) { const s = new THREE.Mesh(FLD.geo.sword, FLD.mat.sword); s.position.set(Math.cos(k * 2.1) * (2 + k * 0.6), -0.25, Math.sin(k * 2.1) * (2 + k * 0.6)); s.rotation.set(0.2 * Math.sin(k), k, 0.25 * Math.cos(k * 1.3)); G.add(s); }
+    for (let k = 0; k < 3; k++) { const sh = add(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 10), M(0x8a8a90), -1 + k * 1.6, 0.05, -2 + k * 0.4); sh.rotation.x = 0.1; }
+    chest(0, -4.5, 0);
+  } else if (K === 'quarry') {
+    for (let k = 0; k < 9; k++) { const x = -5 + (k % 3) * 1.5, z = -3 + Math.floor(k / 3) * 1.1; add(new THREE.BoxGeometry(1.3, 0.85, 0.95), stone, x, 0.42 + (k >= 6 ? 0 : 0), z); } for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(1.3, 0.85, 0.95), stone, -3.5, 1.27, -3 + k * 1.1);
+    col(-3.5, -1.9, 2.2);
+    const leg = (x, z, rz) => { const l = add(new THREE.CylinderGeometry(0.12, 0.14, 6, 6), wood, x, 2.8, z); l.rotation.z = rz; };
+    leg(2.2, 0, 0.35); leg(4.6, 0, -0.35); add(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 6), wood, 3.4, 5.5, 0).rotation.z = Math.PI / 2;
+    add(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 4), M(0x3a3a3a), 3.4, 3.9, 0); add(new THREE.BoxGeometry(1.0, 0.7, 0.8), stone, 3.4, 2.1, 0);
+    const cart = add(new THREE.BoxGeometry(1.6, 0.6, 1.0), wood, 4.6, 0.65, 4); for (const [x, z] of [[-0.6, 0.55], [0.6, 0.55], [-0.6, -0.55], [0.6, -0.55]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 10), dwood); w.rotation.x = Math.PI / 2; w.position.set(x, -0.3, z); cart.add(w); }
+    for (let k = 0; k < 5; k++) add(new THREE.DodecahedronGeometry(0.3 + k * 0.06, 0), stone, 4.6 + (k - 2) * 0.3, 1.05, 4);
+    chest(-0.5, 3.5, 0.5);
+  }
+  if (p.label) { const s = owSign(p.label, [0, 1.4, 0], 0); s.position.set(p.signAt ? p.signAt[0] : 0, 1.4, p.signAt ? p.signAt[1] : -(p.rad || 8) - 1.5); const pst = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.1), dwood); pst.position.y = -0.85; s.add(pst); G.add(s); }
+  fldFreeze(G);
+  OW.scene.add(G);
+}
+function fldFreeze(G) {   // 動かない 部品は 材質ごとに ひとつに まとめる（描く回数を へらす）
+  G.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), grp = new Map(), kill = [];
+  const keep = new Set(); if (G.userData) for (const o of [...FLD.mills, ...FLD.fires]) keep.add(o);
+  G.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o === G) return;
+    for (let q = o; q && q !== G; q = q.parent) if (keep.has(q) || q.name === '飾り_宝箱' || q.name === '飾り_ふだ') return;
+    const m = o.material; if (Array.isArray(m) || m.map) return;
+    const key = [m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.transparent ? m.opacity : 1, m.flatShading ? 1 : 0, m.side, m.vertexColors ? 1 : 0, m.polygonOffset ? 1 : 0, m.type].join(':');
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal' && !(n === 'color' && m.vertexColors)) g.deleteAttribute(n);
+    if (!g.attributes.normal) g.computeVertexNormals();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    let e = grp.get(key); if (!e) grp.set(key, e = { m, gs: [] }); e.gs.push(g); kill.push(o);
+  });
+  for (const o of kill) o.parent.remove(o);
+  for (const { m, gs } of grp.values()) { const g = gs.length > 1 ? mergeGeometries(gs) : gs[0]; if (!g) continue; const q = new THREE.Mesh(g, m); q.name = '飾り_寄り道の部品'; G.add(q); }
+}
+// ---- 道しるべ：分かれ道ごとに 1 本。板は その道の 行き先（↗ のように 板の 先が 道の 方を 向く） ----
+function fldSignTex(txt, flip) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = 42; g.font = `800 ${fs}px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif`;
+  const tw = Math.min(900, g.measureText(txt).width), W = Math.ceil(tw + 110), H = 72; cv.width = W; cv.height = H;
+  g.fillStyle = '#8a5a2b'; g.beginPath(); if (!flip) { g.moveTo(0, 0); g.lineTo(W - 34, 0); g.lineTo(W, H / 2); g.lineTo(W - 34, H); g.lineTo(0, H); } else { g.moveTo(W, 0); g.lineTo(34, 0); g.lineTo(0, H / 2); g.lineTo(34, H); g.lineTo(W, H); } g.closePath(); g.fill();
+  g.fillStyle = '#6b4320'; for (let y = 14; y < H; y += 20) g.fillRect(flip ? 34 : 0, y, W - 34, 3);
+  g.font = `800 ${fs}px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3c8'; g.fillText(txt, flip ? W / 2 + 14 : W / 2 - 14, H / 2 + 2, 900);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return [t, W / H];
+}
+function fldSignpost(L, x, z, dirs) {   // dirs: [{ a（向き rad：sin=x, cos=z）, txt }]
+  const G = new THREE.Group(); G.name = '飾り_道しるべ'; const y = L.gy + fldH(L.id, x, z); G.position.set(x, y, z);
+  const wood = new THREE.MeshLambertMaterial({ color: 0x6b4320 });
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.6 + dirs.length * 0.05, 7), wood); post.position.y = 1.3; G.add(post);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 7), wood); cap.position.y = 2.7; G.add(cap);
+  dirs.slice(0, 4).forEach((d, i) => {
+    const [tf, ar] = fldSignTex(d.txt, false), [tb] = fldSignTex(d.txt, true), h = 0.4, w = h * ar;
+    const b = new THREE.Group(), fr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tf, alphaTest: 0.5 })), bk = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tb, alphaTest: 0.5 }));
+    fr.position.z = 0.02; bk.position.z = -0.02; bk.rotation.y = Math.PI; b.add(fr, bk);
+    const pv = new THREE.Group(); pv.position.y = 2.35 - i * 0.46; pv.rotation.y = d.a - Math.PI / 2; G.add(pv); b.position.x = w / 2 - 0.05; pv.add(b);
+  });
+  OW.scene.add(G); G.visible = false;
+  FLD.sgn.push({ L: L.id, x, z, G, txt: dirs.map((d) => d.txt) });
+}
+// ---- 方向の 行き先の 名前（その道を 進んで いちばん先に 出会う 寄り道・町・ちがう区画） ----
+function fldPlaceNm(L, x, z) {
+  if (L.id === 1) {
+    if (CST.on && cstD(x, z) < 90) return '🏰 ' + CST_NAME;
+    const fl = cstZoneAt(x, z, L.gy); if (fl === OW_FIELD_FL) { const zn = znAt(fl, x, z); if (zn) return `🌲 ${zn.nm}（${twLvTxt(zn.ks)}）`; }
+  }
+  return null;
+}
+function fldDirLabel(L, P, k, st) {
+  const pts = P.pts, z0 = fldPlaceNm(L, pts[k][0], pts[k][1]);
+  for (let j = k + st * 5, n = 0; j >= 0 && j < pts.length && n < 160; j += st * 5, n++) {
+    const [x, z] = pts[j];
+    for (const p of FLD.poi) if (p.L === L.id && p.label && Math.hypot(p.x - x, p.z - z) < (p.rad || 8) + 22 && Math.hypot(p.x - pts[k][0], p.z - pts[k][1]) > 25) return p.label;
+    const nm = fldPlaceNm(L, x, z); if (nm && nm !== z0) return nm;
+  }
+  const e = st > 0 ? P.endLab : P.startLab; if (e) return e;
+  return z0 || P.lab || '野原';
+}
+function fldDirAng(P, k, st) { const pts = P.pts, j = THREE.MathUtils.clamp(k + st * 5, 0, pts.length - 1); return Math.atan2(pts[j][0] - pts[k][0], pts[j][1] - pts[k][1]); }
+// ---- ちらす：400m 四方ごとに 作る／すてる ----
+function fldTheme(L, x, z) { return L.theme(x, z); }
+function fldChunkCells(L, C) {   // 10m ごとの テーマ・置いてよいか
+  const N = C.s / 10, th = new Array(N * N), ok = new Uint8Array(N * N);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = C.x0 + i * 10 + 5, z = C.z0 + j * 10 + 5, q = i * N + j; ok[q] = L.free(x, z) ? 1 : 0; th[q] = ok[q] ? L.theme(x, z) : null; }
+  return { N, th, ok };
+}
+function fldBuildSet(L, C, kinds, frac) {
+  fldGeoBase();
+  const cells = C.cells || (C.cells = fldChunkCells(L, C)), N = cells.N, rr = wildRng(hash32(`fld${L.id}:${C.i}:${C.j}:${kinds[0]}`));
+  const G = new THREE.Group(); G.name = '飾り_野原'; const out = { G, meshes: [], col: [] };
+  const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color();
+  const lists = {}; for (const k of kinds) lists[k] = [];
+  for (const k of kinds) {
+    const mx = FLD_MAX[k]; if (!mx) continue;
+    const n = Math.round(mx * C.s * C.s / 10000 * (frac || 1));
+    for (let q = 0; q < n; q++) {
+      const lx = rr() * C.s, lz = rr() * C.s, ci = Math.min(N - 1, Math.floor(lx / 10)) * N + Math.min(N - 1, Math.floor(lz / 10));
+      if (!cells.ok[ci]) continue;
+      const T = FLD_TH[cells.th[ci]]; if (!T || !T[k]) continue;
+      const x = C.x0 + lx, z = C.z0 + lz;
+      // むら：木は 林と 野原、花は 花畑の かたまり
+      let p = T[k] / mx;
+      if (k === 'tree' || k === 'pine' || k === 'bush') p *= 0.25 + 1.6 * fldSm(0.38, 0.7, fldFbm(x, z, 110, L.id + 3));
+      else if (k === 'flower') p *= 0.15 + 2.2 * fldSm(0.45, 0.72, fldFbm(x, z, 28, L.id + 5));
+      else if (k === 'tuft') p *= 0.4 + 1.2 * fldSm(0.3, 0.7, fldFbm(x, z, 40, L.id + 8));
+      if (rr() > p) continue;
+      const pd = fldPathD(L, x, z, 8); if (pd < (k === 'tuft' || k === 'flower' ? 0.6 : k === 'puddle' || k === 'hole' ? 3 : 2.5)) continue;
+      if (FLD.poi.some((P) => P.L === L.id && Math.abs(P.x - x) < (P.rad || 10) + 4 && Math.abs(P.z - z) < (P.rad || 10) + 4 && Math.hypot(P.x - x, P.z - z) < (P.rad || 10) + 3)) continue;
+      const y = L.gy + fldH(L.id, x, z), ry = rr() * FLD_TAU;
+      let sc = 1, c = 0xffffff;
+      if (k === 'tree') { sc = (0.75 + rr() * 0.7) * (T.ts || 1); const pal = T.warm ? [0x6fa83a, 0x8ab83f, 0xe0a33a, 0xd9733a, 0x5f9a46, 0xf0c04a, 0xe87a8a] : L.id ? [0x5f9a3a, 0x6aa840, 0x4f8a34, 0x7ab04a] : [0x4f9a4a, 0x5aa852, 0x3f8a44, 0x6ab45a, 0x86b84e]; c = pal[Math.floor(rr() * pal.length)]; }
+      else if (k === 'pine') { sc = (0.8 + rr() * 0.7) * (T.ts || 1); c = [0x2f6a3a, 0x3a7a40, 0x2a5a34, 0x46803e][Math.floor(rr() * 4)]; }
+      else if (k === 'dead') { sc = 0.8 + rr() * 0.6; c = 0x5a4a40; }
+      else if (k === 'bush') { sc = 0.6 + rr() * 0.9; c = T.dry ? 0x8a8a4a : [0x4a8a3a, 0x5a9a40, 0x3f7a36, 0x6aa24a][Math.floor(rr() * 4)]; }
+      else if (k === 'rock') { sc = 0.5 + Math.pow(rr(), 2.2) * 2.4; c = T.mossy ? [0x5f8a4a, 0x6a9a52, 0x7a8a6a][Math.floor(rr() * 3)] : [0x9a968c, 0x8a8478, 0xa8a094, 0x7e7a72][Math.floor(rr() * 4)]; }
+      else if (k === 'log' || k === 'stump') { sc = 0.7 + rr() * 0.6; c = 0x8a5a32; }
+      else if (k === 'block') { sc = 0.8 + rr() * 0.5; c = [0xb0aaa0, 0x9a968c, 0xc0b8aa][Math.floor(rr() * 3)]; }
+      else if (k === 'tuft') { sc = 0.7 + rr() * 0.8; col.setHex(T.dry ? 0xb0a868 : L.id ? 0x9ac050 : 0x7ab868).offsetHSL((rr() - 0.5) * 0.04, 0, (rr() - 0.5) * 0.12); c = col.getHex(); }
+      else if (k === 'flower') { const fc = T.fc || (T.warm || L.id ? ['#ffd84a', '#ff8fa8', '#ffffff', '#ffa34a', '#d79aff', '#ff5a5a'] : ['#ffffff', '#ffe25a', '#ff9ac8', '#a8c8ff', '#ffb04a']); c = new THREE.Color(fc[Math.floor(rr() * fc.length)]).getHex(); sc = 0.8 + rr() * 0.6; }
+      else if (k === 'puddle') { const pc = T.pc || ['#4a3a28']; c = new THREE.Color(pc[Math.floor(rr() * pc.length)]).getHex(); sc = 1 + rr() * 2.4; }
+      else if (k === 'grave') { c = [0x9a968c, 0x8a8478][Math.floor(rr() * 2)]; sc = 0.8 + rr() * 0.4; }
+      else if (k === 'hole') sc = 0.8 + rr() * 0.8;
+      else if (k === 'reed' || k === 'mush') sc = 0.8 + rr() * 0.6;
+      if (k === 'mush' && T.mushP) { lists.mushP = lists.mushP || []; lists.mushP.push([x, y, z, ry, sc, c]); continue; }
+      lists[k].push([x, y, z, ry, sc, c]);
+      if (k === 'tree' || k === 'pine' || k === 'dead') { out.col.push([x, z, 0.28 * sc]); }
+      if (k === 'rock' && sc > 1.2) out.col.push([x, z, 0.72 * sc]);
+      if (k === 'block') out.col.push([x, z, 0.75 * sc]);
+    }
+  }
+  for (const [k, A] of Object.entries(lists)) {
+    if (!A.length) continue;
+    for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; }   // 遠くで 数を へらすとき まんべんなく
+    const geo = FLD.geo[k], mat = FLD.mat[k]; if (!geo || !mat) continue;
+    const m = new THREE.InstancedMesh(geo, mat, A.length);
+    A.forEach(([x, y, z, ry, sc, c], i) => {
+      if (k === 'sword') { E.set((rr() - 0.5) * 0.5, ry, (rr() - 0.5) * 0.5); Q.setFromEuler(E); V.set(x, y - 0.2 - rr() * 0.2, z); }
+      else if (k === 'log') { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); }
+      else if (k === 'grave') { E.set((rr() - 0.5) * 0.25, ry, (rr() - 0.5) * 0.25); Q.setFromEuler(E); V.set(x, y, z); }
+      else { Q.setFromAxisAngle(OW_UP, ry); V.set(x, y - (k === 'rock' ? 0.1 * sc : 0), z); }
+      const sy = k === 'puddle' || k === 'hole' ? 1 : sc * (k === 'tree' || k === 'pine' ? 0.88 + ((i * 7) % 5) * 0.06 : 1);
+      Mx.compose(V, Q, S.set(sc, sy, sc)); m.setMatrixAt(i, Mx);
+      if (!['mush', 'mushP', 'reed', 'sword', 'hole'].includes(k)) m.setColorAt(i, col.setHex(c));
+    });
+    m.userData.k = k; G.add(m); out.meshes.push(m);
+  }
+  for (const m of out.meshes) { m.userData.n = m.count; m.computeBoundingSphere(); }
+  OW.scene.add(G);
+  return out;
+}
+function fldChunk(L, i, j) {
+  const C = { i, j, s: FLD_CH, x0: i * FLD_CH, z0: j * FLD_CH, far: null, see: false };
+  C.far = fldBuildSet(L, C, ['tree', 'pine', 'dead', 'bush', 'rock', 'log', 'stump', 'block']);
+  return C;
+}
+function fldDropSet(S) { if (!S) return; fldSeeDel(S); OW.scene.remove(S.G); for (const m of S.meshes) m.dispose(); }
+function fldSeeDel(S) {
+  if (!S || !S.see) return; S.see = false;
+  const set = new Set(S.meshes);
+  for (let i = OW_SEE.list.length - 1; i >= 0; i--) { const e = OW_SEE.list[i]; if (set.has(e.o)) { if (e.g.parent) e.g.parent.remove(e.g); OW_SEE.list.splice(i, 1); } }
+}
+function fldSeeOn(S) { if (!S || S.see) return; S.see = true; owSeeAdd(...S.meshes.filter((m) => ['tree', 'pine', 'dead', 'rock', 'block'].includes(m.userData.k))); }
+// ---- 地面の色むら テクスチャ ----
+function fldMac(L) {
+  const N = 768, D = new Uint8Array(N * N * 4), S = 2 * L.R / N, CN = N / 4 + 1, base = new Float32Array(CN * CN * 9), thc = {};
+  const hex = (h) => thc[h] || (thc[h] = new THREE.Color(h));
+  for (let i = 0; i < CN; i++) for (let j = 0; j < CN; j++) {   // あらい ます目で テーマの色（あとで なめらかに まぜる）
+    const x = L.cx - L.R + i * 4 * S, z = L.cz - L.R + j * 4 * S, th = L.theme(x, z), T = FLD_TH[th] || FLD_TH.meadow, q = (i * CN + j) * 9;
+    const a = hex(T.g[0]), b = hex(T.g[1]), c = hex(T.g[2]);
+    base[q] = a.r; base[q + 1] = a.g; base[q + 2] = a.b; base[q + 3] = b.r; base[q + 4] = b.g; base[q + 5] = b.b; base[q + 6] = c.r; base[q + 7] = c.g; base[q + 8] = c.b;
+  }
+  const lin2s = (v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055));
+  const tmp = new Float32Array(9);
+  for (let pi = 0; pi < N; pi++) for (let pj = 0; pj < N; pj++) {
+    const x = L.cx - L.R + (pi + 0.5) * S, z = L.cz - L.R + (pj + 0.5) * S, o = (pj * N + pi) * 4;
+    const dc = Math.hypot(x - L.cx, z - L.cz); if (dc > L.R) { D[o + 3] = 0; continue; }
+    const fi = pi / 4, fj = pj / 4, i0 = Math.min(CN - 2, Math.floor(fi)), j0 = Math.min(CN - 2, Math.floor(fj)), u = fi - i0, v = fj - j0;
+    for (let c = 0; c < 9; c++) tmp[c] = base[(i0 * CN + j0) * 9 + c] * (1 - u) * (1 - v) + base[((i0 + 1) * CN + j0) * 9 + c] * u * (1 - v) + base[(i0 * CN + j0 + 1) * 9 + c] * (1 - u) * v + base[((i0 + 1) * CN + j0 + 1) * 9 + c] * u * v;
+    const n1 = fldFbm(x, z, 70, L.id + 11), n2 = fldVN(x / 24 + 31.7, z / 24 - 5.3) * 0.6 + fldVN(x / 9 - 3.3, z / 9 + 8.1) * 0.4;
+    const k1 = fldSm(0.3, 0.72, n1), k2 = fldSm(0.62, 0.8, n2 * 0.55 + n1 * 0.45);
+    let r = tmp[0] + (tmp[3] - tmp[0]) * k1, g = tmp[1] + (tmp[4] - tmp[1]) * k1, b = tmp[2] + (tmp[5] - tmp[2]) * k1;
+    r += (tmp[6] - r) * k2; g += (tmp[7] - g) * k2; b += (tmp[8] - b) * k2;
+    const jit = 0.94 + n2 * 0.12; r *= jit; g *= jit; b *= jit;
+    D[o] = lin2s(Math.min(1, r)); D[o + 1] = lin2s(Math.min(1, g)); D[o + 2] = lin2s(Math.min(1, b)); D[o + 3] = Math.round(255 * (1 - fldSm(L.R * 0.92, L.R, dc)));
+  }
+  // 道・寄り道の まわりは 土の色（ふちは ぼかす）
+  const dirt = hex(L.id ? '#988a64' : '#9a9068'), sp = (x, z, rad, k0) => {
+    const ci = (x - (L.cx - L.R)) / S, cj = (z - (L.cz - L.R)) / S, rp = rad / S + 1.5;
+    for (let i = Math.floor(ci - rp); i <= Math.ceil(ci + rp); i++) for (let j = Math.floor(cj - rp); j <= Math.ceil(cj + rp); j++) {
+      if (i < 0 || j < 0 || i >= N || j >= N) continue; const d = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) * S, k = k0 * (1 - fldSm(rad * 0.45, rad, d)); if (k <= 0) continue;
+      const o = (j * N + i) * 4; for (let c = 0; c < 3; c++) { const cur = D[o + c] / 255, tg = lin2s(c ? (c === 1 ? dirt.g : dirt.b) : dirt.r) / 255; const nv = cur + (tg - cur) * k; if (nv * 255 !== D[o + c]) D[o + c] = Math.round(nv * 255); }
+    }
+  };
+  for (const P of L.paths) if (!P.old) for (let k = 0; k < P.pts.length; k += 2) sp(P.pts[k][0], P.pts[k][1], (P.w || 3) / 2 + 2.6, 0.4);
+  for (const p of FLD.poi) if (p.L === L.id) sp(p.x, p.z, (p.rad || 9) + 3, 0.6);
+  const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+  L.mac = t;
+}
+// ---- 丘の 形（地面と 同じ 材質） ----
+function fldMoundMesh(L, mat) {
+  const pos = [], idx = []; const RN = 5, SN = 18;
+  for (const m of L.mounds) {
+    const b = pos.length / 3;
+    pos.push(m.x, L.gy + fldH(L.id, m.x, m.z) + 0.02, m.z);
+    for (let r = 1; r <= RN; r++) for (let s = 0; s < SN; s++) { const a = s / SN * FLD_TAU, rr = m.r * r / RN, x = m.x + Math.cos(a) * rr, z = m.z + Math.sin(a) * rr; pos.push(x, L.gy + fldH(L.id, x, z) + (r === RN ? -0.03 : 0.02), z); }
+    for (let s = 0; s < SN; s++) idx.push(b, b + 1 + (s + 1) % SN, b + 1 + s);
+    for (let r = 1; r < RN; r++) for (let s = 0; s < SN; s++) { const a0 = b + 1 + (r - 1) * SN + s, a1 = b + 1 + (r - 1) * SN + (s + 1) % SN, c0 = b + 1 + r * SN + s, c1 = b + 1 + r * SN + (s + 1) % SN; idx.push(a0, a1, c1, a0, c1, c0); }
+  }
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const uv = new Float32Array(pos.length / 3 * 2); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  const m = new THREE.Mesh(g, mat); m.name = '飾り_丘'; OW.scene.add(m); return m;
+}
+// ---- 道の 帯（土） ----
+function fldRibbon(L) {
+  const pos = [], uv = [], idx = [];
+  for (const P of L.paths) {
+    if (P.old || P.pts.length < 2) continue; const w = (P.w || 3) / 2, pts = P.pts; let s = 0;
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+      if (k) s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      const wk = w * (0.9 + 0.2 * fldVN(s / 13 + P.id * 7, 3.3));
+      for (const sd of [-1, 1]) { const x = pts[k][0] + nx * wk * sd, z = pts[k][1] + nz * wk * sd; pos.push(x, L.gy + fldH(L.id, x, z) + 0.05, z); uv.push(sd < 0 ? 0 : 1, s / 3); }
+      if (k) { const v = pos.length / 3 - 4; idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); }
+    }
+  }
+  if (!pos.length) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const tex = owTex((c, N) => {
+    const gr = c.createLinearGradient(0, 0, N, 0); gr.addColorStop(0, 'rgba(158,140,104,0)'); gr.addColorStop(0.14, 'rgba(158,140,104,1)'); gr.addColorStop(0.86, 'rgba(158,140,104,1)'); gr.addColorStop(1, 'rgba(158,140,104,0)'); c.fillStyle = gr; c.fillRect(0, 0, N, N);
+    for (let i = 0; i < 900; i++) { const x = N * (0.12 + Math.random() * 0.76); c.fillStyle = `hsla(${owRnd(25, 40)},${owRnd(18, 32)}%,${owRnd(38, 62)}%,0.8)`; c.fillRect(x, Math.random() * N, owRnd(1, 3), owRnd(1, 3)); }
+    for (let i = 0; i < 30; i++) { const x = N * (0.15 + Math.random() * 0.7), y = Math.random() * N, r = owRnd(2, 5); c.fillStyle = `hsl(${owRnd(25, 40)},${owRnd(6, 12)}%,${owRnd(55, 70)}%)`; c.beginPath(); c.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(90,70,45,0.35)'; c.fillRect(N * 0.3, 0, N * 0.06, N); c.fillRect(N * 0.64, 0, N * 0.06, N);   // わだち
+  }, 128);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  m.name = '飾り_道'; m.renderOrder = 1; OW.scene.add(m); L.rib = m;
+}
+// ---- 分かれ道（交わる所）に 道しるべ ----
+function fldJunctions(L) {
+  const J = [];
+  const addJ = (x, z, dirs) => { let j = J.find((q) => Math.hypot(q.x - x, q.z - z) < 14); if (!j) J.push(j = { x, z, dirs: [] }); for (const d of dirs) if (!j.dirs.some((e) => e.P === d.P && Math.abs(Math.atan2(Math.sin(e.a - d.a), Math.cos(e.a - d.a))) < 0.45)) j.dirs.push(d); };
+  const mk = (P, k, st) => (k + st * 8 >= 0 && k + st * 8 < P.pts.length) ? { a: fldDirAng(P, k, st), P, k, st } : null;   // 先が 24m より 短い 方向は 書かない
+  // つながり（子の道の はじめ／おわりが 親の道の上）
+  for (const P of L.paths) for (const [k, st] of [[0, 1], [P.pts.length - 1, -1]]) {
+    const [x, z] = P.pts[k], q = fldNearPt(L, x, z, 5, (Q) => Q === P); if (!q) continue;
+    const [, , Q, qk] = q; addJ(q[0], q[1], [mk(P, k, st), mk(Q, qk, 1), mk(Q, qk, -1)].filter(Boolean));
+  }
+  // 交差
+  for (const P of L.paths) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of P.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } P.bb = [x0 - 4, z0 - 4, x1 + 4, z1 + 4]; }
+  for (let a = 0; a < L.paths.length; a++) for (let b = a + 1; b < L.paths.length; b++) {
+    const A = L.paths[a], B = L.paths[b];
+    if (A.bb[0] > B.bb[2] || B.bb[0] > A.bb[2] || A.bb[1] > B.bb[3] || B.bb[1] > A.bb[3]) continue;
+    for (let k = 3; k < A.pts.length - 3; k += 2) { const q = fldNearPt(L, A.pts[k][0], A.pts[k][1], 3, (Q) => Q !== B); if (!q) continue; const qk = q[3]; if (qk < 3 || qk > B.pts.length - 4) continue; addJ(q[0], q[1], [mk(A, k, 1), mk(A, k, -1), mk(B, qk, 1), mk(B, qk, -1)].filter(Boolean)); k += 12; }
+  }
+  for (const j of J) {
+    const ds = []; for (const d of j.dirs) { const txt = fldDirLabel(L, d.P, d.k, d.st); if (!ds.some((e) => e.txt === txt)) ds.push({ a: d.a, txt }); }
+    if (ds.length < 2) continue;
+    // 道の 上に 立てない：いちばん すいている 向きへ 3m
+    const as = ds.map((d) => d.a).sort((p, q) => p - q); let ga = 0, gb = -1; for (let i = 0; i < as.length; i++) { const nx = i + 1 < as.length ? as[i + 1] : as[0] + FLD_TAU, g = nx - as[i]; if (g > gb) { gb = g; ga = as[i] + g / 2; } }
+    fldSignpost(L, j.x + Math.sin(ga) * 3.4, j.z + Math.cos(ga) * 3.4, ds);
+  }
+}
+// ---- 地上（塔のまわり） ----
+function fldSurface() {
+  const T = OW.tower, F1 = T.blocks.find((b) => b.fl === 1);
+  const L = { id: 0, gy: 0, cx: T.cx, cz: T.cz, R: 2600, tile: 16, base: new THREE.Color('#5f9a6a'), mounds: [], mg: new Map(), paths: [], pg: new Map(), ch: new Map(), nc: new Map() };
+  FLD.L[0] = L;
+  const city = (x, z) => AM.on && AM.C && Math.abs(x - AM.C.x) < 330 && Math.abs(z - AM.C.z) < 290;
+  const track = (x, z) => AM.on && AM.T && x > AM.T.x - 60 && x < AM.C.x && Math.abs(z - AM.tz) < 11;
+  const sea = (x, z) => TI.on && TI.C && Math.hypot(x - TI.C.x, z - TI.C.z) < TP_RS + 14;
+  L.free = (x, z) => {
+    if (Math.hypot(x - T.cx, z - T.cz) < OWG.R1 + 14) return false;
+    if (city(x, z) || track(x, z) || sea(x, z)) return false;
+    if (SK.on && SK.dockG && Math.hypot(x - SK.dockG.x, z - SK.dockG.z) < 26) return false;
+    if (AM.on && AM.T && Math.abs(x - AM.T.x) < 50 && Math.abs(z - AM.tz) < 18) return false;
+    if (TI.on && TI.dockG && Math.hypot(x - TI.dockG.x, z - (TI.C.z + TP_RS + 9)) < 18) return false;
+    return Math.hypot(x - L.cx, z - L.cz) < L.R - 40;
+  };
+  L.theme = (x, z) => {
+    const dt = Math.hypot(x - T.cx, z - T.cz); if (dt < 110) return 'lawn';
+    if (TI.on && TI.C && Math.hypot(x - TI.C.x, z - TI.C.z) < TP_RS + 70 + 50 * fldVN(x / 60, z / 60)) return 'coast';
+    if (AM.on && AM.C && Math.hypot(x - AM.C.x, (z - AM.C.z) * 1.1) < 470 + 60 * fldVN(x / 80, z / 80)) return 'scrub';
+    const n = fldFbm(x, z, 260, 1); if (n > 0.6) return 'grove'; if (n < 0.33) return 'flowers';
+    return 'meadow';
+  };
+  // 1 階の出口の前（ひろば）
+  const gw = F1 ? F1.root.localToWorld(new THREE.Vector3((OWG.R1 + 7) * Math.sin(OWG.door / 2), 0, (OWG.R1 + 7) * Math.cos(OWG.door / 2))) : new THREE.Vector3(T.cx + 14, 0, T.cz);
+  const G0 = [gw.x, gw.z];
+  const P = (C, o) => fldPathAdd(L, Object.assign({ pts: fldSmooth(C), w: 3 }, o));
+  // 南の浜への 砂の道（前から ある：帯は 作らない）
+  let pier = null;
+  if (TI.on && TI.dockG) { const a = [T.cx - 6, T.cz - 14], b = [TI.dockG.x, TI.C.z + TP_RS + 4]; pier = fldPathAdd(L, { pts: fldSmooth([a, b]), old: true, w: 3.2, endLab: '🌴 南の浜：連絡船（常夏の町ルアナ）', startLab: '🗼 塔' }); P([G0, [(G0[0] + a[0]) / 2 + 6, (G0[1] + a[1]) / 2], a], { startLab: '🗼 塔', endLab: '🌴 南の浜（連絡船）' }); }
+  // 駅・飛空船
+  let sta = null;
+  if (AM.on && AM.T) sta = P([G0, ...fldWiggle(G0, [AM.T.x - 40, AM.tz + 16], 6, 1, 30).slice(1), [AM.T.x - 30, AM.tz + 14]], { startLab: '🗼 塔', endLab: '🚇 塔のふもと駅（ダストン行き）' });
+  if (SK.on && SK.dockG) P([G0, ...fldWiggle(G0, [SK.dockG.x + 14, SK.dockG.z - 10], 5, 2, 30).slice(1)], { startLab: '🗼 塔', endLab: '🚢 飛空船のりば（天空都市エアリア）' });
+  // 線路ぞいに ダストンへ（町の 手前まで）
+  const poi = (o) => { const p = Object.assign({ L: 0, y: 0, ry: 0, rad: 9 }, o); p.y = fldH(0, p.x, p.z); FLD.poi.push(p); return p; };
+  if (AM.on && AM.C && sta) {
+    let ex = AM.T.x + 400; while (ex < AM.C.x && !amZone(ex + 4, AM.tz + 30, 0)) ex += 4;   // 町の いちばん 西の はしまで
+    const A = [AM.T.x + 30, AM.tz + 22], W = [[AM.T.x + 30, AM.tz + 22], [AM.T.x + 160, AM.tz + 34], [AM.T.x + 330, AM.tz + 62], [AM.T.x + 520, AM.tz + 70], [ex - 140, AM.tz + 44], [ex, AM.tz + 30]];
+    W.push([ex + 12, AM.tz + 28]); P([[AM.T.x - 30, AM.tz + 14], ...W], { startLab: '🚇 塔のふもと駅', endLab: '🏙 さびれ街ダストン（Lv64〜）' });
+    poi({ kind: 'mill', x: AM.T.x + 330, z: AM.tz + 150, rad: 11, label: '🌾 風車の丘', ry: Math.PI, hill: [34, 5.5] });
+    poi({ kind: 'pond', x: ex - 210, z: AM.tz + 140, r: 10, rad: 12, label: '🐟 ひだまり池', chestAt: [0, -12.6] });
+    poi({ kind: 'camp', x: ex - 60, z: AM.tz + 110, rad: 8, label: '⛺ 旅人のキャンプ', ry: 0.4 });
+  }
+  // 見晴らしの丘・古い石の輪・水辺の小屋 をまわって 南の浜の道へ（さんぽ道）
+  {
+    poi({ kind: 'view', x: T.cx - 360, z: T.cz + 520, rad: 7, label: '⛰ 見晴らしの丘', hill: [95, 15] });
+    poi({ kind: 'ruins', x: T.cx - 850, z: T.cz + 230, rad: 10, label: '🗿 古い石の輪' });
+    poi({ kind: 'hut', x: T.cx - 700, z: T.cz - 250, rad: 8, label: '🏠 水辺の小屋', ry: 0.6, roof: 0x3f6ab0 });
+    poi({ kind: 'pond', x: T.cx - 655, z: T.cz - 285, r: 8, rad: 10, ry: 0, spur: false });
+    poi({ kind: 'camp', x: T.cx - 120, z: T.cz + 300, rad: 8, label: '⛺ 野原のキャンプ', ry: -0.5 });
+  }
+  for (const p of FLD.poi) if (p.L === 0 && p.hill) fldAddMound(L, p.x, p.z, p.hill[0], p.hill[1]);
+  for (const p of FLD.poi) if (p.L === 0) p.y = fldH(0, p.x, p.z);
+  {
+    const W = [G0, [T.cx - 40, T.cz + 130], [T.cx - 150, T.cz + 260], [T.cx - 250, T.cz + 410], [T.cx - 360, T.cz + 505], [T.cx - 520, T.cz + 470], [T.cx - 690, T.cz + 400], [T.cx - 830, T.cz + 255], [T.cx - 880, T.cz + 60], [T.cx - 800, T.cz - 130], [T.cx - 690, T.cz - 232]];
+    const loop = P(W, { startLab: '🗼 塔', endLab: '🏠 水辺の小屋' });
+    if (pier) { const q = pier.pts[Math.floor(pier.pts.length * 0.72)]; P([[T.cx - 690, T.cz - 232], [T.cx - 560, T.cz - 300], [T.cx - 380, T.cz - 320], [q[0] - 10, q[1] + 6], q], { startLab: '🏠 水辺の小屋', endLab: '🌴 南の浜（連絡船）' }); }
+    if (sta) { const q = sta.pts[Math.floor(sta.pts.length * 0.5)]; const mill = FLD.poi.find((p) => p.kind === 'mill'); if (mill) P([q, [q[0] + 30, q[1] + 120], [T.cx + 150, T.cz + 280], [mill.x - 120, mill.z + 30], [mill.x - 14, mill.z]], { startLab: '🗼 塔', endLab: '🌾 風車の丘' }); }
+    void loop;
+  }
+  // 寄り道へ 道から 小道
+  fldSpurs(L);
+  // ゆるい丘（道・寄り道・ほかの物から はなす）
+  { const rr = wildRng(hash32('fld-mounds-0'));
+    for (let k = 0, n = 0; k < 3000 && n < 170; k++) {
+      const a = rr() * FLD_TAU, d = 140 + Math.sqrt(rr()) * (L.R - 300), x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d, r = 26 + rr() * 60, h = Math.min(r * 0.11, 1.2 + rr() * 5.5);
+      if (!fldMoundOk(L, x, z, r)) continue; fldAddMound(L, x, z, r, h); n++;
+    } }
+  return L;
+}
+function fldMoundOk(L, x, z, r) {
+  for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) if (!L.free(x + dx, z + dz)) return false;
+  if (fldPathD(L, x, z, r + 10) < r + 8) return false;
+  if (FLD.poi.some((p) => p.L === L.id && Math.hypot(p.x - x, p.z - z) < r + (p.rad || 9) + 10)) return false;
+  return !L.mounds.some((m) => Math.hypot(m.x - x, m.z - z) < (m.r + r) * 0.75);
+}
+function fldSpurs(L) {   // 寄り道と いちばん近い 道を 小道で つなぐ
+  for (const p of FLD.poi) {
+    if (p.L !== L.id || p.spur === false) continue;
+    const q = fldNearPt(L, p.x, p.z, 400); if (!q) continue;
+    const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d < (p.rad || 9) + 4) continue;
+    const ux = (p.x - q[0]) / d, uz = (p.z - q[1]) / d, e = [p.x - ux * ((p.rad || 9) + 1), p.z - uz * ((p.rad || 9) + 1)];
+    fldPathAdd(L, { pts: fldSmooth(d > 60 ? fldWiggle([q[0], q[1]], e, Math.min(18, d * 0.12), p.x * 0.01, 25) : [[q[0], q[1]], e]), w: 2.2, endLab: p.label, spur: true });
+  }
+}
+// ---- 地底（カナリアのまわりの 外の森） ----
+function fldUnder() {
+  const T = OW.tower, U = OW.ug; if (!U || !CST.on) return null;
+  const L = { id: 1, gy: U.gy, cx: T.cx, cz: T.cz, R: U.hr, tile: 14, base: new THREE.Color('#8fb04a'), mounds: [], mg: new Map(), paths: [], pg: new Map(), ch: new Map(), nc: new Map() };
+  FLD.L[1] = L;
+  const rockSide = (x, z) => RK.on && rkL(x, z)[0] > -30;
+  L.free = (x, z) => {
+    const dt = Math.hypot(x - T.cx, z - T.cz); if (dt < OWG.R1 + 26 || dt > U.hr - 95) return false;
+    if (x > T.cutX - 3 && x < T.cutX + 90 && Math.abs(z - T.cz) < 70) return false;   // 塔の断面の 手前（2D の カメラの 側）
+    if (cstD(x, z) < CST.H * 1.42 + 8) return false;
+    if (rockSide(x, z) || (FK.on && fkZone(x, z))) return false;
+    return !(CST.road && cstSegD(x, z, CST.road[0], CST.road[1]) <= 4.5) && !cstOnPath(x, z, 4.5);
+  };
+  L.pfree = (x, z) => { const dt = Math.hypot(x - T.cx, z - T.cz); return dt > OWG.R1 + 40 && dt < U.hr - 110 && cstD(x, z) > CST.H * 1.42 + 14 && !rockSide(x, z) && !(FK.on && fkZone(x, z)); };
+  L.theme = (x, z) => { const fl = cstZoneAt(x, z, U.gy); if (fl === OW_FIELD_FL) { const zn = znAt(fl, x, z); if (zn && FLD_TH[zn.id]) return zn.id; } return 'ugmeadow'; };
+  const tw = (r, th) => cstW(r * Math.sin(th), r * Math.cos(th));
+  // 前から ある 道（森の道・塔から 町）
+  let fr = null;
+  if (CST.path) fr = fldPathAdd(L, { pts: CST.path, old: true, w: CST_ROAD_W, startLab: '🏰 ' + CST_NAME, endLab: `🪨 森の出口・${RK_NAME}` });
+  if (CST.road) fldPathAdd(L, { pts: fldSmooth([CST.road[0], CST.road[1]]), old: true, w: 4, startLab: '🔥 塔のたき火（地下 5 階）', endLab: '🏰 ' + CST_NAME });
+  // 町を まわる 環状の道（区画を つなぐ）と 奥へ のびる 道
+  const runs = (pts) => { const R = []; let cur = []; for (const q of pts) { if (L.pfree(q[0], q[1])) cur.push(q); else { if (cur.length) R.push(cur); cur = []; } } if (cur.length) R.push(cur); return R.filter((r) => r.length > 4); };
+  for (const [r0, sd] of [[300, 1], [620, 2], [1000, 3]]) {
+    const C = []; for (let k = 0; k <= 96; k++) { const th = k / 96 * FLD_TAU, r = r0 * (1 + 0.07 * (fldVN(k / 8 + sd * 10, sd) * 2 - 1)); C.push(tw(r, th)); }
+    const pts = fldSmooth(C, 3);
+    for (const R of runs(pts)) if (R.length > 20) fldPathAdd(L, { pts: R, w: 3, lab: '森の 小道' });
+  }
+  for (const [th, sd] of [[-FLD_TAU / 3, 4], [FLD_TAU / 3, 5], [0, 6]]) {
+    const C = []; for (let r = th === 0 ? 300 : 300; r <= 1200; r += 50) { const a = th + 0.12 * (fldVN(r / 120 + sd * 7, sd) * 2 - 1); C.push(tw(r, a)); }
+    const pts = fldSmooth(C, 3);
+    for (const R of runs(pts)) if (R.length > 20) fldPathAdd(L, { pts: R, w: 3, endLab: null });
+  }
+  // 町の 表の道から 横へ（塔の まわりを さけて 環状の道へ）
+  if (CST.road) for (const sg of [-1, 1]) {
+    const m = [(CST.road[0][0] + CST.road[1][0]) / 2, (CST.road[0][1] + CST.road[1][1]) / 2], C = [m, tw(150, sg * 0.9), tw(230, sg * 1.0), tw(300, sg * 1.04)];
+    const pts = fldSmooth(C, 3); for (const R of runs(pts)) if (R.length > 8) fldPathAdd(L, { pts: R, w: 2.6, startLab: '🏰 ' + CST_NAME });
+  }
+  // 区画ごとの 寄り道（区画の まん中あたり。地上と同じく 宝箱つき）
+  const ZK = { fd0_0: ['beetle', '🪲 カブトの大切り株'], fd0_1: ['flowerring', '🌸 ドクバナの花の輪'], fd0_2: ['camp', '⛺ 木こりのキャンプ'], fd1_0: ['hut', '🏠 森番の小屋'], fd1_1: ['mudhole', '🕳 ぬかるみの大穴'], fd1_2: ['moss', '🪨 苔むした石庭'], fd2_0: ['swamp', '☠ 毒沼のほとり'], fd2_1: ['bigtree', '🌳 千年の大木'], fd2_2: ['battle', '⚔ くずれた砦'], fd3_0: ['quarry', '⛏ 石切り場の作業場'], fd3_1: ['bigtree', '🌲 森の主の大木'], fd3_2: ['mudhole', '🕳 ワームの大巣穴'] };
+  const RM = [185, 365, 615, 930];
+  for (let b = 0; b < 4; b++) for (let s = 0; s < 3; s++) {
+    const id = `fd${b}_${s}`, [kind, label] = ZK[id], thc = (s - 1) * FLD_TAU / 3;
+    let spot = null;
+    for (let t = 0; t < 40 && !spot; t++) {
+      const th = thc + (b % 2 ? 0.28 : -0.28) + (t % 2 ? 1 : -1) * Math.floor(t / 2) * 0.05, r = RM[b] + (Math.floor(t / 10)) * 30, [x, z] = tw(r, th);
+      if (!L.free(x, z) || Math.hypot(x - T.cx, z - T.cz) < 80 || cstD(x, z) < 80) continue;
+      if (L.theme(x, z) !== id) continue;
+      if (FLD.poi.some((p) => p.L === 1 && Math.hypot(p.x - x, p.z - z) < 60)) continue;
+      if (fldPathD(L, x, z, 20) < 14) continue;
+      spot = [x, z];
+    }
+    if (!spot) continue;
+    const zn = ZN[id];
+    FLD.poi.push({ L: 1, kind, x: spot[0], z: spot[1], y: U.gy, ry: Math.atan2(CST.x - spot[0], CST.z - spot[1]), rad: kind === 'swamp' ? 13 : kind === 'bigtree' ? 9 : 10, label: `${label}`, lv: (zn && twKsLv(zn.ks) || [30])[0], leaf: id === 'fd3_1' ? 0x2a5a2a : 0x3f7a34, bones: id === 'fd3_1', roof: 0x3f8a5a, zid: id });
+  }
+  // 森の道の とちゅうの 旅人のキャンプ
+  if (fr) { const q = fr.pts[Math.floor(fr.pts.length * 0.42)], q2 = fr.pts[Math.floor(fr.pts.length * 0.42) + 3], dx = q2[0] - q[0], dz = q2[1] - q[1], l = Math.hypot(dx, dz) || 1; FLD.poi.push({ L: 1, kind: 'camp', x: q[0] - dz / l * 16, z: q[1] + dx / l * 16, y: U.gy, ry: 0, rad: 8, label: '⛺ 森の道の休み場', lv: 40 }); }
+  fldSpurs(L);
+  // ゆるい丘（塔と 町の まわり・前から ある木の 多い所は 低め）
+  { const rr = wildRng(hash32('fld-mounds-1'));
+    for (let k = 0, n = 0; k < 3000 && n < 150; k++) {
+      const a = rr() * FLD_TAU, d = 220 + Math.sqrt(rr()) * (U.hr - 400), x = T.cx + Math.cos(a) * d, z = T.cz + Math.sin(a) * d, r = 22 + rr() * 50, th = L.theme(x, z);
+      if (th === 'fd2_0' || th === 'fd1_1') continue;   // 沼・ぬかるみは 平ら
+      const h = Math.min(r * 0.1, 1 + rr() * (th === 'fd3_0' ? 7 : 4.5));
+      if (cstD(x, z) < 160 || !fldMoundOk(L, x, z, r)) continue; fldAddMound(L, x, z, r, h); n++;
+    } }
+  return L;
+}
+function fldLiftOld() {   // 前から ある 木（地底の野原・外の森）を 丘の 高さに
+  const L = FLD.L[1]; if (!L) return;
+  const Mx = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  for (const pair of [OW.ug && OW.ug.trees, CST.trees]) {
+    if (!pair) continue;
+    for (const m of [pair.trunk, pair.crown]) { if (!m) continue; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, Mx); Mx.decompose(V, Q, S); const h = fldH(1, V.x, V.z); if (!h) continue; V.y += h; Mx.compose(V, Q, S); m.setMatrixAt(i, Mx); } m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  }
+}
+function fldBuild() {
+  if (FLD.on) return;
+  fldGeoBase();
+  const t0 = performance.now();
+  const A = fldSurface(), B = fldUnder();
+  for (const L of [A, B]) {
+    if (!L) continue;
+    fldMac(L);
+    const mat = L.id ? OW.ug.gnd && OW.ug.gnd.material : OW.ground && OW.ground.material;
+    fldPatchGround(mat, L);
+    if (mat) L.mm = fldMoundMesh(L, mat);
+    fldRibbon(L);
+  }
+  fldLiftOld();
+  for (const p of FLD.poi) { if (FLD.L[p.L]) p.y = FLD.L[p.L].gy + fldH(p.L, p.x, p.z); fldPoiBuild(p); p.G.visible = false; }
+  for (const L of [A, B]) if (L) fldJunctions(L);
+  FLD.on = true;
+  console.log('field deco', Math.round(performance.now() - t0), 'ms');
+}
+// ---- 毎フレーム ----
+function stepFld(dt) {
+  if (!FLD.on || OW.tower.on2d) { if (FLD.on) for (const L of FLD.L) if (L) { for (const C of L.ch.values()) C.far.G.visible = false; for (const C of L.nc.values()) C.set.G.visible = false; } return; }
+  FLD.t += dt;
+  const P = player.pos, li = P.y < -0.5 ? 1 : 0, L = FLD.L[li];
+  for (const O of FLD.L) if (O && O !== L) { for (const C of O.ch.values()) C.far.G.visible = false; for (const C of O.nc.values()) C.set.G.visible = false; }
+  for (const O of FLD.L) if (O) { const v = O === L; if (O.mm && O.mm.visible !== v) O.mm.visible = v; if (O.rib && O.rib.visible !== v) O.rib.visible = v; }
+  for (const p of FLD.poi) { const v = p.L === li && Math.hypot(p.x - P.x, p.z - P.z) < 480; if (p.G.visible !== v) p.G.visible = v; }
+  for (const s of FLD.sgn) { const v = s.L === li && Math.abs(s.x - P.x) < 260 && Math.abs(s.z - P.z) < 260; if (s.G.visible !== v) s.G.visible = v; }
+  if (!L) return;
+  // 400m 四方（木・岩）と 100m 四方（草むら・花…）：1 フレームに 1 つだけ 作る。足もとが さき
+  const RC = Math.ceil(FLD_VIS / FLD_CH) + 1, ci = Math.floor(P.x / FLD_CH), cj = Math.floor(P.z / FLD_CH);
+  const rd = (x0, z0, s) => Math.hypot(Math.max(x0 - P.x, 0, P.x - (x0 + s)), Math.max(z0 - P.z, 0, P.z - (z0 + s)));
+  const inR = (x0, z0, s) => Math.hypot(x0 + s / 2 - L.cx, z0 + s / 2 - L.cz) < L.R + s;
+  let built = 0;
+  const own = fldKey(ci, cj);
+  if (!L.ch.has(own) && inR(ci * FLD_CH, cj * FLD_CH, FLD_CH)) { L.ch.set(own, fldChunk(L, ci, cj)); built++; }
+  if (!built) {   // 近くの 小物
+    const ni = Math.floor(P.x / FLD_NCH), nj = Math.floor(P.z / FLD_NCH), NR = Math.ceil(FLD_NEAR / FLD_NCH);
+    let best = null, bd = Infinity;
+    for (let i = ni - NR; i <= ni + NR; i++) for (let j = nj - NR; j <= nj + NR; j++) { const d = rd(i * FLD_NCH, j * FLD_NCH, FLD_NCH); if (d < FLD_NEAR && d < bd && !L.nc.has(fldKey(i, j)) && inR(i * FLD_NCH, j * FLD_NCH, FLD_NCH)) { bd = d; best = [i, j]; } }
+    if (best) { const C = { i: best[0], j: best[1], s: FLD_NCH, x0: best[0] * FLD_NCH, z0: best[1] * FLD_NCH }; C.set = fldBuildSet(L, C, FLD_NEARK); L.nc.set(fldKey(best[0], best[1]), C); built++; }
+  }
+  if (!built) {
+    let todo = null, td = Infinity;
+    for (let i = ci - RC; i <= ci + RC; i++) for (let j = cj - RC; j <= cj + RC; j++) { const d = rd(i * FLD_CH, j * FLD_CH, FLD_CH); if (d < FLD_VIS && d < td && !L.ch.has(fldKey(i, j)) && inR(i * FLD_CH, j * FLD_CH, FLD_CH)) { td = d; todo = [i, j]; } }
+    if (todo) L.ch.set(fldKey(todo[0], todo[1]), fldChunk(L, todo[0], todo[1]));
+  }
+  for (const [k, C] of L.ch) {
+    const d = rd(C.x0, C.z0, FLD_CH);
+    if (d > FLD_VIS + 500) { fldDropSet(C.far); L.ch.delete(k); continue; }
+    const vis = d <= FLD_VIS; if (C.far.G.visible !== vis) C.far.G.visible = vis;
+    for (const m of C.far.meshes) { const n = Math.max(0, Math.round(m.userData.n * (d < FLD_MID ? 1 : m.userData.k === 'tree' || m.userData.k === 'pine' || m.userData.k === 'dead' ? 0.4 : 0.25))); if (m.count !== n) m.count = n; }
+    if (d < 60) fldSeeOn(C.far); else fldSeeDel(C.far);   // 半とうめい（カメラと キャラの間の 木）は 近くの 四角だけ
+  }
+  for (const [k, C] of L.nc) { const d = rd(C.x0, C.z0, FLD_NCH); if (d > FLD_NEAR + 90) { fldDropSet(C.set); L.nc.delete(k); } else { const v = d < FLD_NEAR + 30; if (C.set.G.visible !== v) C.set.G.visible = v; } }
+  // 風車・たき火・毒沼の あわ
+  for (const h of FLD.mills) if (h.parent && h.parent.visible) h.rotation.z += dt * 0.6;
+  for (const f of FLD.fires) { if (!f.parent || !f.parent.visible) continue; if (f.userData.bub != null) { f.position.y = 0.08 + ((FLD.t * 0.4 + f.userData.bub * 0.13) % 1) * 0.25; } else f.scale.set(1 + Math.sin(FLD.t * 13 + f.id) * 0.1, 1 + Math.sin(FLD.t * 9 + f.id) * 0.2, 1); }
+  // 宝箱
+  const sv = twSv(), day = qDay();
+  for (const p of FLD.poi) {
+    if (!p.chest || !p.G.visible) continue;
+    const key = 'fld' + p.L + ':' + Math.round(p.x) + ':' + Math.round(p.z), open = sv.ch[key] === day, lid = p.chest.userData.lid;
+    lid.rotation.x += ((open ? -1.9 : 0) - lid.rotation.x) * Math.min(1, dt * 6);
+    if (open || !plAlive()) continue;
+    const w = p.chest.getWorldPosition(_twB); if (Math.hypot(P.x - w.x, P.z - w.z) < 1.1 && Math.abs(P.y - w.y) < 1.5) fldChestOpen(p, key, w);
+  }
+  // 道しるべ：近くに 来たら 行き先を 出す
+  let near = null; for (const s of FLD.sgn) if (s.L === li && Math.abs(s.x - P.x) < 4 && Math.abs(s.z - P.z) < 4 && Math.hypot(s.x - P.x, s.z - P.z) < 3.6) near = s;
+  if (near && FLD.sgnCur !== near) showMsg('🪧 道しるべ：' + near.txt.join('　／　'));
+  FLD.sgnCur = near;
+}
+function fldChestOpen(p, key, w) {
+  const sv = twSv(); sv.ch[key] = qDay(); twSvSave();
+  const lv = p.lv || 5, r = Math.random();
+  const pt = Math.round((250 + lv * 45) * (0.7 + Math.random() * 0.6) / 10) * 10;
+  const k = lv < 20 ? (r < 0.5 ? 'herb' : 'potion') : lv < 45 ? (r < 0.4 ? 'potion' : r < 0.8 ? 'hipotion' : 'fang') : (r < 0.55 ? 'hipotion' : r < 0.85 ? 'scale' : 'elixir');
+  addPoints(pt); if (ITM[k]) invAdd(k, 1); plSave();
+  for (let i = 0; i < 22; i++) fxEmit(true, w.x + rnd(0.4), w.y + 0.6, w.z + rnd(0.4), rnd(1.2), 1.5 + Math.random() * 2, rnd(1.2), 1, 0.85, 0.3, 0.18, 0, 0.8, 1, 4, 1);
+  monSnd('charge', w.x, w.y, w.z, 0.5);
+  showMsg(`🎁 ${p.label || '宝箱'}の 宝箱：${pt.toLocaleString()}P${ITM[k] ? ' と ' + itxt(k, 1) : ''}（ゲームの 1 日ごとに また入る）`);
+}
+// ---- ぶつかる（木の みき・大きな岩・寄り道の 建物） ----
+function fldCollide(p) {
+  if (!FLD.on || OW.tower.on2d) return;
+  const li = p.y < -0.5 ? 1 : 0, L = FLD.L[li]; if (!L) return;
+  const gh = L.gy + fldH(li, p.x, p.z); if (p.y > gh + 2.5) return;
+  const push = (x, z, r) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = r + P_R; if (d < m) { if (d < 1e-4) { p.x = x + m; return; } p.x = x + dx / d * m; p.z = z + dz / d * m; } };
+  const C = L.ch.get(fldKey(Math.floor(p.x / FLD_CH), Math.floor(p.z / FLD_CH)));
+  if (C && C.far) for (const [x, z, r] of C.far.col) if (Math.abs(x - p.x) < r + 1 && Math.abs(z - p.z) < r + 1) push(x, z, r);
+  for (const c of FLD.pcol) if (c.L === li && Math.abs(c.x - p.x) < c.r + 1 && Math.abs(c.z - p.z) < c.r + 1) push(c.x, c.z, c.r);
+}
+window.__fld = { FLD, fldH, fldBuild };   // テスト用
 function owFrame(dt) {
   OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
   if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume && !TI.ride) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepCity(dt); stepTrop(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepCity(dt); stepTrop(dt); try { stepFld(dt); } catch (e) { if (!FLD.err) { FLD.err = 1; console.warn('field deco step', e); } }   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face + stepAim(dt); avatar.rotation.x = 0;
@@ -28800,7 +29554,7 @@ function owFrame(dt) {
   // 2026-12-10：塔の外は 右うしろ・斜め上から（歩いても回らない）。いつもより少し遠く
   camTarget.y = player.pos.y + 1.0;
   camPos.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(THREE.MathUtils.clamp(camDist * 1.8, 6, 120)).add(camTarget);
-  camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? (uwCamFloor(camPos.x, camPos.z) ?? OW.ug.gy + (player.pos.y < OW.ug.gy - 1.5 ? Math.min(0, fkPitH(camPos.x, camPos.z)) : 0)) : 0) + 0.4, camPos.y);   // 2026-12-12：海の洞くつも   // 2026-12-12：大穴の中では 穴の中まで カメラが下りられる
+  camPos.y = Math.max((OW.ug && player.pos.y < -0.5 ? (uwCamFloor(camPos.x, camPos.z) ?? OW.ug.gy + (player.pos.y < OW.ug.gy - 1.5 ? Math.min(0, fkPitH(camPos.x, camPos.z)) : 0) + fldH(1, camPos.x, camPos.z)) : fldH(0, camPos.x, camPos.z)) + 0.4, camPos.y);   // 2026-12-12：海の洞くつも   // 2026-12-12：大穴の中では 穴の中まで カメラが下りられる
   if (OW.ug && player.pos.y < -0.5) { camPos.y = Math.min(camPos.y, OW.ug.eb - 1); cstCam(camTarget, camPos); rkCam(camTarget, camPos); fkCam(camTarget, camPos); uwCam(camTarget, camPos); }   // 地底：天井の下（2026-12-04：城塞都市のかべの中に入らない）
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
