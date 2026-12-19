@@ -8211,7 +8211,7 @@ const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr
 <tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>船・潜水艦の喫水</td><td>水面は艦体の<b>重心の高さ</b>（<code>船体</code> の部品があればその形、なければ全体の形の重心）。重心より下が水に沈みます。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
-<tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
+<tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。<b>ミサイルと魚雷の爆発はとても強く</b>、町を歩くモンスター（ミサイル：25m 以内は一撃・60m 6 割・100m 2 割5分、魚雷はその半分の距離）と建物（ミサイル 45m・魚雷 22m 以内。10 分で元にもどる）もこわします。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
 <tr><td>人型ロボット</td><td><code>胴体</code>・<code>コックピット</code>・<code>左足</code>・<code>右足</code> がいる。<code>左肩</code> <code>左上腕</code> <code>左手</code> <code>左もも</code> <code>左ひざ</code>（右も）で手足が動く。</td></tr></table>`;
 const HELP_AIR = `<h4>航空機の種類（ボディに <code>種類</code>）</h4>
@@ -14729,6 +14729,10 @@ function torpHit(t) {   // 当たったもの：'ground'／乗り物／置物。
     if (Math.abs(lx) < V.halfWidth + 0.3 && Math.abs(lz - (V.centerZ || 0)) < V.halfLength + 0.3 && vert) return { kind: 'vehicle', v };
   }
   for (const pr of props) { const b = pr.box; if (t.x > b.min.x - 0.2 && t.x < b.max.x + 0.2 && t.z > b.min.z - 0.2 && t.z < b.max.z + 0.2 && t.y > b.min.y - 0.2 && t.y < b.max.y) return { kind: 'prop' }; }
+  if (t.mine && !t.decoy) for (const W of WILD.ms.values()) {   // 2026-12-19：町のモンスター（水の中の足など）に当たる
+    if (!W.item || !W.item.mon || W.hp <= 0) continue;
+    const r = monRad(W); if (Math.hypot(W.pos.x - t.x, W.pos.z - t.z) < r + 1 && t.y > W.pos.y - 2 && t.y < W.pos.y + r * 2) return { kind: 'mon' };
+  }
   return null;
 }
 const nearSubs = (x, y, z, except) => vehicles.filter((v) => v !== except && !v.sunk && isBoat(v) && Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z) < NEAR_R);
@@ -14749,6 +14753,7 @@ function explode(t, hit) {
     showMsg(parts.length ? parts.join('　') : t.chained ? '魚雷がほかの爆発に巻き込まれて誘爆しました' : hit ? '魚雷は海底か陸・置物に当たりました' : `魚雷は ${Math.round(t.dist)}m 進んで爆発しました`);
   }
   if (net.room && !t.ai) net.room.emit('boom', data).catch(() => {});
+  if (!t.decoy && !t.ai) weaponBlast(t.x, Math.max(t.y, SEA - 3), t.z, 'torp');   // 2026-12-19：町のモンスター・建物にも効く
   removeTorp(t);
 }
 // 誘導魚雷に聞こえる音：自分の潜水艦と、デコイ以外の魚雷には反応しない
@@ -14862,6 +14867,9 @@ function boom(x, y, z, hitV, near, decoy) {
   const mineHit = isMine(hitV), mineNear = (near || []).some(isMine);
   if (d < 80 || mineHit || mineNear) { shakePow = mineHit ? 0.6 : mineNear ? 0.45 : 0.35 * (1 - d / 80); shakeUntil = clock.elapsedTime + (mineHit ? 1.2 : 0.7); }
   if (decoy) return;
+  b.k = 3; b.big = true;   // 2026-12-19：魚雷の爆発をとても大きく
+  if (SEA - y < 14) hugeBoom(x, Math.max(y, SEA), z, 8, true);
+  else for (let i = 0; i < 40; i++) fxEmit(true, x + rnd(6), y + rnd(6), z + rnd(6), rnd(6), rnd(6), rnd(6), 1, 0.85, 0.5, 2 + Math.random() * 3, 3, 0.8, 0.9, 0, 0.6);
   if (mineHit) { hitV.vF *= 0.2; hitV.roll += 0.25; hitV.pitch -= 0.1; }
   if (hitV && isBoat(hitV) && !hitV.sunk) damageSub(hitV, HIT_DMG, '魚雷が直撃！');
   // 近くの魚雷は巻き込まれて誘爆する（デコイは消える）。自分の画面で動かしている魚雷だけ
@@ -14900,7 +14908,7 @@ function stepBooms(dt) {
     b.t += dt;
     const s = (1 + b.t * 9) * (b.k || 1);
     b.flash.scale.setScalar(s); b.flash.material.opacity = Math.max(0, 0.9 - b.t * 1.3);
-    if (b.col) { const k = Math.min(1, b.t / 0.5); b.col.scale.set(1 + b.t * 0.6, 12 * k * Math.max(0, 1 - Math.max(0, b.t - 0.8) / 1.2), 1 + b.t * 0.6); b.col.material.opacity = Math.max(0, 0.85 - b.t * 0.4); }
+    if (b.col) { const k = Math.min(1, b.t / 0.5), K = b.big ? 3 : 1; b.col.scale.set((1 + b.t * 0.6) * K, 12 * K * k * Math.max(0, 1 - Math.max(0, b.t - 0.8) / 1.2), (1 + b.t * 0.6) * K); b.col.material.opacity = Math.max(0, 0.85 - b.t * 0.4); }
     if (b.t > 2.2) { scene.remove(b.flash); b.flash.material.dispose(); if (b.col) { scene.remove(b.col); b.col.material.dispose(); } booms.splice(booms.indexOf(b), 1); }
   }
   if (clock.elapsedTime < shakeUntil) {
@@ -15008,14 +15016,14 @@ function onMsl(p) {
 }
 function removeMissile(m) { scene.remove(m.g); const i = missiles.indexOf(m); if (i >= 0) missiles.splice(i, 1); }
 function mslBoomFx(x, y, z) {
-  fxBoom(x, y + 1, z, 5, null);
+  hugeBoom(x, y + 1, z, 14, y <= SEA + 0.5);
   if (y <= SEA + 0.5) {   // 水に落ちた：水柱
     const b = { flash: new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: 0xffd08a, transparent: true, opacity: 0.9, depthWrite: false, fog: false })), col: new THREE.Mesh(colGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })), t: 0, k: 3 };
     b.flash.position.set(x, SEA, z); b.col.position.set(x, SEA, z); b.col.scale.set(3, 1, 3); scene.add(b.flash, b.col); booms.push(b);
     for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, rr = Math.random() * 12; addWake(x + Math.cos(a) * rr, z + Math.sin(a) * rr); }
   }
   const dc = camera.position.distanceTo(_fxV.set(x, y, z));
-  if (dc < 300) { shakePow = 0.6 * (1 - dc / 300); shakeUntil = clock.elapsedTime + 1; }
+  if (dc < 900) { shakePow = 1.4 * (1 - dc / 900); shakeUntil = clock.elapsedTime + 1.6; }
 }
 function mslDamage(x, z, hits) {   // hits：[[id, dmg]]。自分の画面の乗り物にダメージ
   for (const [id, dm] of hits) { const v = vehicles.find((u) => u.id === id); if (v && !v.sunk && isBoat(v)) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(Math.hypot(v.pos.x - x, v.pos.y - z))}m）`); }
@@ -15033,6 +15041,7 @@ function mslImpact(m) {
   }
   mslDamage(x, z, hits);
   for (const [v, dm, dd] of local) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(dd)}m）`);
+  weaponBlast(x, y, z, 'msl');
   if (net.room) net.room.emit('mboom', { id: m.id, x: Math.round(x), y: Math.round(y), z: Math.round(z), hits }).catch(() => {});
 }
 function onMslBoom(p) {
@@ -15078,6 +15087,68 @@ function stepMissiles(dt) {
     }
     if (m.t > 200) removeMissile(m);
   }
+}
+
+/* ================= 2026-12-19：ミサイル・魚雷の爆発は町にも効く（撃った人の画面で決める）=================
+   町を歩く野良モンスター：ミサイルは 体のはしから 25m 以内 一撃・60m 以内 HP の 6 割・100m 以内 2 割5分。魚雷は 半径が半分（25m/60m/100m の 1/2）
+   建物（町の家・会社・置いた建物と置物）：ミサイル 45m・魚雷 22m 以内はこなごな（みんなの画面でも）。10 分で元にもどる */
+const WB = { msl: { R: 100, Rb: 45 }, torp: { R: 50, Rb: 22 } }, WB_FIX = 600, WB_SM = [];
+function weaponBlast(x, y, z, kind) {
+  const C = WB[kind], P = new THREE.Vector3(x, y, z);
+  let hitN = 0, killN = 0, bldN = 0;
+  for (const W of [...WILD.ms.values()]) {
+    if (!W.item || !W.item.mon || W.hp <= 0 || !MONS.includes(W)) continue;
+    monCenter(W, _mc); const d = Math.max(0, _mc.distanceTo(P) - monRad(W));
+    if (d >= C.R) continue;
+    const f = d < C.R * 0.25 ? 1.01 : d < C.R * 0.6 ? 0.6 : 0.25;
+    wildHit(W, W.item.mon.hpMax * f); hitN++; if (W.hp <= 0) killN++;
+  }
+  // 建物：町の家・会社
+  const G = TOWN.OCC, R = C.Rb;
+  if (TOWN.occ) for (let gx = Math.floor((x - R) / G); gx <= Math.floor((x + R) / G); gx++) for (let gz = Math.floor((z - R) / G); gz <= Math.floor((z + R) / G); gz++) {
+    const a = TOWN.occ.get(gx * 65536 + gz); if (!a) continue;
+    for (const o of a) {
+      if (o.smash || o.kind === 'park') continue;
+      if (Math.hypot(o.x - x, o.z - z) - Math.min(o.r || Math.max(o.w || 0, o.d || 0) / 2 || 5, 20) > R) continue;
+      obsSmash('t', o, null, true); WB_SM.push({ k: 't', o, at: clock.elapsedTime }); bldN++;
+      monEmit({ t: 'sm', k: 't', id: obsKey('t', o), w: 1 });
+    }
+  }
+  // 置いた建物・置物
+  for (const pr of props) {
+    if (pr.smash || pr.id == null || !pr.box || pr.box.isEmpty()) continue;
+    const b = pr.box, dx = Math.max(b.min.x - x, 0, x - b.max.x), dz = Math.max(b.min.z - z, 0, z - b.max.z);
+    if (Math.hypot(dx, dz) > R) continue;
+    obsSmash('p', pr, null, true); WB_SM.push({ k: 'p', o: pr, at: clock.elapsedTime }); bldN++;
+    monEmit({ t: 'sm', k: 'p', id: obsKey('p', pr), w: 1 });
+  }
+  if (hitN || bldN) showMsg(`💥 ${kind === 'msl' ? 'ミサイル' : '魚雷'}の爆発！${hitN ? ` モンスターに命中 ${hitN}${killN ? `（${killN} 体を倒した）` : ''}` : ''}${bldN ? ` 建物 ${bldN} こわれた（10 分で元にもどる）` : ''}`);
+}
+// こわれた物を元にもどす（10 分たったもの。バトル中は待つ）
+let wbFixT = 0;
+function stepWeaponBlast(dt) {
+  if ((wbFixT += dt) < 2 || !WB_SM.length || MB.on) return;
+  wbFixT = 0;
+  const now = clock.elapsedTime; let town = false;
+  for (let i = WB_SM.length - 1; i >= 0; i--) {
+    const e = WB_SM[i]; if (now - e.at < WB_FIX) continue;
+    WB_SM.splice(i, 1);
+    const { k, o } = e; if (!o.smash) continue;
+    const j = OBS.list.findIndex((q) => q.o === o); if (j >= 0) OBS.list.splice(j, 1);
+    if (k === 't') { o.smash = !!o.wd || WILD.hid.has(o); if (o.g && !o.smash) o.g.visible = true; town = true; }
+    else if (k === 'p') { o.smash = false; if (o.item.brk) propFix(o, false); else { o.item.root.visible = true; o.item.root.updateMatrixWorld(true); o.box.setFromObject(o.item.root); } }
+  }
+  if (town) townMeshes.update(true);
+}
+// とても大きな爆発：何回も重なる火の玉・きのこ雲・火の粉（水の上なら水しぶき）
+function hugeBoom(x, y, z, s, water) {
+  monBoom(x, y, z, s, null);
+  for (let k = 1; k <= 5; k++) setTimeout(() => monBoom(x + rnd(s * 0.5), y + k * s * 0.25, z + rnd(s * 0.5), s * (1 - k * 0.12), null), k * 120);
+  const n = coarse ? 0.5 : 1;
+  for (let k = 0; k < 90 * n; k++) { const a = Math.random() * Math.PI * 2, r = Math.random() * s; fxEmit(true, x + Math.sin(a) * r, y + Math.random() * s * 0.4, z + Math.cos(a) * r, Math.sin(a) * s, s * (0.8 + Math.random()), Math.cos(a) * s, 1, 0.35 + Math.random() * 0.3, 0.05, s * (0.4 + Math.random() * 0.4), s * 0.3, 1.4, 1, -1, 0.8); }
+  for (let k = 0; k < 70 * n; k++) fxEmit(false, x + rnd(s * 0.6), y + s * 0.5 + Math.random() * s * 1.5, z + rnd(s * 0.6), rnd(s * 0.25), s * (0.5 + Math.random() * 0.4), rnd(s * 0.25), 0.14, 0.12, 0.11, s * (0.5 + Math.random() * 0.4), s * 0.4, 7, 0.8, -0.4, 0.85);   // きのこ雲
+  for (let k = 0; k < 80 * n; k++) fxEmit(true, x, y, z, rnd(s * 3), s * (1 + Math.random() * 1.5), rnd(s * 3), 1, 0.7, 0.2, 0.3 + s * 0.03, 0, 2.5, 1, 9.8, 0.3);   // 火の粉
+  if (water) for (let k = 0; k < 80 * n; k++) fxEmit(false, x + rnd(s * 0.8), SEA, z + rnd(s * 0.8), rnd(s * 0.6), s * (1.5 + Math.random() * 2), rnd(s * 0.6), 0.88, 0.94, 1, s * 0.25, s * 0.2, 2.2, 0.8, 9.8, 0.3);   // 水しぶき
 }
 
 /* ================= ピンガー：打つと 5 秒間、相手の位置がわかる。そのあいだ自分も相手のレーダーに映る ================= */
@@ -20480,7 +20551,7 @@ function onMonNet(p) {
     }
     return;
   }
-  if (d.t === 'sm') { if (!MB.on) obsSmash(String(d.k), obsFind(String(d.k), d.id), null, true); return; }   // 物がこわれた（バトルを始めた人の画面から）
+  if (d.t === 'sm') { if (!MB.on) { const o = obsFind(String(d.k), d.id); obsSmash(String(d.k), o, null, true); if (d.w && o) WB_SM.push({ k: String(d.k), o, at: clock.elapsedTime }); } return; }   // 物がこわれた（バトルを始めた人の画面から）
   if (d.t === 'dx') { const D = BF.dx[d.i | 0]; if (D && !MB.on) bfDxSet(D, THREE.MathUtils.clamp(d.s | 0, 0, 3), THREE.MathUtils.clamp(d.d | 0, 0, 3)); return; }   // 物かげがこわれた（バトルを始めた人から）
   if (d.t === 'bt') { bfDxReset(); minesClear(); if (d.f && Array.isArray(d.mi)) minesMake(d.mi); }   // 地雷（始めた人が決めた場所）
   if (d.t === 'mi') { mineBoom(d.i | 0, false); return; }
@@ -29921,6 +29992,7 @@ function frame() {
   updateHelm();
   stepTorps(dt);
   stepMissiles(dt);
+  stepWeaponBlast(dt);
   stepAegis(dt);
   stepCrush(dt);
   stepAi(dt);
