@@ -6291,6 +6291,16 @@ const WEAR = {
   skcrobe: { slot: 'top', n: 'ゼフィロスのローブ', ic: '🧙', def: 351, mp: 1184, lv: 99, price: 11880000, job: 'mag', shop: 5, base: 'robe', mc: '#9af0d0', d: 'ゼフィロスのローブ' },
   skctights: { slot: 'bottom', n: 'ゼフィロスのタイツ', ic: '🧦', def: 154, mp: 408, lv: 99, price: 5800000, job: 'mag', shop: 5, base: 'mtights', d: 'ゼフィロスのタイツ' },
   skcshoes: { slot: 'feet', n: 'ゼフィロスのくつ', ic: '🥿', def: 106, mp: 293, lv: 99, price: 3850000, job: 'mag', shop: 5, base: 'mshoes', d: 'ゼフィロスのくつ' },
+  // 2026-12-18：ダストン中央駅前の防具屋だけで売る（shop: 7。Lv74）
+  amarmor: { slot: 'top', n: 'スタッズのよろい', ic: '🛡️', def: 517, lv: 74, price: 2900000, job: 'sw', shop: 7, base: 'armor', mc: '#2a2a2e', d: 'びょうを うった 黒い 革の よろい' },
+  amgreaves: { slot: 'bottom', n: 'スタッズのすね当て', ic: '🦿', def: 235, lv: 74, price: 1450000, job: 'sw', shop: 7, base: 'greaves', mc: '#2a2a2e', d: 'スタッズのすね当て' },
+  amboots: { slot: 'feet', n: 'スタッズのブーツ', ic: '🥾', def: 146, lv: 74, price: 960000, job: 'sw', shop: 7, base: 'iboots', mc: '#2a2a2e', d: 'スタッズのブーツ' },
+  amvest: { slot: 'top', n: 'ダストン・ジャンパー', ic: '🧥', def: 337, lv: 74, price: 2800000, job: 'gun', shop: 7, base: 'vest', mc: '#c8a040', d: 'せなかに ネコの ししゅうの ある ジャンパー' },
+  amcargo: { slot: 'bottom', n: 'ダメージジーンズ', ic: '👖', def: 157, lv: 74, price: 1400000, job: 'gun', shop: 7, base: 'cargo', mc: '#3a5a8a', d: 'わざと やぶった ジーンズ（でも じょうぶ）' },
+  amcboots: { slot: 'feet', n: 'バスケットシューズ', ic: '👟', def: 96, lv: 74, price: 930000, job: 'gun', shop: 7, base: 'cboots', mc: '#e8e8e8', d: 'よく はずむ くつ' },
+  amrobe: { slot: 'top', n: 'ネオンのパーカーローブ', ic: '🧙', def: 175, mp: 590, lv: 74, price: 2800000, job: 'mag', shop: 7, base: 'robe', mc: '#ff5ad0', d: '夜の 町で 光る ローブ' },
+  amtights: { slot: 'bottom', n: 'ネオンのタイツ', ic: '🧦', def: 77, mp: 202, lv: 74, price: 1350000, job: 'mag', shop: 7, base: 'mtights', d: 'ネオンのタイツ' },
+  amshoes: { slot: 'feet', n: 'ネオンのスニーカー', ic: '🥿', def: 52, mp: 146, lv: 74, price: 900000, job: 'mag', shop: 7, base: 'mshoes', d: 'ネオンのスニーカー' },
   eshoes: { slot: 'feet', n: '大地のくつ', ic: '🥿', def: 32, mp: 92, lv: 54, price: 320000, job: 'mag', shop: 2, base: 'mshoes', d: '大地のくつ' },
   gshoes: { slot: 'feet', n: '大賢者のくつ', ic: '🥿', def: 14, mp: 40, lv: 28, price: 75000, job: 'mag', shop: 1, base: 'mshoes', d: '大賢者のくつ' },
 };
@@ -21008,6 +21018,10 @@ const PL_WP = {
   st16: { n: '天空の杖', ic: '☁', R: 84, dmg: 8600, cd: 1.1, lv: 97, price: 12000000, job: 'mag', mag: true, splash: 7, shop: 5, mdl: 'st2', col: { orb: '#f4f8ff', rod: '#9ad0ff' }, d: '雲の 魔力が はじける' },
   st17: { n: '雷神の杖', ic: '⚡', R: 86, dmg: 9800, cd: 1.1, lv: 98, price: 14000000, job: 'mag', mag: true, splash: 7.5, shop: 5, mdl: 'st2', col: { orb: '#fff27a', rod: '#3a4ab8' }, d: 'かみなりを よぶ 杖' },
   st18: { n: 'ゼフィロスの杖', ic: '🌪', R: 88, dmg: 11200, cd: 1.1, lv: 99, price: 16000000, job: 'mag', mag: true, splash: 8, shop: 5, mdl: 'st2', col: { orb: '#e8fff4', rod: '#ffd06a' }, d: '天空の主の 風の 杖' },
+  // 2026-12-18：ダストン中央駅前の武器屋だけで売る（shop: 7。Lv74。DPS は Lv70 と Lv78 の あいだ）
+  amsw: { n: 'ネオンバット', ic: '🏏', R: 7.5, dmg: 5900, cd: 0.88, lv: 74, price: 4100000, job: 'sw', melee: true, shop: 7, mdl: 'gs', col: { blade: '#ff4ab0', guard: '#2a2a3a' }, d: 'ネオン管を まきつけた 大きな 金属バット' },
+  amgun: { n: 'ドラムマガジン銃', ic: '🔫', R: 95, dmg: 300, cd: 0.1, lv: 74, price: 4100000, job: 'gun', shop: 7, mdl: 'mg', col: { body: '#5a3a2a' }, d: 'まるい 弾倉の ついた むかしの 機関銃' },
+  amst: { n: 'ネオンサインの杖', ic: '🪄', R: 75, dmg: 4050, cd: 1.1, lv: 74, price: 4100000, job: 'mag', mag: true, splash: 5.8, shop: 7, mdl: 'st2', col: { orb: '#ff5ad0', rod: '#3a3a4a' }, d: 'ネオンの 光を 玉にして とばす 杖' },
   st9: { n: '天地の杖', ic: '🌠', R: 72, dmg: 2350, cd: 1.1, lv: 54, price: 1700000, job: 'mag', mag: true, splash: 5, shop: 2, mdl: 'st2', col: { orb: '#9affd8', rod: '#1a3a2a' }, d: '天と地の力。とても大きな玉' },
   st6: { n: '星の杖', ic: '🌠', R: 65, dmg: 980, cd: 1.1, lv: 30, price: 450000, job: 'mag', mag: true, splash: 4, shop: 1, mdl: 'st2', col: { orb: '#ffffff', rod: '#1a1a4a' }, d: '星の力の大きな玉。いちばん強い杖' },
 };
@@ -21305,7 +21319,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return false;
-  if (RIDE.on || SK.ride || TI.ride) return false;   // 2026-12-12：のりあい車の中は 安全（2026-12-18：連絡船も）
+  if (RIDE.on || SK.ride || TI.ride || AM.ride) return false;   // 2026-12-12：のりあい車の中は 安全（2026-12-18：連絡船も）
   const now = clock.elapsedTime;
   if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
   // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
@@ -21579,6 +21593,7 @@ const ITM = {
   ultrapotion: { c: 'med', n: 'ウルトラポーション', ic: '🫙', heal: 6000, buy: 90000, sell: 27000, shop: 4, d: 'HP 6000 回復（あわの町マリネで売っている）' },   // 2026-12-12
   tpjuice: { c: 'med', n: 'ココナッツジュース', ic: '🥥', heal: 2800, buy: 45000, sell: 13500, shop: 6, d: 'HP 2800 回復（常夏の町ルアナで売っている）' },   // 2026-12-18
   gigapotion: { c: 'med', n: 'ギガポーション', ic: '🧉', heal: 3200, buy: 52000, sell: 15600, shop: 3, d: 'HP 3200 回復（カンテラの町で売っている）' },   // 2026-12-12
+  amsoda: { c: 'med', n: 'シュワっとソーダ', ic: '🥤', heal: 4000, buy: 68000, sell: 20400, shop: 7, d: 'HP 4000 回復（ダストンで売っている）' },   // 2026-12-18
   ether: { c: 'med', n: '魔力の水', ic: '💧', mp: 60, buy: 1500, sell: 450, shop: 1, d: 'MP 60 回復' },
   hiether: { c: 'med', n: '濃い魔力の水', ic: '🔷', mp: 160, buy: 4500, sell: 1300, shop: 1, d: 'MP 160 回復' },
   antidote: { c: 'med', n: '毒消し草', ic: '🍃', cure: 1, buy: 400, sell: 120, shop: 1, d: '毒を消す（ドクバナの毒）' },
@@ -21591,6 +21606,7 @@ const ITM = {
   skfeather: { c: 'mat', n: '天空の羽', ic: '🪶', sell: 30000, d: 'そらの群島のモンスターのドロップ' },   // 2026-12-12
   uwpearl: { c: 'mat', n: '海のしんじゅ', ic: '🫧', sell: 20000, d: 'みなそこの海のモンスターのドロップ' },   // 2026-12-12
   fkcrys: { c: 'mat', n: 'ふかみの水晶', ic: '🔷', sell: 12000, d: 'ふかみの大穴のモンスターのドロップ' },   // 2026-12-12
+  amneon: { c: 'mat', n: 'ネオンのかけら', ic: '💡', sell: 14000, d: 'さびれ街ダストンのモンスターのドロップ' },   // 2026-12-18
   core: { c: 'mat', n: 'モンスターのコア', ic: '💠', sell: 12000, d: '大きな野良モンスターのドロップ（とてもめずらしい）' },
 };
 const ITM_RECIPE = { herb: { veg: 2 }, juice: { fruit: 2 }, mix: { veg: 2, fruit: 2 } };
@@ -23525,11 +23541,11 @@ for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
 /* 2026-12-04：地下 1〜5 階（わんみゃさんの案）。fl は -1〜-5。地下 1 階のよこの出口から 洞窟（地下 1 階を抜けた先）へ、床の穴から 地下 2 階へ（分かれ道）。
    地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
    地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
-const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40, OW_TROP_FL = -41, OW_TTOWN_FL = -42;   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
-const OW_TOWNS = new Set([OW_TOWN_FL, OW_RTOWN_FL, OW_PTOWN_FL, OW_STOWN_FL, OW_SKTOWN_FL, OW_TTOWN_FL]);   // 2026-12-13：町（安全な場所。攻撃できない・経験値は入らない）。新しい町は ここにも足す
+const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40, OW_TROP_FL = -41, OW_TTOWN_FL = -42, OW_CITY_FL = -45, OW_CTOWN_FL = -46;   // 2026-12-18：さびれ街ダストン・ダストン中央駅前   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
+const OW_TOWNS = new Set([OW_TOWN_FL, OW_RTOWN_FL, OW_PTOWN_FL, OW_STOWN_FL, OW_SKTOWN_FL, OW_TTOWN_FL, OW_CTOWN_FL]);   // 2026-12-13：町（安全な場所。攻撃できない・経験値は入らない）。新しい町は ここにも足す
 for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
-const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl === OW_TROP_FL ? 'とこなつ諸島' : fl === OW_TTOWN_FL ? '常夏の町ルアナ' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
-const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL || fl === OW_TROP_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
+const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl === OW_CITY_FL ? 'さびれ街ダストン' : fl === OW_CTOWN_FL ? 'ダストン中央駅前' : fl === OW_TROP_FL ? 'とこなつ諸島' : fl === OW_TTOWN_FL ? '常夏の町ルアナ' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
+const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL || fl === OW_TROP_FL || fl === OW_CITY_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
 // ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
@@ -23905,6 +23921,7 @@ function owBuildUnder() {
   if (FK.on) { T.zones.push({ fl: OW_PIT_FL, zone: 'pit', spots: [], n: 11, y0: gy - 110, y1: EB }); try { fkBuild(); } catch (e) { console.warn('pit area', e); } }
   if (UW.on) { T.zones.push({ fl: OW_SEA_FL, zone: 'sea', spots: [], n: 11, y0: gy - 160, y1: EB }); try { uwBuild(); } catch (e) { console.warn('sea area', e); } }   // 2026-12-12：みなそこの海   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
   if (SK.on) { T.zones.push({ fl: OW_SKY_FL, zone: 'sky', spots: [], n: 11, y0: 200, y1: 340 }); try { skBuild(); } catch (e) { console.warn('sky area', e); } }   // 2026-12-12：そらの群島
+  if (AM.on) { T.zones.push({ fl: OW_CITY_FL, zone: 'city', spots: [], n: 12, y0: -1, y1: 30 }); try { amBuild(); } catch (e) { console.warn('city area', e); } }   // 2026-12-18：さびれ街ダストン
   if (TI.on) { T.zones.push({ fl: OW_TROP_FL, zone: 'trop', spots: [], n: 12, y0: -2, y1: 60 }); try { tpBuild(); } catch (e) { console.warn('tropical area', e); } }   // 2026-12-18：とこなつ諸島
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
@@ -23912,6 +23929,8 @@ function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
   if (owCaveIn(p) && (p.z - OW.tower.cz) * OW.cave.sg > OWG.R1 + 0.2) return OW_CAVE_FL;
   if (SK.ride) return OW_SKTOWN_FL;   // 2026-12-12：飛空船の上（モンスターは 出ない）
   { const s = skZone(p.x, p.z, p.y); if (s) return s; }   // 2026-12-12：空の島
+  if (AM.ride) return OW_CTOWN_FL;   // 2026-12-18：銀色急行の中（モンスターは 出ない）
+  { const a = amZone(p.x, p.z, p.y); if (a) return a; }   // 2026-12-18：さびれ街ダストン（地上）
   if (TI.ride) return OW_TTOWN_FL;   // 2026-12-18：連絡船の上（モンスターは 出ない）
   { const s = tpZone(p.x, p.z, p.y); if (s) return s; }   // 2026-12-18：常夏の島
   const U = OW.ug; if (U && p.y < U.eb && Math.hypot(p.x - OW.tower.cx, p.z - OW.tower.cz) > OWG.R1 + 0.3 && !OW.tower.on2d) return cstZoneAt(p.x, p.z, p.y) || OW_UG_FL;   // 2026-12-04：町・外の森
@@ -24101,7 +24120,7 @@ window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, ow
 const OW_ISO = { yaw: Math.PI / 4, pitch: 0.72 };   // ↑ = -z（世界の北）・→ = +x
 function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
-  const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride || TI.ride || tpZone(player.pos.x, player.pos.z, player.pos.y)));   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも 戦える
+  const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride || TI.ride || amZone(player.pos.x, player.pos.z, player.pos.y) || AM.ride || tpZone(player.pos.x, player.pos.z, player.pos.y)));   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも 戦える
   if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told && player.pos.y < U.eb) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
   { const t = OW_TOWNS.has(twFlAt(player.pos)); if (t !== !!OW.town) { OW.town = t; PL.fire = false; PL.uiT = 0; } }   // 2026-12-13：町の中では 攻撃できない（攻撃ボタン押しっぱなしでのレベル上げを防ぐ）
   const f = owFight(); if (document.body.classList.contains('owf') !== f) document.body.classList.toggle('owf', f);
@@ -24122,6 +24141,7 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
 function owStepPlayer(dt) {
   if (RIDE.on) { owFightUi(); stepRide(dt); return; }
   if (SK.ride) { owFightUi(); stepShipRide(dt); return; }
+  if (AM.ride) { owFightUi(); stepTrainRide(dt); return; }   // 2026-12-18：銀色急行に 乗っている
   if (TI.ride) { owFightUi(); stepTpRide(dt); return; }   // 2026-12-18：連絡船に 乗っている   // 2026-12-12：飛空船に 乗っている   // 2026-12-12：のりあい車に 乗っている
   ow2dCheck(); owFightUi();
   if (stepClimb(dt)) return;
@@ -24185,6 +24205,7 @@ function owStepPlayer(dt) {
   cstCollide(player.pos);   // 2026-12-04：城塞都市のかべ・建物
   rkCollide(player.pos, ox, oz, oy);   // 2026-12-10：岩山の がけ・岩・家
   skCollide(player.pos, ox, oz, oy);   // 2026-12-12：天空都市の 家・さく
+  amCollide(player.pos, ox, oz);   // 2026-12-18：ダストンの ビル・さく・タクシー
   tpCollide(player.pos, ox, oz, oy);   // 2026-12-18：常夏の島の 家・ヤシ・深い海
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
@@ -24291,6 +24312,21 @@ Object.assign(TW_K, {   // 2026-12-12：そらの群島（風と かみなり。
   tenhei: twVar('skel', { n: '天空騎士', lv: 108, tint: 0xd8c070, vs: 1.55, max: 3 }),
   skboss: twVar('king', { n: '天空の主 ゼフィロス', lv: 112, tint: 0xfff4c0, vs: 1.8, max: 1 }),   // 天空の頂の ボス
 });
+Object.assign(TW_K, {   // 2026-12-18：さびれ街ダストン（空きカン・ドロボーネコ。レベルは 種類ごとに 1 つ）
+  amcan: { n: 'ポイカン', lv: 64, hp: 800, atk: 21, cd: 1.3, sp: 2.4, xp: 95, r: 0.4, h: 1.0, cy: 0.45, w: 10, reach: 0.9, see: 11 },   // はねる 空きカン
+  amcat: { n: 'ドロボーネコ', lv: 66, hp: 850, atk: 21, cd: 1.1, sp: 3.3, xp: 100, r: 0.42, h: 1.5, cy: 0.75, w: 10, reach: 1.0, see: 12, steal: 1 },   // steal：ひっかくと お金を とる
+});
+Object.assign(TW_K, {
+  amcrow: twVar('bird', { n: 'マチガラス', lv: 65, tint: 0x202028, vs: 1.3 }),
+  amrat: twVar('mole', { n: 'チカテツネズミ', lv: 67, tint: 0x8a8a90, vs: 1.35 }),
+  amscan: twVar('amcan', { n: 'シュワシュワカン', lv: 69, tint: 0x3a8aff, vs: 1.15, rng: 16, shot: 0xd8f4ff }),   // あわを とばす
+  amgcan: twVar('amcan', { n: 'ゴロゴロカン', lv: 71, tint: 0x3ab04a, vs: 2.0, roll: 1, max: 2, big: 1, hp: 1500 }),   // ころがる 大きな カン
+  amtcat2: twVar('amcat', { n: 'ドロボーネコ団', lv: 72, tint: 0x7a4ab8, vs: 1.2 }),
+  amrakugaki: twVar('sandg', { n: 'ラクガキおばけ', lv: 74, tint: 0xff4ab0, vs: 1.3, rng: 18, shot: 0xff4ab0 }),   // ペンキを とばす
+  amkgolem: twVar('golem', { n: 'カンバンゴーレム', lv: 76, tint: 0xf0c020, vs: 1.45, max: 2 }),
+  amtcat3: twVar('amcat', { n: 'ドロボーネコ親分', lv: 78, tint: 0xd8a020, vs: 1.7, max: 2, big: 1, hp: 1400 }),
+  amboss: twVar('amcat', { n: 'ボスネコ ドン・ニャルコ', lv: 80, tint: 0x2a2a2a, vs: 2.6, max: 1, big: 1, hp: 5000, xp: 600, see: 16 }),   // スクラップ置き場の ボス
+});
 Object.assign(TW_K, {   // 2026-12-18：とこなつ諸島（ヤシの実・ヤドカリ・人が すてた ゴミ。レベルは 種類ごとに 1 つ）
   tpcoco: { n: 'ヤシの実ボール', lv: 60, hp: 1100, atk: 23, cd: 1.7, sp: 2.0, xp: 105, r: 0.5, h: 1.0, cy: 0.5, w: 10, reach: 0.9, see: 11, roll: 1 },   // ころがって ぶつかってくる
   tpyado: { n: 'ヤドカリ', lv: 62, hp: 1400, atk: 25, cd: 1.6, sp: 1.7, xp: 115, r: 0.7, h: 1.2, cy: 0.6, w: 10, reach: 1.0, see: 9 },
@@ -24342,6 +24378,8 @@ const TW_FL = [
   [OW_STOWN_FL, []],   // あわの町マリネ（モンスターは出ない）
   [OW_SKY_FL, [['kumoslime', 3], ['kazedori', 2], ['raimushi', 1]]],   // 2026-12-12：そらの群島（ほんとうは 島で変わる：SK_AREAS）
   [OW_SKTOWN_FL, []],   // 天空都市エアリア（モンスターは出ない）
+  [OW_CITY_FL, [['amcan', 3], ['amcrow', 2], ['amcat', 2]]],   // 2026-12-18：さびれ街ダストン（ほんとうは 場所で変わる：AM_AREAS）
+  [OW_CTOWN_FL, []],   // ダストン中央駅前（モンスターは出ない）
   [OW_TROP_FL, [['tpcoco', 3], ['tpgull', 2], ['tpyado', 2]]],   // 2026-12-18：とこなつ諸島（ほんとうは 島で変わる：TP_AREAS）
   [OW_TTOWN_FL, []],   // 常夏の町ルアナ（モンスターは出ない）
 ];
@@ -24497,6 +24535,33 @@ function twModel(kind0, el) {
     const legs = [];
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const g = new THREE.Group(); g.position.set(sx * 0.38, 0.38, 0.3 - k * 0.35); body.add(g); add(new THREE.CylinderGeometry(0.03, 0.025, 0.5, 5), lg, sx * 0.18, -0.15, 0, g).rotation.z = sx * 1.0; legs.push(g); }
     P.legs = legs;
+  } else if (kind === 'amcan') {   // 2026-12-18：空きカン（ダストン）。ころがる 種類（roll）は 横に ねて ころがってくる
+    const lab = M(0xffffff, { map: amCanTex(K0.tint ? '#' + new THREE.Color(K0.tint).getHexString() : null) }), sil = M(0xd8dce0), dark = M(0x2a2a2a), roll = new THREE.Group(), lie = new THREE.Group();
+    roll.position.y = K0.roll ? 0.33 : 0.43; body.add(roll); P.roll = roll; if (K0.roll) lie.rotation.z = Math.PI / 2; roll.add(lie);
+    add(new THREE.CylinderGeometry(0.32, 0.32, 0.8, 22, 1, true), lab, 0, 0, 0, lie);
+    for (const sy of [-1, 1]) { add(new THREE.CircleGeometry(0.31, 22), sil, 0, sy * 0.4, 0, lie).rotation.x = -sy * Math.PI / 2; add(new THREE.TorusGeometry(0.3, 0.028, 6, 22), sil, 0, sy * 0.4, 0, lie).rotation.x = Math.PI / 2; }
+    const tab = new THREE.Group(); tab.position.set(0, 0.41, 0.06); lie.add(tab); add(new THREE.BoxGeometry(0.15, 0.025, 0.24), sil, 0, 0, 0.1, tab); P.tab = tab;
+    for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.08, 10, 8), eyeW, sx * 0.12, 0.1, 0.29, lie); add(new THREE.SphereGeometry(0.042, 8, 6), eyeB, sx * 0.12, 0.1, 0.36, lie); add(new THREE.BoxGeometry(0.13, 0.03, 0.03), dark, sx * 0.12, 0.21, 0.32, lie).rotation.z = sx * 0.4; }
+    add(new THREE.BoxGeometry(0.2, 0.04, 0.04), dark, 0, -0.07, 0.31, lie);   // へこんだ 口
+    if (!K0.roll) for (const sx of [-1, 1]) { const leg = new THREE.Group(); leg.position.set(sx * 0.14, 0.05, 0); body.add(leg); add(new THREE.BoxGeometry(0.12, 0.1, 0.2), dark, 0, 0, 0.03, leg); P[sx < 0 ? 'll' : 'lr'] = leg; }
+  } else if (kind === 'amcat') {   // 2026-12-18：ドロボーネコ（目かくし・しましまシャツ・ぬすんだ ふくろ）
+    const fur = M(0x9a9aa8), shirt = M(0xffffff, { map: amStripeTex() }), mask = M(0x1a1a22), pink = M(0xff9ab0), wh = M(0xf4f0ea), sack = M(0xb08a5a);
+    add(new THREE.SphereGeometry(0.3, 14, 10), shirt, 0, 0.62, 0).scale.set(1, 1.15, 0.9);
+    const hd = new THREE.Group(); hd.position.set(0, 1.13, 0.02); body.add(hd); P.head = hd;
+    add(new THREE.SphereGeometry(0.34, 16, 12), fur, 0, 0, 0, hd).scale.set(1.1, 0.95, 1);
+    for (const sx of [-1, 1]) { add(new THREE.ConeGeometry(0.11, 0.22, 4), fur, sx * 0.22, 0.3, 0, hd).rotation.z = -sx * 0.3; add(new THREE.ConeGeometry(0.06, 0.12, 4), pink, sx * 0.22, 0.29, 0.05, hd).rotation.z = -sx * 0.3; }
+    add(new THREE.BoxGeometry(0.66, 0.14, 0.12), mask, 0, 0.05, 0.28, hd);   // ドロボーの 目かくし
+    for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.078, 10, 8), eyeW, sx * 0.13, 0.05, 0.35, hd); add(new THREE.SphereGeometry(0.042, 8, 6), eyeB, sx * 0.13, 0.05, 0.42, hd); }
+    add(new THREE.SphereGeometry(0.12, 10, 8), wh, 0, -0.12, 0.28, hd).scale.set(1.3, 0.8, 0.8); add(new THREE.SphereGeometry(0.035, 8, 6), pink, 0, -0.06, 0.37, hd);
+    for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) add(new THREE.BoxGeometry(0.24, 0.012, 0.012), eyeB, sx * 0.27, -0.1 + k * 0.05, 0.27, hd).rotation.z = sx * (k ? -0.15 : 0.15);   // ひげ
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.3, 0.8, 0); body.add(arm); add(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 6), fur, 0, -0.15, 0, arm); add(new THREE.SphereGeometry(0.075, 8, 6), wh, 0, -0.32, 0, arm);
+      const leg = new THREE.Group(); leg.position.set(sx * 0.13, 0.33, 0); body.add(leg); add(new THREE.CylinderGeometry(0.07, 0.07, 0.28, 6), fur, 0, -0.14, 0, leg); add(new THREE.SphereGeometry(0.085, 8, 6), wh, 0, -0.29, 0.03, leg).scale.set(1, 0.7, 1.3);
+      P[sx < 0 ? 'al' : 'ar'] = arm; P[sx < 0 ? 'll' : 'lr'] = leg;
+    }
+    const tl = new THREE.Group(); tl.position.set(0, 0.5, -0.24); body.add(tl); P.tail = tl;
+    for (let k = 0; k < 4; k++) add(new THREE.SphereGeometry(0.06 - k * 0.006, 8, 6), k % 2 ? mask : fur, 0, k * 0.1, -k * 0.07, tl);
+    add(new THREE.SphereGeometry(0.24, 12, 10), sack, 0, 0.82, -0.3); add(new THREE.ConeGeometry(0.08, 0.14, 6), sack, 0, 1.08, -0.3);   // ぬすんだ ふくろ
   } else if (kind === 'lizard') {   // 2026-12-10：すなトカゲ（4 本足・しっぽ・せなかの とげ）
     const sk = M(new THREE.Color(0xd8a860).lerp(new THREE.Color(c), 0.15).getHex()), bl = M(0x8a5a2a);
     const b = add(new THREE.SphereGeometry(0.4, 14, 10), sk, 0, 0.42, 0); b.scale.set(0.9, 0.6, 1.6);
@@ -24658,10 +24723,10 @@ const twAtkK = (lv) => { twBalInit(); return TW_BAL.atk[Math.max(1, Math.min(TW_
 function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類・属性・場所を決めて出す）。ffl：この階に出す
   const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = owOutFl(fl0), S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
   const P = player.pos;
-  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : fl0 === OW_SKY_FL ? skSpot() : fl0 === OW_TROP_FL ? tpSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
+  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : fl0 === OW_SKY_FL ? skSpot() : fl0 === OW_CITY_FL ? amSpot() : fl0 === OW_TROP_FL ? tpSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
   for (let k = 0; k < 20 && !sp && S.length; k++) { const q = S[Math.floor(Math.random() * S.length)]; if (Math.hypot(q[0] - P.x, (q[1] - P.y) * 2, q[2] - P.z) > 8 && !TW.list.some((m) => Math.hypot(m.pos.x - q[0], m.pos.z - q[2]) < 2 && Math.abs(m.pos.y - q[1]) < 1)) sp = q; }
   if (!sp) return;
-  const fl = sp[3], zn = !fk && owOutFl(fl) ? znAt(fl, sp[0], sp[2], sp[1]) : null, fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (zn ? zn.ks : fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fl === OW_SKY_FL && !fk ? skKinds(sp) : fl === OW_TROP_FL && !fk ? tpKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => { const mx = znMax(k, zn); return !mx || TW.list.filter((m) => m.kind === k && m.fl === fl).length < mx; });   // 2026-12-14：区画の主は 多めに出る
+  const fl = sp[3], zn = !fk && owOutFl(fl) ? znAt(fl, sp[0], sp[2], sp[1]) : null, fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (zn ? zn.ks : fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fl === OW_SKY_FL && !fk ? skKinds(sp) : fl === OW_CITY_FL && !fk ? amKinds(sp) : fl === OW_TROP_FL && !fk ? tpKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => { const mx = znMax(k, zn); return !mx || TW.list.filter((m) => m.kind === k && m.fl === fl).length < mx; });   // 2026-12-14：区画の主は 多めに出る
   if (!ks.length && !fk) return;
   let u = Math.random() * ks.reduce((s, q) => s + q[1], 0), kind = ks.length ? ks[0][0] : fk;
   for (const [k, w] of ks) { u -= w; if (u <= 0) { kind = k; break; } }
@@ -24698,6 +24763,14 @@ const TW_ANIM = {
   tppalm(m, B, K, lunge) { TW_ANIM.tree(m, B, K, lunge); },
   tptrash(m, B, K) { const w = m.moving ? 1 : 0.35; B.blob.scale.set(1 + 0.07 * Math.sin(m.ph * 7) * w, 1 - 0.09 * Math.sin(m.ph * 7) * w, 1 + 0.05 * Math.cos(m.ph * 7) * w); B.blob.rotation.z = Math.sin(m.ph * 3.5) * 0.08 * w; if (Math.random() < 0.08) fxEmit(false, m.pos.x + rnd(0.6 * (K.vs || 1)), m.pos.y + K.h * (0.6 + Math.random() * 0.6), m.pos.z + rnd(0.6 * (K.vs || 1)), rnd(0.8), 0.3, rnd(0.8), 0.1, 0.1, 0.08, 0.08, 0.1, 0.8, 0.9, 0, 1); },
   bug(m, B, K) { const s = m.moving ? Math.sin(m.ph * 16) * 0.45 : 0; B.legs.forEach((g, i) => { g.rotation.y = (i % 2 ? s : -s) * (i < 3 ? 1 : -1); }); },
+  // 2026-12-18：さびれ街ダストン
+  amcan(m, B, K, lunge) {
+    if (K.roll) { const d = m.ph - (m.lph ?? m.ph); m.lph = m.ph; if (m.moving) B.roll.rotation.x += d * K.sp * (m.chase ? 2.2 : 1) / 0.32 / (K.vs || 1); }
+    else { const h = m.moving ? Math.abs(Math.sin(m.ph * 6)) : 0, w = m.moving ? 1 : 0.3; B.roll.position.y = 0.43 + h * 0.3; B.roll.scale.set(1 + 0.06 * Math.cos(m.ph * 12) * w, 1 - 0.1 * Math.cos(m.ph * 12) * w, 1 + 0.06 * Math.cos(m.ph * 12) * w); const s = m.moving ? Math.sin(m.ph * 12) * 0.5 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; }
+    B.tab.rotation.x = -lunge * 1.4 - (m.atkT > 0 && K.rng ? 0.9 : 0);
+    if (K.rng && Math.random() < 0.08) fxEmit(false, m.pos.x + rnd(0.2), m.pos.y + (K.h || 1), m.pos.z + rnd(0.2), rnd(0.3), 0.9, rnd(0.3), 0.92, 0.97, 1, 0.12, 0.5, 0.7, 0.6, -0.1, 1);   // あわ
+  },
+  amcat(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 11) * 0.7 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.6; B.ar.rotation.x = s * 0.6 - lunge * 2.2; B.tail.rotation.y = Math.sin(m.ph * 4) * 0.5; B.tail.rotation.x = -0.3 + Math.sin(m.ph * 2.5) * 0.15; B.head.rotation.z = Math.sin(m.ph * 2) * 0.08; B.body.position.y = m.moving ? Math.abs(Math.sin(m.ph * 11)) * 0.05 : 0; },
 };
 function plPoison(d) {   // 毒：5 秒間、1 秒ごとに少しへる
   const now = clock.elapsedTime, on = PL.psnT > now; if (!on) { showMsg('☠ 毒を受けた！（5 秒間 HP がへる）'); PL.psnK = 1; }
@@ -24721,6 +24794,7 @@ function twStep(m, ax, d) {
   else if (m.fl === OW_SEA_FL) { if (uwZone(nx, nz, m.pos.y + 0.5) !== OW_SEA_FL || !uwInCave(nx, nz)) return 0; }
   else if (m.fl === OW_TROP_FL) { if (tpZone(nx, nz, m.pos.y + 0.5) !== OW_TROP_FL) return 0; }   // 2026-12-18：常夏の島：町・深い海へは 入らない
   else if (m.fl === OW_SKY_FL) { if (skZone(nx, nz, m.pos.y + 0.5) !== OW_SKY_FL) return 0; }   // 2026-12-12：空：町へは 入らない（島の ふちは 下の がけチェックで 止まる）   // 2026-12-12：海：あわの町・トンネルへは 入らない   // 2026-12-12：大穴：町（さくの中）へは入らない   // 2026-12-10：岩山：町（岩の輪の中）へは入らない
+  else if (m.fl === OW_CITY_FL) { if (amZone(nx, nz, m.pos.y + 0.5) !== OW_CITY_FL || amBlocked(nx, nz, m.K.r * 0.8, m.pos.y)) return 0; }   // 2026-12-18：ダストン：広場・ビルの 中へは 入らない
   else if (!ow2dInside(nx, nz) || dc > Math.min(T.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
   { const gn = owGround(nx, nz, p.y + 0.1); if (gn < p.y - 0.9 || gn > p.y + 0.8) return 0; }   // がけ・穴へは行かない（2026-12-10：高い段にも のぼらない）
   return a * s;
@@ -24755,8 +24829,10 @@ function twDie(m) {
   if (m.fl === OW_SEA_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('uwpearl');
   if (m.fl === OW_TROP_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('tpshell');   // 2026-12-18：常夏の島の モンスターは きれいな貝がら
   if (m.fl === OW_SKY_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('skfeather');   // 2026-12-12：空の モンスターは 天空の羽   // 2026-12-12：海の モンスターは 海のしんじゅ   // 2026-12-12：大穴の モンスターは ふかみの水晶   // 2026-12-10：岩山の モンスターは すなの結晶
+  if (m.fl === OW_CITY_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('amneon');   // 2026-12-18：ダストンの モンスターは ネオンのかけら
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
   let gp = 0; if (owOutFl(m.fl)) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
+  if (m.stolen) { addPoints(m.stolen); gp += m.stolen; }   // 2026-12-18：ドロボーネコに とられた お金を とりかえす
   showMsg(`⚔ ${m.K.n} Lv${m.lv} をたおした！ 経験値 +${m.xp}${gp ? `・+${fmtP(gp)}` : ''}${got.length ? `　ドロップ：${got.map(dropIc).join('')}（拾ってね）` : ''}`);
 }
 let twDropMat = null;
@@ -24833,6 +24909,7 @@ function twRevive() {
   CLIMB.on = null; CLIMB.cool = 0.6;
   const ck = twSv().ck, b = ck && OW.tower.blocks.find((q) => q.fl === ck && q.terr);
   if (ck === 'tp' && townWarp(6)) return;   // 2026-12-18：常夏の町ルアナの宿屋
+  if (ck === 'am' && townWarp(7)) return;   // 2026-12-18：ダストンの ホテル
   if (ck === 'sk' && townWarp(5)) return;   // 2026-12-12：天空都市エアリアの宿屋
   if (ck === 'uw' && townWarp(4)) return;   // 2026-12-12：あわの町マリネの宿屋
   if (ck === 'fk' && townWarp(3)) return;   // 2026-12-12：カンテラの町の宿屋
@@ -24944,12 +25021,13 @@ function stepTw(dt) {
   if (!T.ready || !T.box || !T.col.length) return;
   { // いまの階と、すぐ上・下の階にだけモンスターがいる。はじめて来た階は すぐに出す
     const pf = twFlAt(player.pos);
-    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL) || (a === OW_SKTOWN_FL && b === OW_SKY_FL) || (a === OW_TTOWN_FL && b === OW_TROP_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
+    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL) || (a === OW_SKTOWN_FL && b === OW_SKY_FL) || (a === OW_TTOWN_FL && b === OW_TROP_FL) || (a === OW_CTOWN_FL && b === OW_CITY_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
     const ix = (f) => f > 0 ? f : f + 1;   // 1 階のすぐ下が 地下 1 階
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
       if (pf === OW_TROP_FL || pf === OW_TTOWN_FL) { if (TW.fl && owFight() && pf === OW_TTOWN_FL && !TI.ride) showMsg(`🌺 ${TP_TOWN}：守りの大ヤシが あるので モンスターは 町へ入ってこない（町の中では 攻撃できません）`); }   // 2026-12-18：島の 名前は 区画の表示（znStep）
+      else if (pf === OW_CITY_FL || pf === OW_CTOWN_FL) { if (TW.fl && owFight() && pf === OW_CTOWN_FL) showMsg(`🚇 ${AM_TOWN}：モンスターは 広場へ入ってこない（町の中では 攻撃できません）`); }   // 2026-12-18：ダストンの場所の名前は 区画の表示
       else if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない（町の中では 攻撃できません）`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
       else if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない（町の中では 攻撃できません）`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
       else if (pf === OW_PIT_FL || pf === OW_PTOWN_FL) { if (TW.fl && owFight() && pf === OW_PTOWN_FL) showMsg(`🏮 ${FK_TOWN}：モンスターは さくの中へ入ってこない（町の中では 攻撃できません）`); FK.sub = -1; }   // 2026-12-12：大穴の場所の名前は stepPit で出す
@@ -24994,7 +25072,7 @@ function stepTw(dt) {
       if (!dug && dh < K.r + K.reach + P_R + 0.25 && Math.abs(dy) < 1.6 && m.cdT <= 0) {   // こうげき
         m.cdT = K.cd * (0.85 + Math.random() * 0.3); m.atkT = 0.35;
         monSnd(m.b === 'skel' ? 'swing' : 'clang', p.x, p.y + K.cy, p.z, 0.5);
-        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { if (plHurt(m.atk * 2, m) && K.psn) plPoison(m.atk * 0.12); } }, 220);
+        setTimeout(() => { if (m.hp > 0 && !(m.stunT > clock.elapsedTime) && plAlive() && Math.hypot(P.x - m.pos.x, P.z - m.pos.z) < K.r + K.reach + P_R + 0.8) { if (plHurt(m.atk * 2, m)) { if (K.psn) plPoison(m.atk * 0.12); if (K.steal) amSteal(m); } } }, 220);
       }
       m.face = Math.atan2(dx, dz);
     } else {
@@ -25128,6 +25206,7 @@ function cstPlace(T, terr, gy) {
   try { fkPlace(); } catch (e) { console.warn('pit area place', e); FK.on = false; }   // 2026-12-12：岩山の横に ふかみの大穴   // 2026-12-10：森の出口の先に 岩山
   try { uwPlace(); } catch (e) { console.warn('sea area place', e); UW.on = false; }   // 2026-12-12：大穴の 封印の扉の先に みなそこの海
   try { skPlace(); } catch (e) { console.warn('sky area place', e); SK.on = false; }
+  try { amPlace(); } catch (e) { console.warn('city place', e); AM.on = false; }   // 2026-12-18：塔の 東の 地上に さびれ街ダストン
   try { tpPlace(); } catch (e) { console.warn('tropical area place', e); TI.on = false; }   // 2026-12-18：塔の南の 海に とこなつ諸島   // 2026-12-12：塔のまわりの 空に そらの群島
 }
 function cstStoneTex() {
@@ -25391,7 +25470,7 @@ function cstCam(tg, cp) {
 }
 // ---- 話す・店 ----
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
-function cstOpen(n) { if (RIDE.on || SK.ride || TI.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
+function cstOpen(n) { if (RIDE.on || SK.ride || TI.ride || AM.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
   const town = TOWN_SHOP[(CST.near && CST.near.town) || 1] || (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-18：TOWN_SHOP = ほかの町と 同じ 品ぞろえの 町   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
@@ -25407,6 +25486,7 @@ function cstGearHtml(kind) {
 }
 function cstQOffers(town) {   // ギルドの 今日のたのみごと（3 つ）
   if (town === 6) return tpQOffers();   // 2026-12-18：常夏の町ルアナのギルド
+  if (town === 7) return amQOffers();   // 2026-12-18：ダストンのギルド
   if (town === 5) return skQOffers();   // 2026-12-12：天空都市エアリアのギルド
   if (town === 4) return uwQOffers();   // 2026-12-12：あわの町マリネのギルド
   if (town === 3) return fkQOffers();   // 2026-12-12：カンテラの町のギルド
@@ -25432,17 +25512,18 @@ function rkQOffers() {
   return out;
 }
 const TOWN_SHOP = { 6: 3 };   // 2026-12-18：常夏の町ルアナの 武器屋・防具屋は カンテラと 同じ（Lv62〜78）
-const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw', 5: 'sk', 6: 'tp' }, townInnP = (t) => t === 6 ? TP_INN_P : t === 5 ? SK_INN_P : t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
+const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw', 5: 'sk', 6: 'tp', 7: 'am' }, townInnP = (t) => t === 7 ? AM_INN_P : t === 6 ? TP_INN_P : t === 5 ? SK_INN_P : t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
 function cstRender() {
   const n = CST.near; if (!n) return;
   const town = n.town || 1, innP = townInnP(town), ck = TOWN_CK[town];   // 2026-12-10：町ごと（2026-12-12：カンテラの町も）
   let h = `<p>「${escH(n.hi)}」</p><p class="plnote">💰 ${fmtP(wallet.p)}　${PL.job ? JOBS[PL.job].ic + JOBS[PL.job].n + '　' : ''}Lv${plLv()}　❤ ${Math.ceil(PL.hp)}/${plHpMax()}　💧 ${Math.floor(PL.mp)}/${plMpMax()}</p>`;
   if (n.kind === 'wp' || n.kind === 'ar') h += cstGearHtml(n.kind);
   else if (n.kind === 'ride') h += townRideHtml(town);
+  else if (n.kind === 'train') h += amTrainHtml(n.side);   // 2026-12-18：銀色急行
   else if (n.kind === 'ship') h += skShipHtml(n.side);
   else if (n.kind === 'tpship') h += tpShipHtml(n.side);   // 2026-12-18：連絡船   // 2026-12-12：飛空船   // 2026-12-12：のりあい車
   else if (n.kind === 'it') {
-    for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (((I.shop || 0) <= (TOWN_SHOP[town] || town) && (I.shop || 0) <= 5) || I.shop === town)))   // 2026-12-18：町だけの 品（shop 6〜）は その町だけ
+    for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (((I.shop || 0) <= (TOWN_SHOP[town] || (town === 7 ? 3 : town)) && (I.shop || 0) <= 5) || I.shop === town)))   // 2026-12-18：町だけの 品（shop 6〜）は その町だけ
  h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
     h += '<p class="plnote">売るときは 🎒 持ち物（I キー）から。どこでも売れます</p>';
   } else if (n.kind === 'inn') {
@@ -25468,6 +25549,9 @@ el('twDlgB').addEventListener('click', (e) => {
     owFlash(); showMsg('🛏 ぐっすり休んだ。HP・MP が全回復！ やられたときは この宿屋で目がさめます');
   } else if (d.ctship) {   // 2026-12-18：連絡船に 乗る
     if (!tpBoard(d.ctship)) showMsg('🚤 いまは 乗れません（船が 着くのを まってね）');
+    return;
+  } else if (d.ctrain) {   // 2026-12-18：銀色急行に 乗る
+    if (!amBoard(d.ctrain)) showMsg('🚇 いまは 乗れません（電車が 着くのを まってね）');
     return;
   } else if (d.cship) {   // 2026-12-12：飛空船に 乗る
     if (!skBoard(d.cship)) showMsg('🚢 いまは 乗れません（船が 着くのを まってね）');
@@ -25501,7 +25585,7 @@ function stepCastle(dt) {
     if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は 岩と砂の ガラン岩山。少し行くと 岩の町ロッカ があります', 7); }
     else if (de > 40) CST.exitTold = false;
   }
-  if (!vis || d > 140) { if (!(CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp))) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る（2026-12-13：カンテラ・マリネ・エアリアの 店も それぞれが見る。ここで閉じると 毎フレーム 開きなおして ボタンも ✕ も 押せなかった）
+  if (!vis || d > 140) { if (!(CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp || CST.near.am))) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る（2026-12-13：カンテラ・マリネ・エアリアの 店も それぞれが見る。ここで閉じると 毎フレーム 開きなおして ボタンも ✕ も 押せなかった）
   if (CST.water) { CST.water.scale.set(1 + Math.sin(OW.t * 6) * 0.06, 1 + Math.sin(OW.t * 9) * 0.1, 1 + Math.cos(OW.t * 6) * 0.06); CST.water.rotation.y += dt; }
   const [pa, pb] = cstL(P.x, P.z);
   for (const n of CST.npcs) {
@@ -25521,7 +25605,7 @@ function stepCastle(dt) {
     if (dp < 60) animAvatar(n.g, 'walk', spd, dt);
   }
   if (!plAlive()) { cstClose(); return; }
-  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp)) return;
+  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp || CST.near.am)) return;
   let best = null, bd = 2.3;
   for (const n of CST.npcs) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
   if (best && best.kind === 'talk') {
@@ -26300,7 +26384,8 @@ const townFare = (a, b) => Math.abs(a - b) * 3000;
 function townVisited() { const sv = twSv(); sv.tv = sv.tv || { 1: 1 }; return sv.tv; }
 function townWarp(t) {   // その町の 宿屋の前へ
   let x, z, fx, fz, y = OW.ug.gy;
-  if (t === 6 && TI.G && TI.inn) { [x, z] = TI.inn; fx = TI.town.x; fz = TI.town.z; y = TI.town.y; }   // 2026-12-18：常夏の町ルアナ（地上の 南の 海）
+  if (t === 7 && AM.G && AM.inn) { [x, z] = AM.inn; fx = AM.C.x; fz = AM.C.z; y = 0.05; }   // 2026-12-18：ダストン中央駅前（地上）
+  else if (t === 6 && TI.G && TI.inn) { [x, z] = TI.inn; fx = TI.town.x; fz = TI.town.z; y = TI.town.y; }   // 2026-12-18：常夏の町ルアナ（地上の 南の 海）
   else if (t === 5 && SK.G && SK.inn) { [x, z] = SK.inn; fx = SK.city.x; fz = SK.city.z; y = SK.city.top; }   // 2026-12-12：天空都市エアリア（空の上）
   else if (t === 4 && UW.G && UW.inn) { [x, z] = UW.inn; fx = UW.town.x; fz = UW.town.z; y = UW.gy + UW.town.fl; }   // 2026-12-12：あわの町マリネ（海の底）
   else if (t === 3 && FK.G && FK.inn) { [x, z] = FK.inn; fx = FK.town.x; fz = FK.town.z; }
@@ -27546,13 +27631,648 @@ function stepTrop(dt) {
 }
 const TP_FOG = new THREE.Color(0xb4e6ff);
 window.__tp = TI; window.__tpH = (x, z) => tpH(x, z); window.__tpBoard = tpBoard; window.__tpState = tpShipState; window.__tpZone = tpZone;   // テスト用
+/* ================= 2026-12-18：さびれ街ダストン（わんみゃさんの案：少し昔の 治安の悪い アメリカの町。らくがき・銀色の電車・黄色いタクシー）=================
+   場所：塔の ふもと（地上）の 東 約 1km。地上の野原の上に 町が 広がる（地底・空とは べつ。熱帯の島の 海は 塔の 南なので 重ならない）。
+   行き方：塔のふもと駅（塔の すぐ東）から 高架の 🚇 銀色急行（時刻表どおり・お金がかかる・本当に 走る・乗っている間は 操作できず 攻撃も受けない）。歩いても 行ける。
+   町：道は 54m ごとの 碁盤の目（10×8 区画）。れんが・コンクリートの ビル（1 階は シャッターと らくがき）、非常階段、屋上の 給水塔、ネオンの 看板。
+   まん中の 4 区画は ダストン中央駅前の 広場（安全な町：店・宿屋・ギルド・駅）。南東の 4 区画は 金あみの さくに かこまれた スクラップ置き場（ボスの アジト）。
+   黄色い タクシーが 道を 走り（人の前では 止まる）、銀色の 電車が 高架の ループ線を ぐるぐる 回っている。
+   モンスター（Lv64〜80。種類ごとに Lv は 1 つ）：ポイカン（空きカン）・シュワシュワカン（あわを とばす）・ゴロゴロカン（ころがる 大きな カン）・
+   ドロボーネコ（かわいい ドロボー。ひっかかれると お金を とられる → たおすと とりかえせる）・ドロボーネコ団・ドロボーネコ親分・ボスネコ ドン・ニャルコ、
+   マチガラス・チカテツネズミ（地面に もぐる）・ラクガキおばけ（ペンキを とばす）・カンバンゴーレム。
+   座標：a（東＋）＝ x − AM.C.x、b（南＋）＝ z − AM.C.z。道の まん中の線は a ＝ −270 + 54i、b ＝ −216 + 54j */
+const AM_NAME = 'さびれ街ダストン', AM_TOWN = 'ダストン中央駅前', AM_INN_P = 5000, AM_FARE = 4000, AM_PER = 150, AM_TRAIN_NM = '銀色急行 シルバーライン号';
+const AM_P = 54, AM_NI = 10, AM_NJ = 8, AM_A0 = -270, AM_B0 = -216, AM_RW = 5.5, AM_SWK = 2.5, AM_TH = 7.5, AM_LH = 11.5, AM_SAFE = 50;
+const AM = { on: false, C: null, T: null, tz: 0, blocks: [], bld: [], hash: new Map(), G: null, npcs: [], walkers: [], taxis: [], loopTr: [], tr: null, ride: null, sub: -1, told: false, townTold: false, inT: false, inn: null, nodes: [], vents: [], fx: 0 };
+const AM_AREAS = [
+  { nm: '下町', sub: '町の 西がわ（駅から 入ってすぐ）', ks: [['amcan', 3], ['amcrow', 2], ['amcat', 2]] },
+  { nm: '高架下', sub: '町の 北がわ', ks: [['amrat', 3], ['amscan', 2], ['amgcan', 1]] },
+  { nm: '倉庫街', sub: '町の 南がわ・東の 大通り', ks: [['amtcat2', 2], ['amrakugaki', 2], ['amkgolem', 1]] },
+  { nm: 'スクラップ置き場', sub: '町の 南東の すみ', ks: [['amtcat3', 2], ['amkgolem', 1], ['amboss', 1]] },
+];
+const amL = (x, z) => [x - AM.C.x, z - AM.C.z];
+const amW = (a, b) => [AM.C.x + a, AM.C.z + b];
+function amZone(x, z, y) {   // 町（安全）・街（モンスターが出る）・どちらでもない（0）
+  if (!AM.on || y == null || y < -1 || y > 30) return 0;
+  const a = x - AM.C.x, b = z - AM.C.z;
+  if (Math.abs(a) > -AM_A0 + 9 || Math.abs(b) > -AM_B0 + 9) return 0;
+  return Math.abs(a) < AM_SAFE && Math.abs(b) < AM_SAFE ? OW_CTOWN_FL : OW_CITY_FL;
+}
+const amSub = (a, b) => a > 162 && b > 108 ? 3 : a < -108 ? 0 : b < -54 ? 1 : 2;
+// ぶつかる物（ビル・さく・柱・車）：27m ごとの マス目に 入れておく
+const AM_HC = 27, amHk = (i, j) => i * 100003 + j;
+function amSolid(x0, z0, x1, z1, h, kind) {
+  const r = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h, kind };
+  for (let i = Math.floor(r.x0 / AM_HC); i <= Math.floor(r.x1 / AM_HC); i++) for (let j = Math.floor(r.z0 / AM_HC); j <= Math.floor(r.z1 / AM_HC); j++) { const k = amHk(i, j); let L = AM.hash.get(k); if (!L) AM.hash.set(k, L = []); L.push(r); }
+  return r;
+}
+function amBlocked(x, z, r, y) {
+  const L = AM.hash.get(amHk(Math.floor(x / AM_HC), Math.floor(z / AM_HC))); if (!L) return false;
+  for (const q of L) if (x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r && (y == null || q.h > y + 0.5)) return true;
+  return false;
+}
+function amTaxiHit(x, z) { for (const t of AM.taxis) { if (Math.abs(x - t.x) > 4 || Math.abs(z - t.z) > 4) continue; for (const s of [-1.2, 0, 1.2]) if (Math.hypot(x - t.x - Math.sin(t.yaw) * s, z - t.z - Math.cos(t.yaw) * s) < 1.25) return true; } return false; }
+function amCollide(p, ox, oz) {   // ビル・さく・柱・タクシーの 中へは 入れない
+  if (!AM.on || AM.ride || p.y > 25 || p.y < -1) return;
+  const bad = (x, z) => amBlocked(x, z, 0.35, p.y) || amTaxiHit(x, z);
+  if (!bad(p.x, p.z)) return;
+  if (!bad(p.x, oz)) { p.z = oz; return; }
+  if (!bad(ox, p.z)) { p.x = ox; return; }
+  p.x = ox; p.z = oz;
+}
+function amSpot() {
+  const P = player.pos;
+  for (let k = 0; k < 24; k++) {
+    const a = Math.random() * 6.283, r = 18 + Math.random() * 42, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
+    if (amZone(x, z, 0.5) !== OW_CITY_FL || amBlocked(x, z, 1.2)) continue;
+    if (TW.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 4)) continue;
+    return [x, 0, z, OW_CITY_FL];
+  }
+  return null;
+}
+const amKinds = (sp) => { const [a, b] = amL(sp[0], sp[2]); return AM_AREAS[amSub(a, b)].ks; };
+// ---- 場所と 町の形（ぜんぶ 同じ 乱数で きまるので、だれが 見ても 同じ 町） ----
+function amPlace() {
+  const T = OW.tower; if (!T || T.cx == null) return;
+  const rr = wildRng(hash32('duston-city'));
+  AM.C = { x: T.cx + 1150, z: T.cz + 30 }; AM.tz = AM.C.z;
+  AM.T = { x: T.cx + 110, z: AM.tz };   // 塔のふもと駅（電車の まん中が 止まる 所）
+  AM.blocks = []; AM.bld = []; AM.hash = new Map(); AM.props = { hyd: [], can: [], lamp: [], dump: [], cars: [], tires: [], rubble: [], wt: [], fe: [], bill: [], neon: [], graf: [], hoops: [], fence: [] };
+  const P = AM.props;
+  // 区画の しゅるい
+  const kindAt = (i, j) => (i === 4 || i === 5) && (j === 3 || j === 4) ? 'plaza' : (i === 8 || i === 9) && (j === 6 || j === 7) ? 'junk' : null;
+  const free = [];
+  for (let i = 0; i < AM_NI; i++) for (let j = 0; j < AM_NJ; j++) { const k = kindAt(i, j); AM.blocks.push({ i, j, a: AM_A0 + AM_P * i + AM_P / 2, b: AM_B0 + AM_P * j + AM_P / 2, k: k || 'b' }); if (!k) free.push(AM.blocks[AM.blocks.length - 1]); }
+  for (const [k, n] of [['lot', 6], ['court', 3], ['vac', 4]]) for (let q = 0; q < n; q++) { const c = free.filter((B) => B.k === 'b'); c[Math.floor(rr() * c.length)].k = k; }
+  const HB = AM_P / 2 - AM_RW - AM_SWK;   // 区画の 半分の はば（歩道の内がわ）= 19m
+  // ビル
+  for (const B of AM.blocks) {
+    if (B.k !== 'b') continue;
+    const dC = Math.hypot(B.a, B.b), rows = rr() < 0.55 ? [[-HB, -1.5], [1.5, HB]] : [[-HB, HB]];
+    for (const [b0, b1] of rows) {
+      let a = -HB;
+      while (a < HB - 0.5) {
+        let w = [9.5, 12.7, 19, 9.5, 12.7][Math.floor(rr() * 5)]; if (a + w > HB - 5) w = HB - a;
+        if (w < 3) break;
+        const gap = rr() < 0.22 && a + w < HB - 6 ? 2.6 : 0;   // ビルと ビルの すき間（路地）
+        const fl = 2 + Math.floor(rr() * 4 + 5 * Math.max(0, 1 - dC / 260) * rr() + (rr() < 0.12 ? 4 : 0)), h = 4 + fl * 3.5;
+        const brick = rr() < 0.62, col = brick ? [0x9a, 0x48, 0x34].map((c) => c * (0.78 + rr() * 0.3)) : [0xb8, 0xae, 0x9c].map((c) => c * (0.72 + rr() * 0.3));
+        const x0 = AM.C.x + B.a + a, x1 = x0 + w - gap, z0 = AM.C.z + B.b + b0, z1 = AM.C.z + B.b + b1;
+        const bd = { x0, x1, z0, z1, h, brick, col: col.map((c) => Math.min(255, c) / 255), ss: { n: b0 === -HB, s: b1 === HB, w: a === -HB, e: a + w >= HB - 0.01 } };
+        AM.bld.push(bd); amSolid(x0, z0, x1, z1, h, 'bld');
+        a += w;
+      }
+    }
+  }
+  // 区画ごとの 飾り（駐車場・バスケットコート・空き地）
+  const car = (x, z, yaw, wreck) => { P.cars.push({ x, z, yaw, c: [0x8a3a2a, 0x3a5a8a, 0x5a6a4a, 0x7a7a72, 0x9a8a5a, 0x4a3a5a][Math.floor(rr() * 6)], wreck }); const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw)), hx = 1 * c + 2.2 * s, hz = 1 * s + 2.2 * c; amSolid(x - hx, z - hz, x + hx, z + hz, 1.5, 'car'); };
+  const fenceSeg = (xa, za, xb, zb) => { P.fence.push([xa, za, xb, zb]); amSolid(Math.min(xa, xb) - 0.15, Math.min(za, zb) - 0.15, Math.max(xa, xb) + 0.15, Math.max(za, zb) + 0.15, 3.6, 'fence'); };
+  for (const B of AM.blocks) {
+    const [cx, cz] = amW(B.a, B.b);
+    if (B.k === 'lot') { for (let q = 0; q < 4; q++) if (rr() < 0.75) car(cx - 12 + q * 8, cz - 9 + (rr() < 0.5 ? 0 : 18), (rr() < 0.5 ? 0 : Math.PI) + (rr() - 0.5) * 0.2, rr() < 0.3); P.dump.push([cx + HB - 2, cz - HB + 1.5, 0]); amSolid(cx + HB - 3.2, cz - HB + 0.6, cx + HB - 0.8, cz - HB + 2.4, 1.6, 'dump'); }
+    if (B.k === 'court') {
+      const R = HB - 1; for (const [xa, za, xb, zb] of [[-R, -R, -4, -R], [4, -R, R, -R], [R, -R, R, R], [R, R, 4, R], [-4, R, -R, R], [-R, R, -R, -R]]) fenceSeg(cx + xa, cz + za, cx + xb, cz + zb);
+      P.hoops.push([cx, cz - 13, 0], [cx, cz + 13, Math.PI]);
+    }
+    if (B.k === 'vac') { for (let q = 0; q < 7; q++) P.rubble.push([cx + (rr() - 0.5) * 30, cz + (rr() - 0.5) * 30, 0.6 + rr() * 1.4]); if (rr() < 0.7) car(cx + (rr() - 0.5) * 20, cz + (rr() - 0.5) * 20, rr() * 6.28, true); for (let q = 0; q < 3; q++) P.tires.push([cx + (rr() - 0.5) * 28, cz + (rr() - 0.5) * 28, Math.floor(1 + rr() * 4)]); P.bill.push([cx + 10, cz - 14, Math.PI * (rr() < 0.5 ? 0 : 1), 6, Math.floor(rr() * 4)]); }
+  }
+  // スクラップ置き場（南東の 4 区画）：金あみの さく（西と 北に 門）・つぶれた 車の 山・タイヤ
+  { const [jx, jz] = amW(216, 162), R = 46;
+    for (const [xa, za, xb, zb] of [[-R, -R, -6, -R], [6, -R, R, -R], [R, -R, R, R], [R, R, -R, R], [-R, R, -R, 6], [-R, -6, -R, -R]]) fenceSeg(jx + xa, jz + za, jx + xb, jz + zb);
+    AM.junk = { x: jx, z: jz, R, stacks: [] };
+    for (let q = 0; q < 70 && AM.junk.stacks.length < 34; q++) { const x = jx + (rr() - 0.5) * 80, z = jz + (rr() - 0.5) * 80; if (Math.hypot(x - jx, z - jz) < 16 || Math.abs(x - jx) < 5 || Math.abs(z - jz) < 5 || AM.junk.stacks.some((o) => Math.hypot(o.x - x, o.z - z) < 6.5)) continue; const n = 1 + Math.floor(rr() * 4); AM.junk.stacks.push({ x, z, n, yaw: rr() * 6.28 }); amSolid(x - 2.4, z - 2.4, x + 2.4, z + 2.4, n * 1.2, 'junk'); }
+    for (let q = 0; q < 10; q++) P.tires.push([jx + (rr() - 0.5) * 80, jz + (rr() - 0.5) * 80, Math.floor(2 + rr() * 5)]); }
+  // 歩道の 物（街灯・消火栓・ごみ箱）
+  for (const B of AM.blocks) {
+    const [cx, cz] = amW(B.a, B.b), e = HB + 1.4;
+    if (B.k === 'plaza' || B.k === 'junk') continue;
+    for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.lamp.push([cx + sa * e, cz + sb * e]);
+    if (rr() < 0.6) P.hyd.push([cx + (rr() < 0.5 ? -1 : 1) * e, cz + (rr() - 0.5) * 24]);
+    if (rr() < 0.7) P.can.push([cx + (rr() - 0.5) * 24, cz + (rr() < 0.5 ? -1 : 1) * e]);
+  }
+  // 屋上の 給水塔・ビルの かべの 非常階段・ネオン・らくがき
+  for (const b of AM.bld) {
+    const w = b.x1 - b.x0, d = b.z1 - b.z0;
+    if (b.h <= 30 && w >= 9 && d >= 9 && rr() < 0.3) P.wt.push([b.x0 + w * (0.3 + rr() * 0.4), b.z0 + d * (0.3 + rr() * 0.4), b.h]);
+    const sides = [['n', (b.x0 + b.x1) / 2, b.z0, 0, -1, w], ['s', (b.x0 + b.x1) / 2, b.z1, 0, 1, w], ['w', b.x0, (b.z0 + b.z1) / 2, -1, 0, d], ['e', b.x1, (b.z0 + b.z1) / 2, 1, 0, d]];
+    for (const [sd, x, z, nx, nz, L] of sides) {
+      if (L < 4) continue;
+      if (b.brick && b.h >= 14 && b.ss[sd] && L >= 9 && rr() < 0.35) P.fe.push([x, z, nx, nz, Math.min(5, L - 3), b.h]);
+      if (b.ss[sd] && rr() < 0.3) P.neon.push([x + nx * 0.12 + (nz ? 0 : 0), z + nz * 0.12, nx, nz, Math.floor(rr() * 16), (rr() - 0.5) * Math.max(0, L - 6)]);
+      const ng = rr() < (b.ss[sd] ? 0.55 : 0.8) ? 1 + Math.floor(rr() * (L > 14 ? 3 : 2)) : 0;
+      for (let q = 0; q < ng; q++) { const gw = 2.4 + rr() * 2.6; if (gw > L - 0.6) continue; const off = (rr() - 0.5) * (L - gw - 0.4); P.graf.push([x + nx * 0.06, z + nz * 0.06, nx, nz, off, gw, 0.25 + rr() * 0.9, Math.floor(rr() * 8)]); }
+    }
+  }
+  for (let q = 0; q < 7; q++) { const c = AM.bld.filter((b) => b.h >= 18 && b.h <= 34); const b = c[Math.floor(rr() * c.length)]; if (b) P.bill.push([(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, rr() < 0.5 ? 0 : Math.PI / 2, b.h, 4 + Math.floor(rr() * 3)]); }
+  // タクシーの 道（交差点の あみ）。広場と スクラップ置き場の まん中の 交差点は ない
+  AM.nodes = [];
+  const nid = (i, j) => i * 9 + j, gone = new Set([nid(5, 4), nid(9, 7)]);
+  for (let i = 0; i <= AM_NI; i++) for (let j = 0; j <= AM_NJ; j++) { const [x, z] = amW(AM_A0 + AM_P * i, AM_B0 + AM_P * j); AM.nodes[nid(i, j)] = gone.has(nid(i, j)) ? null : { x, z, nb: [] }; }
+  for (let i = 0; i <= AM_NI; i++) for (let j = 0; j <= AM_NJ; j++) { const n = AM.nodes[nid(i, j)]; if (!n) continue; for (const [di, dj] of [[1, 0], [0, 1]]) { const m = AM.nodes[nid(i + di, j + dj)]; if (i + di <= AM_NI && j + dj <= AM_NJ && m) { n.nb.push(nid(i + di, j + dj)); m.nb.push(nid(i, j)); } } }
+  AM.taxis = [];
+  const ok = AM.nodes.map((n, k) => n ? k : -1).filter((k) => k >= 0);
+  for (let q = 0; q < 16; q++) { const A = ok[Math.floor(rr() * ok.length)], nb = AM.nodes[A].nb, B = nb[Math.floor(rr() * nb.length)]; AM.taxis.push({ A, B, t: rr() * AM_P * 0.8, v: 0, sp: 8 + rr() * 4, x: AM.nodes[A].x, z: AM.nodes[A].z, yaw: 0, hornT: 0, G: null, wait: 0 }); }
+  // 高架：ループ線（a ±162・b ±108 の 四角を 回る）と 急行（塔のふもと駅 → 中央駅）
+  AM.loop = amLoopPath(162, 108, 14);
+  AM.loopTr = [{ s: 0, sp: 13 }, { s: AM.loop.L / 2, sp: 13 }];
+  { const p = amLoopPillars(); for (const [x, z] of p) amSolid(x - 0.6, z - 0.6, x + 0.6, z + 0.6, AM_LH, 'pil'); AM.loopPil = p; }
+  AM.exPil = []; for (let x = AM.T.x - 20; x < AM.C.x + 40; x += 22) { if (Math.abs(x - AM.C.x) < 36) continue; if (Math.abs(x - (AM.C.x - 162)) < 6) continue; AM.exPil.push([x, AM.tz]); amSolid(x - 0.6, AM.tz - 0.6, x + 0.6, AM.tz + 0.6, AM_TH, 'pil'); }
+  // 中央駅（広場の まん中の 高架ホーム）の 柱・塔のふもと駅の 柱
+  for (const [x0, x1] of [[AM.C.x - 34, AM.C.x + 34], [AM.T.x - 34, AM.T.x + 34]]) for (let x = x0; x <= x1 + 0.1; x += 17) for (const sz of [-1, 1]) amSolid(x - 0.4, AM.tz + sz * 3.6 - 0.4, x + 0.4, AM.tz + sz * 3.6 + 0.4, AM_TH, 'pil');
+  // 広場の 店（北がわ・南がわ。入口は 広場の まん中を 向く）
+  AM.shops = [];
+  const shop = (a, b, w, d, h, sign, face, col) => { const [x, z] = amW(a, b); AM.shops.push({ x, z, w, d, h, sign, face, col }); amSolid(x - w / 2, z - d / 2, x + w / 2, z + d / 2, h, 'shop'); return [x + Math.sin(face) * (d / 2 + 2.6), z + Math.cos(face) * (d / 2 + 2.6), face]; };
+  AM.shop = {
+    wp: shop(-30, -36, 12, 9, 8, '⚔ 武器屋', 0, 0x8a4a3a), ar: shop(-10, -36, 12, 9, 8, '🛡 防具屋', 0, 0x5a6a7a),
+    it: shop(12, -36, 11, 9, 7.5, '🧪 ドラッグストア', 0, 0xb0a890), gd: shop(32, -36, 12, 9, 11, '📜 ギルド', 0, 0x6a4a3a),
+    inn: shop(-26, 36, 16, 9, 15.5, '🛏 ホテル', Math.PI, 0xa0603a),
+  };
+  shop(4, 36, 12, 8, 6, 'DINER', Math.PI, 0xc8c0b0);   // 飾り（食堂）
+  AM.inn = [AM.shop.inn[0] + 2, AM.shop.inn[1] - 1];
+  // 広場の 時計の 柱・ベンチ・植木
+  AM.plazaDeco = []; for (const [a, b] of [[-38, -14], [38, -14], [-38, 14], [38, 14], [-40, -26], [40, 26], [-14, -24], [14, -24], [26, 22], [-40, 26]]) { const [x, z] = amW(a, b); AM.plazaDeco.push([x, z]); amSolid(x - 1.3, z - 1.3, x + 1.3, z + 1.3, 1.2, 'plant'); }
+  { const [x, z] = amW(-14, 18); amSolid(x - 0.4, z - 0.4, x + 0.4, z + 0.4, 6, 'clock'); AM.clock = [x, z]; }
+  { const [x, z] = amW(0, 15); amSolid(x - 1.6, z - 1.6, x + 1.6, z + 1.6, 4, 'statue'); AM.statue = [x, z]; }   // 広場の ネコの 像
+  AM.benches = [[-24, 12, 0], [24, 12, 0], [-24, -12, Math.PI], [24, -12, Math.PI], [-6, 26, 0], [40, 0, Math.PI / 2]].map(([a, b, f]) => { const [x, z] = amW(a, b); return [x, z, f]; });
+  // マンホールの 湯気
+  for (let q = 0; q < 26; q++) { const i = Math.floor(rr() * (AM_NI + 1)), j = Math.floor(rr() * AM_NJ); const [x, z] = amW(AM_A0 + AM_P * i + (rr() < 0.5 ? -2 : 2), AM_B0 + AM_P * j + 10 + rr() * 34); if (amZone(x, z, 0) === OW_CITY_FL) AM.vents.push([x, z]); }
+  AM.on = true;
+}
+function amLoopPath(A, B, R) {   // 角の まるい 四角（時計まわり）。s → [x, z, 向き]
+  const segs = [], add = (s) => segs.push(s);
+  const pts = [[-A + R, -B], [A - R, -B]];
+  add({ t: 'l', a: [-A + R, -B], b: [A - R, -B] }); add({ t: 'c', c: [A - R, -B + R], r: R, a0: -Math.PI / 2, a1: 0 });
+  add({ t: 'l', a: [A, -B + R], b: [A, B - R] }); add({ t: 'c', c: [A - R, B - R], r: R, a0: 0, a1: Math.PI / 2 });
+  add({ t: 'l', a: [A - R, B], b: [-A + R, B] }); add({ t: 'c', c: [-A + R, B - R], r: R, a0: Math.PI / 2, a1: Math.PI });
+  add({ t: 'l', a: [-A, B - R], b: [-A, -B + R] }); add({ t: 'c', c: [-A + R, -B + R], r: R, a0: Math.PI, a1: Math.PI * 1.5 });
+  let L = 0; for (const s of segs) { s.s0 = L; s.L = s.t === 'l' ? Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) : s.r * (s.a1 - s.a0); L += s.L; }
+  void pts;
+  const at = (s) => {
+    s = ((s % L) + L) % L; const q = segs.find((g) => s >= g.s0 && s < g.s0 + g.L) || segs[0], k = (s - q.s0) / q.L;
+    let a, b, da, db;
+    if (q.t === 'l') { a = q.a[0] + (q.b[0] - q.a[0]) * k; b = q.a[1] + (q.b[1] - q.a[1]) * k; da = q.b[0] - q.a[0]; db = q.b[1] - q.a[1]; }
+    else { const t = q.a0 + (q.a1 - q.a0) * k; a = q.c[0] + Math.cos(t) * q.r; b = q.c[1] + Math.sin(t) * q.r; da = -Math.sin(t); db = Math.cos(t); }
+    const [x, z] = amW(a, b); return [x, z, Math.atan2(da, db)];
+  };
+  return { L, segs, at };
+}
+function amLoopPillars() { const out = []; for (let s = 0; s < AM.loop.L; s += 18) { const [x, z] = AM.loop.at(s); if (Math.hypot(x - (AM.C.x - 162), z - AM.tz) < 9) continue; out.push([x, z]); } return out; }
+// ---- 急行の 時刻表（本当の 時計で きまる。だれが 見ても 同じ） ----
+function amTrainState() {
+  const tt = (Date.now() / 1000 + 40) % AM_PER;
+  if (tt < 30) return { at: 'T', u: 0, go: 30 - tt, tt };
+  if (tt < 75) return { at: null, u: (tt - 30) / 45, out: true, tt };
+  if (tt < 105) return { at: 'C', u: 1, go: 105 - tt, tt };
+  return { at: null, u: 1 - (tt - 105) / 45, out: false, tt };
+}
+const amNextAt = (side) => { const tt = (Date.now() / 1000 + 40) % AM_PER; return side === 'T' ? (tt < 30 ? 0 : AM_PER - tt) : (tt >= 75 && tt < 105 ? 0 : (75 - tt + AM_PER) % AM_PER); };
+const amTrainX = (u) => { const k = u * u * (3 - 2 * u); return AM.T.x + (AM.C.x - AM.T.x) * k; };
+// ---- 見た目（絵は ぜんぶ コードで かく） ----
+function amAsphaltTex() {   // 1 マス ＝ 54m（道の まん中の線が マスの ふち）
+  const N = 512, px = N / AM_P, rw = AM_RW * px, sw = AM_SWK * px;
+  return owTex((g) => {
+    g.fillStyle = '#9c978e'; g.fillRect(0, 0, N, N);
+    g.strokeStyle = 'rgba(60,55,50,.35)'; g.lineWidth = 1.5; for (let i = rw + sw; i < N - rw - sw; i += 2 * px) { g.beginPath(); g.moveTo(i, rw); g.lineTo(i, rw + sw); g.moveTo(i, N - rw - sw); g.lineTo(i, N - rw); g.moveTo(rw, i); g.lineTo(rw + sw, i); g.moveTo(N - rw - sw, i); g.lineTo(N - rw, i); g.stroke(); }
+    g.fillStyle = '#7a7670'; g.fillRect(rw + sw, rw + sw, N - 2 * (rw + sw), N - 2 * (rw + sw));   // 区画の 中（ビルの 下）
+    g.fillStyle = '#38383c'; g.fillRect(0, 0, rw, N); g.fillRect(N - rw, 0, rw, N); g.fillRect(0, 0, N, rw); g.fillRect(0, N - rw, N, rw);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '200,200,200'},${Math.random() * 0.12})`; const x = Math.random() * N, y = Math.random() * N; if ((x < rw || x > N - rw || y < rw || y > N - rw)) g.fillRect(x, y, 2, 2); }
+    g.fillStyle = '#c8c0b0'; for (const [x, y, w, h] of [[rw, 0, 2, N], [N - rw - 2, 0, 2, N], [0, rw, N, 2], [0, N - rw - 2, N, 2]]) g.fillRect(x, y, w, h);   // 歩道の ふち石
+    g.fillStyle = '#38383c'; g.fillRect(0, 0, rw + 2, rw + 2); g.fillRect(N - rw - 2, 0, rw + 2, rw + 2); g.fillRect(0, N - rw - 2, rw + 2, rw + 2); g.fillRect(N - rw - 2, N - rw - 2, rw + 2, rw + 2);
+    g.fillStyle = '#d8b030'; for (const [x, y, w, h] of [[0, rw + 2 * px, 3, N - 2 * rw - 4 * px], [N - 3, rw + 2 * px, 3, N - 2 * rw - 4 * px], [rw + 2 * px, 0, N - 2 * rw - 4 * px, 3], [rw + 2 * px, N - 3, N - 2 * rw - 4 * px, 3]]) g.fillRect(x, y, w, h);   // 2 本の 黄色い線（となりの マスと あわせて 2 本）
+    g.fillStyle = 'rgba(230,226,214,.8)'; for (let k = 0; k < 6; k++) { const o = rw + 4 + k * 11; for (const [x, y, w, h] of [[o, 4, 6, rw - 8], [o, N - rw + 4, 6, rw - 8], [4, o, rw - 8, 6], [N - rw + 4, o, rw - 8, 6], [N - o - 6, 4, 6, rw - 8], [N - o - 6, N - rw + 4, 6, rw - 8], [4, N - o - 6, rw - 8, 6], [N - rw + 4, N - o - 6, rw - 8, 6]]) g.fillRect(x, y, w, h); }   // 横断歩道
+    g.strokeStyle = 'rgba(20,20,20,.55)'; g.lineWidth = 1.2; for (let k = 0; k < 14; k++) { let x = Math.random() * N, y = Math.random() < 0.5 ? Math.random() * rw : N - Math.random() * rw; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 10; g.lineTo(x, y); } g.stroke(); }   // ひび
+    g.fillStyle = '#2a2a2c'; for (const [x, y] of [[rw * 0.5, N * 0.35], [N - rw * 0.5, N * 0.7], [N * 0.6, rw * 0.5]]) { g.beginPath(); g.arc(x, y, 7, 0, 6.3); g.fill(); g.strokeStyle = '#555'; g.stroke(); }
+  }, N);
+}
+function amBrickTex(brick) {   // 2 階分（6m × 7m）。窓 2 つ × 2 階
+  return owTex((g, N) => {
+    if (brick) { g.fillStyle = '#9a4a36'; g.fillRect(0, 0, N, N); for (let y = 0; y < N; y += 8) { g.fillStyle = 'rgba(40,20,14,.35)'; g.fillRect(0, y, N, 1.5); for (let x = (y / 8) % 2 ? 0 : 8; x < N; x += 16) g.fillRect(x, y, 1.5, 8); } for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,220,200'},${Math.random() * 0.1})`; g.fillRect(Math.random() * N, Math.random() * N, 14, 6); } }
+    else { g.fillStyle = '#b8ae9a'; g.fillRect(0, 0, N, N); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${Math.random() * 0.08})`; g.fillRect(Math.random() * N, Math.random() * N, 3, 3); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, N / 2 - 3, N, 4); g.fillRect(0, N - 3, N, 4); }
+    for (let f = 0; f < 2; f++) for (let w = 0; w < 2; w++) {
+      const x = 22 + w * 128, y = 22 + f * 128, lit = Math.random() < 0.25, broke = Math.random() < 0.12;
+      g.fillStyle = brick ? '#e8e0d0' : '#6a645a'; g.fillRect(x - 5, y - 5, 94, 92);
+      g.fillStyle = lit ? '#f8d890' : broke ? '#202024' : '#3a4a5a'; g.fillRect(x, y, 84, 80);
+      if (!lit && !broke) { g.fillStyle = 'rgba(255,255,255,.15)'; g.beginPath(); g.moveTo(x, y + 60); g.lineTo(x + 40, y); g.lineTo(x + 56, y); g.lineTo(x, y + 80); g.fill(); }
+      if (broke) { g.strokeStyle = '#8a9aaa'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 20, y); g.lineTo(x + 42, y + 40); g.lineTo(x + 30, y + 80); g.moveTo(x + 42, y + 40); g.lineTo(x + 84, y + 30); g.stroke(); }
+      if (Math.random() < 0.3) { g.fillStyle = 'rgba(90,40,30,.85)'; g.fillRect(x, y, 84, 30); }   // ブラインド
+      g.fillStyle = brick ? '#d8d0c0' : '#5a544a'; g.fillRect(x - 8, y + 84, 100, 8); g.fillStyle = brick ? '#e8e0d0' : '#6a645a'; g.fillRect(x + 40, y, 4, 80); g.fillRect(x, y + 38, 84, 4);
+    }
+  }, 256);
+}
+function amShopTex() {   // 1 階（12m × 4m に 店 4 けん）：シャッター・ガラスの 店先・らくがき
+  const cv = document.createElement('canvas'), N = 512, H = 256; cv.width = N; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#4a4036'; g.fillRect(0, 0, N, H); g.fillStyle = '#2a2420'; g.fillRect(0, H * 0.82, N, H * 0.18);
+  const tags = ['YO!', 'NYA', null, 'ZAP', 'FIZZ', null, 'BOOM', 'DST', '???'], awn = [['#6a2a24', '#e8d8c0'], ['#24486a', '#e8e0c8'], ['#2a5a34', '#f0e8c8'], ['#6a5a24', '#2a2420']];
+  for (let k = 0; k < 4; k++) {
+    const x0 = k * 128, shut = (k % 2 === 0) !== (k === 3);
+    if (shut) {   // シャッター（さび・らくがき）
+      const sx = x0 + 8, sw = 112, sy = 32, sh = H * 0.82 - 32;
+      g.fillStyle = '#8a8a88'; g.fillRect(sx, sy, sw, sh); for (let y = sy; y < sy + sh; y += 7) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(sx, y, sw, 2); }
+      g.fillStyle = 'rgba(120,60,40,.35)'; for (let i = 0; i < 30; i++) g.fillRect(sx + Math.random() * sw, sy + Math.random() * sh, 4, 10 + Math.random() * 20);
+      const t = tags[Math.floor(Math.random() * tags.length)];
+      if (t) { g.save(); g.translate(sx + sw / 2, sy + sh / 2); g.rotate((Math.random() - 0.5) * 0.3); g.font = '900 32px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#1a1a1a'; g.strokeText(t, 0, 0); g.fillStyle = ['#ff4ab0', '#4ad8ff', '#ffe04a', '#6aff6a', '#ff8a2a'][Math.floor(Math.random() * 5)]; g.fillText(t, 0, 0); g.restore(); }
+    } else {   // 店の ガラス・ドア
+      g.fillStyle = '#2a3438'; g.fillRect(x0 + 6, 32, 116, H * 0.82 - 32); g.fillStyle = k === 1 ? '#7a6a4a' : '#5a6a70'; g.fillRect(x0 + 12, 38, 62, H * 0.82 - 52); g.fillStyle = '#1a1e22'; g.fillRect(x0 + 80, 62, 36, H * 0.82 - 62);
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(x0 + 12, 140); g.lineTo(x0 + 52, 38); g.lineTo(x0 + 68, 38); g.lineTo(x0 + 22, 170); g.fill();
+      if (k === 1) { g.fillStyle = '#ff4a8a'; g.font = '900 16px "Arial Black", sans-serif'; g.fillText('OPEN', x0 + 22, 110); }
+    }
+    const [a1, a2] = awn[k]; for (let x = x0; x < x0 + 128; x += 16) { g.fillStyle = (x / 16) % 2 ? a2 : a1; g.fillRect(x, 10, 16, 20); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function amGrafTex() {   // らくがきの 絵（4 × 2 マス）
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d');
+  const T = ['DUSTON', 'NYAN!', 'FIZZ', 'BOOM', 'ZAP!', 'CAT CREW', 'LOOP', 'YO!!'], C = [['#ff4ab0', '#ffe04a'], ['#4ad8ff', '#ffffff'], ['#6aff6a', '#2a2a8a'], ['#ffb02a', '#ff2a2a'], ['#c87aff', '#4affe0'], ['#ffffff', '#ff4a4a'], ['#ffe04a', '#2ad86a'], ['#ff6a2a', '#4a7aff']];
+  for (let k = 0; k < 8; k++) {
+    const x0 = (k % 4) * 256, y0 = Math.floor(k / 4) * 256; g.save(); g.translate(x0 + 128, y0 + 128); g.rotate((Math.random() - 0.5) * 0.25);
+    const t = T[k], fs = t.length > 6 ? 46 : t.length > 4 ? 60 : 76; g.font = `900 ${fs}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    // もやもやの 下地
+    g.fillStyle = C[k][1] + '88'; g.beginPath(); for (let a = 0; a < 6.3; a += 0.5) g.lineTo(Math.cos(a) * (100 + Math.random() * 18), Math.sin(a) * (44 + Math.random() * 14)); g.fill();
+    g.lineWidth = 14; g.strokeStyle = '#111'; g.strokeText(t, 0, 0); g.lineWidth = 6; g.strokeStyle = C[k][1]; g.strokeText(t, 0, 0); g.fillStyle = C[k][0]; g.fillText(t, 0, 0);
+    g.fillStyle = C[k][0]; for (let q = 0; q < 6; q++) { const x = (Math.random() - 0.5) * 160; g.fillRect(x, fs * 0.35, 4, 12 + Math.random() * 30); }   // たれた ペンキ
+    if (k === 1 || k === 5) { g.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText('😼', 96, -60); }
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function amNeonTex() {   // ネオン看板（4 × 4 マス）
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d');
+  const T = ['DINER', 'PIZZA', '24H', 'HOTEL', 'PAWN', 'LAUNDRY', 'BURGER', 'ARCADE', 'DONUTS', 'RECORDS', 'BAKERY', 'CAFE', 'NOODLE', 'CINEMA', 'BOWLING', 'OPEN'], C = ['#ff4a8a', '#4af0ff', '#ffe04a', '#7aff6a', '#ff8a2a', '#c87aff'];
+  for (let k = 0; k < 16; k++) {
+    const x0 = (k % 4) * 256, y0 = Math.floor(k / 4) * 128, c = C[k % C.length];
+    g.fillStyle = '#141218'; g.fillRect(x0 + 4, y0 + 4, 248, 120); g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(x0 + 12, y0 + 12, 232, 104);
+    g.font = '900 56px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = c; g.shadowBlur = 16; g.fillStyle = '#ffffff'; g.fillText(T[k], x0 + 128, y0 + 66, 220); g.shadowBlur = 0; g.fillStyle = c; g.globalAlpha = 0.55; g.fillText(T[k], x0 + 128, y0 + 66, 220); g.globalAlpha = 1;
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function amBillTex() {   // 屋上の 看板（2 × 4 マス）
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const g = cv.getContext('2d');
+  const D = [['FIZZ SODA', '#c8302a', '#ffffff', '🥤'], ['DUSTON BURGER', '#ffcf3a', '#8a2a1a', '🍔'], ['NYAN NYAN CAT FOOD', '#ff8ac0', '#3a1a4a', '🐟'], ['SILVER LINE', '#3a4a5a', '#e8eef4', '🚇'], ['DRINK FIZZ!', '#2a6ad8', '#ffffff', '🥫'], ['VISIT DUSTON', '#2a8a5a', '#ffe8a0', '🗽'], ['TAXI? CALL 555-NYAN', '#ffd21a', '#1a1a1a', '🚕'], ['WANTED', '#e8d8b0', '#4a2a1a', '😼']];
+  D.forEach(([t, bg, fg, ic], k) => {
+    const x0 = (k % 2) * 512, y0 = Math.floor(k / 2) * 256;
+    g.fillStyle = bg; g.fillRect(x0 + 6, y0 + 6, 500, 244); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 10; g.strokeRect(x0 + 10, y0 + 10, 492, 236);
+    g.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ic, x0 + 96, y0 + 128);
+    g.font = `900 ${t.length > 12 ? 40 : 58}px "Arial Black", Impact, sans-serif`; g.fillStyle = fg; g.fillText(t, x0 + 330, y0 + 128, 320);
+    for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; g.fillRect(x0 + Math.random() * 500, y0 + Math.random() * 244, 6, 6); }   // よごれ
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function amSilverTex() {   // 電車の よこ（銀色の なみ板・窓・ドア）
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#e8ecf0'); gr.addColorStop(0.5, '#a8b0b8'); gr.addColorStop(1, '#d0d6dc'); g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+  for (let x = 0; x < 512; x += 6) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, 70, 2, 58); }
+  for (let k = 0; k < 6; k++) { g.fillStyle = '#1a2430'; g.fillRect(24 + k * 82, 26, 58, 34); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(28 + k * 82, 28, 18, 30); }
+  for (const x of [130, 380]) { g.fillStyle = '#8a929a'; g.fillRect(x, 20, 34, 104); g.fillStyle = '#1a2430'; g.fillRect(x + 5, 26, 10, 36); g.fillRect(x + 19, 26, 10, 36); }
+  g.fillStyle = '#c8302a'; g.fillRect(0, 64, 512, 5); g.fillStyle = '#2a4aa8'; g.fillRect(0, 69, 512, 3);
+  g.fillStyle = 'rgba(255,74,176,.8)'; g.font = '900 22px Impact, sans-serif'; g.fillText('NYA', 230, 110); g.fillStyle = 'rgba(74,216,255,.8)'; g.fillText('ZAP', 470, 104);   // 電車にも らくがき
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function amFenceTex() { return owTex((g, N) => { g.clearRect(0, 0, N, N); g.strokeStyle = '#b8bcc0'; g.lineWidth = 2.2; for (let i = -N; i < N * 2; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + N, N); g.moveTo(i, N); g.lineTo(i + N, 0); g.stroke(); } }, 128); }
+// 合体した 形（同じ 材料の 四角を まとめて 1 つに。軽くするため）
+function amGeo() { return { p: [], n: [], uv: [], c: [], i: [] }; }
+function amQuad(B, v, nrm, uv, col) { const o = B.p.length / 3; for (let k = 0; k < 4; k++) { B.p.push(...v[k]); B.n.push(...nrm); B.uv.push(...uv[k]); B.c.push(...(col || [1, 1, 1])); } B.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+function amWall(B, x, z, nx, nz, L, y0, y1, tw, th, col, u0) {   // かべ（外向きの 面）。x,z は 下の 辺の まん中
+  const rx = nz, rz = -nx, h = L / 2, u = (u0 || 0), u1 = u + L / tw, v0 = 0, v1 = (y1 - y0) / th;
+  amQuad(B, [[x - rx * h, y0, z - rz * h], [x + rx * h, y0, z + rz * h], [x + rx * h, y1, z + rz * h], [x - rx * h, y1, z - rz * h]], [nx, 0, nz], [[u, v0], [u1, v0], [u1, v1], [u, v1]], col);
+}
+function amMesh(B, mat) { if (!B.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setIndex(B.i); g.computeBoundingSphere(); return new THREE.Mesh(g, mat); }
+function amInst(geo, mat, list, set, G) {   // list の 1 こずつ 同じ形を 置く
+  if (!list.length) return null;
+  const im = new THREE.InstancedMesh(geo, mat, list.length), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), E = new THREE.Euler();
+  list.forEach((it, k) => { S.set(1, 1, 1); E.set(0, 0, 0); set(it, V, E, S); Q.setFromEuler(E); Mx.compose(V, Q, S); im.setMatrixAt(k, Mx); });
+  G.add(im); return im;
+}
+function amBuild() {
+  if (!AM.on || AM.G) return;
+  const S = OW.scene, G = new THREE.Group(); G.name = '飾り_ダストン'; S.add(G); AM.G = G;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const C = AM.C, HW = -AM_A0 + 11, HD = -AM_B0 + 11;
+  // 地面（道・歩道）
+  { const t = amAsphaltTex(); t.repeat.set(2 * HW / AM_P, 2 * HD / AM_P); t.offset.set(-11 / AM_P, -11 / AM_P);
+    const gm = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, 2 * HD), M(0xffffff, { map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); gm.rotation.x = -Math.PI / 2; gm.position.set(C.x, 0.03, C.z);
+    // PlaneGeometry の v は 上が 1：z（b）が ふえる方を v が へる方に（テクスチャの 上下は 気にしない：道は 上下 同じ）
+    G.add(gm); AM.ground = gm; }
+  // 区画の 上の 地面（広場の 石だたみ・スクラップ置き場の 土・コート・駐車場・空き地）
+  const pad = (x, z, w, d, mat, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y || 0.06, z); G.add(m); return m; };
+  const tile = owTex((g, N) => { g.fillStyle = '#a8806a'; g.fillRect(0, 0, N, N); for (let y = 0; y < N; y += 16) for (let x = (y / 16) % 2 ? 0 : 16; x < N; x += 32) { g.fillStyle = `hsl(${12 + Math.random() * 10},${30 + Math.random() * 15}%,${40 + Math.random() * 12}%)`; g.fillRect(x + 1, y + 1, 30, 14); } }, 256); tile.repeat.set(12, 12);
+  const pm = M(0xffffff, { map: tile, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  pad(C.x, C.z, 92, 92, pm);
+  const dirt = owTex((g, N) => { g.fillStyle = '#7a6a52'; g.fillRect(0, 0, N, N); for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '40,30,20' : '160,150,130'},${Math.random() * 0.35})`; g.fillRect(Math.random() * N, Math.random() * N, 3, 3); } for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(40,34,28,.22)'; g.beginPath(); g.arc(Math.random() * N, Math.random() * N, 8 + Math.random() * 20, 0, 6.3); g.fill(); } for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(20,20,30,.3)'; g.beginPath(); g.ellipse(Math.random() * N, Math.random() * N, 20, 9, Math.random() * 3, 0, 6.3); g.fill(); } }, 256); dirt.repeat.set(6, 6);
+  const dm = M(0xffffff, { map: dirt, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  pad(AM.junk.x, AM.junk.z, 92, 92, dm);
+  const court = owTex((g, N) => { g.fillStyle = '#3a6a8a'; g.fillRect(0, 0, N, N); g.fillStyle = '#c8603a'; g.fillRect(N * 0.12, N * 0.1, N * 0.76, N * 0.8); g.strokeStyle = '#f4f0e8'; g.lineWidth = 3; g.strokeRect(N * 0.12, N * 0.1, N * 0.76, N * 0.8); g.beginPath(); g.moveTo(N * 0.12, N / 2); g.lineTo(N * 0.88, N / 2); g.stroke(); g.beginPath(); g.arc(N / 2, N / 2, N * 0.1, 0, 6.3); g.stroke(); for (const y of [0.1, 0.9]) { g.beginPath(); g.arc(N / 2, N * y, N * 0.25, y < 0.5 ? 0 : Math.PI, y < 0.5 ? Math.PI : Math.PI * 2); g.stroke(); } g.font = '900 30px Impact'; g.fillStyle = '#ffe04a'; g.save(); g.translate(N * 0.3, N * 0.3); g.rotate(-0.3); g.fillText('BALL!', 0, 0); g.restore(); }, 256);
+  const lotT = owTex((g, N) => { g.fillStyle = '#4a4a4e'; g.fillRect(0, 0, N, N); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '200,200,200'},${Math.random() * 0.12})`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); } g.fillStyle = 'rgba(230,226,214,.7)'; for (let k = 0; k < 6; k++) { g.fillRect(20 + k * 42, 10, 3, 70); g.fillRect(20 + k * 42, N - 80, 3, 70); } }, 256);
+  for (const B of AM.blocks) {
+    const [x, z] = amW(B.a, B.b);
+    if (B.k === 'court') pad(x, z, 38, 38, M(0xffffff, { map: court, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    else if (B.k === 'lot') pad(x, z, 38, 38, M(0xffffff, { map: lotT, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    else if (B.k === 'vac') pad(x, z, 38, 38, dm);
+  }
+  // ビル：4 マスずつ まとめる（1 階・れんが・コンクリート・屋上・らくがき）
+  const shopM = M(0xffffff, { map: amShopTex(), vertexColors: true }), brM = M(0xffffff, { map: amBrickTex(true), vertexColors: true }), coM = M(0xffffff, { map: amBrickTex(false), vertexColors: true }), roofM = M(0x5a5652, { vertexColors: true });
+  const grafM = new THREE.MeshLambertMaterial({ map: amGrafTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const chunks = new Map(), ck = (x, z) => { const [a, b] = amL(x, z), k = Math.floor((a - AM_A0) / (2 * AM_P)) * 10 + Math.floor((b - AM_B0) / (2 * AM_P)); let c = chunks.get(k); if (!c) chunks.set(k, c = { sh: amGeo(), br: amGeo(), co: amGeo(), rf: amGeo(), gf: amGeo() }); return c; };
+  const shopB = AM.shops.map((h) => ({ x0: h.x - h.w / 2, x1: h.x + h.w / 2, z0: h.z - h.d / 2, z1: h.z + h.d / 2, h: h.h, brick: h.col !== 0xc8c0b0, col: [0.62, 0.3, 0.22].map((v) => v * (0.85 + 0.3 * ((h.x * 7) % 1))), shop: 1 }));
+  for (const b of [...AM.bld, ...shopB]) {
+    const c = ck((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2), w = b.x1 - b.x0, d = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, col = b.brick ? b.col : b.shop ? [0.7, 0.68, 0.64] : b.col, up = b.brick ? c.br : c.co;
+    for (const [x, z, nx, nz, L] of [[cx, b.z0, 0, -1, w], [cx, b.z1, 0, 1, w], [b.x0, cz, -1, 0, d], [b.x1, cz, 1, 0, d]]) {
+      if (!b.shop) amWall(c.sh, x, z, nx, nz, L, 0, 4, 12, 4, [col[0] * 0.5 + 0.5, col[1] * 0.5 + 0.5, col[2] * 0.5 + 0.5], (x + z) * 0.07);
+      amWall(up, x, z, nx, nz, L, b.shop ? 0 : 4, b.h, 6, 7, b.brick ? [col[0] / 0.6, col[1] / 0.28, col[2] / 0.21].map((v) => Math.min(1.1, v)) : col.map((v) => Math.min(1.1, v / 0.68)), 0.13 * (x + z));
+      amWall(up, x + nx * 0.25, z + nz * 0.25, nx, nz, L + 0.5, b.h - 0.02, b.h + 0.9, 6, 7, [0.55, 0.52, 0.5]);   // 屋上の ふちの かべ
+    }
+    amQuad(c.rf, [[b.x0, b.h, b.z1], [b.x1, b.h, b.z1], [b.x1, b.h, b.z0], [b.x0, b.h, b.z0]], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.7 + 0.3 * col[0], 0.7 + 0.3 * col[1], 0.7 + 0.3 * col[1]]);
+  }
+  for (const [x, z, nx, nz, off, gw, y0, k] of AM.props.graf) {
+    const c = ck(x, z), rx = nz, rz = -nx, gh = gw * 0.5, u0 = (k % 4) / 4, v0 = 1 - (Math.floor(k / 4) + 1) / 2;
+    const px = x + rx * off, pz = z + rz * off;
+    amQuad(c.gf, [[px - rx * gw / 2, y0, pz - rz * gw / 2], [px + rx * gw / 2, y0, pz + rz * gw / 2], [px + rx * gw / 2, y0 + gh * 1.1, pz + rz * gw / 2], [px - rx * gw / 2, y0 + gh * 1.1, pz - rz * gw / 2]], [nx, 0, nz], [[u0, v0], [u0 + 0.25, v0], [u0 + 0.25, v0 + 0.5], [u0, v0 + 0.5]]);
+  }
+  for (const c of chunks.values()) {
+    for (const [B, m, see] of [[c.sh, shopM, 1], [c.br, brM, 1], [c.co, coM, 1], [c.rf, roofM, 1], [c.gf, grafM, 0]]) { const o = amMesh(B, m); if (!o) continue; G.add(o); if (see) owSeeAdd(o); }
+  }
+  // ネオン看板（光る）
+  { const nt = amNeonTex(), nm = new THREE.MeshBasicMaterial({ map: nt }), B = amGeo();
+    for (const [x, z, nx, nz, k, off] of AM.props.neon) { const rx = nz, rz = -nx, px = x + rx * off, pz = z + rz * off, u0 = (k % 4) / 4, v0 = 1 - (Math.floor(k / 4) + 1) / 4;
+      amQuad(B, [[px - rx * 1.6, 3.0, pz - rz * 1.6], [px + rx * 1.6, 3.0, pz + rz * 1.6], [px + rx * 1.6, 3.8, pz + rz * 1.6], [px - rx * 1.6, 3.8, pz - rz * 1.6]], [nx, 0, nz], [[u0, v0], [u0 + 0.25, v0], [u0 + 0.25, v0 + 0.25], [u0, v0 + 0.25]]); }
+    const o = amMesh(B, nm); if (o) G.add(o); }
+  // 屋上の 看板
+  { const bt = amBillTex(), bm = new THREE.MeshLambertMaterial({ map: bt, side: THREE.DoubleSide, emissive: 0x222222 }), B = amGeo(), pole = [];
+    for (const [x, z, yaw, h, k] of AM.props.bill) { const ux = Math.cos(yaw), uz = -Math.sin(yaw), u0 = (k % 2) / 2, v0 = 1 - (Math.floor(k / 2) + 1) / 4, y0 = h + 3;
+      amQuad(B, [[x - ux * 6, y0, z - uz * 6], [x + ux * 6, y0, z + uz * 6], [x + ux * 6, y0 + 6, z + uz * 6], [x - ux * 6, y0 + 6, z - uz * 6]], [uz, 0, -ux].map((v) => -v), [[u0, v0], [u0 + 0.5, v0], [u0 + 0.5, v0 + 0.25], [u0, v0 + 0.25]]);
+      for (const s of [-4, 4]) pole.push([x + ux * s, h, z + uz * s]); }
+    const o = amMesh(B, bm); if (o) G.add(o);
+    amInst(new THREE.BoxGeometry(0.3, 3.2, 0.3), M(0x3a3a3a), pole, (p, V) => V.set(p[0], p[1] + 1.6, p[2]), G); }
+  // 給水塔（屋上の 木の タンク）
+  { const L = AM.props.wt, legs = []; for (const [x, z, h] of L) for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) legs.push([x + sx * 1.1, h, z + sz * 1.1]);
+    amInst(new THREE.CylinderGeometry(1.7, 1.7, 3.2, 12), M(0x7a5a3a), L, (p, V) => V.set(p[0], p[2] + 4.6, p[1]), G);
+    amInst(new THREE.ConeGeometry(1.9, 1.4, 12), M(0x4a3a2a), L, (p, V) => V.set(p[0], p[2] + 6.9, p[1]), G);
+    amInst(new THREE.BoxGeometry(0.18, 3, 0.18), M(0x3a3a3a), legs, (p, V) => V.set(p[0], p[1] + 1.5, p[2]), G); }
+  // 非常階段（てつの 足場と ななめの かいだん）
+  { const pl = [], st = [];
+    for (const [x, z, nx, nz, w, h] of AM.props.fe) for (let y = 7.5, k = 0; y < h - 1.5; y += 3.5, k++) { pl.push([x + nx * 0.7, y, z + nz * 0.7, nx, nz, w]); if (y + 3.5 < h - 1.5) st.push([x + nx * 0.7, y + 1.75, z + nz * 0.7, nx, nz, w, k % 2 ? 1 : -1]); }
+    const ir = M(0x2a2a2e);
+    amInst(new THREE.BoxGeometry(1, 0.12, 1.3), ir, pl, (p, V, E, Sc) => { V.set(p[0], p[1], p[2]); E.y = Math.atan2(p[3], p[4]); Sc.set(p[5], 1, 1); }, G);
+    amInst(new THREE.BoxGeometry(1, 0.9, 0.06), ir, pl, (p, V, E, Sc) => { V.set(p[0] + p[3] * 0.62, p[1] + 0.5, p[2] + p[4] * 0.62); E.y = Math.atan2(p[3], p[4]); Sc.set(p[5], 1, 1); }, G);
+    amInst(new THREE.BoxGeometry(0.9, 0.1, 4.6), ir, st, (p, V, E) => { V.set(p[0], p[1], p[2]); E.y = Math.atan2(p[3], p[4]) + Math.PI / 2; E.order = 'YXZ'; E.x = p[6] * 0.86; }, G); }
+  // 歩道の 物
+  amInst(new THREE.CylinderGeometry(0.1, 0.12, 6.5, 6), M(0x3a3e44), AM.props.lamp, (p, V) => V.set(p[0], 3.25, p[1]), G);
+  AM.lampHeads = amInst(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd890 }), AM.props.lamp, (p, V) => V.set(p[0], 6.6, p[1]), G);
+  amInst(new THREE.CylinderGeometry(0.2, 0.24, 0.75, 10), M(0xc8302a), AM.props.hyd, (p, V) => V.set(p[0], 0.38, p[1]), G);
+  amInst(new THREE.CylinderGeometry(0.32, 0.28, 1.0, 10), M(0x4a5a4a), AM.props.can, (p, V) => V.set(p[0], 0.5, p[1]), G);
+  amInst(new THREE.BoxGeometry(2.4, 1.5, 1.6), M(0x2a5a3a), AM.props.dump, (p, V) => V.set(p[0], 0.75, p[1]), G);
+  amInst(new THREE.TorusGeometry(0.45, 0.2, 6, 12), M(0x1a1a1a), AM.props.tires.flatMap(([x, z, n]) => Array.from({ length: n }, (_, k) => [x, z, k])), (p, V, E) => { V.set(p[0], 0.2 + p[2] * 0.38, p[1]); E.x = Math.PI / 2; }, G);
+  amInst(new THREE.DodecahedronGeometry(1, 0), M(0x8a8278, { flatShading: true }), AM.props.rubble, (p, V, E, Sc) => { V.set(p[0], p[2] * 0.3, p[1]); E.y = p[0]; Sc.set(p[2] * 1.4, p[2] * 0.6, p[2]); }, G);
+  // 止まっている 車・こわれた 車
+  { const bodyG = new THREE.BoxGeometry(1.9, 0.75, 4.4), cabG = new THREE.BoxGeometry(1.7, 0.6, 2.2);
+    for (const c of AM.props.cars) { const g = new THREE.Group(); g.position.set(c.x, 0, c.z); g.rotation.y = c.yaw; G.add(g); const m = M(c.wreck ? 0x5a4032 : c.c); const b = new THREE.Mesh(bodyG, m); b.position.y = c.wreck ? 0.4 : 0.65; g.add(b); const cb = new THREE.Mesh(cabG, c.wreck ? M(0x3a2a22) : M(0x2a3038)); cb.position.set(0, c.wreck ? 0.95 : 1.3, -0.2); if (c.wreck) cb.scale.y = 0.5; g.add(cb); } }
+  // さく（金あみ）
+  { const ft = amFenceTex(), fm = new THREE.MeshLambertMaterial({ map: ft, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }), B = amGeo(), posts = [];
+    for (const [xa, za, xb, zb] of AM.props.fence) { const L = Math.hypot(xb - xa, zb - za); amQuad(B, [[xa, 0, za], [xb, 0, zb], [xb, 3.6, zb], [xa, 3.6, za]], [0, 0, 1], [[0, 0], [L / 2, 0], [L / 2, 1.8], [0, 1.8]]); for (let s = 0; s <= L; s += 3) posts.push([xa + (xb - xa) * s / L, za + (zb - za) * s / L]); }
+    const o = amMesh(B, fm); if (o) G.add(o);
+    amInst(new THREE.CylinderGeometry(0.05, 0.05, 3.7, 5), M(0x8a8e92), posts, (p, V) => V.set(p[0], 1.85, p[1]), G); }
+  // バスケットの ゴール
+  for (const [x, z, yaw] of AM.props.hoops) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; G.add(g); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 6), M(0x6a6a6a)); p.position.y = 1.7; g.add(p); const bd = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.08), M(0xf4f4f4)); bd.position.set(0, 3.4, 0.2); g.add(bd); const r = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 6, 16), M(0xe8602a)); r.rotation.x = Math.PI / 2; r.position.set(0, 3.05, 0.5); g.add(r); }
+  // スクラップ置き場：つぶれた 車の 山・看板
+  { const cm = [0x8a4a3a, 0x4a5a7a, 0x6a6a5a, 0x7a3a5a, 0x5a7a4a, 0x8a7a4a].map((c) => M(c, { flatShading: true })), cg = new THREE.BoxGeometry(4.2, 1.1, 2.0);
+    for (const s of AM.junk.stacks) for (let k = 0; k < s.n; k++) { const m = new THREE.Mesh(cg, cm[(k + Math.floor(s.x)) % cm.length]); m.position.set(s.x + Math.sin(k * 2.3) * 0.3, 0.55 + k * 1.15, s.z + Math.cos(k * 1.7) * 0.3); m.rotation.y = s.yaw + k * 0.35; m.rotation.z = Math.sin(k * 3.1) * 0.05; G.add(m); }
+    const J = AM.junk;
+    { const sh = new THREE.Group(); sh.position.set(J.x + 20, 0, J.z + 22); sh.rotation.y = -0.4; G.add(sh); const w = new THREE.Mesh(new THREE.BoxGeometry(8, 3.6, 6), M(0x7a7a70, { map: owTex((g, N) => { g.fillStyle = '#8a8a80'; g.fillRect(0, 0, N, N); for (let x = 0; x < N; x += 8) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 3, N); } g.fillStyle = 'rgba(140,70,40,.4)'; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * N, Math.random() * N, 10, 30); }, 128) })); w.position.y = 1.8; sh.add(w); owSeeAdd(w); const rf = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.25, 6.6), M(0x5a4a3a)); rf.position.y = 3.7; rf.rotation.z = 0.08; sh.add(rf); const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1), new THREE.MeshBasicMaterial({ map: cstTagTex('BOSS NYA', '#1a1a1a', '#ffd040', 480, 110, 70) })); sg.position.set(0, 2.9, 3.03); sh.add(sg); amSolid(J.x + 20 - 5, J.z + 22 - 5, J.x + 20 + 5, J.z + 22 + 5, 4, 'shack'); }
+    G.add(owSign('😼 ネコ親分のアジト（あぶない！）', [J.x - J.R - 1.2, 1.4, J.z + 9], -Math.PI / 2)); G.add(owSign('😼 ネコ親分のアジト', [J.x + 9, 1.4, J.z - J.R - 1.2], Math.PI));
+    const big = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({ map: cstTagTex('JUNK YARD', '#d8c060', '#3a2a1a', 640, 150, 90), side: THREE.DoubleSide })); big.position.set(J.x - J.R - 0.3, 4.6, J.z - 14); big.rotation.y = Math.PI / 2; G.add(big); }
+  // 高架（ループ線・急行）
+  { const deckM = M(0x6a5a4a), railM = M(0x3a3a3a), pilM = M(0x5a5048);
+    const deck = (x0, z0, x1, z1, y, w) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.01) return; const g = new THREE.Group(); g.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); g.rotation.y = Math.atan2(x1 - x0, z1 - z0); G.add(g); const d = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, L + 0.3), deckM); d.position.y = -0.45; g.add(d); for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, L + 0.3), railM); r.position.set(sx * (w / 2 - 0.1), 0.3, 0); g.add(r); const tr = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, L + 0.3), M(0x9a9aa0)); tr.position.set(sx * 0.72, 0.06, 0); g.add(tr); } owSeeAdd(d); };
+    for (let s = 0; s < AM.loop.L; s += 6) { const [x0, z0] = AM.loop.at(s), [x1, z1] = AM.loop.at(Math.min(s + 6, AM.loop.L)); deck(x0, z0, x1, z1, AM_LH, 4.6); }
+    deck(AM.T.x - 40, AM.tz, AM.C.x + 40, AM.tz, AM_TH, 4.6);
+    amInst(new THREE.BoxGeometry(1.1, AM_LH - 0.9, 1.1), pilM, AM.loopPil, (p, V) => V.set(p[0], (AM_LH - 0.9) / 2, p[1]), G);
+    amInst(new THREE.BoxGeometry(1.1, AM_TH - 0.9, 1.1), pilM, AM.exPil, (p, V) => V.set(p[0], (AM_TH - 0.9) / 2, p[1]), G);
+    // 駅（ホームと 屋根）2 つ
+    for (const [sx, nm, col] of [[AM.T.x, '🚇 塔のふもと駅', 0x4a6a8a], [AM.C.x, '🚇 ダストン中央駅', 0x8a4a3a]]) {
+      const g = new THREE.Group(); g.position.set(sx, 0, AM.tz); G.add(g);
+      for (const sz of [-1, 1]) { const pf = new THREE.Mesh(new THREE.BoxGeometry(70, 0.5, 2.4), M(0x9a9890)); pf.position.set(0, AM_TH - 0.25, sz * 3.6); g.add(pf); }
+      for (let x = -34; x <= 34.1; x += 17) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, AM_TH + 3.6, 8), M(0x2a3a4a)); p.position.set(x, (AM_TH + 3.6) / 2, sz * 3.6); g.add(p); }
+      const rf = new THREE.Mesh(new THREE.BoxGeometry(72, 0.4, 10), M(col)); rf.position.y = AM_TH + 3.8; g.add(rf);
+      for (const sz of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.2), new THREE.MeshBasicMaterial({ map: cstTagTex(nm, '#1a2a3a', '#ffffff', 900, 140, 70) })); sg.position.set(0, AM_TH + 2.6, sz * 5.05); if (sz < 0) sg.rotation.y = Math.PI; g.add(sg); }
+      for (const o of [...g.children]) if (o.isMesh && o.geometry.type !== 'PlaneGeometry') owSeeAdd(o);
+    }
+    G.add(owSign('🚇 銀色急行のりば（ダストン行き）', [AM.T.x - 4, 1.4, AM.tz + 6.6], 0));
+    G.add(owSign('🚇 銀色急行のりば（塔のふもと行き）', [AM.C.x + 4, 1.4, AM.tz + 6.6], 0)); }
+  // 電車（急行 1 本・ループ線 2 本。3 両ずつ）
+  { const tex = amSilverTex();
+    const train = (n, label) => {
+      const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 1 }), endM = new THREE.MeshLambertMaterial({ color: 0xc8ccd2, transparent: true, opacity: 1 }), cars = [];
+      for (let k = 0; k < n; k++) {
+        const g = new THREE.Group(); G.add(g);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.2, 15.6), [mat, mat, endM, endM, endM, endM]); b.position.y = 1.9; g.add(b);   // よこ（±x）に 銀色の 絵
+        const rf = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.3, 15.2), M(0x9aa0a8)); rf.position.y = 3.6; g.add(rf);
+        for (const sz of [-5, 5]) { const bg = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 2.6), M(0x2a2a2a)); bg.position.set(0, 0.25, sz); g.add(bg); }
+        if (k === 0 && label) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(label, null, '#ffe58a', 640, 96, 44), transparent: true, depthWrite: false })); sp.scale.set(10, 1.5, 1); sp.position.y = 6; g.add(sp); }
+        cars.push(g);
+      }
+      return { cars, mats: [mat, endM] };
+    };
+    AM.tr = train(3, '🚇 ' + AM_TRAIN_NM);
+    AM.loopTr.forEach((t, i) => Object.assign(t, train(3, i ? null : '🚇 ループ線'))); }
+  // タクシー
+  { const bodyG = new THREE.BoxGeometry(1.9, 0.75, 4.5), cabG = new THREE.BoxGeometry(1.75, 0.62, 2.3), whG = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 12), signG = new THREE.BoxGeometry(0.9, 0.32, 0.35);
+    const yel = M(0xf2c21a), glass = M(0x2a3440), blk = M(0x141414), chk = owTex((g, N) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#f4f4f4'; g.fillRect(x * N / 16, y * N / 2, N / 16, N / 2); } }, 128), chkM = M(0xffffff, { map: chk }), signM = new THREE.MeshBasicMaterial({ map: cstTagTex('TAXI', '#ffe85a', '#1a1a1a', 256, 96, 70) }), hl = new THREE.MeshBasicMaterial({ color: 0xfff4c8 }), tl = new THREE.MeshBasicMaterial({ color: 0xff3a2a });
+    for (const t of AM.taxis) {
+      const g = new THREE.Group(); G.add(g); t.G = g;
+      const b = new THREE.Mesh(bodyG, yel); b.position.y = 0.7; g.add(b);
+      const c = new THREE.Mesh(cabG, glass); c.position.set(0, 1.38, -0.3); g.add(c);
+      const cr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 2.2), yel); cr.position.set(0, 1.72, -0.3); g.add(cr);
+      for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.22), chkM); s.position.set(sx * 0.96, 0.78, 0); s.rotation.y = sx * Math.PI / 2; g.add(s); }
+      const sg = new THREE.Mesh(signG, signM); sg.position.set(0, 1.92, -0.3); g.add(sg);
+      for (const [sx, sz] of [[-1, 1.45], [1, 1.45], [-1, -1.45], [1, -1.45]]) { const w = new THREE.Mesh(whG, blk); w.rotation.z = Math.PI / 2; w.position.set(sx * 0.9, 0.36, sz); g.add(w); }
+      for (const sx of [-0.62, 0.62]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.05), hl); h.position.set(sx, 0.78, 2.27); g.add(h); const q = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.05), tl); q.position.set(sx, 0.78, -2.27); g.add(q); }
+    } }
+  // 広場：店・時計・植木・ベンチ
+  for (const h of AM.shops) {
+    const g = new THREE.Group(); g.position.set(h.x, 0, h.z); G.add(g);
+    const fx = Math.sin(h.face), fz = Math.cos(h.face), dd = h.d / 2 + 0.06;
+    const shw = new THREE.Mesh(new THREE.PlaneGeometry(h.w - 0.6, 2.8), M(0x2a3438)); shw.position.set(0, 1.5, (dd + 0.02) * fz); shw.rotation.y = h.face; g.add(shw);   // ショーウインドー
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.2), M(0x5a3a28)); door.position.set(0, 1.4, (dd + 0.04) * fz); door.rotation.y = h.face; g.add(door);
+    const aw = new THREE.Mesh(new THREE.BoxGeometry(Math.min(h.w - 1, 8), 0.2, 1.6), M(0x2a6a3a)); aw.position.set(0, 3.1, (dd + 0.8) * fz); aw.rotation.y = h.face; g.add(aw);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(h.w - 1, 7), 1.3), new THREE.MeshBasicMaterial({ map: cstTagTex(h.sign, '#1a1418', '#ffe08a', 640, 120, 64) })); sg.position.set(0, 4.0, (dd + 0.05) * fz); sg.rotation.y = h.face; g.add(sg);
+    void fx;
+  }
+  { const [x, z] = AM.clock, g = new THREE.Group(); g.position.set(x, 0, z); G.add(g); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 5, 8), M(0x2a4a3a)); p.position.y = 2.5; g.add(p); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.3, 20), M(0xf4f0e0)); f.rotation.x = Math.PI / 2; f.position.y = 5.4; g.add(f); const f2 = f.clone(); f2.rotation.x = Math.PI / 2; g.add(f2); AM.clockHands = []; for (const zz of [0.17, -0.17]) for (const [L, w] of [[0.5, 0.07], [0.7, 0.04]]) { const hnd = new THREE.Group(); hnd.position.set(0, 5.4, zz); const bar = new THREE.Mesh(new THREE.BoxGeometry(w, L, 0.03), M(0x1a1a1a)); bar.position.y = L / 2; hnd.add(bar); g.add(hnd); AM.clockHands.push(hnd); } }
+  for (const [x, z] of AM.plazaDeco) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 2.6), M(0x8a7a6a)); b.position.set(x, 0.6, z); G.add(b); const t = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), M(0x4a7a3a, { flatShading: true })); t.position.set(x, 3.6, z); G.add(t); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 2.2, 6), M(0x5a3a2a)); tr.position.set(x, 2.1, z); G.add(tr); }
+  { const [x, z] = AM.statue, st = M(0x8a9a8a), g = new THREE.Group(); g.position.set(x, 0, z); G.add(g);   // 広場の まん中の ネコの 像（町の 守り神）
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 3), M(0x9a9286)); base.position.y = 0.7; g.add(base);
+    const bd = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), st); bd.scale.set(1, 1.2, 0.9); bd.position.y = 2.2; g.add(bd);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), st); hd.position.y = 3.3; g.add(hd);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), st); e.position.set(sx * 0.38, 3.85, 0); e.rotation.z = -sx * 0.3; g.add(e); }
+    const tl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 6, 12, Math.PI), st); tl.position.set(0.5, 1.9, -0.4); tl.rotation.y = Math.PI / 2; g.add(tl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshBasicMaterial({ map: cstTagTex('まねきネコ ダスティ', '#3a3020', '#e8d8a0', 512, 100, 46) })); pl.position.set(0, 0.8, 1.52); g.add(pl); }
+  { const wd = M(0x6a4a30), ir = M(0x2a2a2a); for (const [x, z, f] of AM.benches) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = f; G.add(g); const st = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.5), wd); st.position.y = 0.5; g.add(st); const bk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.5, 0.08), wd); bk.position.set(0, 0.85, -0.24); g.add(bk); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.5), ir); l.position.set(sx * 1, 0.25, 0); g.add(l); } } }
+  { const g = new THREE.Group(); const [x, z] = amW(20, 12); g.position.set(x, 0, z); g.rotation.y = 0.4; G.add(g); const cart = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.2), M(0xd8d8d0)); cart.position.y = 0.9; g.add(cart); const um = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.6, 8), M(0xe84a2a)); um.position.y = 2.9; g.add(um); const up = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 5), M(0x6a6a6a)); up.position.y = 2.0; g.add(up); const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: cstTagTex('HOT DOG', '#ffe04a', '#c8302a', 320, 80, 46) })); sg.position.set(0, 1.0, 0.62); g.add(sg); amSolid(x - 1.4, z - 1.4, x + 1.4, z + 1.4, 1.5, 'cart'); }
+  amBuildNpcs();
+}
+function amBuildNpcs() {
+  const G = AM.G;
+  const lk = (eye, skin, hair, hc, top, bottom, feet) => ({ eye, skin, hair, hc, top, bottom, feet });
+  const npc = (o) => {
+    const g = makeAvatar('#888888', o.look); g.position.set(o.x, 0, o.z); g.rotation.y = o.face; G.add(g);
+    if (o.wp) avWeapon(g, o.wp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(o.tag, null, o.tc || '#ffe58a', 512, 96, 46), transparent: true, depthWrite: false })); sp.scale.set(3.2, 0.6, 1); sp.position.y = 2.3; sp.renderOrder = 7; g.add(sp);
+    const n = Object.assign({ g, face0: o.face, w: [o.x, o.z], am: 1, y: 0 }, o); AM.npcs.push(n); return n;
+  };
+  const S = AM.shop, at = (H) => ({ x: H[0], z: H[1], face: H[2] });
+  npc(Object.assign(at(S.wp), { kind: 'wp', town: 7, tag: '⚔ 武器屋 ジョー', title: '⚔ 武器屋 ジョー', wp: 'mg', look: lk(3, 2, 2, 0, ['vest', '#3a2a22'], ['cargo', '#2a2a2a'], ['cboots', '#1a1a1a']), hi: 'よう。この町じゃ 武器が ないと 歩けないぜ。Lv74 の 町の 武器を 売ってる' }));
+  npc(Object.assign(at(S.ar), { kind: 'ar', town: 7, tag: '🛡 防具屋 ベティ', title: '🛡 防具屋 ベティ', look: lk(2, 0, 3, 3, ['tshirt', '#ff4ab0'], ['cargo', '#3a5a8a'], ['cboots', '#ffffff']), hi: 'ストリートで 目立つ 服よ。じょうぶさは 保証するわ（Lv74）' }));
+  npc(Object.assign(at(S.it), { kind: 'it', town: 7, tag: '🧪 ドラッグストア リン', title: '🧪 ドラッグストア リン', look: lk(2, 1, 6, 1, ['robe', '#e8f4ff'], ['mtights', '#ffffff'], ['mshoes', '#4ad8ff']), hi: 'シュワっとソーダは この町だけの 回復ドリンク。のむと 元気 100 倍！' }));
+  npc(Object.assign(at(S.inn), { kind: 'inn', town: 7, tag: '🛏 ホテル フランク', title: '🛏 ホテル フランク', look: lk(1, 2, 3, 2, ['vest', '#8a2a24'], ['cargo', '#1a1a1a'], ['cboots', '#1a1a1a']), hi: '古いけど ベッドは ふかふかだ。ネコに 財布を とられないうちに 泊まっていきな' }));
+  npc(Object.assign(at(S.gd), { kind: 'guild', town: 7, tag: '📜 ギルド受付 ローラ', title: '📜 ダストン冒険者ギルド', look: lk(2, 1, 3, 4, ['vest', '#2a3a6a'], ['cargo', '#3a4150'], ['cboots', '#7a5236']), hi: 'ようこそ ダストンの ギルドへ。この町の 困りごとは これよ（毎日かわります）' }));
+  npc({ kind: 'train', side: 'C', town: 7, x: AM.C.x - 3, z: AM.tz + 6.2, face: 0, tag: '🚇 駅員 サム', title: '🚇 ダストン中央駅', look: lk(3, 3, 2, 5, ['vest', '#2a3a5a'], ['cargo', '#1a2030'], ['cboots', '#1a1a1a']), hi: `${AM_TRAIN_NM}は 時刻表どおりに 塔のふもとと ここを 行き来してるよ` });
+  npc({ kind: 'train', side: 'T', x: AM.T.x - 3, z: AM.tz + 6.2, face: 0, tag: '🚇 駅員 ミリー', title: '🚇 塔のふもと駅', look: lk(3, 1, 3, 5, ['vest', '#2a3a5a'], ['cargo', '#1a2030'], ['cboots', '#1a1a1a']), hi: `東の 町 ダストンへ 行く ${AM_TRAIN_NM}だよ。あそこは Lv64 から 80 の モンスターが いる あぶない 町。気をつけてね` });
+  const [gx, gz] = amW(-AM_SAFE - 2, 6);
+  npc({ kind: 'talk', x: gx, z: gz, face: -Math.PI / 2, tag: '👮 おまわりさん', tc: '#cfe8ff', wp: 'hg', look: lk(0, 2, 1, 0, ['vest', '#2a3a6a'], ['cargo', '#1a2030'], ['cboots', '#1a1a1a']), lines: ['広場の 外は あぶないぞ。空きカンの モンスターが はねまわってる', 'ドロボーネコに ひっかかれると お金を とられる。でも たおせば とりかえせるぞ', '南東の スクラップ置き場には ボスネコ ドン・ニャルコ（Lv80）が いるらしい'] });
+  const walker = (path, look, tag, lines, sp) => { const P = path.map(([a, b]) => amW(a, b)); const n = npc({ kind: 'talk', x: P[0][0], z: P[0][1], face: 0, tag, tc: '#ffffff', look, lines }); Object.assign(n, { path: P, pi: 1, sp: sp || 1.1 }); AM.walkers.push(n); };
+  walker([[-30, -20], [30, -20], [30, 20], [-30, 20]], lk(1, 3, 7, 2, ['tshirt', '#ffe04a'], ['shorts', '#3a5a8a'], ['sandals', '#ffffff']), 'スケボーの 子ども', ['電車の 高架の 下は らくがきだらけ！ ぼくのも あるよ', 'タクシーは 人の前では ちゃんと 止まるんだ。えらいでしょ'], 2.2);
+  walker([[-12, 30], [24, 30], [24, -28], [-12, -28]], lk(2, 1, 6, 1, ['robe', '#5a4a8a'], ['shorts', '#3a4150'], ['sandals', '#7a5236']), 'ギター ひき', ['♪ ダストンの 夜は ネオンが きれい〜', 'ループ線の 電車は 町を ぐるっと 一周してるのさ'], 0.8);
+  walker([[36, -10], [36, 10], [-36, 10], [-36, -10]], lk(0, 0, 4, 3, ['tshirt', '#c8d8e8'], ['cargo', '#4a4a4a'], ['cboots', '#4a3a2a']), '新聞うり', ['号外！ 号外！ シュワシュワカンが あわを ふきかける 事件が 多発！', 'カンバンゴーレムは 町の 看板が 動きだした ものらしいよ'], 1.0);
+}
+// ---- ギルド（id は aq:日:番号、cst: 7） ----
+function amQOffers() {
+  const day = qDay(), r = wildRng(hash32(`aq:${day}:${wildMe()}`)), out = [];
+  const ks = ['amcan', 'amcrow', 'amcat', 'amrat', 'amscan', 'amgcan', 'amtcat2', 'amrakugaki', 'amkgolem'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = K.big || K.max ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
+  out.push({ id: `aq:${day}:0`, t: 'tw', cst: 7, k, n, p: Math.round(n * (K.xp * 130 + 14000) / 100) * 100, xp: Math.round(n * K.xp * 6) });
+  const lv = 66 + Math.floor(r() * 5) * 2, n2 = 3 + Math.floor(r() * 3);
+  out.push({ id: `aq:${day}:1`, t: 'tw', cst: 7, k: 'any', lv, n: n2, p: Math.round(n2 * (lv * 2600) / 100) * 100, xp: Math.round(n2 * lv * 95) });
+  const c = [['amneon', 3], ['amneon', 5], ['fkcrys', 5], ['core', 3]][Math.floor(r() * 4)];
+  out.push(Object.assign({ id: `aq:${day}:2`, t: 'collect', cst: 7, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 28000) / 100) * 100, xp: Math.round(1000 + v / 25) }; })()));
+  return out;
+}
+function amTrainHtml(side) {
+  const st = amTrainState(), here = st.at === side, f = AM_FARE, to = side === 'T' ? `${AM_NAME}（${AM_TOWN}）` : '塔のふもと';
+  let h = `<p class="mh">🕰 時刻表（${AM_PER} 秒ごとに 1 往復）</p><p class="plnote">塔のふもと 発：0〜30 秒 とまって 出発 → 45 秒で ダストン中央駅 → 30 秒 とまって 塔のふもとへ</p>`;
+  h += here ? `<p>🚇 <b>${AM_TRAIN_NM}</b> が とまっています。出発まで あと <b>${Math.ceil(st.go)} 秒</b></p>` : `<p>🚇 ${AM_TRAIN_NM}は いま ${st.at ? 'むこうの 駅に とまっています' : '走っています'}。この駅に 着くまで あと <b>${Math.ceil(amNextAt(side))} 秒</b></p>`;
+  if (side === 'T') h += `<p class="plnote">⚠ ダストンの モンスターは Lv64〜80（あなたは Lv${plLv()}）</p>`;
+  h += `<button type="button" class="mi" data-ctrain="${side}" ${!here || wallet.p < f ? 'disabled' : ''}>🚇 ${to} へ 乗る<small>${fmtP(f)}・${here ? 'すぐ 乗れます' : '電車が 着いたら 乗れます'}</small></button>`;
+  return h + '<p class="plnote">乗っている間は 操作できませんが、モンスターの攻撃も受けません。着くと 自動で おります。歩いて 行くことも できます（塔から 東へ 約 1km）</p>';
+}
+function amBoard(side) {
+  const st = amTrainState(); if (st.at !== side || wallet.p < AM_FARE) return false;
+  addPoints(-AM_FARE); plSave(); cstClose();
+  AM.ride = { from: side, to: side === 'T' ? 'C' : 'T', left: false };
+  CLIMB.on = null; for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  for (const m of AM.tr.mats) m.opacity = 0.35;
+  showMsg(`🚇 ${AM_TRAIN_NM}に 乗りました（${fmtP(AM_FARE)}）。出発まで あと ${Math.ceil(st.go)} 秒`);
+  return true;
+}
+function stepTrainRide(dt) {   // 乗っている間：電車の 中（操作できない）
+  const R = AM.ride, st = amTrainState();
+  if (!st.at) R.left = true;
+  if (R.left && st.at === R.to) {   // 着いた：駅の 下へ おりる
+    AM.ride = null; for (const m of AM.tr.mats) m.opacity = 1;
+    const x = R.to === 'T' ? AM.T.x : AM.C.x;
+    player.pos.set(x + 2, 0.05, AM.tz + 7.5); player.vy = 0; player.onGround = true; TW.terIn = 0; player.moving = false; player.face = 0;
+    wildBanner(R.to === 'T' ? '🚇 塔のふもと駅に 着きました' : `🚇 ${AM_TOWN}に 着きました！ 広場の 外は ${AM_NAME}（Lv64〜80）`, 6);
+    return;
+  }
+  const g = AM.tr.cars[1];
+  player.pos.set(g.position.x + 1.5, AM_TH + 0.7, g.position.z + 0.5); player.vy = 0; player.onGround = true; player.face = Math.PI / 2; player.moving = false; player.mode = 'walk';
+  if ((R.msgT = (R.msgT || 0) - dt) <= 0) { R.msgT = 6; showMsg(st.at ? `🚇 まもなく 発車します（あと ${Math.ceil(st.go)} 秒）` : `🚇 ${R.to === 'C' ? AM_NAME : '塔のふもと'}へ 走っています…（あと 約 ${Math.ceil((st.out ? 1 - st.u : st.u) * 45)} 秒）`); }
+}
+// ---- タクシー（道を 走る。人や 前の タクシーが いると 止まる） ----
+function amStepTaxis(dt) {
+  const P = player.pos, N = AM.nodes;
+  for (const t of AM.taxis) {
+    const A = N[t.A], B = N[t.B], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    let want = t.sp;
+    const hx = t.x + ux * 3.5, hz = t.z + uz * 3.5, f = (P.x - t.x) * ux + (P.z - t.z) * uz, side = Math.abs((P.x - t.x) * uz - (P.z - t.z) * ux);
+    const pBlock = OW.on && P.y < 4 && f > 0 && f < 9 && side < 2.4;
+    if (pBlock) want = 0;
+    for (const o of AM.taxis) if (o !== t && o.A === t.A && o.B === t.B && o.t > t.t && o.t - t.t < 9) want = Math.min(want, Math.max(0, o.v - 1));
+    void hx; void hz;
+    t.v += THREE.MathUtils.clamp(want - t.v, -9 * dt, 4 * dt);
+    if (pBlock && t.v < 0.2) { t.wait += dt; if (t.wait > 1.5 && (t.hornT -= dt) <= 0 && Math.hypot(P.x - t.x, P.z - t.z) < 10) { t.hornT = 9; showMsg('🚕 プップー！（タクシーが まっています）'); } } else t.wait = 0;
+    t.t += t.v * dt;
+    if (t.t >= L) {
+      const nb = N[t.B].nb.filter((k) => k !== t.A), nx = nb.length ? nb[Math.floor(Math.random() * nb.length)] : t.A;
+      t.A = t.B; t.B = nx; t.t -= L; continue;
+    }
+    const k = t.t / L, rx = -uz, rz = ux, x = A.x + dx * k - rx * 2.9, z = A.z + dz * k - rz * 2.9, yaw = Math.atan2(ux, uz);
+    t.x = x; t.z = z;
+    let d = yaw - t.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); t.yaw += d * Math.min(1, dt * 6);
+    t.G.position.set(x, 0, z); t.G.rotation.y = t.yaw;
+  }
+}
+// ---- 毎フレーム ----
+function stepCity(dt) {
+  if (!AM.G) return;
+  const P = player.pos, sur = !OW.ug || (P.y > OW.ug.eb + 5 && P.y < 150), dC = Math.hypot(P.x - AM.C.x, P.z - AM.C.z);
+  const vis = sur && dC < 4200; if (AM.G.visible !== vis) AM.G.visible = vis;
+  // 急行：いつも 時刻表どおりに 動く
+  { const st = amTrainState(), x = amTrainX(st.u); AM.tr.cars.forEach((g, k) => { g.position.set(x + (k - 1) * 16.2, AM_TH, AM.tz); g.rotation.y = Math.PI / 2; }); }
+  if (!vis) { if (CST.near && CST.near.am) cstClose(); return; }
+  // ループ線
+  for (const t of AM.loopTr) { t.s += t.sp * dt; t.cars.forEach((g, k) => { const [x, z, yaw] = AM.loop.at(t.s - k * 16.2); g.position.set(x, AM_LH, z); g.rotation.y = yaw; }); }
+  if (dC < 700) amStepTaxis(dt);
+  if (AM.clockHands) { const d = new Date(), h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60; AM.clockHands.forEach((q, i) => { q.rotation.z = -(i % 2 ? m / 60 : h / 12) * Math.PI * 2 * (i < 2 ? 1 : -1); }); }
+  if (dC < 400 && (AM.fx -= dt) <= 0) { AM.fx = 0.12; for (const [x, z] of AM.vents) if (Math.abs(x - P.x) < 60 && Math.abs(z - P.z) < 60) fxEmit(false, x + rnd(0.4), 0.2, z + rnd(0.4), rnd(0.3), 1.2 + Math.random(), rnd(0.3), 0.85, 0.85, 0.88, 0.6, 1.6, 2.2, 0.35, -0.05, 1); }   // マンホールの 湯気
+  if (AM.ride) return;
+  const z = amZone(P.x, P.z, P.y);
+  if (z && !AM.told) { AM.told = true; wildBanner(`🏙 ${AM_NAME}に 来ました（Lv64〜80）。らくがきだらけの 古い 町。広場の 外には モンスターが いる`, 7); }
+  const inT = z === OW_CTOWN_FL;
+  if (inT !== AM.inT) { AM.inT = inT; if (inT) { TW.terIn = 0; if (!AM.townTold) { AM.townTold = true; wildBanner(`🚇 ${AM_TOWN}に着きました！ 武器屋・防具屋・ドラッグストア・ホテル・ギルド・🚇 駅（Lv74 の装備）`, 7); } } }
+  // 人（店の人・駅員・町の人）
+  const near = AM.npcs.filter((n) => Math.abs(P.y - n.y) < 4 && Math.abs(P.x - n.w[0]) < 60 && Math.abs(P.z - n.w[1]) < 60);
+  for (const n of AM.walkers) {
+    let spd = 0; const gp = n.g.position, close = Math.hypot(P.x - gp.x, P.z - gp.z) < 2.2;
+    if (!close && Math.abs(P.x - gp.x) < 120 && Math.abs(P.z - gp.z) < 120) { const [tx, tz] = n.path[n.pi], dx = tx - gp.x, dz = tz - gp.z, L = Math.hypot(dx, dz); if (L < 0.2) n.pi = (n.pi + 1) % n.path.length; else { const s = Math.min(L, n.sp * dt); gp.x += dx / L * s; gp.z += dz / L * s; n.face0 = Math.atan2(dx, dz); spd = n.sp; } }
+    n.w = [gp.x, gp.z]; n.spd = spd;
+  }
+  if (!near.length) { if (CST.near && CST.near.am) cstClose(); return; }
+  for (const n of near) { const dd = Math.hypot(P.x - n.g.position.x, P.z - n.g.position.z); let to = n.face0; if (dd < 4 && !n.spd) to = Math.atan2(P.x - n.g.position.x, P.z - n.g.position.z); let df = to - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 5); animAvatar(n.g, 'walk', n.spd || 0, dt); }
+  if (!plAlive()) { if (CST.near && CST.near.am) cstClose(); return; }
+  let best = null, bd = 2.3;
+  for (const n of near) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
+  if (best && best.kind === 'talk') {
+    if (best !== CST.talkN || clock.elapsedTime > CST.talkT) { CST.talkN = best; CST.talkT = clock.elapsedTime + 7; showMsg(`💬 ${best.tag}「${best.lines[Math.floor(Math.random() * best.lines.length)]}」`); }
+  } else if (best && best !== CST.near) cstOpen(best);
+  if (CST.near && CST.near.am && Math.hypot(P.x - CST.near.w[0], P.z - CST.near.w[1]) > 3.6) cstClose();
+  else if (CST.near && CST.near.am && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const st = amTrainState(); const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck, CST.near.kind === 'train' ? [st.at, Math.ceil(st.go || amNextAt(CST.near.side))] : 0]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
+}
+function amSteal(m) {   // ドロボーネコ：ひっかくと お金を とっていく（たおすと とりかえせる）
+  const p = Math.min(wallet.p, Math.round(m.lv * 40 * (m.K.vs || 1)));
+  if (p <= 0) return;
+  addPoints(-p); m.stolen = (m.stolen || 0) + p; plSave();
+  showMsg(`😼 ${m.K.n}に ${fmtP(p)} ぬすまれた！ たおすと とりかえせる`);
+}
+const amCanT = {}; let amStripeT = null;
+function amCanTex(bg) {   // 空きカンの ラベル（ほんものの 会社の 名前・マークは 使わない）。bg：カンの 色（種類ごと）
+  bg = bg || '#d8302a'; if (amCanT[bg]) return amCanT[bg];
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, 88); for (let x = 0; x <= 256; x += 8) g.lineTo(x, 84 + Math.sin(x / 256 * Math.PI * 4) * 9); g.lineTo(256, 100); for (let x = 256; x >= 0; x -= 8) g.lineTo(x, 96 + Math.sin(x / 256 * Math.PI * 4) * 9); g.fill();
+  g.font = 'italic 900 34px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const x of [64, 192]) { g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeText('SODA', x, 50); g.fillStyle = '#ffffff'; g.fillText('SODA', x, 50); }
+  for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(Math.random() * 256, 104 + Math.random() * 22, 1.5 + Math.random() * 3, 0, 6.3); g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, 256, 5); g.fillRect(0, 123, 256, 5);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; amCanT[bg] = t; return t;
+}
+function amStripeTex() {   // ドロボーの しましまシャツ
+  if (amStripeT) return amStripeT;
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 64; const g = cv.getContext('2d');
+  for (let y = 0; y < 64; y += 16) { g.fillStyle = '#f4f0ea'; g.fillRect(0, y, 32, 8); g.fillStyle = '#1e1e28'; g.fillRect(0, y + 8, 32, 8); }
+  amStripeT = new THREE.CanvasTexture(cv); amStripeT.colorSpace = THREE.SRGBColorSpace; return amStripeT;
+}
+function amSeeOn() {   // ビル・駅を 半透明に する 所（ダストンの 中・塔のふもと駅の まわり）
+  if (!AM.on) return false;
+  const P = player.pos; if (P.y > 30 || P.y < -1) return false;
+  return (Math.abs(P.x - AM.C.x) < 330 && Math.abs(P.z - AM.C.z) < 280) || (Math.abs(P.x - AM.T.x) < 70 && Math.abs(P.z - AM.tz) < 30);
+}
+window.__am = AM; window.__amBoard = amBoard; window.__amState = amTrainState; window.__amZone = amZone;   // テスト用
+
 /* ===== 2026-12-14：区画（わんみゃさんの案：広いエリアを 小さなマップ名で 区切る。区画ごとに 多いモンスターが ちがう）=====
    外の森・ガラン岩山・ふかみの大穴・みなそこの海・そらの群島 を それぞれ いくつかの「区画」に分ける。
    区画名は「近くの町の名前　区画の名前」（例：カンテラ　スイショウトカゲの巣）。入ると 画面に 名前が 出る。地図にも 出る。
    出るモンスターは その区画の「主（m）」が ほとんど（重み 7）で、ほかの種類が すこし まざる。Lv は 種類ごとに 決まったまま。
    主が 数の上限（max）つきの 大物なら、その区画では 上限を cap まで ふやす（ボス＝max 1 は ふやさない）。
    新しいエリアを足すときは ZN_DEF に 区画を足し、znAt で 場所 → 区画を きめる */
-const ZN_PRE = { fd: 'カナリア', rk: 'ロッカ', fk: 'カンテラ', uw: 'マリネ', sk: 'エアリア', tp: 'ルアナ' };
+const ZN_PRE = { fd: 'カナリア', rk: 'ロッカ', fk: 'カンテラ', uw: 'マリネ', sk: 'エアリア', tp: 'ルアナ', am: 'ダストン' };
 const znK = (m, ...o) => [[m, 7], ...o.map((k) => [k, 1])];
 const ZN_DEF = {
   // 外の森：[帯（町から遠いほど 奥）][方角 0・1・2]
@@ -27580,6 +28300,11 @@ const ZN_DEF = {
   sk1: [['カミナリカブトの草原', znK('raimushi', 'raiboz', 'kazedori')], ['カミナリぼうずの雷雲', znK('raiboz', 'raimushi', 'kumogolem')]],
   sk2: [['天空騎士の見張り台', znK('tenhei', 'arawashi', 'soraju', 'raiboz'), 5]],
   sk3: [['クモゴーレムの神殿', znK('kumogolem', 'tenhei', 'skboss'), 4]],
+  // 2026-12-18：さびれ街ダストン（下町・高架下・倉庫街・スクラップ置き場）
+  am0: [['ポイカンの空き地', znK('amcan', 'amcrow', 'amcat')], ['マチガラスの電線通り', znK('amcrow', 'amcan', 'amcat')], ['ドロボーネコの裏通り', znK('amcat', 'amcan', 'amcrow')]],
+  am1: [['チカテツネズミの高架下', znK('amrat', 'amscan', 'amcat')], ['シュワシュワカンの自販機通り', znK('amscan', 'amrat', 'amgcan')], ['ゴロゴロカンの坂道', znK('amgcan', 'amscan', 'amrat'), 4]],
+  am2: [['ラクガキおばけのかべ', znK('amrakugaki', 'amtcat2', 'amgcan')], ['ドロボーネコ団の路地裏', znK('amtcat2', 'amrakugaki', 'amkgolem')], ['カンバンゴーレムの看板通り', znK('amkgolem', 'amtcat2', 'amrakugaki'), 4]],
+  am3: [['ネコ親分のアジト', znK('amtcat3', 'amkgolem', 'amtcat2', 'amboss'), 4]],
   // 2026-12-18：とこなつ諸島（島ごと）
   tp0: [['ヤシの実の浜', znK('tpcoco', 'tpgull', 'tpyado')], ['ドロボウカモメの岬', znK('tpgull', 'tpcoco', 'tpyado')]],
   tp1: [['ヤドカリの磯', znK('tpyado', 'tpjelly', 'tpcoco')], ['ハマクラゲの入り江', znK('tpjelly', 'tpyado', 'tpgull')], ['ココナッツ隊長の砂丘', znK('tpcoco2', 'tpjelly', 'tpyado')]],
@@ -27621,6 +28346,10 @@ function znAt(fl, x, z, y) {   // その場所の 区画（なければ null）
       if (a === 2) return znOf('tp2', e < 28 ? 1 : x < I.x ? 0 : 2);
       const h = tpLand(x, z); return znOf('tp3', h < 6 ? 0 : h < 16 ? 1 : 2);
     }
+    if (fl === OW_CITY_FL) {   // 2026-12-18：さびれ街ダストン
+      const [a, b] = amL(x, z), s = amSub(a, b);
+      return znOf('am' + s, s === 0 ? (b < -54 ? 0 : b <= 54 ? 1 : 2) : s === 1 ? (a < 54 ? 0 : a < 162 ? 1 : 2) : s === 2 ? (b > 54 ? (a < 54 ? 0 : 1) : 2) : 0);
+    }
     if (fl === OW_SKY_FL) {
       const C = SK.chain || []; let bi = -1, bd = 1e9; C.forEach((I, i) => { const d = Math.hypot(x - I.x, z - I.z) - I.R; if (d < bd) { bd = d; bi = i; } });
       if (bi < 0) return null;
@@ -27644,7 +28373,7 @@ function znBanner(zn) {
   clearTimeout(ZNS.hideT); ZNS.hideT = setTimeout(() => { B.hidden = true; }, 3600);
 }
 function znStep(dt, pf) {
-  const P = player.pos, zn = OW.on && owOutFl(pf) && owFight() && !SK.ride && !TI.ride ? znAt(pf, P.x, P.z, P.y) : null, id = zn ? zn.id : null;
+  const P = player.pos, zn = OW.on && owOutFl(pf) && owFight() && !SK.ride && !TI.ride && !AM.ride ? znAt(pf, P.x, P.z, P.y) : null, id = zn ? zn.id : null;
   if (id === ZNS.cur) { ZNS.cand = null; return; }
   if (ZNS.cand !== id) { ZNS.cand = id; ZNS.t = 0; return; }
   ZNS.t += dt; if (ZNS.t < 0.5) return;
@@ -27656,6 +28385,7 @@ window.__zn = { ZN, znAt, here: () => ZNS.cur, at: (x, y, z) => { const fl = twF
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
    出るモンスター・レベルは ゲームの表（TW_FL・CST_FIELD・TW_K の lv）から つくるので、表を変えると マップも かわる。エリアをタップすると くわしく出る。赤いピン = いまいる所 */
 const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲', lizard: '🦎', crab: '🦀', rockb: '🪨', sandg: '🌪️', tpcoco: '🥥', tpyado: '🐚', tppalm: '🌴', tptrash: '🗑️', tpjelly: '🪼', tpgull: '🕊️', tpgull2: '🕊️' };
+Object.assign(OM_EMO, { amcan: '🥫', amscan: '🥤', amgcan: '🥫', amcat: '😼', amtcat2: '😼', amtcat3: '😼', amboss: '👑', amcrow: '🐦‍⬛', amrat: '🐀', amrakugaki: '🎨', amkgolem: '🪧' });   // 2026-12-18：ダストン
 const omEmo = (k) => OM_EMO[k] || OM_EMO[twB(k)] || '👾';
 const OM_NM = { 25: 'てっぺんの間', 24: 'ぷるぷる回廊', 23: 'コウモリの吹き抜け', 22: '夜羽の階', 21: '骨の見張り場', 18: '石番人の広間', 14: 'まぜこぜの迷い階', 9: 'ガイコツ兵舎', 4: '石切りの階', 1: '王の間', '-1': '根っこの回廊', '-2': 'ミミズの深み', '-3': '地底の空', '-4': 'ソラワシの巣', '-5': '地底の花園' };
 const OM_FOREST = ['カナリアの森', '深い森', '古木の森', '石の王の森'];
@@ -27676,6 +28406,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
     A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: twKsLv(ks), ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
   });
   A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`, `🌴 南へ 砂の道を 約 400m：南の浜の 連絡船のりば（${TP_TOWN}へ ${TP_FARE}P）`], link: '塔の 1 階の出口・🚢 飛空船で 天空都市・🚤 南の浜から 常夏の島' });
+  A[A.length - 1].info.push(`🚇 塔のふもと駅（塔の すぐ東）：東の ${AM_NAME}へ ${AM_FARE}P（銀色急行・時刻表どおり）`);   // 2026-12-18
   for (let b = 1; b <= OW_B_FL; b++) {
     const f = -b, info = [];
     if (b === 1) info.push('⛏ よこの出口から モグラ洞窟へ。床の穴から 地下 2 階へ（分かれ道）');
@@ -27731,6 +28462,14 @@ function omAreas() {   // エリアの表（ゲームの表から）
     tpA(2, ['🌴 ヤシと 草が しげる 大きな島。まん中は 高い 丘', '🗿 東がわに 古い ティキの 遺跡', '🥥 ヤシおばけは 遠くから ヤシの実を なげてくる'], '浅瀬の道：ルアナ島');
     tpA(3, ['🗑 人が すてた ゴミが 流れついて できた 山（高さ 約 25m）', '☠ ゴミのかたまりは 毒を もっている', '👑 ボス：ゴミ山の主 ガラクタドン（てっぺん・1 ぴきだけ）'], '浅瀬の道：ルアナ島');
   }
+  {   // 2026-12-18：さびれ街ダストン（塔のふもとから 東へ 約 1km の 地上）
+    A.push({ id: 'amtown', fls: [OW_CTOWN_FL], nm: AM_TOWN, sub: 'ダストンの まん中の 広場', lv: null, ks: [], town: 7, info: [`🚇 塔のふもと駅から ${AM_TRAIN_NM}で 来る（${AM_FARE}P・${AM_PER} 秒ごとに 1 往復の 時刻表）。歩いても 来られる（塔から 東へ 約 1km）`, '⚔ 武器屋・🛡 防具屋（Lv74 の 町の装備）・🧪 ドラッグストア（🥤 シュワっとソーダは ここだけ）', `🛏 ホテル（${AM_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド`, 'モンスターは 広場へ 入ってこない'], link: '駅：🚇 塔のふもと　まわり：さびれ街ダストン' });
+    const amA = (i, info, link) => { const R = AM_AREAS[i]; A.push({ id: 'am' + i, fls: [OW_CITY_FL], nm: R.nm, sub: R.sub, lv: twKsLv(R.ks), ks: R.ks, info, link }); };
+    amA(0, ['🏙 らくがきだらけの 古い ビルの 町。黄色い タクシーが 走り、銀色の 電車が 高架を 回る', '🥫 ポイカンは はねながら かみついてくる。😼 ドロボーネコに ひっかかれると お金を とられる（たおすと とりかえせる）', '💰 モンスターは お金（P）と 💡 ネオンのかけらも落とす'], '駅がわ：🚇 急行の 高架　まん中：🚇 ダストン中央駅前');
+    amA(1, ['🚇 ループ線の 高架の 下。🐀 チカテツネズミは 地面に もぐる', '🥤 シュワシュワカンは 遠くから あわを とばしてくる', '🥫 ゴロゴロカンは 大物（2 ひきまで）。ころがって 速く ぶつかってくる'], '南：🚇 ダストン中央駅前');
+    amA(2, ['🎨 ラクガキおばけは 遠くから ペンキを とばしてくる', '🪧 カンバンゴーレムは 大物（2 ひきまで）'], '北：🚇 ダストン中央駅前　南東：スクラップ置き場');
+    amA(3, ['👑 ボス：ボスネコ ドン・ニャルコ（1 ぴきだけ）', '金あみの さくに かこまれた つぶれた 車の 山。入口は 西と 北'], '倉庫街の 南東');
+  }
   // 2026-12-14：まだ だれも 行けない 雲の上（じゅんび中）
   A.push({ id: 'heaven', nm: '？？？', sub: '雲の 上の 上', lv: null, ks: [], lock: 'じゅんび中', info: ['🌈 そらの群島の さらに上。にじの向こうに なにかが あるらしい……', 'まだ だれも たどりついていない（じゅんび中）'], link: '下：天空の頂' });
   // 2026-12-14：区画（小さなマップ名）と 行けない所の しるし
@@ -27747,6 +28486,7 @@ function omHere() {   // いまいるエリア
   if (p.y > OW_TOP_Y + 1.5) return { id: 'sky' };
   if (!T.blocks || !T.blocks.length) return null;
   { const tz = TI.ride ? OW_TTOWN_FL : tpZone(p.x, p.z, p.y); if (tz === OW_TTOWN_FL) return { id: 'ttown' }; if (tz === OW_TROP_FL) { const zn = znAt(tz, p.x, p.z, p.y); return zn ? { id: zn.area, zn } : { id: 'tp' + tpSub(p.x, p.z) }; } }   // 2026-12-18：常夏の島
+  { const az = amZone(p.x, p.z, p.y); if (az === OW_CTOWN_FL || AM.ride) return { id: 'amtown' }; if (az === OW_CITY_FL) { const zn = znAt(az, p.x, p.z, p.y); return zn ? { id: zn.area, zn } : { id: 'am0' }; } }   // 2026-12-18：さびれ街ダストン
   if (!T.on2d && p.y > -1.5 && p.y < 8 && T.cx != null && Math.hypot(p.x - T.cx, p.z - T.cz) > OWG.R1 + 0.6) return { id: 'base' };
   const fl = twFlAt(p);
   if (owOutFl(fl)) { const zn = znAt(fl, p.x, p.z, p.y); if (zn) return { id: zn.area, zn }; }   // 2026-12-14：区画も
@@ -27788,7 +28528,7 @@ function omSvg() {
   for (const [cx, cy] of [[250, 20], [330, 44], [180, 50]]) g.push(`<ellipse cx="${cx}" cy="${cy}" rx="24" ry="7" fill="rgba(255,255,255,.7)"/>`);
   plate(byId.sky, PX, 6, PW, 40, 1);
   // 塔
-  const tg = A.filter((a) => a.id[0] === 'f' && a.id[1] !== 'd'); y = topY;
+  const tg = A.filter((a) => a.id[0] === 'f' && a.id[1] !== 'd' && a.id[1] !== 'k');   // 2026-12-19：大穴（fk）は 塔の階に 入れない y = topY;
   const gh = (a) => a.key === 1 ? 50 : 24 + 9 * (a.fls.length - 1);
   const tH = tg.reduce((s, a) => s + gh(a), 0);
   g.push(`<path d="M${X0 - 4} ${topY} L${X0 - 4} ${topY - 8} L${X0 + 6} ${topY - 8} L${X0 + 6} ${topY - 3} L${X0 + 18} ${topY - 3} L${X0 + 18} ${topY - 8} L${X1 - 18} ${topY - 8} L${X1 - 18} ${topY - 3} L${X1 - 6} ${topY - 3} L${X1 - 6} ${topY - 8} L${X1 + 4} ${topY - 8} L${X1 + 4} ${topY} Z" fill="#7d7a84"/><rect x="${X0}" y="${topY}" width="${X1 - X0}" height="${tH}" fill="url(#omSt)" stroke="#5a5660" stroke-width="1.5"/>`);
@@ -27805,6 +28545,7 @@ function omSvg() {
   g.push(`<rect x="${X1 + 4}" y="${gy - 6}" width="${W - X1 - 4}" height="6" fill="#7bbf5a"/><rect x="0" y="${gy - 6}" width="${X0}" height="6" fill="#7bbf5a"/>`);
   for (const tx of [300, 330, 365, 12]) g.push(`<text x="${tx}" y="${gy - 6}" font-size="14">🌳</text>`);
   plate(byId.base, PX + 40, gy - 23, TW - 40, 18);
+  const gSurf = g.length, SH = 150;   // 2026-12-18：地上（塔のふもとの 東）の 帯を ここに はさむ
   // 地下
   const bh = 36, ug0 = gy + 2 * bh, ug1 = gy + 5 * bh;
   g.push(`<rect x="0" y="${gy}" width="${W}" height="${2 * bh}" fill="#9a7650"/><rect x="0" y="${ug0}" width="${W}" height="${ug1 - ug0 + 150}" fill="url(#omUg)"/><path d="M0 ${ug0} Q 60 ${ug0 + 10} 120 ${ug0 + 3} T 250 ${ug0 + 8} T ${W} ${ug0}" fill="#9a7650"/>`);
@@ -27888,7 +28629,22 @@ function omSvg() {
   if (B2.uw1) plate(B2.uw1, 24, sy + 116, 150, 38, 1);
   if (B2.uw2) plate(B2.uw2, 208, sy + 142, 150, 38, 1);
   if (B2.uw3) plate(B2.uw3, 120, sy + 206, 140, 40, 1);
-  const H0 = sy + sh;
+  {   // 2026-12-18：地上の帯：塔のふもとから 東へ 銀色急行 → さびれ街ダストン（この帯の 下の 地下は SH だけ 下へ ずらす）
+    for (const a of A) if (a.pos && a.pos[1] >= gy - 2 && a.id !== 'base') a.pos[1] += SH;
+    const gm = g; g = [];
+    g.push(`<defs><linearGradient id="omAm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfe8"/><stop offset="1" stop-color="#b9b2a6"/></linearGradient></defs><rect x="0" y="${gy}" width="${W}" height="${SH}" fill="url(#omAm)"/><rect x="0" y="${gy + SH - 8}" width="${W}" height="8" fill="#6a665e"/>`);
+    g.push(`<text x="8" y="${gy + 14}" font-size="9.5" font-weight="800" fill="#4a3a5a">⬅ 塔のふもと　地上を 東へ 約 1km ➡</text>`);
+    for (let i = 0; i < 14; i++) { const x = 150 + i * 16.5, h = 26 + ((i * 37) % 40); g.push(`<rect x="${x}" y="${gy + SH - 8 - h}" width="15" height="${h}" fill="${i % 3 ? '#8a4a36' : '#9a9282'}" stroke="#4a3a30" stroke-width=".8"/>`); for (let k = 0; k < Math.floor(h / 9); k++) g.push(`<rect x="${x + 3}" y="${gy + SH - 12 - h + 6 + k * 9}" width="3" height="3" fill="${(i + k) % 4 ? '#3a4a5a' : '#f8d890'}"/><rect x="${x + 9}" y="${gy + SH - 12 - h + 6 + k * 9}" width="3" height="3" fill="#3a4a5a"/>`); }
+    g.push(`<line x1="${X1}" y1="${gy + SH - 30}" x2="${W - 6}" y2="${gy + SH - 30}" stroke="#5a5048" stroke-width="4"/>`); for (let x = X1 + 10; x < W; x += 22) g.push(`<rect x="${x}" y="${gy + SH - 30}" width="3" height="22" fill="#5a5048"/>`);
+    g.push(`<rect x="${X1 + 30}" y="${gy + SH - 38}" width="34" height="8" rx="3" fill="#c8ccd2" stroke="#5a6068"/><text x="${X1 + 8}" y="${gy + SH - 42}" font-size="12">🚇</text><text x="${W - 40}" y="${gy + SH - 14}" font-size="12">🚕🥫</text>`);
+    if (byId.amtown) plate(byId.amtown, 150, gy + 20, 120, 40);
+    if (byId.am0) plate(byId.am0, 8, gy + 22, 108, 40);
+    if (byId.am1) plate(byId.am1, 276, gy + 20, 98, 40);
+    if (byId.am2) plate(byId.am2, 150, gy + 66, 108, 40);
+    if (byId.am3) plate(byId.am3, 262, gy + 66, 112, 40);
+    g = [...gm.slice(0, gSurf), ...g, `<g transform="translate(0 ${SH})">`, ...gm.slice(gSurf), '</g>'];
+  }
+  const H0 = sy + sh + SH;
   // 2026-12-14：空の上（そらの群島・天空都市・その上の ？？？）を いちばん上に 足す
   const SKH = 250;
   for (const a of A) if (a.pos) a.pos[1] += SKH;
@@ -28022,7 +28778,7 @@ function owFrame(dt) {
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
   if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume && !TI.ride) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepTrop(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepCity(dt); stepTrop(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face + stepAim(dt); avatar.rotation.x = 0;
@@ -28049,7 +28805,7 @@ function owFrame(dt) {
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
   camera.lookAt(camTarget);
-  owSeeStep(player.pos.y < -0.5 || (SK.on && player.pos.y > 150) || TI.near);   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
+  owSeeStep(player.pos.y < -0.5 || (SK.on && player.pos.y > 150) || TI.near || amSeeOn());   // 2026-12-18：ダストンの ビル・駅も   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
   }
   if (camera.far < 12000) { camera.far = 12000; camera.updateProjectionMatrix(); }
   avatar.visible = camera.position.distanceTo(camTarget) > 0.9;
