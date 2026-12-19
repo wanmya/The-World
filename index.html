@@ -456,6 +456,19 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #prompt, .hud, .side, .keys, .touch { z-index: 3; }
 #bplace { position: fixed; z-index: 6; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); box-sizing: border-box;
   display: grid; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font: 800 14px var(--font-ui); }
+#subDesign { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; background: rgba(8, 20, 34, 0.45); }
+#subDesign .box { width: min(440px, calc(100vw - 20px)); max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; background: #fbfdff; border: 1px solid var(--line); border-radius: 14px; font: 700 13px var(--font-ui); color: var(--ink); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); }
+#subDesign h3 { margin: 0 0 4px; font-size: 16px; }
+#subDesign h4 { margin: 10px 0 2px; font-size: 13px; color: var(--ink-dim); border-bottom: 1px solid var(--line); }
+#subDesign .sr { display: grid; grid-template-columns: 6.5em 1fr 4.6em; align-items: center; gap: 6px; margin: 4px 0; }
+#subDesign .sr input[type=range] { width: 100%; }
+#subDesign .sr b { text-align: right; }
+#subDesign small { display: block; font-weight: 500; font-size: 11.5px; color: var(--ink-dim); }
+#subDesign .stats { margin-top: 8px; padding: 6px 8px; background: #f3f6f9; border-radius: 10px; font-size: 12px; line-height: 1.55; }
+#subDesign .stats .over { color: #c0392b; }
+#subDesign .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+#subDesign button { font: 800 14px var(--font-ui); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: #f3f6f9; color: var(--ink); }
+#subDesign button.go { background: var(--go); color: #fff; border: 0; }
 #bplace .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #bplace .dir { flex: 1; min-width: 0; }
 #bplace small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-dim); }
@@ -816,6 +829,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
       <div class="aibtns"><button class="mi" type="button" data-ai="easy">やさしい</button><button class="mi" type="button" data-ai="normal">ふつう</button><button class="mi" type="button" data-ai="hard">つよい</button></div>
     </div>
     <button class="mi" type="button" data-ai="stop" id="aiStop" hidden>対戦をやめる</button>
+    <button class="mi" type="button" id="subRedesign" hidden>🛠 潜水艦の設計を変える</button>
   </div>
   <div id="mpMenu" hidden>
     <p class="mh">動く部品のボタン</p>
@@ -929,6 +943,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
   <div class="pfoot"><button type="button" class="pcancel" id="placeBack" hidden>もどる</button><button type="button" class="pcancel" id="placeCancel">やめる</button></div>
 </div>
 <form id="chat" hidden autocomplete="off"><input id="chatText" type="text" maxlength="40" placeholder="ひとこと（40文字まで）" aria-label="ひとこと"><button type="submit">送る</button></form>
+<div id="subDesign" hidden role="dialog" aria-label="潜水艦の設計"><div class="box" id="sdBox"></div></div>
 <div id="bplace" hidden role="dialog" aria-label="建物の置き場所">
   <div class="row"><span class="dir"><span id="bpDir">正面：南</span><small>歩くと置き場所が動きます。黄色の枠の地面を平らにならします</small></span>
     <button type="button" id="bpL" aria-label="左へ回す">⟲</button><button type="button" id="bpR" aria-label="右へ回す">⟳</button></div>
@@ -3280,8 +3295,87 @@ function rigBoat(item, root, model, gltf, def) {
   V0.massK = THREE.MathUtils.clamp(Math.cbrt(V0.kg / BOAT_KG_REF), 0.5, 3);
   V0.hpMax = Math.max(5, Math.round(15 * Math.cbrt(vol / (60 * 8 * 8))));
   item.size = size;
+  if (kind === 'sub') applySubCfg(item, { kt: ktOk ? ktUser : 30, dep: V0.maxDepth });   // 2026-12-19：設計（置くときに決め直す。カスタムプロパティはそのはじめの値）
 }
 const BOAT_KG_REF = 60 * 8 * 8 * 0.5 * 1000;   // 60×8×8m・最大深度 500m の艦の重さ（これより重いと にぶい）
+/* ================= 2026-12-19：潜水艦の設計（わんみゃさんの案）=================
+   置くときに、ゲームの中で 艦体（最高速度・最大深度・無反響タイル）・武装（魚雷の種類と本数）・ソナー（個数）を決める。props.snd に {"sc":{…}} で保存
+   ・スペース：艦の大きさで決まる（60×8×8m で 40）。魚雷 1 本 = 1、ソナー 1 個 = 4。ソナーを積みすぎると魚雷が減る
+   ・重さ：艦体（体積 × 0.5t ×（0.5＋0.5×最大深度/500））＋ 魚雷 1 本 1%・ソナー 1 個 3%（500m の艦体の重さに対して）＋ 無反響タイル 艦体の 15%。重いほど回頭・加速・減速がにぶい
+   ・最高速度：5 ノット〜（最大深度 50m で 50 ノット、1000m で 30 ノットまで）。速いほどスクリューと機関の音が大きく、相手に位置を正確に知られやすい
+   ・無反響タイル：相手に映る位置のずれが大きくなる（無傷で 2.5 倍）。HP が減るとこわれて効き目も減る
+   ・ソナー：多いほど遠くの相手の位置が正確（2 個でふつう）、爆発のあと聞こえない時間が短い（2 個で 30 秒、1 個ふえるごとに −5 秒、6 秒まで） */
+const SUBCFG_DEF = { kt: 30, dep: 500, tile: 0, war: 20, guide: 6, decoy: 6, sonar: 2 }, SONAR_COST = 4;
+const subSpace = (size) => Math.max(8, Math.round(40 * Math.cbrt(Math.max(1, size.x * size.y * size.z) / 3840)));
+const subKtCap = (dep) => Math.round(50 - 20 * (dep - 50) / 950);
+function subCfgFix(c0, size) {
+  const S = subSpace(size), c = Object.assign({}, SUBCFG_DEF), cl = THREE.MathUtils.clamp, n = (x, d) => (Number.isFinite(+x) ? +x : d);
+  if (c0 && typeof c0 === 'object') for (const k in c) if (k in c0) c[k] = n(c0[k], c[k]);
+  c.dep = Math.round(cl(c.dep, 50, 1000)); c.kt = Math.round(cl(c.kt, 5, subKtCap(c.dep))); c.tile = c.tile ? 1 : 0;
+  c.sonar = Math.round(cl(c.sonar, 0, Math.floor(S / SONAR_COST)));
+  let room = S - c.sonar * SONAR_COST;
+  for (const k of ['war', 'guide', 'decoy']) { c[k] = Math.round(cl(c[k], 0, room)); room -= c[k]; }
+  return c;
+}
+function subCfgStats(item, c) {   // 設計から決まる数（画面の説明にも使う）
+  const sz = item.size, vol = Math.max(1, sz.x * sz.y * sz.z), base = vol * 0.5 * 1000, hull = base * (0.5 + 0.5 * c.dep / 500);
+  const kg = Math.round(hull + base * (0.01 * (c.war + c.guide + c.decoy) + 0.03 * c.sonar) + (c.tile ? hull * 0.15 : 0));
+  return { S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST, kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: item.def.vehicle.hpMax,
+    safeR: Math.round(THREE.MathUtils.clamp(1500 - 1000 * (c.dep / 500 - 1), 500, 2000)), tgt: subTgtK(c, 1), obs: subObsK(c), deaf: subDeafT(c) };
+}
+const subTgtK = (c, hpF) => Math.pow(30 / c.kt, 0.6) * (1 + (c.tile ? 1.5 * Math.max(0, hpF) : 0));   // 相手に映る位置のずれ（倍）
+const subObsK = (c) => THREE.MathUtils.clamp(1.6 / (0.6 + 0.5 * c.sonar), 0.3, 2.7);   // 自分のソナーで見る位置のずれ（倍）
+const subDeafT = (c) => Math.max(6, 40 - 5 * c.sonar);   // 爆発のあと聞こえない秒
+function applySubCfg(item, c0) {
+  const V = item.def.vehicle, c = subCfgFix(c0, item.size), st = subCfgStats(item, c);
+  V.sc = c; V.maxSpeed = c.kt * 1852 / 3600; V.maxDepth = c.dep; V.kg = st.kg; V.massK = st.massK;
+  return c;
+}
+// 設計の画面。決めたら設計（c）、やめたら null
+function openSubDesign(item, c0, title) {
+  return new Promise((resolve) => {
+    const box = el('sdBox'), dlg = el('subDesign');
+    let c = subCfgFix(c0, item.size);
+    const S = subSpace(item.size), sz = item.size;
+    const row = (k, label, min, max, step, unit, note) => `<div class="sr"><span>${label}</span><input type="range" id="sd_${k}" min="${min}" max="${max}" step="${step}" aria-label="${label}"><b id="sdv_${k}"></b></div>${note ? `<small>${note}</small>` : ''}`;
+    box.innerHTML = `<h3>🛠 ${escH(title || '潜水艦の設計')}</h3><small>艦の大きさ ${sz.z.toFixed(0)}×${sz.x.toFixed(0)}×${sz.y.toFixed(0)}m・スペース ${S}（魚雷 1 本 = 1、ソナー 1 個 = ${SONAR_COST}）</small>
+      <h4>艦体</h4>${row('kt', '最高速度', 5, 50, 1, 'kt', '速いほどスクリューと機関の音が大きく、相手に位置を正確に知られやすい。深く潜れる艦体ほど上限が下がる（最大 50 ノット）')}
+      ${row('dep', '最大深度', 50, 1000, 10, 'm', '深いほど頑丈（圧壊しにくく、爆圧に強い）。そのぶん重い')}
+      <div class="sr"><span>無反響タイル</span><label><input type="checkbox" id="sd_tile"> 貼る</label><b></b></div><small>相手に映る位置がずれやすくなる。重くなり、ダメージを受けるとこわれて効き目が落ちる</small>
+      <h4>武装（魚雷の種類と本数）</h4>${row('war', '弾頭魚雷', 0, S, 1, '本')}${row('guide', '誘導魚雷', 0, S, 1, '本')}${row('decoy', 'デコイ', 0, S, 1, '本', '1 本ごとに重くなる（頑丈さは変わらない）')}
+      <h4>ソナー</h4>${row('sonar', 'ソナー装置', 0, Math.floor(S / SONAR_COST), 1, '個', '多いほど遠くの相手の位置が正確で、爆発のあと早く聞こえるようになる。重くなり、魚雷のスペースが減る')}
+      <div class="stats" id="sdStats"></div>
+      <div class="row"><button type="button" id="sdNo">やめる</button><button type="button" class="go" id="sdOk">この設計で決める</button></div>`;
+    const keys = ['kt', 'dep', 'war', 'guide', 'decoy', 'sonar'], unit = { kt: 'kt', dep: 'm', war: '本', guide: '本', decoy: '本', sonar: '個' };
+    const show = () => {
+      for (const k of keys) { const inp = el('sd_' + k); inp.value = c[k]; el('sdv_' + k).textContent = c[k] + unit[k]; }
+      el('sd_kt').max = subKtCap(c.dep); el('sd_tile').checked = !!c.tile;
+      const st = subCfgStats(item, c);
+      el('sdStats').innerHTML = `スペース ${st.used}／${st.S}・重さ ${Math.round(st.kg / 1000).toLocaleString()}t（回頭・加速・減速 ×${st.massK.toFixed(2)} の時間）<br>HP ${st.hpMax}（直撃 3 発で沈む）・爆圧の安全距離 ${st.safeR}m（無傷）<br>相手に映る位置のずれ ×${st.tgt.toFixed(2)}・自分のソナーのずれ ×${st.obs.toFixed(2)}・爆発のあと聞こえない ${st.deaf} 秒`;
+    };
+    const onIn = (k) => () => {   // 動かした項目はそのまま、ほかをスペースに合わせて減らす
+      const want = Object.assign({}, c, { [k]: +el('sd_' + k).value });
+      if (k !== 'kt' && k !== 'dep') {
+        let over = want.war + want.guide + want.decoy + want.sonar * SONAR_COST - S;
+        for (const q of ['decoy', 'guide', 'war'].filter((q) => q !== k)) { if (over <= 0) break; const cut = Math.min(want[q], over); want[q] -= cut; over -= cut; }
+        if (k !== 'sonar' && over > 0) want[k] -= over;
+        while (k === 'sonar' && over > 0 && want.sonar > 0) { want.sonar--; over -= SONAR_COST; }
+      }
+      c = subCfgFix(want, item.size); show();
+    };
+    for (const k of keys) el('sd_' + k).addEventListener('input', onIn(k));
+    el('sd_tile').addEventListener('change', () => { c = subCfgFix(Object.assign({}, c, { tile: el('sd_tile').checked ? 1 : 0 }), item.size); show(); });
+    const done = (ok) => { dlg.hidden = true; box.innerHTML = ''; resolve(ok ? c : null); };
+    el('sdOk').addEventListener('click', () => done(true)); el('sdNo').addEventListener('click', () => done(false));
+    show(); dlg.hidden = false;
+  });
+}
+function subCfgParse(txt) { try { const o = typeof txt === 'string' && txt.length < 400 ? JSON.parse(txt) : null; return o && o.sc && typeof o.sc === 'object' ? o.sc : null; } catch (e) { return null; } }
+const subScOf = (v) => (v && v.item && v.item.def.vehicle.sc) || null;
+const subAmmoOf = (v) => { const c = subScOf(v); return c ? { war: c.war, guide: c.guide, decoy: c.decoy } : Object.assign({}, AMMO); };
+const tgtKOf = (v) => { const c = subScOf(v); return c ? subTgtK(c, subHp(v) / hpMaxOf(v)) : 1; };
+const obsKOf = (v) => { const c = subScOf(v); return c ? subObsK(c) : 1; };
+const deafTOf = (v) => { const c = subScOf(v); return c ? subDeafT(c) : DEAF_TIME; };
 
 /* 2026-12-19：潜水艦の 魚雷_1… と ミサイル_1… の部品
    魚雷：円柱のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出す。部品の数＝発射管の数（なければ 4 門・艦首から）
@@ -7933,6 +8027,13 @@ async function addPropFromBuffer(buf, name, cat, wheels, sub, strict, steer) {
     if (!spot) throw new RuleError(cat, ['近くに、この大きさの船を浮かべられる深さの海がありません。海の近くで置いてください']);
     [x, z] = spot;
   }
+  let subCfg = null;
+  if (cat === 'sub') {   // 2026-12-19：潜水艦は、置く前にゲームの中で設計する
+    placeEl.hidden = true;
+    subCfg = await openSubDesign(item, V.sc, `${name} の設計`);
+    if (!subCfg) { showMsg(`${name} を置くのをやめました`); return; }
+    applySubCfg(item, subCfg);
+  }
   const tris = countTris(item.root);
   const VK = cat === 'car' && V && V.kindSet ? VKINDS[V.kind] : null;
   const ST = cat === 'car' && V && V.steer && V.steer !== 'front' ? STEERS[V.steer] : null;
@@ -7952,6 +8053,7 @@ async function addPropFromBuffer(buf, name, cat, wheels, sub, strict, steer) {
     try {
       const row = { id, name, cat, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, rot: Math.round(rot * 1000) / 1000, bytes: buf.byteLength, by: net.myId || null };
       if (kindRow) row.kind = kindRow;   // 自動車の種類（supabase-update-10.sql の列。なくても置ける）
+      if (subCfg) row.snd = JSON.stringify({ sc: subCfg });   // 潜水艦の設計（モンスターの効果音と同じ snd の列。supabase-update-15.sql）
       await net.db.add(row, buf);
       place(id);
       showMsg(veh ? `${name}（${label}）をみんなの世界に置きました。${kindInfo(V)}近づいて「乗る」で${cat === 'car' ? '運転' : '操縦'}できます` : `${name}（${label}）をみんなの世界に置きました（${sizeText()}）`);
@@ -7988,6 +8090,7 @@ async function loadSharedProp(d) {
     try { item = await buildThing(buf, name, cat, undefined, VKINDS[d.kind] || STEERS[d.kind] ? d.kind : undefined); }
     catch (e) { if (!VEHICLE_CATS.has(cat)) throw e; asCat = 'prop'; item = await buildThing(buf, name, 'prop'); }
     if (!net.loading.has(id)) return;   // 読み込み中に片付けられた
+    if (asCat === 'sub') { const c = subCfgParse(d.snd); if (c) applySubCfg(item, c); }   // 2026-12-19：潜水艦の設計
     const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), rot = num(d.rot, -100, 100);
     const o = VEHICLE_CATS.has(asCat) ? makeVehicle(item, x, z, rot, { id, shared: true, name }) : placeProp(item, name, asCat, x, z, rot, id);
     o.mine = !!(d.by && d.by === net.myId);
@@ -7998,6 +8101,7 @@ function movedSharedProp(d) {
   if (movedSharedMonster(d)) return;
   const v = vehicles.find((x) => x.id === d.id);
   if (v && 'share' in d) v.share = !!d.share;   // 持ち主が「みんな使える」を切りかえた
+  if (v && 'snd' in d && vtype(v) === 'sub') { const c = subCfgParse(d.snd); if (c && JSON.stringify(c) !== JSON.stringify(subScOf(v))) { applySubCfg(v.item, c); if (!v.sunk) v.ammo = null; } }   // 持ち主が設計を変えた
   const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), rot = num(d.rot, -100, 100), now = performance.now();
   if (!v) {   // 置物：押された・運ばれた（自分の画面で動かしている間は、そちらを使う）
     const pr = props.find((p) => p.id === d.id), L = pr && pr.loose;
@@ -8221,6 +8325,7 @@ const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
 <tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>船・潜水艦の喫水</td><td>水面は艦体の<b>重心の高さ</b>（<code>船体</code> の部品があればその形、なければ全体の形の重心）。重心より下が水に沈みます。</td></tr>
+<tr><td>潜水艦の設計</td><td>置くときに、ゲームの中で <b>艦体</b>（最高速度・最大深度・無反響タイル）・<b>武装</b>（弾頭魚雷・誘導魚雷・デコイの本数）・<b>ソナー</b>（個数）を決めます（あとから ☰ →「🛠 潜水艦の設計を変える」）。スペースは艦の大きさで決まり（魚雷 1 本 = 1、ソナー 1 個 = 4）、積むほど重くにぶくなります。速いほど音が大きく位置を知られやすく、無反響タイルは位置をわかりにくくし、ソナーが多いほど相手の位置が正確で爆発のあと早く聞こえます。下の <code>最高速度</code>・<code>最大深度</code> は設計のはじめの値になります。</td></tr>
 <tr><td>潜水艦の最大深度</td><td>艦体に <code>最大深度</code>＝<b>m</b>（10〜1000。例：<code>800</code>）。書かなければ 500m。深く潜れる艦体ほど頑丈で重く（回頭・加速・減速がにぶい）、近くの爆発にも強くなります。HP は艦の大きさに比例し、魚雷の直撃 3 発で沈みます。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
 <tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。<b>ミサイルと魚雷の爆発はとても強く</b>、町を歩くモンスター（ミサイル：25m 以内は一撃・60m 6 割・100m 2 割5分、魚雷はその半分の距離）と建物（ミサイル 45m・魚雷 22m 以内。10 分で元にもどる）もこわします。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
@@ -13310,7 +13415,7 @@ function syncPeers(peers) {
     o.t.pv = o.t.m === 'ride' && typeof pr.pv === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(pr.pv) ? pr.pv : null;
     o.t.ps = Number.isInteger(pr.ps) && pr.ps >= 0 && pr.ps < 16 ? pr.ps : 0;
     o.t.cl = Number.isInteger(pr.cl) ? pr.cl & 511 : 0;   // 車のライト（16 は作業中）、旅客機のギア（32）とフラップ（64〜448）
-    o.t.lt = pr.lt === 1; o.t.py = num(pr.py, -7, 7); o.t.ns = pr.ns === 1; o.t.sp = num(pr.sp, 0, 99, 0);
+    o.t.lt = pr.lt === 1; o.t.py = num(pr.py, -7, 7); o.t.ns = pr.ns === 1; o.t.sp = num(pr.sp, 0, 99, 0); o.t.sk = num(pr.sk, 0.2, 5, 1);
     o.t.mp = Array.isArray(pr.mp) ? pr.mp.slice(0, 32).map((x) => (typeof x === 'number' && Number.isFinite(x) ? THREE.MathUtils.clamp(x, -360, 360) : null)) : null;   // 動く部品の値（砲塔の角度など）
     o.t.pm = Array.isArray(pr.pm) ? pr.pm.slice(0, 4).filter((e) => Array.isArray(e) && typeof e[0] === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(e[0]) && Array.isArray(e[1])).map((e) => [e[0], e[1].slice(0, 32).map((x) => (typeof x === 'number' && Number.isFinite(x) ? THREE.MathUtils.clamp(x, -360, 360) : null))]) : null;   // 止めた乗り物の、動く部品の値（開けたままのゲートなど）
     o.t.cp = Array.isArray(pr.cp) ? pr.cp.slice(0, 8).filter((e) => Array.isArray(e) && (e[0] === 'v' || e[0] === 'p') && typeof e[1] === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(e[1])).map((e) => [e[0], e[1], num(e[2], 0, 31) | 0, num(e[3], -1, 7, -1) | 0, num(e[4], -60, 60), num(e[5], -60, 60), num(e[6], -60, 60), num(e[7], 0, 60)]) : null;   // 連結している物
@@ -13401,6 +13506,7 @@ function sendPresence() {
     pb: brokenMine(),   // 自分がこわした置物（あとから来た人にも、こわれて見える）   // 乗り物の中・上に立っている：その乗り物と、乗り物から見た位置・向き
     lt: ride && ride.item.light && ride.item.light.on ? 1 : 0, py: ride && ride.item.periscope ? r(periYaw) : 0,   // 潜水艦のライトと潜望鏡の向き
     ns: ride && isBoat(ride) && (vtype(ride) === 'sub' || ride.item.def.vehicle.aegis ? subNoisy(ride) : Math.abs(ride.vF) > 0.3) ? 1 : 0,   // スクリューの音
+    sk: ride && vtype(ride) === 'sub' ? Math.round(tgtKOf(ride) * 100) / 100 : undefined,   // 2026-12-19：相手に映る位置のずれ（速さ・無反響タイル）
     sp: ride && isBoat(ride) ? Math.round(Math.abs(ride.vF) / KT) : 0,   // 速さ（ノット）。5 ノット以下は 300m まで近づかないと聞こえない
     gy: ride && ride.item.guns ? [r((ride.item.guns.main[0] || { pivot: { rotation: { y: 0 } } }).pivot.rotation.y), r((ride.item.guns.ciws[0] || { pivot: { rotation: { y: 0 } } }).pivot.rotation.y)] : null,   // イージス艦の砲塔の向き   // 潜水艦の音（動いている・装填中・撃った直後）
     cl: ride && ride.shared ? ((ride.item.lamps ? ride.lampBits & 47 : 0) | (ride.workOn ? 16 : 0) | (ride.item.jet ? jetBits(ride) : 0)) : 0,   // 旅客機：32 ギアを上げた・64〜 フラップの段   // 車のライト（1 ライト・2 ブレーキ・4 左・8 右）と作業中（16）
@@ -13687,10 +13793,12 @@ async function startNet() {
 
   // 置いた物の読み書き
   net.db = net.dbRead = {
-    async add(row, buf) {
+    async add(row0, buf) {
+      let row = row0;
       const up = await bucket.upload(`${row.id}.glb`, new Blob([buf], { type: 'model/gltf-binary' }), { contentType: 'model/gltf-binary', upsert: false });
       if (up.error) throw up.error;
       let r = await sb.from('props').insert(row);
+      if (r.error && row.snd && /snd/.test(String(r.error.message || ''))) { const { snd, ...rest } = row; row = rest; r = await sb.from('props').insert(row); }   // snd の列がまだない（潜水艦の設計は自分の画面だけ）
       if (r.error && row.kind && /kind/.test(String(r.error.message || ''))) { const { kind, ...rest } = row; r = await sb.from('props').insert(rest); }   // kind の列がまだない（supabase-update-10.sql 前）
       if (r.error) { bucket.remove([`${row.id}.glb`]).catch(() => {}); throw r.error; }
     },
@@ -14431,7 +14539,7 @@ const LOAD_TIME = 25, TUBES = 4;
 // 残弾：潜水艦ごとに 弾頭 20・誘導 10・デコイ 10
 const TNAME = { war: '弾頭魚雷', guide: '誘導魚雷', decoy: 'デコイ' };
 const AMMO = { war: 20, guide: 10, decoy: 10 };
-const ammoOf = (v) => v.ammo || (v.ammo = Object.assign({}, AMMO));
+const ammoOf = (v) => v.ammo || (v.ammo = subAmmoOf(v));   // 2026-12-19：設計で決めた本数
 // 発射管：st は門ごとに ''（空）・'q'（装填待ち）・'l'（装填中）・'r'（装填ずみ）。種類は撃つときに選ぶ
 const newTubes = (n = TUBES) => ({ st: Array(Math.max(1, Math.min(16, n))).fill(''), q: [], until: 0, firedAt: -99, done: 0 });
 const tube = newTubes();
@@ -14890,7 +14998,7 @@ let shakeUntil = 0, shakePow = 0;
 const isMine = (v) => v && (v === ride || (aboard && aboard.v === v));
 function boom(x, y, z, hitV, near, decoy) {
   const meB = ride || (aboard && aboard.v);
-  if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + DEAF_TIME);
+  if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + (meB ? deafTOf(meB) : DEAF_TIME));   // ソナーが多いほど短い
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
   flash.position.set(x, y, z); scene.add(flash);
   const b = { flash, col: null, t: 0 };
@@ -15210,7 +15318,7 @@ function sonarHash(key, salt) {
 }
 function sonarBlur(c, me) {   // 聞こえた点を、距離に合わせてずらす（同じ相手は 10 秒間おなじずれ）
   if (!me) return c;
-  const d = Math.hypot(c.x - me.pos.x, c.z - me.pos.y), e = d < 300 ? 0 : d * SONAR_ERR;
+  const d = Math.hypot(c.x - me.pos.x, c.z - me.pos.y), e = d < 300 ? 0 : Math.min(d * 0.5, d * SONAR_ERR * obsKOf(me) * (c.k || 1));   // 2026-12-19：自分のソナーの数 × 相手の速さ・無反響タイル
   if (!e) return c;
   const a = sonarHash(c.key, 1) * Math.PI * 2, r = Math.sqrt(sonarHash(c.key, 2)) * e;
   c.x += Math.sin(a) * r; c.z += Math.cos(a) * r; c.y = Math.min(SEA - 1, c.y + (sonarHash(c.key, 3) - 0.5) * Math.min(40, e * 0.02)); c.err = Math.round(e);
@@ -15248,11 +15356,11 @@ function heardSub(peer, o) {
 function subContacts() {
   const list = [];
   const me0 = ride || (aboard && aboard.v);
-  for (const [peer, o] of net.others) if (heardSub(peer, o)) list.push(sonarBlur({ key: 'p:' + peer, x: o.t.x, y: o.t.y, z: o.t.z }, me0));
+  for (const [peer, o] of net.others) if (heardSub(peer, o)) list.push(sonarBlur({ key: 'p:' + peer, x: o.t.x, y: o.t.y, z: o.t.z, k: o.t.sk || 1 }, me0));
   if (!deaf()) for (const t of torps) if (t.decoy && (!me0 || sonarHears(Math.hypot(t.x - me0.pos.x, t.z - me0.pos.y), false, 't:' + t.id))) list.push(sonarBlur({ key: 't:' + t.id, x: t.x, y: t.y, z: t.z }, me0));
   // 誰も乗っていない停泊中の船・潜水艦（イージス艦も）。灰色の印
   for (const u of vehicles) {
-    if (u.ai) { if (!u.sunk && aiHeardByMe(u)) list.push(sonarBlur({ key: 'a:' + u.id, x: u.pos.x, y: u.y, z: u.pos.y }, me0)); continue; }   // コンピュータの潜水艦（音が聞こえたときだけ）
+    if (u.ai) { if (!u.sunk && aiHeardByMe(u)) list.push(sonarBlur({ key: 'a:' + u.id, x: u.pos.x, y: u.y, z: u.pos.y, k: tgtKOf(u) }, me0)); continue; }   // コンピュータの潜水艦（音が聞こえたときだけ）
     if (!isBoat(u) || u.remote || u === ride || u.sunk || (aboard && aboard.v === u)) continue;
     const V = u.item.def.vehicle;
     list.push({ key: 'v:' + (u.id || (u.localKey ||= Math.random().toString(36).slice(2, 10))), x: u.pos.x, y: Math.min(u.y - (V.draft || 0) / 2, SEA - 1), z: u.pos.y, parked: true });
@@ -15308,6 +15416,18 @@ function sendPing() {
   if (net.room) net.room.emit('ping', {}).catch(() => {});
 }
 el('pingBtn').addEventListener('click', sendPing);
+// 2026-12-19：持ち主は、HP が満タンのとき ☰ から設計を変えられる（魚雷は新しい本数に入れかえ）
+el('subRedesign').addEventListener('click', async () => {
+  const v = helmSub();
+  if (!v || !v.mine || aiSub) return;
+  if (subHp(v) < hpMaxOf(v)) { showMsg('ダメージを受けている間は設計を変えられません'); return; }
+  setMenu(false);
+  const c = await openSubDesign(v.item, subScOf(v), `${v.name || '潜水艦'} の設計を変える`);
+  if (!c || helmSub() !== v) return;
+  applySubCfg(v.item, c); v.ammo = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
+  if (v.shared && v.id && net.db && net.db.sndSet) net.db.sndSet(v.id, JSON.stringify({ sc: c })).then(() => showMsg('設計を変えて保存しました（魚雷は新しい本数に入れかえました）')).catch(() => showMsg('設計を変えました（保存はできませんでした）'));
+  else showMsg('設計を変えました（魚雷は新しい本数に入れかえました）');
+});
 let pingWarnTimer = 0;
 function onPing(p) {
   pingers.set(p.tab, clock.elapsedTime + PING_TIME);
@@ -15521,9 +15641,10 @@ async function startAiBattle(lvKey) {
   const src = me.item.def.source, source = src.buffer ? { buffer: src.buffer.slice(0) } : Object.assign({}, src);
   let item;
   try { item = await loadItem({ name: '敵潜水艦', kind: 'vehicle', rig: 'sub', source }); } catch (e) { showMsg('敵の潜水艦を作れませんでした'); return; }
+  if (subScOf(me)) applySubCfg(item, subScOf(me));   // 2026-12-19：敵も自分と同じ設計
   const lv = AI_LV[lvKey] || AI_LV.normal;
   const v = makeVehicle(item, spot[0], spot[1], Math.random() * Math.PI * 2, { name: '敵潜水艦', id: 'ai-' + Math.random().toString(36).slice(2, 10) });
-  v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: Object.assign({}, AMMO),
+  v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: subAmmoOf(v),
     contact: null, think: 0, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60, over: false };
   aiSub = v; lastSubSunk = false;
   showMsg(`コンピュータと対戦（${lv.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦がいます。音を立てずに探しましょう`);
@@ -15599,7 +15720,7 @@ function stepAi(dt) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
       if (fresh && tubeCount(a.tube, 'r') && d < 6000 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
-        const err = ((Math.random() * 2 - 1) * lv.err * Math.PI) / 180;
+        const err = ((Math.random() * 2 - 1) * lv.err * Math.min(3, tgtKOf(me)) * Math.PI) / 180;   // 2026-12-19：静かな艦・無反響タイルはねらいがずれる
         const h = Math.atan2(c.x - v.pos.x, c.z - v.pos.y) + err;
         const type = lv.guide && a.ammo.guide && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : a.ammo.war ? 'war' : a.ammo.guide ? 'guide' : null;
         if (type && aiFire(v, type, h, SEA - c.y + (Math.random() * 2 - 1) * (lv.err / 3), d + 40)) a.lastFire = t;
@@ -15798,7 +15919,7 @@ function setMenu(open) {
     el('semiBtn').hidden = !canAuto(); el('semiBtn').textContent = SEMI.on ? '🚙 半自動運転をやめる' : '🚙 半自動運転（行き先なしで道なりに）';
     // コンピュータ対戦は潜水艦を操縦しているときだけ（対戦中は「やめる」も）
     const inSub = driving && ride && vtype(ride) === 'sub' && !ride.ai;
-    el('aiMenu').hidden = !(inSub || aiSub); el('aiStart').hidden = !inSub || !!aiSub; el('aiStop').hidden = !aiSub;
+    el('aiMenu').hidden = !(inSub || aiSub); el('aiStart').hidden = !inSub || !!aiSub; el('aiStop').hidden = !aiSub; el('subRedesign').hidden = !inSub || !!aiSub || !helmSub() || !helmSub().mine;
     el('seacatBtn').hidden = !(!driving && !aboard && (player.mode === 'swim' || player.mode === 'dive'));
   } else { setMyList(false); setMoveList(false); setMonList(false); }
 }
