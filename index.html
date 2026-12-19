@@ -563,6 +563,7 @@ body.helmOn .subbtns { flex-wrap: wrap; justify-content: flex-end; max-width: ca
 #jetPanel { position: fixed; z-index: 3; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(54px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 #jetPanel[hidden], #jAp[hidden] { display: none !important; }
 #wmapFly { background: #1d6fd6; }
+#wmapMsl { max-width: 100%; font: 800 14px var(--font-ui); color: #fff; background: #c62828; border: 0; border-radius: 999px; padding: 10px 16px; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
 #atcStrip { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); width: min(460px, calc(100vw - 440px)); background: rgba(14, 24, 38, .84); color: #fff; border-radius: 10px; padding: 6px 10px 7px; font: 700 12px/1.45 var(--font-ui); pointer-events: none; }
 #atcStrip[hidden] { display: none; }
 #atcStrip .atop { display: flex; align-items: center; gap: 6px; }
@@ -883,7 +884,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <button type="button" id="apt2Btn">✈ みなみ野空港</button>
     <button type="button" id="wmapClose" aria-label="閉じる">✕</button>
   </div>
-  <div class="wbody"><canvas id="wmapCv"></canvas><div id="wmapZoom"><button type="button" data-z="1" aria-label="拡大">＋</button><button type="button" data-z="-1" aria-label="縮小">−</button></div><div id="wmapLegend" hidden></div><div id="wmapGoBox" hidden><div id="wmapToll" hidden></div><div class="gos"><button type="button" id="wmapGo">自動運転で行く</button><button type="button" id="wmapGoLocal" hidden>一般道で行く</button><button type="button" id="wmapFly" hidden>📻 管制に申請</button></div></div></div>
+  <div class="wbody"><canvas id="wmapCv"></canvas><div id="wmapZoom"><button type="button" data-z="1" aria-label="拡大">＋</button><button type="button" data-z="-1" aria-label="縮小">−</button></div><div id="wmapLegend" hidden></div><div id="wmapGoBox" hidden><div id="wmapToll" hidden></div><div class="gos"><button type="button" id="wmapGo">自動運転で行く</button><button type="button" id="wmapGoLocal" hidden>一般道で行く</button><button type="button" id="wmapFly" hidden>📻 管制に申請</button><button type="button" id="wmapMsl" hidden>🚀 ミサイル発射</button></div></div></div>
   <p id="wmapNote"></p>
 </div>
 <div id="pingWarn" hidden role="alert">ピンガーが打たれました</div>
@@ -971,6 +972,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
     <div class="tubes" id="tubeRow"></div>
     <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" class="fire" id="fireBtn">発射</button></div>
+    <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
   </div>
   <div class="hmsg" id="helmMsg"></div>
 </div>
@@ -3155,7 +3157,7 @@ function rigBoat(item, root, model, gltf, def) {
   if (box.isEmpty()) throw new RuleError(kind, ['形が入っていません']);
   let size = box.getSize(new THREE.Vector3());
   const reasons = [];
-  // 潜水艦は「船体・ライト・潜望鏡」。ライトのある側が前になる
+  // 潜水艦は「船体・潜望鏡」（ライトはなくてもよい）。ライトか前方のある側が前になる
   let lightPart = null, periPart = null, bowPart = null;
   const gunParts = [], ciwsParts = [];
   if (kind === 'ship') model.traverse((o) => {
@@ -3177,12 +3179,17 @@ function rigBoat(item, root, model, gltf, def) {
   }
   if (kind === 'sub') {
     model.traverse((o) => { if (!lightPart && LIGHT_RE.test(o.name || '')) lightPart = o; if (!periPart && PERI_RE.test(o.name || '')) periPart = o; });
-    if (!lightPart) reasons.push('「ライト」という名前の部品がありません');
+    // 2026-12-19：ライトはなくてもよい。前は ライト → 前方 の部品 → なければ Blender の −Y（車と同じ）
+    if (!lightPart) model.traverse((o) => { if (!bowPart && BOW_RE.test((o.name || '').trim())) bowPart = o; });
     if (!periPart) reasons.push('「潜望鏡」という名前の部品がありません');
     if (reasons.length) throw new RuleError(kind, reasons);
-    const c0 = box.getCenter(new THREE.Vector3()), lc = new THREE.Box3().setFromObject(lightPart).getCenter(new THREE.Vector3());
-    const turn = Math.round(-Math.atan2(lc.x - c0.x, lc.z - c0.z) / (Math.PI / 2)) * (Math.PI / 2);   // ライトを +Z 側へ（90° 単位）
-    model.rotation.y = turn; box = modelBox(root, model); size = box.getSize(new THREE.Vector3());
+    const fp = lightPart || bowPart;
+    if (fp) {
+      const c0 = box.getCenter(new THREE.Vector3()), lc = new THREE.Box3().setFromObject(fp).getCenter(new THREE.Vector3());
+      const turn = Math.round(-Math.atan2(lc.x - c0.x, lc.z - c0.z) / (Math.PI / 2)) * (Math.PI / 2);   // ライト（前方）を +Z 側へ（90° 単位）
+      model.rotation.y = turn; box = modelBox(root, model); size = box.getSize(new THREE.Vector3());
+    }
+    if (bowPart && !lightPart) bowPart.visible = false;
   }
   // 上から見た縦横比：長いほうを進む向き（Z）にそろえる。ほぼ正方形なら、どの向きにも進める
   const square = kind === 'ship' && !aegis && Math.max(size.x, size.z) / Math.max(0.01, Math.min(size.x, size.z)) < 1.15;
@@ -3213,13 +3220,16 @@ function rigBoat(item, root, model, gltf, def) {
   if (kind === 'sub') {
     // ライト：前を照らすスポットライト（ふだんは消しておく。数を変えないので、つけ消しで画面が止まらない）
     root.updateMatrixWorld(true);
-    const lb = new THREE.Box3().setFromObject(lightPart), lc = lb.getCenter(new THREE.Vector3());
+    let lb;
+    if (lightPart) lb = new THREE.Box3().setFromObject(lightPart);
+    else { const hb = modelBox(root, model), hc = hb.getCenter(new THREE.Vector3()); lb = new THREE.Box3(new THREE.Vector3(hc.x - 0.1, hc.y - 0.1, hb.max.z - 0.2), new THREE.Vector3(hc.x + 0.1, hc.y + 0.1, hb.max.z)); }   // ライトがない：艦首の真ん中から照らす
+    const lc = lb.getCenter(new THREE.Vector3());
     const spot = new THREE.SpotLight(0xfff1c8, 0, 60, 0.55, 0.5, 1);
     spot.position.copy(lc); spot.position.z = Math.max(lc.z, lb.max.z);
     spot.target.position.set(lc.x, lc.y - 2.5, spot.position.z + 10);
     root.add(spot, spot.target);
     const glow = [];
-    lightPart.traverse((o) => { if (o.isMesh) { o.material = [].concat(o.material).map((m) => m.clone()); if (o.material.length === 1) o.material = o.material[0]; for (const m of [].concat(o.material)) if (m.emissive) glow.push(m); } });
+    if (lightPart) lightPart.traverse((o) => { if (o.isMesh) { o.material = [].concat(o.material).map((m) => m.clone()); if (o.material.length === 1) o.material = o.material[0]; for (const m of [].concat(o.material)) if (m.emissive) glow.push(m); } });
     // 光の筋（つけているのが遠くからも見える）
     const beamGeo = new THREE.ConeGeometry(2.6, 14, 20, 1, true);
     beamGeo.translate(0, -7, 0); beamGeo.rotateX(-Math.PI / 2 - 0.2);
@@ -3234,6 +3244,7 @@ function rigBoat(item, root, model, gltf, def) {
     item.periscope = { pivot, eye: new THREE.Vector3(pc.x, pb.max.y + 0.15, pc.z) };
     item.hull = model;   // 潜望鏡は pivot に移したので、model は船体とライト
     item.hullTop = modelBox(root, model).max.y;
+    rigSubWeapons(item, root, model);   // 2026-12-19：魚雷_N・ミサイル_N の部品
   }
   if (aegis) {   // 主砲・CIWS：真ん中を軸に左右へ回せるようにする（ふだんは前を向いている）
     root.updateMatrixWorld(true);
@@ -3255,6 +3266,62 @@ function rigBoat(item, root, model, gltf, def) {
     hullTop: item.hullTop,
   };
   item.size = size;
+}
+
+/* 2026-12-19：潜水艦の 魚雷_1… と ミサイル_1… の部品
+   魚雷：円柱のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出す。部品の数＝発射管の数（なければ 4 門・艦首から）
+   ミサイル：上（Blender の +Z）へ飛び出す。地図でねらった所へ弧を描いて飛び、爆発する。1 本ずつ、撃ってから 120 秒で次が入る
+   どちらも 向き=前／上… で向きを変えられる（書き出した形での向き）。撃つと部品の形のコピーが飛んでいく */
+const SUB_TORP_RE = /^(魚雷|torpedo)/i, SUB_MSL_RE = /^(ミサイル|missile)/i;
+function partAxis(o, rootInv) {   // 部品のいちばん長い向き（root から見て）と長さ
+  o.updateWorldMatrix(true, true);
+  const ax = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const m = new THREE.Matrix4().multiplyMatrices(rootInv, o.matrixWorld);
+  m.extractBasis(ax[0], ax[1], ax[2]); ax.forEach((a) => a.normalize());
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], P = new THREE.Vector3();
+  o.traverse((q) => {
+    const g = q.isMesh && q.geometry && q.geometry.attributes.position; if (!g) return;
+    const mq = new THREE.Matrix4().multiplyMatrices(rootInv, q.matrixWorld), step = Math.max(1, Math.floor(g.count / 3000));
+    for (let i = 0; i < g.count; i += step) { P.fromBufferAttribute(g, i).applyMatrix4(mq); for (let k = 0; k < 3; k++) { const d = P.dot(ax[k]); if (d < lo[k]) lo[k] = d; if (d > hi[k]) hi[k] = d; } }
+  });
+  if (!isFinite(lo[0])) return null;
+  let k = 0; for (let j = 1; j < 3; j++) if (hi[j] - lo[j] > hi[k] - lo[k]) k = j;
+  const c = new THREE.Vector3(); for (let j = 0; j < 3; j++) c.addScaledVector(ax[j], (lo[j] + hi[j]) / 2);
+  return { axis: ax[k].clone(), len: hi[k] - lo[k], c, w: Math.max(...[0, 1, 2].filter((j) => j !== k).map((j) => hi[j] - lo[j])) };
+}
+function rigSubWeapons(item, root, model) {
+  root.updateMatrixWorld(true);
+  const rootInv = root.matrixWorld.clone().invert(), hb = modelBox(root, model), hc = hb.getCenter(new THREE.Vector3());
+  const mq = model.quaternion.clone();
+  const found = { t: [], m: [] };
+  model.traverse((o) => {
+    const n = String(o.name || '').trim(), k = SUB_TORP_RE.test(n) ? 't' : SUB_MSL_RE.test(n) ? 'm' : null;
+    if (!k || found.t.some((f) => f.o === o || f.o.getObjectById(o.id)) || found.m.some((f) => f.o === o || f.o.getObjectById(o.id))) return;
+    found[k].push({ o, n, num: +(mpHalf(n).match(/\d+/) || [999])[0] });
+  });
+  const mk = (f, kind) => {
+    const A = partAxis(f.o, rootInv); if (!A) return null;
+    const dv = mpGet(mpPropsOf(f.o), XP.dir);
+    let d;
+    if (dv != null) d = new THREE.Vector3(...fxDirOf(dv, kind === 't' ? 'fwd' : 'up')).applyQuaternion(mq);
+    else if (kind === 'm') d = new THREE.Vector3(0, 1, 0);
+    else {
+      d = A.axis.clone(); const away = A.c.clone().sub(hc); away.y = 0;
+      const s = away.lengthSq() > 0.01 ? Math.sign(d.dot(away)) : Math.sign(d.z);
+      if (s < 0) d.negate();
+    }
+    d.normalize();
+    // 飛ぶ形：部品のコピー（root から見た形のまま、真ん中を原点に）
+    const vis = f.o.clone(true); vis.traverse((q) => { q.visible = true; });
+    const holder = new THREE.Group(), rel = new THREE.Matrix4().multiplyMatrices(rootInv, f.o.matrixWorld);
+    rel.decompose(vis.position, vis.quaternion, vis.scale); vis.position.sub(A.c); holder.add(vis);
+    return { o: f.o, name: f.n.replace(/\.\d+$/, ''), num: f.num, p: A.c.clone(), d, len: A.len, w: A.w, holder, ready: true, at: -999 };
+  };
+  const sortF = (a, b) => a.num - b.num || a.n.localeCompare(b.n);
+  item.subTubes = found.t.sort(sortF).map((f) => mk(f, 't')).filter(Boolean);
+  item.subMsls = found.m.sort(sortF).map((f) => mk(f, 'm')).filter(Boolean);
+  if (!item.subTubes.length) item.subTubes = null;
+  if (!item.subMsls.length) item.subMsls = null;
 }
 
 const PLANE_LIMITS = { length: 80, width: 80, height: 25 };   // 旅客機（DC-10-30 は 55×50×18m）も入る
@@ -8116,7 +8183,8 @@ ${['sword', 'spear', 'gun', 'beam', 'cannon', 'missile'].map((k) => { const W = 
 <p>町の家や会社・置いた建物と置物・町の車とバス・置いた乗り物に、銃・ビーム・大砲・ミサイルが当たると止まります。かげにいると爆風は 1/4。銃とビームは相手が見えないと撃たず、<b>大砲</b>は高く投げて上からこえ、<b>ミサイル</b>は上にあがって上から落ちます。地面を動くモンスターは、背たけの 1/3 より高い物を通りぬけません（低い物はまたぐ）。<b>バトル中は、物かげはぜんぶこわれます</b>（町の家・マンション・会社・置いた建物と置物・町の車とバス・置いた乗り物、バトルフィールドの物。運転中の乗り物はのぞく）。弾・爆風のダメージがたまるか、進もうとしてぶつかっていると<b>重さに合わせて体当たりのダメージ</b>が入り（1 秒に 重さ 1t あたり 25。2t なら車は約 1 秒・家は数秒）、こなごなになって通れるようになります。大きい物ほどかたい（ビルやマンションは重いモンスターでないとなかなかこわせない）。<b>バトルが終わると元どおり</b>になります。</p>`;
 const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr><th>種類</th><th>きまり</th></tr>
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
-<tr><td>潜水艦</td><td><code>ライト</code>（ある側が前）と <code>潜望鏡</code> がいる。</td></tr>
+<tr><td>潜水艦</td><td><code>潜望鏡</code> がいる。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
+<tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
 <tr><td>人型ロボット</td><td><code>胴体</code>・<code>コックピット</code>・<code>左足</code>・<code>右足</code> がいる。<code>左肩</code> <code>左上腕</code> <code>左手</code> <code>左もも</code> <code>左ひざ</code>（右も）で手足が動く。</td></tr></table>`;
 const HELP_AIR = `<h4>航空機の種類（ボディに <code>種類</code>）</h4>
@@ -8191,6 +8259,9 @@ const HELP_PROPLIST = `<table><tr><th>名前</th><th>値</th><th>意味</th></tr
 <tr><td><code>色</code></td><td><code>赤</code> <code>青</code>… か <code>#ff8800</code></td><td>色</td></tr>
 <tr><td><code>大きさ</code></td><td>数</td><td>1 がふつう</td></tr>
 <tr><td><code>いつ</code></td><td><code>ボタン</code> <code>いつも</code> <code>運転中</code> <code>走ると</code></td><td>出るとき</td></tr>
+<tr><th colspan="3">潜水艦（部品の名前）</th></tr>
+<tr><td><code>魚雷_1</code>…</td><td>名前</td><td>魚雷の発射管（長い向きの、艦体の中心から遠いほうへ出る）</td></tr>
+<tr><td><code>ミサイル_1</code>…</td><td>名前</td><td>地図でねらうミサイル（上へ出る）。<code>向き</code> で変えられる</td></tr>
 <tr><th colspan="3">発射・切り離し（動作=発射 / 切り離し の部品）</th></tr>
 <tr><td><code>弾数</code></td><td>数</td><td>何発まで</td></tr>
 <tr><td><code>間隔</code></td><td>数（秒）</td><td>何秒ごとに撃てるか</td></tr>
@@ -13733,6 +13804,8 @@ async function startNet() {
   });
   ch.on('broadcast', { event: 'torp' }, ({ payload }) => { const p = heard(payload); if (p) onTorp(p); });
   ch.on('broadcast', { event: 'boom' }, ({ payload }) => { const p = heard(payload); if (p) onBoom(p); });
+  ch.on('broadcast', { event: 'msl' }, ({ payload }) => { const p = heard(payload); if (p) onMsl(p); });   // 2026-12-19：潜水艦のミサイル
+  ch.on('broadcast', { event: 'mboom' }, ({ payload }) => { const p = heard(payload); if (p) onMslBoom(p); });
   ch.on('broadcast', { event: 'hp' }, ({ payload }) => { const p = heard(payload); if (p) onHpSync(p); });
   ch.on('broadcast', { event: 'gun' }, ({ payload }) => { const p = heard(payload); if (p) onGun(p); });
   ch.on('broadcast', { event: 'tg' }, ({ payload }) => { const p = heard(payload); if (p) onTorpGuide(p); });
@@ -14302,8 +14375,9 @@ const TNAME = { war: '弾頭魚雷', guide: '誘導魚雷', decoy: 'デコイ' }
 const AMMO = { war: 20, guide: 10, decoy: 10 };
 const ammoOf = (v) => v.ammo || (v.ammo = Object.assign({}, AMMO));
 // 発射管：st は門ごとに ''（空）・'q'（装填待ち）・'l'（装填中）・'r'（装填ずみ）。種類は撃つときに選ぶ
-const newTubes = () => ({ st: Array(TUBES).fill(''), q: [], until: 0, firedAt: -99, done: 0 });
+const newTubes = (n = TUBES) => ({ st: Array(Math.max(1, Math.min(16, n))).fill(''), q: [], until: 0, firedAt: -99, done: 0 });
 const tube = newTubes();
+const tubesOf = (v) => (v && v.item.subTubes ? v.item.subTubes.length : TUBES);   // 2026-12-19：魚雷_N の数＝発射管の数
 const tubeCount = (tb, k) => tb.st.filter((x) => x === k).length;
 function tubeQueue(tb, total) {   // 空いている門を 1 つ装填待ちにする。門の番号（0 なら無理）
   const i = tb.st.indexOf('');
@@ -14335,14 +14409,14 @@ function initOrders(v) {
   ord.ang = 0; ord.spd = 0; ord.rev = false; helmTurn = null;
   ord.tdp = Math.max(2, Math.round(subDepth(v)) || 10);
   helmShown = '';
-  Object.assign(tube, newTubes()); subTarget = null; lastHeard.clear(); ghosts.clear();
+  Object.assign(tube, newTubes(tubesOf(v))); subTarget = null; lastHeard.clear(); ghosts.clear();
 }
 function loadTubes() {
   const v = helmSub();
   if (!v) return;
   const am = ammoOf(v), total = am.war + am.guide + am.decoy;
   if (!total) { showMsg('残弾がありません'); return; }
-  if (!tube.st.includes('')) { showMsg('発射管 4 門とも、装填ずみか装填待ちです'); return; }
+  if (!tube.st.includes('')) { showMsg(`発射管 ${tube.st.length} 門とも、装填ずみか装填待ちです`); return; }
   const k = tubeQueue(tube, total);
   if (!k) { showMsg('これ以上装填できる魚雷がありません'); return; }
   stepTubes();
@@ -14443,7 +14517,8 @@ function updateHelm() {
   const cd = isSub ? crushDmg(v) : 0;
   const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : ''}`;
   const tubeKey = tube.st.join(',') + Math.ceil(left);
-  const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, ord.ttype, ord.rev, helmTurn && helmTurn.mode, st].join('|');
+  const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
+  const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, mslKey, ord.ttype, ord.rev, helmTurn && helmTurn.mode, st].join('|');
   if (key === helmShown) return;
   helmShown = key;
   el('helmNav').hidden = helmTab !== 'nav'; el('helmTorp').hidden = helmTab !== 'torp';
@@ -14463,6 +14538,9 @@ function updateHelm() {
   el('tubeRow').innerHTML = tube.st.map((x, i) => `<span class="t${x || 'e'}">${i + 1}<small>${x === 'r' ? '済' : x === 'l' ? Math.ceil(left) + '秒' : x === 'q' ? '待ち' : '空'}</small></span>`).join('');
   el('loadBtn').disabled = !tube.st.includes('');
   el('loadBtn').textContent = '装填';
+  const ms = isSub && v.item.subMsls;   // 2026-12-19：ミサイル_N の部品があるときだけ
+  el('mslRow').hidden = !ms;
+  if (ms) { const n = ms.filter((T) => T.ready).length; el('mslBtn').textContent = `🚀 ミサイル（${n}／${ms.length}）地図でねらう`; el('mslBtn').disabled = !n; }
 }
 el('subChat').addEventListener('click', openChat);
 el('subExit').addEventListener('click', () => toggleRide());
@@ -14484,6 +14562,7 @@ helmEl.addEventListener('click', (e) => {
   if (t.dataset.q === 'opt') { if (!helmEl.classList.contains('showOpt')) fillFromTarget(v); helmEl.classList.toggle('showOpt'); }
   if (t.dataset.q === 'mini') helmEl.classList.toggle('mini');
   if (t.id === 'fireBtn') fireTorpedo();
+  if (t.id === 'mslBtn') mslOpenMap();
   if (t.dataset.q === 'load') loadTubes();
   clampOrders(v); helmShown = '';
 });
@@ -14524,11 +14603,30 @@ function stepWakes() {
 }
 function launchTorpedo(d, mine) {
   const decoy = d.k === 'decoy', guide = d.k === 'guide';
-  const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: d.h, dp: d.dp, src: d.src, speed: decoy ? DECOY_SPEED : guide ? GUIDE_SPEED : TORP_SPEED,
-    maxDist: decoy ? DECOY_RANGE : guide ? GUIDE_RANGE : d.dist, maxTime: decoy ? DECOY_TIME : 120, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: torpMesh(decoy, guide) };
+  const h0 = d.h0 != null && isFinite(d.h0) ? d.h0 : d.h;
+  const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? DECOY_SPEED : guide ? GUIDE_SPEED : TORP_SPEED,
+    maxDist: decoy ? DECOY_RANGE : guide ? GUIDE_RANGE : d.dist, maxTime: decoy ? DECOY_TIME : 120, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
   torps.push(t);
   placeTorp(t);
   return t;
+}
+// 2026-12-19：魚雷_N の部品があれば、その形のコピーが飛ぶ（横向きの発射管でも、魚雷の頭が進む向き）
+function subTorpMesh(d) {
+  const v = d.src && d.ti != null ? vehicles.find((u) => u.id === d.src) : null, T = v && v.item.subTubes && v.item.subTubes[d.ti | 0];
+  if (!T) return null;
+  const g = new THREE.Group(), fix = new THREE.Group();
+  fix.rotation.y = -Math.atan2(T.d.x, T.d.z); fix.add(T.holder.clone(true)); g.add(fix);
+  scene.add(g);
+  return g;
+}
+// 発射管の部品（i 番）から出る所と向き。部品がなければ null（艦首の真ん中から）
+function subTubeLaunch(v, i, hGoal) {
+  const L = v.item.subTubes; if (!L) return null;
+  const T = L[i % L.length], root = v.item.root;
+  root.updateMatrixWorld(true);
+  const dw = T.d.clone().transformDirection(root.matrixWorld), P = T.p.clone().applyMatrix4(root.matrixWorld).addScaledVector(dw, T.len / 2 + 0.6);
+  const hz = Math.hypot(dw.x, dw.z), h0 = hz > 0.2 ? Math.atan2(dw.x, dw.z) : hGoal;
+  return { x: P.x, y: P.y, z: P.z, h0, ti: i % L.length };
 }
 let fireConfirmUntil = 0;
 // 魚雷の通り道を先に調べる：まっすぐ進み、深度は 1 秒に 3m ずつ合わせる。当たる所 { d, what } か null
@@ -14564,9 +14662,10 @@ function fireTorpedo() {
     }
     if (near < SAFE_FIRE) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。${SAFE_FIRE}m 以上離れないと撃てません（爆発に巻き込まれます）。デコイは撃てます`); return; }
   }
-  const x = v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
-  if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) { showMsg('前が浅くて撃てません'); return; }
-  const y = Math.max(heightAt(x, z) + 0.6, Math.min(v.y - V.draft * 0.5, SEA - 1));
+  const TL = subTubeLaunch(v, Math.max(0, tube.st.indexOf('r')), h);
+  const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
+  if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) { showMsg(TL ? '発射管の先が浅くて撃てません' : '前が浅くて撃てません'); return; }
+  const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   // まっすぐ進んだとき、陸地や海底に当たらないか（当たるなら警告。もう一度押すと撃つ）
   const dp0 = Math.round(ord.tdp);
   const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : DECOY_SPEED * DECOY_TIME;
@@ -14581,6 +14680,7 @@ function fireTorpedo() {
   if (type !== 'decoy') tube.firedAt = clock.elapsedTime;   // デコイだけは発射音がしない
   const dp = Math.round(ord.tdp);
   const d = { id: newId().slice(0, 12), k: type, x, y, z, h, dp, dist: Math.round(ord.tdist), time: Math.round(ord.ttime), src: v.id || 'local' };
+  if (TL) { d.h0 = +TL.h0.toFixed(3); d.ti = TL.ti; }
   launchTorpedo(d, true);
   showMsg(`${tn} 番 ${TNAME[type]}発射！ 方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m（装填ずみのこり ${tubeCount(tube, 'r')} 門・${TNAME[type]}の残弾 ${am[type]}）`);
   if (net.room) net.room.emit('torp', Object.assign({}, d, { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), h: +h.toFixed(3) })).catch(() => {});
@@ -14683,7 +14783,9 @@ function glance(t, v) {
 function stepTorps(dt) {
   for (const t of [...torps]) {
     t.age += dt;
-    if (t.guide && t.mine) steerGuide(t, dt);
+    if (t.goal != null) {   // 2026-12-19：発射管の向きにまっすぐ出てから（6m）、決めた方位へ曲がる
+      if (t.dist > 6) { const a = wrapA(t.goal - t.h), k = (40 * Math.PI / 180) * dt; if (Math.abs(a) <= k) { t.h = t.goal; t.goal = null; } else t.h += Math.sign(a) * k; }
+    } else if (t.guide && t.mine) steerGuide(t, dt);
     t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -3 * dt, 3 * dt);
     const step = Math.min(t.speed * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
     t.x += Math.sin(t.h) * step; t.z += Math.cos(t.h) * step; t.dist += step;
@@ -14786,6 +14888,7 @@ function onTorp(p) {
   if (!d || typeof d.id !== 'string' || !OK_ID.test(d.id) || torps.some((t) => t.id === d.id)) return;
   if (torps.length > 40) return;
   launchTorpedo({ id: d.id, k: d.k === 'decoy' || d.k === 'guide' ? d.k : 'war', x: num(d.x, X0, X1), y: num(d.y, Y_BOTTOM, SEA), z: num(d.z, Z0, Z1), h: num(d.h, -10, 10), dp: num(d.dp, 1, 200, 10),
+    h0: d.h0 != null ? num(d.h0, -10, 10) : null, ti: d.ti != null ? num(d.ti, 0, 15) | 0 : null,
     dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '' }, false);
 }
 function onBoom(p) {
@@ -14799,6 +14902,155 @@ function onBoom(p) {
   // 知らせにある「みんなの潜水艦」と、自分だけの潜水艦で近くにあるもの
   const near = decoy ? [] : vehicles.filter((v) => v !== hv && isBoat(v) && (ids.includes(v.id) || (!v.shared && Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z) < NEAR_R)));
   boom(x, y, z, hv, near, decoy);
+}
+
+/* ================= 2026-12-19：潜水艦のミサイル（ミサイル_N の部品）=================
+   地図でねらった所へ。部品の向き（ふつうは上）に水の中を上がり、水面の上 40m で弧に入り、ねらった所に落ちて爆発する。
+   爆発：水面近く（深さ 12m まで）の船・潜水艦に 25m 以内 -10・60m 以内 -5・100m 以内 -2。深く潜っている潜水艦には効かない
+   1 本撃つと、その部品は 120 秒で次が入る。撃った人の画面で当たりを決め、みんなに知らせる */
+const MSL_MIN = 300, MSL_MAX = 20000, MSL_RELOAD = 120, MSL_UW = 15, MSL_AIR = 60, MSL_HSPD = 300, MSL_SAFE_DP = 12;
+const MSL_RINGS = [[25, 10], [60, 5], [100, 2]];
+const missiles = [];
+const mslRide = () => { const v = helmSub(); return v && v.item.subMsls ? v : null; };
+function mslOpenMap() {
+  const v = mslRide(); if (!v) return;
+  if (!v.item.subMsls.some((T) => T.ready)) { showMsg('ミサイルの次が入るまで待ってください'); return; }
+  openWmap(false);
+  showMsg(`地図で、ミサイルをねらう所をタップしてください（${MSL_MIN}m〜${MSL_MAX / 1000}km）`);
+}
+function mslMapPick(x, z) {
+  const v = mslRide(), d = Math.hypot(x - v.pos.x, z - v.pos.y);
+  if (d < MSL_MIN || d > MSL_MAX) { WMAP.msl = null; el('wmapGoBox').hidden = true; showMsg(`ミサイルは ${MSL_MIN}m〜${MSL_MAX / 1000}km の所にしか撃てません（いま ${fmtDist(d)}）`); drawWmap(); return; }
+  WMAP.msl = { x, z, d };
+  el('wmapGoBox').hidden = false; el('wmapGo').hidden = true; el('wmapGoLocal').hidden = true; el('wmapFly').hidden = true; el('wmapMsl').hidden = false;
+  const p = placeAt(x, z);
+  el('wmapToll').hidden = false; el('wmapToll').textContent = `ねらう所：${p.city ? p.city + ' ' : ''}${p.name || ''}（約 ${fmtDist(d)}・とどくまで約 ${Math.round(d / MSL_HSPD + 5)} 秒）`;
+  el('wmapMsl').textContent = `🚀 ここへミサイル発射（のこり ${v.item.subMsls.filter((T) => T.ready).length} 発）`;
+  drawWmap();
+}
+function drawMslMap(g, P) {
+  const v = mslRide(); if (!v) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), [X0p, Y0p] = P(v.pos.x, v.pos.y), [X1p] = P(v.pos.x + MSL_MAX, v.pos.y);
+  g.setLineDash([8, 6]); g.strokeStyle = 'rgba(198,40,40,.7)'; g.lineWidth = 2 * dpr;
+  g.beginPath(); g.arc(X0p, Y0p, Math.abs(X1p - X0p), 0, Math.PI * 2); g.stroke(); g.setLineDash([]);   // とどく範囲
+  const M = WMAP.msl;
+  for (const m of missiles) if (m.mine) { const [X, Y] = P(m.tx, m.tz); g.fillStyle = '#c62828'; g.beginPath(); g.arc(X, Y, 4 * dpr, 0, Math.PI * 2); g.fill(); }
+  if (!M) return;
+  const [X, Y] = P(M.x, M.z);
+  g.beginPath(); g.moveTo(X0p, Y0p); g.lineTo(X, Y); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5 * dpr; g.stroke(); g.strokeStyle = '#c62828'; g.lineWidth = 2.5 * dpr; g.stroke();
+  g.strokeStyle = '#c62828'; g.lineWidth = 3 * dpr; g.beginPath(); g.arc(X, Y, 10 * dpr, 0, Math.PI * 2); g.moveTo(X - 16 * dpr, Y); g.lineTo(X + 16 * dpr, Y); g.moveTo(X, Y - 16 * dpr); g.lineTo(X, Y + 16 * dpr); g.stroke();
+}
+function mslMesh(v, i) {
+  const T = v && v.item.subMsls && v.item.subMsls[i];
+  const g = new THREE.Group();
+  if (T) g.add(T.holder.clone(true));
+  else { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 6, 10), torpMat); g.add(m); }
+  scene.add(g);
+  return { g, d0: T ? T.d.clone() : new THREE.Vector3(0, 1, 0) };
+}
+function startMissile(o) {
+  const v = vehicles.find((u) => u.id === o.src), M = mslMesh(v, o.i);
+  const m = Object.assign({ phase: 0, t: 0, pos: new THREE.Vector3(...o.p), dir: new THREE.Vector3(...o.d).normalize(), vel: new THREE.Vector3(), g: M.g, d0: M.d0, trail: 0 }, o);
+  m.ty = Math.max(heightAt(m.tx, m.tz), SEA);
+  m.g.position.copy(m.pos); m.g.quaternion.setFromUnitVectors(m.d0, m.dir);
+  missiles.push(m);
+  if (v && v.item.subMsls && v.item.subMsls[o.i]) { const T = v.item.subMsls[o.i]; T.ready = false; T.at = clock.elapsedTime; T.o.visible = false; }
+  return m;
+}
+function fireMissile(v, tx, tz) {
+  const L = v.item.subMsls, i = L ? L.findIndex((T) => T.ready) : -1;
+  if (i < 0) { showMsg('ミサイルの次が入るまで待ってください'); return; }
+  const d = Math.hypot(tx - v.pos.x, tz - v.pos.y);
+  if (d < MSL_MIN || d > MSL_MAX) { showMsg(`ミサイルは ${MSL_MIN}m〜${MSL_MAX / 1000}km の所にしか撃てません`); return; }
+  const T = L[i], root = v.item.root; root.updateMatrixWorld(true);
+  const dw = T.d.clone().transformDirection(root.matrixWorld), p = T.p.clone().applyMatrix4(root.matrixWorld);
+  const r = (x) => Math.round(x * 100) / 100;
+  const o = { id: newId().slice(0, 12), src: v.id || 'local', i, p: [r(p.x), r(p.y), r(p.z)], d: [r(dw.x), r(dw.y), r(dw.z)], tx: Math.round(tx), tz: Math.round(tz) };
+  startMissile(Object.assign({ mine: true }, o));
+  tube.firedAt = clock.elapsedTime;   // 撃った音は聞こえる
+  helmShown = '';
+  showMsg(`🚀 ${T.name} 発射！ ${fmtDist(d)} 先へ（とどくまで約 ${Math.round(d / MSL_HSPD + 5)} 秒）。のこり ${L.filter((q) => q.ready).length} 発`);
+  if (net.room && v.shared) net.room.emit('msl', o).catch(() => {});
+}
+function onMsl(p) {
+  const d = p && p.data;
+  if (!d || typeof d.id !== 'string' || !OK_ID.test(d.id) || missiles.some((m) => m.id === d.id) || missiles.length > 30) return;
+  if (!Array.isArray(d.p) || !Array.isArray(d.d)) return;
+  startMissile({ mine: false, id: d.id, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '', i: num(d.i, 0, 15) | 0,
+    p: [num(d.p[0], X0, X1), num(d.p[1], Y_BOTTOM, Y_AIR), num(d.p[2], Z0, Z1)], d: [num(d.d[0], -1, 1), num(d.d[1], -1, 1), num(d.d[2], -1, 1)], tx: num(d.tx, X0, X1), tz: num(d.tz, Z0, Z1) });
+}
+function removeMissile(m) { scene.remove(m.g); const i = missiles.indexOf(m); if (i >= 0) missiles.splice(i, 1); }
+function mslBoomFx(x, y, z) {
+  fxBoom(x, y + 1, z, 5, null);
+  if (y <= SEA + 0.5) {   // 水に落ちた：水柱
+    const b = { flash: new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: 0xffd08a, transparent: true, opacity: 0.9, depthWrite: false, fog: false })), col: new THREE.Mesh(colGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })), t: 0, k: 3 };
+    b.flash.position.set(x, SEA, z); b.col.position.set(x, SEA, z); b.col.scale.set(3, 1, 3); scene.add(b.flash, b.col); booms.push(b);
+    for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, rr = Math.random() * 12; addWake(x + Math.cos(a) * rr, z + Math.sin(a) * rr); }
+  }
+  const dc = camera.position.distanceTo(_fxV.set(x, y, z));
+  if (dc < 300) { shakePow = 0.6 * (1 - dc / 300); shakeUntil = clock.elapsedTime + 1; }
+}
+function mslDamage(x, z, hits) {   // hits：[[id, dmg]]。自分の画面の乗り物にダメージ
+  for (const [id, dm] of hits) { const v = vehicles.find((u) => u.id === id); if (v && !v.sunk && isBoat(v)) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(Math.hypot(v.pos.x - x, v.pos.y - z))}m）`); }
+}
+function mslImpact(m) {
+  const x = m.pos.x, y = m.ty, z = m.pos.z;
+  removeMissile(m); mslBoomFx(x, y, z);
+  if (!m.mine) { m.boomed = true; return; }
+  const hits = [], local = [];
+  for (const v of vehicles) {
+    if (v.sunk || !isBoat(v) || SEA - v.y > MSL_SAFE_DP) continue;
+    const dd = Math.hypot(v.pos.x - x, v.pos.y - z), ring = MSL_RINGS.find((q) => dd <= q[0]);
+    if (!ring) continue;
+    if (v.shared && v.id) hits.push([v.id, ring[1]]); else local.push([v, ring[1], dd]);
+  }
+  mslDamage(x, z, hits);
+  for (const [v, dm, dd] of local) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(dd)}m）`);
+  if (net.room) net.room.emit('mboom', { id: m.id, x: Math.round(x), y: Math.round(y), z: Math.round(z), hits }).catch(() => {});
+}
+function onMslBoom(p) {
+  const d = p && p.data; if (!d || typeof d.id !== 'string') return;
+  const x = num(d.x, X0, X1), y = num(d.y, Y_BOTTOM, Y_AIR), z = num(d.z, Z0, Z1);
+  const m = missiles.find((q) => q.id === d.id);
+  if (m) removeMissile(m);
+  if (!m || !m.boomed) mslBoomFx(x, y, z);
+  const hits = Array.isArray(d.hits) ? d.hits.filter((h) => Array.isArray(h) && typeof h[0] === 'string' && OK_ID.test(h[0])).slice(0, 20).map((h) => [h[0], num(h[1], 0, HP_MAX, 0)]) : [];
+  mslDamage(x, z, hits);
+}
+const _msP = new THREE.Vector3(), _msV = new THREE.Vector3();
+function stepMissiles(dt) {
+  const now = clock.elapsedTime;
+  for (const v of vehicles) if (v.item.subMsls) for (const T of v.item.subMsls) if (!T.ready && now - T.at > MSL_RELOAD) {   // 次が入った
+    T.ready = true; T.o.visible = true;
+    if (v === ride) { showMsg(`🚀 ${T.name}：次のミサイルが入りました`); helmShown = ''; }
+  }
+  for (const m of [...missiles]) {
+    m.t += dt; _msP.copy(m.pos);
+    if (m.phase === 0) {   // 部品の向きに上がる（水の中はゆっくり）
+      m.pos.addScaledVector(m.dir, (m.pos.y < SEA ? MSL_UW : MSL_AIR) * dt);
+      if (m.pos.y < SEA && Math.random() < dt * 8) addWake(m.pos.x, m.pos.z);
+      if ((m.pos.y > SEA + 40) || (m.pos.y > SEA && m.t > 4) || m.t > 15) {
+        m.phase = 1; m.s0 = m.pos.clone(); m.u = 0;
+        const D = Math.hypot(m.tx - m.pos.x, m.tz - m.pos.z);
+        m.T = Math.max(5, D / MSL_HSPD); m.apex = Math.max(120, D * 0.25);
+      }
+    } else {   // 弧を描いて、ねらった所へ
+      m.u = Math.min(1, m.u + dt / m.T);
+      const u = m.u;
+      m.pos.set(m.s0.x + (m.tx - m.s0.x) * u, m.s0.y + (m.ty - m.s0.y) * u + m.apex * 4 * u * (1 - u), m.s0.z + (m.tz - m.s0.z) * u);
+      if (u >= 1) { mslImpact(m); continue; }
+    }
+    _msV.subVectors(m.pos, _msP);
+    if (_msV.lengthSq() > 1e-6) m.g.quaternion.setFromUnitVectors(m.d0, _msV.normalize());
+    m.g.position.copy(m.pos);
+    if (m.pos.y > SEA && (m.trail += dt) > 0.04) {   // 炎と煙の筋
+      m.trail = 0;
+      const back = _msV.lengthSq() ? _msV : m.dir;
+      fxEmit(true, m.pos.x - back.x * 2, m.pos.y - back.y * 2, m.pos.z - back.z * 2, 0, 0, 0, 1, 0.6, 0.2, 1.6, 2, 0.25, 1, 0, 0);
+      fxEmit(false, m.pos.x - back.x * 3, m.pos.y - back.y * 3, m.pos.z - back.z * 3, rnd(0.6), rnd(0.6), rnd(0.6), 0.85, 0.85, 0.85, 2.2, 3, 4, 0.55, -0.1, 0.5);
+    }
+    if (m.t > 200) removeMissile(m);
+  }
 }
 
 /* ================= ピンガー：打つと 5 秒間、相手の位置がわかる。そのあいだ自分も相手のレーダーに映る ================= */
@@ -15108,7 +15360,7 @@ async function startAiBattle(lvKey) {
   try { item = await loadItem({ name: '敵潜水艦', kind: 'vehicle', rig: 'sub', source }); } catch (e) { showMsg('敵の潜水艦を作れませんでした'); return; }
   const lv = AI_LV[lvKey] || AI_LV.normal;
   const v = makeVehicle(item, spot[0], spot[1], Math.random() * Math.PI * 2, { name: '敵潜水艦', id: 'ai-' + Math.random().toString(36).slice(2, 10) });
-  v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(), ammo: Object.assign({}, AMMO),
+  v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: Object.assign({}, AMMO),
     contact: null, think: 0, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60, over: false };
   aiSub = v; lastSubSunk = false;
   showMsg(`コンピュータと対戦（${lv.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。1000〜1500m' : '800m'} 先のどこかに敵の潜水艦がいます。音を立てずに探しましょう`);
@@ -15122,13 +15374,14 @@ function stopAiBattle(quiet) {
 function aiFire(v, type, h, dp, dist) {
   const a = v.ai, V = v.item.def.vehicle;
   if (Math.abs(wrapA(h - v.h)) > Math.PI / 2) return false;   // 艦首の前 ±90° だけ
-  const x = v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
+  const TL = subTubeLaunch(v, Math.max(0, a.tube.st.indexOf('r')), h);
+  const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5 || !tubeCount(a.tube, 'r') || !a.ammo[type]) return false;
-  const y = Math.max(heightAt(x, z) + 0.6, Math.min(v.y - V.draft * 0.5, SEA - 1));
+  const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 100), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
   tubeFire(a.tube); a.ammo[type]--;
   if (type !== 'decoy') a.tube.firedAt = now_();
-  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 100), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, src: v.id }, true);
+  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 100), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, src: v.id }, true);
   t.ai = true;
   return true;
 }
@@ -29640,6 +29893,7 @@ function frame() {
   updateMap(dt);
   updateHelm();
   stepTorps(dt);
+  stepMissiles(dt);
   stepAegis(dt);
   stepCrush(dt);
   stepAi(dt);
@@ -30516,6 +30770,7 @@ function drawWmap() {
     if (!det) { const [X, Y] = P(...A.toWorld(-2400, A.zc + 420)); g.font = '800 12px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText('✈ ' + A.name, X, Y); g.fillStyle = '#2c3640'; g.fillText('✈ ' + A.name, X, Y); }
   }
   drawAtcMap(g, P, sc);
+  drawMslMap(g, P, sc);
   // 信号のある交差点
   for (const n of roadNet.nodes) if (n.signal) { const [x, y] = P(n.x, n.z); g.fillStyle = '#333'; g.beginPath(); g.arc(x, y, Math.max(2.5, n.jr * sc), 0, 7); g.fill(); }
   const NEAR_SKIP = new Set(['はじめの浜', 'はじめの浜バスターミナル', 'はじめの入り江']);   // バス停などと重なるので出さない
@@ -30578,7 +30833,7 @@ function myPose() { return ride ? { x: ride.pos.x, z: ride.pos.y, h: visYaw(ride
 let lastPlace = '';
 setInterval(() => { try { const me = myPose(), p = OW.on ? { name: 'べつの世界' } : placeAt(me.x, me.z), t = p.city ? `${p.city} ${p.name}` : p.name;
   if (t !== lastPlace) { lastPlace = t; el('placeLabel').textContent = '・' + t; } } catch (e) { /* 読みこみ中 */ } }, 600);
-function closeWmap() { WMAP.open = false; wmapEl.hidden = true; WMAP.pick = null; WMAP.fly = null; el('wmapGoBox').hidden = true; el('wmapGo').hidden = false; el('wmapFly').hidden = true; cv.focus(); }
+function closeWmap() { WMAP.open = false; wmapEl.hidden = true; WMAP.pick = null; WMAP.fly = null; WMAP.msl = null; el('wmapMsl').hidden = true; el('wmapGoBox').hidden = true; el('wmapGo').hidden = false; el('wmapFly').hidden = true; cv.focus(); }
 // バス停の近くでは、止まっているバスの発車時刻と、次に来るバスを出す
 let stopInfoT = 0;
 let stopInfoMin = localStorage.getItem('world.stopInfoMin') === '1';
@@ -30673,6 +30928,7 @@ wmapCv.addEventListener('click', (e) => {
   const T = WMAP.tf; if (!T) return;
   const r = wmapCv.getBoundingClientRect(), px = (e.clientX - r.left) * (wmapCv.width / r.width), py = (e.clientY - r.top) * (wmapCv.height / r.height);
   const x = T.V.x0 + (px - T.ox) / T.sc, z = T.V.z0 + (py - T.oy) / T.sc;
+  if (mslRide()) { mslMapPick(x, z); return; }   // 2026-12-19：ミサイルのある潜水艦：ねらう所
   if (jetRide()) { atcMapPick(x, z); return; }
   if (!canAuto()) { WMAP.pick = null; el('wmapGoBox').hidden = true; showMsg('車を運転しているときに地図をタップすると、そこまで自動運転できます'); return; }
   const plan = planAuto(ride, x, z);
@@ -31804,6 +32060,7 @@ function jetPushBtnInit() {
   el('atcSet').addEventListener('click', atcApply);
   el('atcRep').addEventListener('click', () => { if (ATC.last) atcSay(ATC.last.who, ATC.last.msg, ATC.set); });
   el('wmapFly').addEventListener('click', () => { const P = WMAP.fly; if (!P) return; closeWmap(); atcFile(P); });
+  el('wmapMsl').addEventListener('click', () => { const M = WMAP.msl, v = mslRide(); if (!M || !v) return; closeWmap(); fireMissile(v, M.x, M.z); });
 }
 // プッシュバックのボタン：地上で止まっていて、空港の中にいるときだけ右に出す
 function jetPushHud(v, J) {
