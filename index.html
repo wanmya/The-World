@@ -962,14 +962,14 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="dials">
       <div class="dial" id="dAng"><span class="dl">角度</span><div class="dgs"><div class="dg"><button type="button" data-n="ang:10" aria-label="角度 10 増やす">▲</button><b id="vAngT">0</b><button type="button" data-n="ang:-10" aria-label="角度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="ang:1" aria-label="角度 1 増やす">▲</button><b id="vAngO">0</b><button type="button" data-n="ang:-1" aria-label="角度 1 減らす">▼</button></div><small>°</small></div><em id="cHdg"></em></div>
       <div class="dial" id="dSpd"><span class="dl">速力</span><div class="dgs"><div class="dg"><button type="button" data-n="spd:10" aria-label="速力 10 増やす">▲</button><b id="vSpdT">0</b><button type="button" data-n="spd:-10" aria-label="速力 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="spd:1" aria-label="速力 1 増やす">▲</button><b id="vSpdO">0</b><button type="button" data-n="spd:-1" aria-label="速力 1 減らす">▼</button></div><small>kt</small></div><em id="cKt"></em></div>
-      <div class="dial" id="rowNavDp"><span class="dl">深度</span><div class="dgs"><div class="dg"><button type="button" data-n="dp:10" aria-label="深度 10 増やす">▲</button><b id="vDpT">0</b><button type="button" data-n="dp:-10" aria-label="深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="dp:1" aria-label="深度 1 増やす">▲</button><b id="vDpO">0</b><button type="button" data-n="dp:-1" aria-label="深度 1 減らす">▼</button></div><small>m</small></div><em id="cDp"></em></div>
+      <div class="dial" id="rowNavDp"><span class="dl">深度</span><div class="dgs"><div class="dg"><button type="button" data-n="dp:100" aria-label="深度 100 増やす">▲</button><b id="vDpH">0</b><button type="button" data-n="dp:-100" aria-label="深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="dp:10" aria-label="深度 10 増やす">▲</button><b id="vDpT">0</b><button type="button" data-n="dp:-10" aria-label="深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="dp:1" aria-label="深度 1 増やす">▲</button><b id="vDpO">0</b><button type="button" data-n="dp:-1" aria-label="深度 1 減らす">▼</button></div><small>m</small></div><em id="cDp"></em></div>
     </div>
     <div class="hq"><button type="button" data-turn="left" class="tl">取舵</button><button type="button" data-turn="course">針路</button><button type="button" data-turn="right" class="tr">面舵</button></div>
     <div class="hq" id="rowNavQ"><button type="button" data-q="rev" id="revBtn">逆進</button><button type="button" data-q="stop">機関停止</button><button type="button" id="pingBtn" hidden>ピンガー</button></div>
   </div>
   <div id="helmTorp" hidden>
     <div class="hq"><button type="button" data-tt="war" aria-pressed="true">弾頭</button><button type="button" data-tt="guide" aria-pressed="false">誘導</button><button type="button" data-tt="decoy" aria-pressed="false">デコイ</button></div>
-    <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
+    <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:100" aria-label="魚雷の深度 100 増やす">▲</button><b id="vTdpH">0</b><button type="button" data-n="tdp:-100" aria-label="魚雷の深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
     <div class="tubes" id="tubeRow"></div>
     <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" class="fire" id="fireBtn">発射</button></div>
     <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
@@ -1826,6 +1826,7 @@ const XP = {
   stow: ['格納', 'RETRACT'], stowAng: ['格納角度', 'RETRACTANGLE'], order: ['順番', 'ORDER'], openAng: ['開く角度', 'OPENANGLE'], stay: ['開いたまま', 'STAYOPEN'], open: ['開き方', 'OPEN'],
   power: ['出力', '馬力', 'POWER'], brake: ['ブレーキ', 'BRAKE'], vto: ['離陸速度', 'TAKEOFFSPEED'], climb: ['上昇力', 'CLIMB'], turnP: ['旋回力', 'TURNRATE'],
   vclimb: ['上昇速度', 'CLIMBRATE'], hover: ['ホバリング', 'HOVER'], maxLoad: ['最大積載', '積載量', '最大積載量', 'MAXLOAD'], vmax: ['最高速度', 'MAXSPEEDKMH', 'MAXSPEED', 'TOPSPEED'],
+  maxDepth: ['最大深度', '潜航深度', '最大潜航深度', 'MAXDEPTH'],
 };
 const mpNo = (v) => v === false || v === 0 || (typeof v === 'string' && /^(なし|無し|しない|いいえ|無|off|no|false|0|none)$/i.test(mpHalf(v).trim()));
 // 乗り物ぜんたいのカスタムプロパティ：ボディ（機体・胴体・車体）を先に、なければどの部品でも
@@ -3270,8 +3271,17 @@ function rigBoat(item, root, model, gltf, def) {
     exit: [-(size.x / 2 + 0.8), 0],
     hullTop: item.hullTop,
   };
+  // 2026-12-19：最大深度（m、10〜1000。なければ 500m）＝艦体の頑丈さ。深く潜れるほど艦体が重い（重いほど回頭・加速・減速がにぶい）。
+  //   HP は艦の大きさに比例（60×8×8m で 15、最低 5）。魚雷の直撃は HP の 1/3（どんなに大きくても 3 発で沈む）
+  const V0 = item.def.vehicle, dUser = mpNum(bodyProp(root, XP.maxDepth));
+  V0.maxDepth = dUser != null && dUser > 0 ? Math.round(THREE.MathUtils.clamp(dUser, 10, 1000)) : 500;
+  const vol = Math.max(1, size.x * size.y * size.z);
+  V0.kg = Math.round(vol * 0.5 * 1000 * (0.5 + 0.5 * V0.maxDepth / 500));
+  V0.massK = THREE.MathUtils.clamp(Math.cbrt(V0.kg / BOAT_KG_REF), 0.5, 3);
+  V0.hpMax = Math.max(5, Math.round(15 * Math.cbrt(vol / (60 * 8 * 8))));
   item.size = size;
 }
+const BOAT_KG_REF = 60 * 8 * 8 * 0.5 * 1000;   // 60×8×8m・最大深度 500m の艦の重さ（これより重いと にぶい）
 
 /* 2026-12-19：潜水艦の 魚雷_1… と ミサイル_1… の部品
    魚雷：円柱のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出す。部品の数＝発射管の数（なければ 4 門・艦首から）
@@ -3457,7 +3467,7 @@ const RIGS = { car: rigAutoCar, ship: rigBoat, sub: rigBoat, plane: rigPlane, ro
    （前の説明）1km × 1km（高さ 200m）の箱。はじめの 200m の陸と入り江はそのままに、南（-z）と左右の海へ広げた。
    y=0 が海面、箱の底は y=-110、天井は y=150。沖へ行くほど深く、いちばん深い所は 100m。海には小島がいくつかと、潜水艦がくぐれるトンネルの島がある。
    地形は「決まった種のノイズ」から作るので、だれの画面でも同じ形になる（送る必要がない）。 */
-const X0 = -25000, X1 = 25000, Z0 = -25000, Z1 = 25000, Y_BOTTOM = -110, Y_TOP = 800, SEA = 0;   // 50km × 50km（2026-11-14。前は 10km × 10km、天井 150m）。まん中は はじめの浜
+const X0 = -25000, X1 = 25000, Z0 = -25000, Z1 = 25000, Y_BOTTOM = -1010, Y_TOP = 800, SEA = 0;   // 50km × 50km（2026-11-14。前は 10km × 10km、天井 150m）。まん中は はじめの浜
 const OLD = { x0: -500, x1: 500, z0: -900, z1: 100 };   // 前の 1km の世界（島・トンネル・入り江はそのまま）
 const XW = X1 - X0, ZW = Z1 - Z0, XC = (X0 + X1) / 2, ZC = (Z0 + Z1) / 2;
 const CELL = 2;   // 高さは 2m ごとの格子
@@ -3542,6 +3552,7 @@ function coastProfile(r, x, z, n) {
   let h = -32 + 29 * ss(25, 68, r) + 3 * ss(66, 80, r) + 2.6 * ss(79, 92, r);
   h += n * 1.6 * (1 - ss(70, 90, r));
   h -= 68 * ss(-150, -600, r) * (1 + n * 0.08);
+  h -= 900 * ss(-1500, -9000, r) * (1 + n * 0.05);   // 2026-12-19：外洋はさらに深く、いちばん深い所で 1000m（岸から 1.5km より先でだんだん深くなり、9km 先で 1000m）
   const inland = ss(92, 118, r);
   h += inland * (4 + Math.min(r - 92, 200) * 0.07 + (fbm(x * 1.7 + 50, z * 1.7) * 0.5 + 0.5) * 7);
   return h;
@@ -3631,7 +3642,7 @@ function newHeight0(x, z) {
   if (rc > -700) h = Math.max(h, coastProfile(rc + n * 9, x, z, n) + landRelief(rc, x + 3000, z));
   if (out) h = outerHeight(x, z, h, n);
   h = river(x, z, h);
-  return THREE.MathUtils.clamp(h, -100, 700);
+  return THREE.MathUtils.clamp(h, -1000, 700);
 }
 /* ================= 道路の網 =================
    交差点（NODES）を道（EDGES）でつなぐ。via は途中の曲がり角（r：まるみの半径 m。小さいと角、大きいとカーブ）。
@@ -8210,6 +8221,7 @@ const HELP_BOAT = `<h4>船・潜水艦・航空機・ロボット</h4><table><tr
 <tr><td>船</td><td>形だけでよい（長さ 30m まで）。長いほうに進む。<code>主砲</code>・<code>CIWS</code>・<code>前方</code> をつけるとイージス艦（200m まで）。甲板に相乗りできる。</td></tr>
 <tr><td>潜水艦</td><td><code>潜望鏡</code> がいる（全長 200m・幅 30m・高さ 60m まで）。前は <code>ライト</code> か <code>前方</code> の部品がある側（どちらもなければ Blender の −Y が前。ライトがなくても艦首から照らせます）。</td></tr>
 <tr><td>船・潜水艦の喫水</td><td>水面は艦体の<b>重心の高さ</b>（<code>船体</code> の部品があればその形、なければ全体の形の重心）。重心より下が水に沈みます。</td></tr>
+<tr><td>潜水艦の最大深度</td><td>艦体に <code>最大深度</code>＝<b>m</b>（10〜1000。例：<code>800</code>）。書かなければ 500m。深く潜れる艦体ほど頑丈で重く（回頭・加速・減速がにぶい）、近くの爆発にも強くなります。HP は艦の大きさに比例し、魚雷の直撃 3 発で沈みます。</td></tr>
 <tr><td>船・潜水艦の速さ</td><td>艦体に <code>最高速度</code>＝<b>ノット</b>（1〜80。例：<code>30</code>）。書かなければ 潜水艦 30 ノット・イージス艦 23 ノット・船 約 19 ノット。潜水艦は HP が減るとおそくなります。</td></tr>
 <tr><td>潜水艦の魚雷・ミサイル</td><td>円柱などの部品を <code>魚雷_1</code> <code>魚雷_2</code>…、<code>ミサイル_1</code> <code>ミサイル_2</code>… という名前にします（船体の中に隠してよい。撃つと部品の形のコピーが飛ぶ）。<b>魚雷</b>：部品のいちばん長い向きのうち、艦体の中心から遠いほうへ飛び出し、6m 進んでから決めた方位へ曲がる。部品の数＝発射管の数（なければ 4 門・艦首の真ん中から）。<b>ミサイル</b>：上（Blender の +Z）へ飛び出す。魚雷の画面の「🚀 ミサイル」→ 地図でねらう所をタップ → 発射（300m〜20km）。弧を描いて飛んで爆発し、水面近く（深さ 12m まで）の船・潜水艦にダメージ（25m 以内 -10・60m -5・100m -2）。1 本撃つと 120 秒で次が入る。<b>ミサイルと魚雷の爆発はとても強く</b>、町を歩くモンスター（ミサイル：25m 以内は一撃・60m 6 割・100m 2 割5分、魚雷はその半分の距離）と建物（ミサイル 45m・魚雷 22m 以内。10 分で元にもどる）もこわします。向きを変えたいときは <code>向き</code>=<code>前</code>／<code>上</code>… </td></tr>
 <tr><td>航空機</td><td>形だけでよい（80m まで）。前が −Y（Blender）。ボディに <code>種類</code>=<code>飛行機</code>・<code>ヘリ</code>・<code>飛行船</code>・<code>気球</code>（下の「航空機の種類」）。<br><b>旅客機</b>（<code>種類</code> を書かないとき）：<code>ノーズギア</code>・<code>メインギア左</code>・<code>メインギア右</code>（<code>メインギア中央</code> も可）の部品があるか、長さ 35m より大きいと旅客機になります（DC-10-30 の重さ・推力・失速速度で飛ぶ）。ギアは上の端を軸に格納。<code>フラップ左</code>・<code>フラップ右</code>（前のふちが軸）、<code>スラット…</code>、<code>スポイラー…</code> があれば動きます。</td></tr>
@@ -8289,6 +8301,7 @@ const HELP_PROPLIST = `<table><tr><th>名前</th><th>値</th><th>意味</th></tr
 <tr><th colspan="3">潜水艦（部品の名前）</th></tr>
 <tr><td><code>魚雷_1</code>…</td><td>名前</td><td>魚雷の発射管（長い向きの、艦体の中心から遠いほうへ出る）</td></tr>
 <tr><td><code>ミサイル_1</code>…</td><td>名前</td><td>地図でねらうミサイル（上へ出る）。<code>向き</code> で変えられる</td></tr>
+<tr><td><code>最大深度</code></td><td>数（m、10〜1000）</td><td>艦体に：潜れる深さ＝頑丈さ（なければ 500）。深いほど重く、爆圧に強い</td></tr>
 <tr><th colspan="3">発射・切り離し（動作=発射 / 切り離し の部品）</th></tr>
 <tr><td><code>弾数</code></td><td>数</td><td>何発まで</td></tr>
 <tr><td><code>間隔</code></td><td>数（秒）</td><td>何秒ごとに撃てるか</td></tr>
@@ -12145,13 +12158,14 @@ function stepBoat(v, dt) {
   const ordered = (mine && (sub || V.aegis)) || !!v.ai;   // 潜水艦・イージス艦（とコンピュータの潜水艦）は指示で走る
   const k = v.ai ? orderInput(v, dt, v.ai.ord) : ordered ? orderInput(v, dt) : driveInput(mine);
   const target = k.thr >= 0 ? k.thr * V.maxSpeed : k.thr * V.maxSpeed * 0.6;
+  const mk = sub ? V.massK || 1 : 1;   // 2026-12-19：潜水艦は重いほど回頭・加速・減速に時間がかかる
   if (ordered && !k.thr) {   // 機関停止：惰性で進む（速いほど遠くまで。水の抵抗で少しずつ遅くなる）
-    const a = Math.abs(v.vF), dec = Math.min(a, (0.1 * a + 0.05) * dt);
+    const a = Math.abs(v.vF), dec = Math.min(a, (0.1 * a + 0.05) * dt / mk);
     v.vF -= Math.sign(v.vF) * dec;
   } else if (ordered && Math.abs(v.vF) > 0.2 && Math.sign(target) !== Math.sign(v.vF)) {   // 逆進：スクリューを逆に回して短い距離で止まる
-    v.vF -= Math.sign(v.vF) * Math.min(Math.abs(v.vF), 1.5 * dt);
-  } else v.vF += (Math.min(target, subMax(v)) - v.vF) * Math.min(1, dt * (k.thr ? (ordered ? 0.35 : 0.7) : 0.4));   // 潜水艦・イージス艦はゆっくり加速
-  const yawRate = k.turn * V.turn * (ordered ? 1 / 3 : 1) * (0.35 + Math.min(1, Math.abs(v.vF) / 4) * 0.65) * (v.vF < -0.2 ? -1 : 1);   // 潜水艦・イージス艦はゆっくり回頭
+    v.vF -= Math.sign(v.vF) * Math.min(Math.abs(v.vF), 1.5 * dt / mk);
+  } else v.vF += (Math.min(target, subMax(v)) - v.vF) * Math.min(1, dt * (k.thr ? (ordered ? 0.35 : 0.7) : 0.4) / mk);   // 潜水艦・イージス艦はゆっくり加速
+  const yawRate = k.turn * V.turn * (ordered ? 1 / 3 : 1) / mk * (0.35 + Math.min(1, Math.abs(v.vF) / 4) * 0.65) * (v.vF < -0.2 ? -1 : 1);   // 潜水艦・イージス艦はゆっくり回頭
   const old = { x: v.pos.x, z: v.pos.y, h: v.h }, oldG = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
   v.h += yawRate * dt;
   v.pos.x += Math.sin(v.h) * v.vF * dt; v.pos.y += Math.cos(v.h) * v.vF * dt;
@@ -14105,7 +14119,7 @@ function updateUi() {
   const wv = !sv2 && !shipV && driving && ride && ride.item.spec ? ride : null, ld = wv ? Math.max(0, (wv.loadKg || 0) - 70) : 0;
   const kgT = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}t` : `${Math.round(n / 10) * 10}kg`);
   const wtTxt = wv && (wv.item.def.vehicle.air || ld > 50) ? `${wv.item.gear ? (gearUp(wv) ? 'ギア▲　' : 'ギア▼　') : ''}総重量 ${kgT(wv.item.spec.mass + ld)}${ld > 50 ? `（荷物 ${kgT(ld)}）` : ''}${overLoad(wv) ? '　⚠重すぎ' : ''}` : '';
-  const hpTxt = sv2 ? `HP ${subHp(sv2)}／${HP_MAX}（最高 ${maxKt(sv2)}kt・安全 ${safeDepth(sv2)}m）` : shipV ? `HP ${subHp(shipV)}／${HP_MAX}` : wtTxt;
+  const hpTxt = sv2 ? `HP ${subHp(sv2)}／${hpMaxOf(sv2)}（最高 ${maxKt(sv2)}kt・安全 ${safeDepth(sv2)}m・${Math.round(sv2.item.def.vehicle.kg / 1000).toLocaleString()}t・爆圧 ${blastSafeR(sv2)}m）` : shipV ? `HP ${subHp(shipV)}／${hpMaxOf(shipV)}` : wtTxt;
   let tgtTxt = '';
   if (ag) {
     const t = targetNow(ag);
@@ -14188,7 +14202,7 @@ const mapSpanFor = () => { const R = Math.max(radarR.sub, radarR.aegis); return 
 let mapBuild = null;
 function mapColor(h, x, z, out, k) {
   let r, gg, b;
-  if (h < SEA) { const t = Math.min(1, (SEA - h) / 100); r = 70 - 55 * t; gg = 170 - 110 * t; b = 215 - 95 * t; }
+  if (h < SEA) { const t = Math.min(1, (SEA - h) / 100), u = THREE.MathUtils.clamp((SEA - h - 100) / 900, 0, 1); r = (70 - 55 * t) * (1 - 0.6 * u); gg = (170 - 110 * t) * (1 - 0.6 * u); b = (215 - 95 * t) * (1 - 0.45 * u); }   // 100m より深い所はさらに濃い青（1000m まで）
   else if (h < 1.6) { r = 236; gg = 218; b = 168; }
   else { const t = Math.min(1, h / 60); r = 120 - 50 * t; gg = 185 - 60 * t; b = 95 - 40 * t; if (h > 70) { r = gg = b = 150 + 95 * Math.min(1, Math.max(0, (h - 150) / 300)); } }   // 150m より高い山（みなみ連山）は白っぽく
   if (archTop(x, z) > h) { r = 150; gg = 142; b = 130; }   // トンネルの屋根
@@ -14369,15 +14383,29 @@ const ord = { hdg: 0, kt: 0, dp: 0, ang: 0, spd: 0, rev: false, ttype: 'war', td
 let helmTurn = null;
 const TURN_NAME = { left: '取舵', right: '面舵', course: '針路' };
 let helmTab = 'nav';
-// HP：最大 15。最高速力（ノット）は HP と同じ。直撃で -7、50m 以内の爆発で -2、0 で沈没
-const HP_MAX = 15, HIT_DMG = 7, NEAR_R = 150, CHAIN_R = 50;   // CHAIN_R：この距離の魚雷は誘爆する
-// 近くの爆発：50m 以内 -5、50〜100m -3、100〜150m -1
-const nearDmg = (d) => (d < 50 ? 5 : d < 100 ? 3 : d < 150 ? 1 : 0);
-/* 圧壊深度：HP が満タンなら 80m まで平気。HP が 1 減るごとに 6m 浅くなる（HP 10 なら 50m）。
-   それより深いと 10 秒ごとに HP が減る：安全な深さから 10m ごとに 3 ずつ増える（+0〜10m は -3、+10〜20m は -6 …）。HP 0 で圧壊・沈没 */
+// HP：艦の大きさに比例（V.hpMax、60×8×8m で 15）。最高速力は HP に比例。直撃で HP の 1/3（3 発で沈む）、0 で沈没
+// 2026-12-19：CHAIN_R 50 → 500m。この距離で爆発があると、敵味方にかかわらず魚雷が誘爆する
+const HP_MAX = 15, NEAR_R = 2000, CHAIN_R = 500;   // NEAR_R：爆圧が届くかを見る範囲
+const hpMaxOf = (v) => (v && v.item.def.vehicle.hpMax) || HP_MAX;
+const hitDmg = (v) => Math.ceil(hpMaxOf(v) / 3);
+/* 爆圧（2026-12-19 わんみゃさんの案）：安全距離は ふつう 1500m（最大深度 500m・無傷）。頑丈な艦体（最大深度が深い）ほど、無傷なほど短く、
+   いちばん頑丈でも 500m より近いとダメージ。弱い・傷ついた艦体は長い（最大 2000m）。
+   強さ s ＝ 最大深度/500 ×（0.4 + 0.6 × HP の残り）。安全距離 ＝ 1500 − 1000 ×(s − 1)（500〜2000m）。
+   安全距離より近いと：HP の 1/3 ×（1 − 距離/安全距離)² ×（1.2/s、0.5〜1.5 倍）。最低 1、直撃（HP の 1/3）より大きくはならない */
+const hullStrength = (v) => (maxDepthOf(v) / 500) * (0.4 + 0.6 * Math.max(0, subHp(v)) / hpMaxOf(v));
+const blastSafeR = (v) => Math.round(THREE.MathUtils.clamp(1500 - 1000 * (hullStrength(v) - 1), 500, 2000));
+function nearDmg(d, v) {
+  const R = blastSafeR(v);
+  if (d >= R) return 0;
+  const s = hullStrength(v), k = THREE.MathUtils.clamp(1.2 / Math.max(0.05, s), 0.5, 1.5);
+  return Math.min(hitDmg(v), Math.max(1, Math.ceil(hpMaxOf(v) / 3 * (1 - d / R) ** 2 * k)));
+}
+/* 圧壊深度（2026-12-19）：HP が満タンなら 最大深度（なければ 500m）まで平気。HP が減ると浅くなる（HP 0 に近いと 40%）。
+   それより深いと 10 秒ごとに HP が減る：HP の 10% ×（最大深度の 5% こえるごとに +1）。HP 0 で圧壊・沈没 */
 const CRUSH_EVERY = 10;
-const safeDepth = (v) => Math.max(0, 80 - (HP_MAX - subHp(v)) * 6);
-const crushDmg = (v) => { const over = subDepth(v) - safeDepth(v); return over > 0.5 ? 2 * (Math.floor(over / 10) + 1) : 0; };
+const maxDepthOf = (v) => (v && v.item.def.vehicle.maxDepth) || 500;
+const safeDepth = (v) => Math.round(maxDepthOf(v) * (0.4 + 0.6 * Math.max(0, subHp(v)) / hpMaxOf(v)));
+const crushDmg = (v) => { const over = subDepth(v) - safeDepth(v); return over > 0.5 ? Math.max(1, Math.round(hpMaxOf(v) * 0.1)) * (Math.floor(over / (maxDepthOf(v) * 0.05)) + 1) : 0; };
 let crushT = 0;
 function stepCrush(dt) {
   const v = helmSub();
@@ -14392,11 +14420,11 @@ function stepCrush(dt) {
 function onHpSync(p) {
   const d = p && p.data, v = d && typeof d.id === 'string' && vehicles.find((x) => x.id === d.id);
   if (!v || v.sunk || !isBoat(v)) return;
-  const dmg = subHp(v) - num(d.hp, 0, HP_MAX, subHp(v));
+  const dmg = subHp(v) - num(d.hp, 0, hpMaxOf(v), subHp(v));
   if (dmg > 0) damageSub(v, dmg, '水圧で圧壊！');
 }
-const subHp = (v) => (v.hp == null ? HP_MAX : v.hp);
-function subMax(v) { const m = v.item.def.vehicle.maxSpeed; return vtype(v) === 'sub' ? m * Math.max(0, subHp(v)) / HP_MAX : m; }   // 潜水艦の最高速度は HP に比例（満タンで 30 ノット）
+const subHp = (v) => (v.hp == null ? hpMaxOf(v) : v.hp);
+function subMax(v) { const m = v.item.def.vehicle.maxSpeed; return vtype(v) === 'sub' ? m * Math.max(0, subHp(v)) / hpMaxOf(v) : m; }   // 潜水艦の最高速度は HP に比例（満タンで 30 ノット）
 function maxKt(v) { return Math.round(subMax(v) / KT); }
 // 魚雷発射管 4 門：「装填」を 1 回押すごとに 1 門。1 番から順に 1 門ずつ、1 門 25 秒。装填中と発射後 2 秒は音が出る
 const LOAD_TIME = 25, TUBES = 4;
@@ -14426,7 +14454,8 @@ function tubeStep(tb, t) {   // 装填が終わったら次の門へ。新しく
   return 0;
 }
 function tubeFire(tb) { const i = tb.st.indexOf('r'); if (i >= 0) tb.st[i] = ''; return i + 1; }
-// 魚雷が爆発してから 5 秒間は、だれの音も聞こえない
+// 魚雷が爆発してから 30 秒間は、だれの音も聞こえない（2026-12-19：5 → 30 秒。ソナーで聞こえる 15km より遠い爆発は関係ない）
+const DEAF_TIME = 30;
 let deafUntil = 0;
 const deaf = () => clock.elapsedTime < deafUntil;
 // 音：スクリューを回して進んでいる（機関停止の惰性は無音）・装填中・撃った直後
@@ -14467,8 +14496,8 @@ function clampOrders(v) {
   ord.ang = THREE.MathUtils.clamp(ord.ang, 0, 360);
   ord.spd = THREE.MathUtils.clamp(ord.spd, 0, ord.rev ? maxRev : maxKt(v));
   ord.kt = ord.rev ? -ord.spd : ord.spd;   // 逆進中はスクリューを逆に回す
-  ord.dp = THREE.MathUtils.clamp(ord.dp, 0, 100);
-  ord.tdp = THREE.MathUtils.clamp(ord.tdp, 1, 100);
+  ord.dp = THREE.MathUtils.clamp(ord.dp, 0, 1000);
+  ord.tdp = THREE.MathUtils.clamp(ord.tdp, 1, 1000);
   ord.tdist = THREE.MathUtils.clamp(ord.tdist, 20, WAR_RANGE);
   ord.ttime = DECOY_TIME;
 }
@@ -14530,10 +14559,10 @@ function updateHelm() {
   if (!v) { el('subBtns').style.bottom = ''; return; }
   el('subBtns').style.bottom = window.innerWidth < 760 ? helmEl.offsetHeight + 24 + 'px' : '';
   const b = bearingOf(v.h);
-  const dig = { vAngT: Math.floor(Math.round(ord.ang) / 10), vAngO: Math.round(ord.ang) % 10, vSpdT: Math.floor(Math.round(ord.spd) / 10), vSpdO: Math.round(ord.spd) % 10, vDpT: Math.floor(Math.round(ord.dp) / 10), vDpO: Math.round(ord.dp) % 10 };
+  const dig = { vAngT: Math.floor(Math.round(ord.ang) / 10), vAngO: Math.round(ord.ang) % 10, vSpdT: Math.floor(Math.round(ord.spd) / 10), vSpdO: Math.round(ord.spd) % 10, vDpH: Math.floor(Math.round(ord.dp) / 100) % 10, vDpT: Math.floor(Math.round(ord.dp) / 10) % 10, vDpO: Math.round(ord.dp) % 10 };
   const tn = helmTurn ? (helmTurn.mode === 'course' ? `針路 ${fmtB(helmTurn.target)}° へ旋回中（もう一度押すと止まる）` : `${TURN_NAME[helmTurn.mode]} 旋回中… あと ${Math.max(0, Math.round(helmTurn.remain))}°（もう一度押すと止まる）`) : '';
   const td = Math.round(ord.tdist), tp = Math.round(ord.tdp);
-  Object.assign(dig, { vTdpT: Math.floor(tp / 10), vTdpO: tp % 10, vTdM: Math.floor(td / 10000), vTdK: Math.floor(td / 1000) % 10, vTdH: Math.floor(td / 100) % 10, vTdT: Math.floor(td / 10) % 10, vTdO: td % 10 });
+  Object.assign(dig, { vTdpH: Math.floor(tp / 100) % 10, vTdpT: Math.floor(tp / 10) % 10, vTdpO: tp % 10, vTdM: Math.floor(td / 10000), vTdK: Math.floor(td / 1000) % 10, vTdH: Math.floor(td / 100) % 10, vTdT: Math.floor(td / 10) % 10, vTdO: td % 10 });
   const vals = {};
   const now = { cHdg: fmtB(b), cKt: String(Math.round(v.vF / KT)), cDp: subDepth(v).toFixed(0) };
   if (isSub) stepTubes();
@@ -14600,7 +14629,7 @@ helmEl.addEventListener('click', (e) => {
 /* ================= 魚雷：艦首の向きへ発射。弾頭は最高 80 ノット・決めた距離で爆発、誘導は最高 60 ノットで音を追い当たると爆発、デコイは艦の最高速度（被害なし） ================= */
 // 2026-12-19：弾頭 最高 80 ノット・誘導 60 ノット・デコイはその潜水艦の最高速度。発射管から 10 ノットで出て、約 9 秒で最高速度まで加速する
 const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 30000, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの射程（2026-12-19：デコイも 30km 進んでから消える）
-const SAFE_FIRE = 1500;   // 2026-12-19：爆発安全距離 1500m。これより近い敵には撃てない（爆発に巻き込まれる）。デコイは別
+const SAFE_FIRE = 1500;   // 2026-12-19：爆発安全距離 ふつう 1500m。艦ごとの安全距離（blastSafeR）より近い敵には撃てない（爆圧に巻き込まれる）。デコイは別
 // 誘導魚雷：前 ±80°・300m 以内の音（動いている潜水艦とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
 const SEEK_R = 300, SEEK_CONE = (80 * Math.PI) / 180, SEEK_TURN = (20 * Math.PI) / 180;
 const torps = [];
@@ -14692,7 +14721,7 @@ function fireTorpedo() {
       const dx = c.x - v.pos.x, dz = c.z - v.pos.y, d = Math.hypot(dx, dz);
       if (d < near && Math.abs(wrapA(Math.atan2(dx, dz) - h)) < Math.PI / 4) near = d;
     }
-    if (near < SAFE_FIRE) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。${SAFE_FIRE}m 以上離れないと撃てません（爆発に巻き込まれます）。デコイは撃てます`); return; }
+    const SR = blastSafeR(v); if (near < SR) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。この艦の安全距離 ${SR}m 以上離れないと撃てません（爆圧に巻き込まれます）。デコイは撃てます`); return; }
   }
   const TL = subTubeLaunch(v, Math.max(0, tube.st.indexOf('r')), h);
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
@@ -14784,7 +14813,7 @@ function steerGuide(t, dt) {
   } else if (s.length) {
     const g = s.reduce((a, b) => (b.d < a.d ? b : a));
     t.h += THREE.MathUtils.clamp(g.a, -SEEK_TURN * dt, SEEK_TURN * dt);
-    t.dp = THREE.MathUtils.clamp(SEA - g.y, 1, 100); t.seek = 'lock';
+    t.dp = THREE.MathUtils.clamp(SEA - g.y, 1, 1000); t.seek = 'lock';
   } else t.seek = '';   // 音がなければそのまま直進
   t.syncT += dt;
   if (t.syncT > 0.5 && net.room && !t.ai) { t.syncT = 0; net.room.emit('tg', { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), h: +t.h.toFixed(3), dp: +t.dp.toFixed(1) }).catch(() => {}); }
@@ -14793,7 +14822,7 @@ function onTorpGuide(p) {   // ほかの人の誘導魚雷の向きを合わせ�
   const d = p && p.data, t = d && typeof d.id === 'string' && torps.find((o) => o.id === d.id && !o.mine);
   if (!t) return;
   if (d.gone) { removeTorp(t); return; }
-  t.x = num(d.x, X0, X1, t.x); t.y = num(d.y, Y_BOTTOM, SEA, t.y); t.z = num(d.z, Z0, Z1, t.z); t.h = num(d.h, -100, 100, t.h); t.dp = num(d.dp, 1, 100, t.dp);
+  t.x = num(d.x, X0, X1, t.x); t.y = num(d.y, Y_BOTTOM, SEA, t.y); t.z = num(d.z, Z0, Z1, t.z); t.h = num(d.h, -100, 100, t.h); t.dp = num(d.dp, 1, 1000, t.dp);
 }
 /* 潜水艦の船体に 30° 以下の浅い角度で当たった魚雷は、爆発せず鏡のように跳ね返る（入った角度＝出る角度）。
    船体は箱とみなし、めり込みの浅いほうの面（横腹か、艦首・艦尾）に当たったことにする */
@@ -14824,7 +14853,7 @@ function stepTorps(dt) {
     if (t.goal != null) {   // 2026-12-19：発射管の向きにまっすぐ出てから（6m）、決めた方位へ曲がる
       if (t.dist > 6) { const a = wrapA(t.goal - t.h), k = (40 * Math.PI / 180) * dt; if (Math.abs(a) <= k) { t.h = t.goal; t.goal = null; } else t.h += Math.sign(a) * k; }
     } else if (t.guide && t.mine) steerGuide(t, dt);
-    t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -3 * dt, 3 * dt);
+    t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -6 * dt, 6 * dt);   // 2026-12-19：深い海に合わせて 3 → 6m/s
     t.v = Math.min(t.speed, t.v + Math.max(t.speed - TORP_V0, 0) / TORP_ACC_T * dt);   // 加速しながら進む
     const step = Math.min(t.v * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
     t.x += Math.sin(t.h) * step; t.z += Math.cos(t.h) * step; t.dist += step;
@@ -14860,7 +14889,8 @@ colGeo.translate(0, 0.5, 0);
 let shakeUntil = 0, shakePow = 0;
 const isMine = (v) => v && (v === ride || (aboard && aboard.v === v));
 function boom(x, y, z, hitV, near, decoy) {
-  deafUntil = clock.elapsedTime + 5;
+  const meB = ride || (aboard && aboard.v);
+  if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + DEAF_TIME);
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
   flash.position.set(x, y, z); scene.add(flash);
   const b = { flash, col: null, t: 0 };
@@ -14871,24 +14901,24 @@ function boom(x, y, z, hitV, near, decoy) {
   booms.push(b);
   for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, r = Math.random() * 3; addWake(x + Math.cos(a) * r, z + Math.sin(a) * r); }
   const d = camera.position.distanceTo(flash.position);
-  const mineHit = isMine(hitV), mineNear = (near || []).some(isMine);
+  const mineHit = isMine(hitV), mineNear = (near || []).some((v) => isMine(v) && nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v) > 0);
   if (d < 80 || mineHit || mineNear) { shakePow = mineHit ? 0.6 : mineNear ? 0.45 : 0.35 * (1 - d / 80); shakeUntil = clock.elapsedTime + (mineHit ? 1.2 : 0.7); }
   if (decoy) return;
   b.k = 3; b.big = true;   // 2026-12-19：魚雷の爆発をとても大きく
   if (SEA - y < 14) hugeBoom(x, Math.max(y, SEA), z, 8, true);
   else for (let i = 0; i < 40; i++) fxEmit(true, x + rnd(6), y + rnd(6), z + rnd(6), rnd(6), rnd(6), rnd(6), 1, 0.85, 0.5, 2 + Math.random() * 3, 3, 0.8, 0.9, 0, 0.6);
   if (mineHit) { hitV.vF *= 0.2; hitV.roll += 0.25; hitV.pitch -= 0.1; }
-  if (hitV && isBoat(hitV) && !hitV.sunk) damageSub(hitV, HIT_DMG, '魚雷が直撃！');
+  if (hitV && isBoat(hitV) && !hitV.sunk) damageSub(hitV, hitDmg(hitV), '魚雷が直撃！');
   // 近くの魚雷は巻き込まれて誘爆する（デコイは消える）。自分の画面で動かしている魚雷だけ
   for (const t of torps) if (t.mine && !t.chainAt && Math.hypot(t.x - x, t.y - y, t.z - z) < CHAIN_R) t.chainAt = clock.elapsedTime + 0.15 + Math.random() * 0.1;
-  for (const v of near || []) { const dm = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z)); if (!v.sunk && dm) damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); }
+  for (const v of near || []) { const dm = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v); if (!v.sunk && dm) damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); }
 }
 const SINK_LIFE = 180;   // 沈んでから 3 分で消える
 function damageSub(v, dmg, what) {
   v.hp = Math.max(0, subHp(v) - dmg);
   const mine = isMine(v);
   if (v.hp > 0) {
-    if (mine) showMsg(`${what} HP ${v.hp}／${HP_MAX}（最高 ${maxKt(v)} ノット）`);
+    if (mine) showMsg(`${what} HP ${v.hp}／${hpMaxOf(v)}（最高 ${maxKt(v)} ノット・安全 ${safeDepth(v)}m）`);
     if (ride === v) { ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = ''; }
     return;
   }
@@ -14929,7 +14959,7 @@ function onTorp(p) {
   const d = p && p.data;
   if (!d || typeof d.id !== 'string' || !OK_ID.test(d.id) || torps.some((t) => t.id === d.id)) return;
   if (torps.length > 40) return;
-  launchTorpedo({ id: d.id, k: d.k === 'decoy' || d.k === 'guide' ? d.k : 'war', x: num(d.x, X0, X1), y: num(d.y, Y_BOTTOM, SEA), z: num(d.z, Z0, Z1), h: num(d.h, -10, 10), dp: num(d.dp, 1, 200, 10),
+  launchTorpedo({ id: d.id, k: d.k === 'decoy' || d.k === 'guide' ? d.k : 'war', x: num(d.x, X0, X1), y: num(d.y, Y_BOTTOM, SEA), z: num(d.z, Z0, Z1), h: num(d.h, -10, 10), dp: num(d.dp, 1, 1000, 10),
     h0: d.h0 != null ? num(d.h0, -10, 10) : null, ti: d.ti != null ? num(d.ti, 0, 15) | 0 : null,
     dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), sp: d.sp != null ? num(d.sp, 1, 80, 25) : 0, time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '' }, false);
 }
@@ -15033,7 +15063,7 @@ function mslBoomFx(x, y, z) {
   if (dc < 900) { shakePow = 1.4 * (1 - dc / 900); shakeUntil = clock.elapsedTime + 1.6; }
 }
 function mslDamage(x, z, hits) {   // hits：[[id, dmg]]。自分の画面の乗り物にダメージ
-  for (const [id, dm] of hits) { const v = vehicles.find((u) => u.id === id); if (v && !v.sunk && isBoat(v)) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(Math.hypot(v.pos.x - x, v.pos.y - z))}m）`); }
+  for (const [id, dm] of hits) { const v = vehicles.find((u) => u.id === id); if (v && !v.sunk && isBoat(v)) damageSub(v, Math.min(dm, hitDmg(v)), `ミサイルが近くで爆発！（${Math.round(Math.hypot(v.pos.x - x, v.pos.y - z))}m）`); }
 }
 function mslImpact(m) {
   const x = m.pos.x, y = m.ty, z = m.pos.z;
@@ -15047,7 +15077,7 @@ function mslImpact(m) {
     if (v.shared && v.id) hits.push([v.id, ring[1]]); else local.push([v, ring[1], dd]);
   }
   mslDamage(x, z, hits);
-  for (const [v, dm, dd] of local) damageSub(v, dm, `ミサイルが近くで爆発！（${Math.round(dd)}m）`);
+  for (const [v, dm, dd] of local) damageSub(v, Math.min(dm, hitDmg(v)), `ミサイルが近くで爆発！（${Math.round(dd)}m）`);
   weaponBlast(x, y, z, 'msl');
   if (net.room) net.room.emit('mboom', { id: m.id, x: Math.round(x), y: Math.round(y), z: Math.round(z), hits }).catch(() => {});
 }
@@ -15057,7 +15087,7 @@ function onMslBoom(p) {
   const m = missiles.find((q) => q.id === d.id);
   if (m) removeMissile(m);
   if (!m || !m.boomed) mslBoomFx(x, y, z);
-  const hits = Array.isArray(d.hits) ? d.hits.filter((h) => Array.isArray(h) && typeof h[0] === 'string' && OK_ID.test(h[0])).slice(0, 20).map((h) => [h[0], num(h[1], 0, HP_MAX, 0)]) : [];
+  const hits = Array.isArray(d.hits) ? d.hits.filter((h) => Array.isArray(h) && typeof h[0] === 'string' && OK_ID.test(h[0])).slice(0, 20).map((h) => [h[0], num(h[1], 0, 1000, 0)]) : [];
   mslDamage(x, z, hits);
 }
 const _msP = new THREE.Vector3(), _msV = new THREE.Vector3();
@@ -15196,11 +15226,23 @@ function sonarHears(d, quiet, key) {
   h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h ^= h >>> 13;
   return (h >>> 0) / 4294967296 < p;
 }
+// 2026-12-19：ピンガーの反響は、あいだに陸や海底の山（地形の死角）があると返ってこない。40m ごとに地形の高さを見る（相手ごとに 1 秒おぼえる）
+const losMemo = new Map();
+function pingLos(ax, ay, az, bx, by, bz, key) {
+  const now = clock.elapsedTime, m = losMemo.get(key);
+  if (m && now - m.t < 1 && Math.abs(m.x - bx) + Math.abs(m.z - bz) < 30) return m.ok;
+  const d = Math.hypot(bx - ax, bz - az), n = Math.min(800, Math.ceil(d / 40));
+  let ok = true;
+  for (let i = 1; i < n && ok; i++) { const f = i / n, x = ax + (bx - ax) * f, z = az + (bz - az) * f; if (outsideBox(x, z, 1) || heightAt(x, z) > ay + (by - ay) * f) ok = false; }
+  losMemo.set(key, { t: now, x: bx, z: bz, ok });
+  if (losMemo.size > 200) losMemo.delete(losMemo.keys().next().value);
+  return ok;
+}
 function heardSub(peer, o) {
   if (!isSubDriver(o)) return false;
   const me = ride || (aboard && aboard.v);
   const inRange = !me || sonarHears(Math.hypot(o.t.x - me.pos.x, o.t.z - me.pos.y), o.t.sp <= 5, 'p:' + peer);
-  return (o.t.ns && !deaf() && inRange) || (pingers.get(peer) || 0) > clock.elapsedTime || clock.elapsedTime < myPingUntil;
+  return (o.t.ns && !deaf() && inRange) || (pingers.get(peer) || 0) > clock.elapsedTime || (clock.elapsedTime < myPingUntil && (!me || pingLos(me.pos.x, me.y, me.pos.y, o.t.x, o.t.y, o.t.z, 'p:' + peer)));
 }
 // レーダーに映っている音（選べる目標）：key は 'p:<人>' か 't:<魚雷>'（デコイは潜水艦と見分けがつかない）
 function subContacts() {
@@ -15255,14 +15297,14 @@ function subAim(v) {
   if (!subTarget) return null;
   const c = subContacts().find((c) => c.key === subTarget) || (ghosts.has(subTarget) ? Object.assign({ ghost: true }, ghosts.get(subTarget)) : null);
   if (!c) return null;
-  return { ghost: !!c.ghost, h: Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dp: THREE.MathUtils.clamp(Math.round(SEA - c.y), 1, 100), d: Math.hypot(c.x - v.pos.x, c.z - v.pos.y) };
+  return { ghost: !!c.ghost, h: Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dp: THREE.MathUtils.clamp(Math.round(SEA - c.y), 1, 1000), d: Math.hypot(c.x - v.pos.x, c.z - v.pos.y) };
 }
 function sendPing() {
   const v = helmSub();
   if (!v) return;
   if (clock.elapsedTime < myPingUntil) { showMsg('ピンガーの反響を聞いています'); return; }
   myPingUntil = clock.elapsedTime + PING_TIME;
-  showMsg('ピンガーを打ちました。5 秒間、相手の位置がわかります（相手にも自分の位置が知られます）');
+  showMsg('ピンガーを打ちました。5 秒間、相手の位置がわかります（陸や海底の山のかげにいる相手はわかりません。相手にも自分の位置が知られます）');
   if (net.room) net.room.emit('ping', {}).catch(() => {});
 }
 el('pingBtn').addEventListener('click', sendPing);
@@ -15452,7 +15494,7 @@ function aiNoisy(v) {
 function aiHeardByMe(v) {
   const me = ride || (aboard && aboard.v);
   if (!me) return false;
-  if (now_() < v.ai.pingUntil || now_() < myPingUntil) return true;
+  if (now_() < v.ai.pingUntil || (now_() < myPingUntil && pingLos(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y, 'a:' + v.id))) return true;
   const d = Math.hypot(v.pos.x - me.pos.x, v.pos.y - me.pos.y);
   return aiNoisy(v) && sonarHears(d, Math.abs(v.vF) / KT <= 5, 'a:' + v.id);
 }
@@ -15499,10 +15541,10 @@ function aiFire(v, type, h, dp, dist) {
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5 || !tubeCount(a.tube, 'r') || !a.ammo[type]) return false;
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
-  if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 100), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
+  if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
   tubeFire(a.tube); a.ammo[type]--;
   if (type !== 'decoy') a.tube.firedAt = now_();
-  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 100), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
+  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
   t.ai = true;
   return true;
 }
@@ -15524,7 +15566,7 @@ function stepAi(dt) {
   const heard = [];
   if (me && !me.sunk) {
     const d = Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y), slow = Math.abs(me.vF) / KT <= 5;
-    if ((subNoisy(me) && sonarHears(d / lv.hear, slow, 'me')) || t < myPingUntil || t < a.pingUntil) heard.push({ x: me.pos.x, y: me.y, z: me.pos.y, d });
+    if ((subNoisy(me) && sonarHears(d / lv.hear, slow, 'me')) || t < myPingUntil || (t < a.pingUntil && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me'))) heard.push({ x: me.pos.x, y: me.y, z: me.pos.y, d });
   }
   if (!deaf()) for (const o of torps) if (o.decoy && !o.ai) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear, false, 't:' + o.id)) heard.push({ x: o.x, y: o.y, z: o.z, d }); }
   if (heard.length) {
@@ -15541,7 +15583,7 @@ function stepAi(dt) {
     if (off < 0.45 && (!threat || d < threat.d)) threat = { o, d };
   }
   const safe = Math.max(5, safeDepth(v) - 5), bed = Math.max(0, SEA - heightAt(v.pos.x, v.pos.y) - 6);
-  const maxDp = Math.min(safe, bed, 95);
+  const maxDp = Math.min(safe, bed, 990);
   const topKt = Math.min(lv.maxKt, maxKt(v));
   if (threat && lv.evade && t > a.evadeUntil) {
     // かわす：魚雷の進む向きに直角へ全速、深さも変える。デコイがあれば撃つ
@@ -15556,7 +15598,7 @@ function stepAi(dt) {
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
-      if (fresh && tubeCount(a.tube, 'r') && d < 6000 && d >= SAFE_FIRE + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
+      if (fresh && tubeCount(a.tube, 'r') && d < 6000 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
         const err = ((Math.random() * 2 - 1) * lv.err * Math.PI) / 180;
         const h = Math.atan2(c.x - v.pos.x, c.z - v.pos.y) + err;
         const type = lv.guide && a.ammo.guide && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : a.ammo.war ? 'war' : a.ammo.guide ? 'guide' : null;
@@ -15564,8 +15606,9 @@ function stepAi(dt) {
       }
       // 近づく。安全距離 +120m より近ければ（ふつう・つよい）機関を止めて静かに待つ
       a.ord.hdg = Math.round(bearingTo(v, c.x, c.z));
-      a.ord.kt = lv.quiet && d < SAFE_FIRE + 120 ? 0 : Math.min(topKt, d > SAFE_FIRE + 120 ? 8 : 5);
-      if (d < SAFE_FIRE + 20) { a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = Math.min(topKt, 8); }   // 近すぎて撃てないので離れる
+      const SR = blastSafeR(v);
+      a.ord.kt = lv.quiet && d < SR + 120 ? 0 : Math.min(topKt, d > SR + 120 ? 8 : 5);
+      if (d < SR + 20) { a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = Math.min(topKt, 8); }   // 近すぎて撃てないので離れる
       a.ord.dp = THREE.MathUtils.clamp(Math.round(SEA - c.y), 8, maxDp);
     } else {
       // 見回り：ときどき向きを変えて進み、ときどき止まって耳をすます
