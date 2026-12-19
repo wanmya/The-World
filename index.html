@@ -21305,7 +21305,7 @@ const plAlive = () => PL.hp > 0 && plOnFoot();
 // 撃たれた
 function plHurt(dmg, from) {
   if (PL.hp <= 0) return false;
-  if (RIDE.on || SK.ride) return false;   // 2026-12-12：のりあい車の中は 安全
+  if (RIDE.on || SK.ride || TI.ride) return false;   // 2026-12-12：のりあい車の中は 安全（2026-12-18：連絡船も）
   const now = clock.elapsedTime;
   if (now < (PL.invT || 0)) return false;   // 2026-12-03：1 度攻撃されたら 1.5 秒は無敵
   // 2026-12-10：🌟 才能「サイドステップ」（当たる瞬間に横へよける。何秒かに 1 回）・「みかわし」（MISS）
@@ -21577,6 +21577,7 @@ const ITM = {
   megapotion: { c: 'med', n: 'メガポーション', ic: '🍶', heal: 1500, buy: 22000, sell: 6600, shop: 2, d: 'HP 1500 回復（岩の町ロッカで売っている）' },   // 2026-12-10
   skelixir: { c: 'med', n: '天空のエリクサー', ic: '✨', heal: 10000, buy: 150000, sell: 45000, shop: 5, d: 'HP 10000 回復（天空都市エアリアで売っている）' },   // 2026-12-12
   ultrapotion: { c: 'med', n: 'ウルトラポーション', ic: '🫙', heal: 6000, buy: 90000, sell: 27000, shop: 4, d: 'HP 6000 回復（あわの町マリネで売っている）' },   // 2026-12-12
+  tpjuice: { c: 'med', n: 'ココナッツジュース', ic: '🥥', heal: 2800, buy: 45000, sell: 13500, shop: 6, d: 'HP 2800 回復（常夏の町ルアナで売っている）' },   // 2026-12-18
   gigapotion: { c: 'med', n: 'ギガポーション', ic: '🧉', heal: 3200, buy: 52000, sell: 15600, shop: 3, d: 'HP 3200 回復（カンテラの町で売っている）' },   // 2026-12-12
   ether: { c: 'med', n: '魔力の水', ic: '💧', mp: 60, buy: 1500, sell: 450, shop: 1, d: 'MP 60 回復' },
   hiether: { c: 'med', n: '濃い魔力の水', ic: '🔷', mp: 160, buy: 4500, sell: 1300, shop: 1, d: 'MP 160 回復' },
@@ -21586,6 +21587,7 @@ const ITM = {
   scale: { c: 'mat', n: 'モンスターのうろこ', ic: '🐉', sell: 1500, d: '野良モンスターのドロップ' },
   fang: { c: 'mat', n: 'モンスターのきば', ic: '🦷', sell: 3000, d: '野良モンスターのドロップ（めずらしい）' },
   rkcrys: { c: 'mat', n: 'すなの結晶', ic: '🔶', sell: 6000, d: 'ガラン岩山のモンスターのドロップ' },   // 2026-12-10
+  tpshell: { c: 'mat', n: 'きれいな貝がら', ic: '🐚', sell: 11000, d: 'とこなつ諸島のモンスターのドロップ' },   // 2026-12-18
   skfeather: { c: 'mat', n: '天空の羽', ic: '🪶', sell: 30000, d: 'そらの群島のモンスターのドロップ' },   // 2026-12-12
   uwpearl: { c: 'mat', n: '海のしんじゅ', ic: '🫧', sell: 20000, d: 'みなそこの海のモンスターのドロップ' },   // 2026-12-12
   fkcrys: { c: 'mat', n: 'ふかみの水晶', ic: '🔷', sell: 12000, d: 'ふかみの大穴のモンスターのドロップ' },   // 2026-12-12
@@ -21727,10 +21729,10 @@ function qPay(q) {
 }
 const qKn = (q) => (q.k === 'any' ? `Lv${q.lv}以上のモンスター` : TW_K[q.k].n);   // 2026-12-04
 function qTitle(q) {
-  if (q.t === 'tw') return `${q.cst === 5 ? '📜 ギルド：空の' : q.cst === 4 ? '📜 ギルド：海の' : q.cst === 3 ? '📜 ギルド：大穴の' : q.cst === 2 ? '📜 ギルド：岩山の' : q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
+  if (q.t === 'tw') return `${q.cst === 6 ? '📜 ギルド：島の' : q.cst === 5 ? '📜 ギルド：空の' : q.cst === 4 ? '📜 ギルド：海の' : q.cst === 3 ? '📜 ギルド：大穴の' : q.cst === 2 ? '📜 ギルド：岩山の' : q.cst ? '📜 ギルド：外の森の' : '🏯 塔の討伐：'}${qKn(q)}を ${q.n} ひき たおす（${q.got || 0}/${q.n}）`;
   if (q.t === 'hunt') return `⚔ 討伐：野良モンスターの討伐に ${q.n} 回 参加する（${q.got || 0}/${q.n}）`;
   if (q.t === 'haul') return `🚚 運搬：${q.what}を ${q.an} → ${q.bn}（${(q.dist / 1000).toFixed(1)}km）${q.st ? '・つみました' : ''}`;
-  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst === 5 ? 'エアリアの冒険者ギルド' : q.cst === 4 ? 'マリネの冒険者ギルド' : q.cst === 3 ? 'カンテラの冒険者ギルド' : q.cst === 2 ? 'ロッカの冒険者ギルド' : q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
+  return `🎒 収集：${itxt(q.k, q.n)} を ${q.cst === 6 ? 'ルアナの冒険者ギルド' : q.cst === 5 ? 'エアリアの冒険者ギルド' : q.cst === 4 ? 'マリネの冒険者ギルド' : q.cst === 3 ? 'カンテラの冒険者ギルド' : q.cst === 2 ? 'ロッカの冒険者ギルド' : q.cst ? 'カナリアの冒険者ギルド' : 'アイテム屋'}にとどける（持っている ${invN(q.k)}）`;
 }
 function qAccept(id) {
   if (PL.q.length >= 3) { showMsg('クエストは 3 つまでです'); return; }
@@ -23523,11 +23525,11 @@ for (let f = 22; f >= 1; f--) OW_TOWER.push({ gen: f });
 /* 2026-12-04：地下 1〜5 階（わんみゃさんの案）。fl は -1〜-5。地下 1 階のよこの出口から 洞窟（地下 1 階を抜けた先）へ、床の穴から 地下 2 階へ（分かれ道）。
    地下 1・2 階のまわりは土と岩。地下 3 階から下は 土がなくなって 空洞の地底世界（天井 = 地面の裏がわは 水色で明るく、空のよう）。
    地下 5 階の床は 地底の地面の高さで、出口から 木と花の野原へ出られる */
-const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40;   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
-const OW_TOWNS = new Set([OW_TOWN_FL, OW_RTOWN_FL, OW_PTOWN_FL, OW_STOWN_FL, OW_SKTOWN_FL]);   // 2026-12-13：町（安全な場所。攻撃できない・経験値は入らない）。新しい町は ここにも足す
+const OW_B_FL = 5, OW_CAVE_FL = -20, OW_UG_FL = -30, OW_TOWN_FL = -31, OW_FIELD_FL = -32, OW_ROCK_FL = -33, OW_RTOWN_FL = -34, OW_PIT_FL = -35, OW_PTOWN_FL = -36, OW_SEA_FL = -37, OW_STOWN_FL = -38, OW_SKY_FL = -39, OW_SKTOWN_FL = -40, OW_TROP_FL = -41, OW_TTOWN_FL = -42;   // 2026-12-12：そらの群島・天空都市エアリア   // 2026-12-12：みなそこの海・あわの町マリネ   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：城塞都市カナリア・外の森
+const OW_TOWNS = new Set([OW_TOWN_FL, OW_RTOWN_FL, OW_PTOWN_FL, OW_STOWN_FL, OW_SKTOWN_FL, OW_TTOWN_FL]);   // 2026-12-13：町（安全な場所。攻撃できない・経験値は入らない）。新しい町は ここにも足す
 for (let f = 1; f <= OW_B_FL; f++) OW_TOWER.push({ gen: -f });
-const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
-const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
+const flNm = (fl) => fl === OW_CAVE_FL ? '洞窟' : fl === OW_UG_FL ? '地底の野原' : fl === OW_TOWN_FL ? '城塞都市カナリア' : fl === OW_FIELD_FL ? '外の森' : fl === OW_ROCK_FL ? 'ガラン岩山' : fl === OW_RTOWN_FL ? '岩の町ロッカ' : fl === OW_PIT_FL ? 'ふかみの大穴' : fl === OW_PTOWN_FL ? 'カンテラの町' : fl === OW_SEA_FL ? 'みなそこの海' : fl === OW_STOWN_FL ? 'あわの町マリネ' : fl === OW_SKY_FL ? 'そらの群島' : fl === OW_SKTOWN_FL ? '天空都市エアリア' : fl === OW_TROP_FL ? 'とこなつ諸島' : fl === OW_TTOWN_FL ? '常夏の町ルアナ' : fl < 0 ? `地下${-fl}階` : `${fl}階`;
+const owOutFl = (fl) => fl === OW_FIELD_FL || fl === OW_ROCK_FL || fl === OW_PIT_FL || fl === OW_SEA_FL || fl === OW_SKY_FL || fl === OW_TROP_FL;   // 2026-12-12：塔の外の 広いエリア（プレイヤーのまわりに 出る）
 // ropes：そのブロックに足すロープ [x, z, 上のはしの y, 長さ m]（.glb の中の座標。2026-12-03：24階のいちばん下の穴から 20m）   // ブロックを足すときは、ここに下へ向かって順に（2026-12-02：最上階を 搭最上階.glb に差し替え。2026-12-03：24階 搭24階.glb）
 /* 2026-12-03：1 ブロック = 1 階（20m）。いちばん上が 25 階（最上階）、その下が 24 階…。
    ブロックの半円柱が断面の +x 側にあるとき（Blender で反対向きに作ったとき）は、Y で 180° まわして 上の階と同じ向きにする。断面の x は上の階にそろえる */
@@ -23797,7 +23799,8 @@ function owBuildUnder() {
     const x0 = Math.min(...v.map((q) => q.x)) - 0.02, x1 = Math.max(...v.map((q) => q.x)) + 0.02, z0 = Math.min(...v.map((q) => q.z)) - 0.02, z1 = Math.max(...v.map((q) => q.z)) + 0.02, H = OW_HALF + 3000;
     const sh = new THREE.Shape([new THREE.Vector2(-H, -H), new THREE.Vector2(H, -H), new THREE.Vector2(H, H), new THREE.Vector2(-H, H)]);
     sh.holes.push(new THREE.Path([new THREE.Vector2(x0, -z0), new THREE.Vector2(x0, -z1), new THREE.Vector2(x1, -z1), new THREE.Vector2(x1, -z0)]));
-    OW.ground.geometry.dispose(); OW.ground.geometry = new THREE.ShapeGeometry(sh);
+    if (TI.on) { const hp = []; for (let k = 0; k < 256; k++) { const a = k / 256 * Math.PI * 2; hp.push(new THREE.Vector2(TI.C.x + Math.cos(a) * (TP_RS + 3), -TI.C.z - Math.sin(a) * (TP_RS + 3))); } sh.holes.push(new THREE.Path(hp)); }   // 2026-12-18：塔の南の 海（とこなつ諸島）
+    OW.ground.geometry.dispose(); OW.ground.geometry = new THREE.ShapeGeometry(sh, 64);
     OW.ground.material.map.repeat.set(1 / 16, 1 / 16);
   }
   // ---- 洞窟の形（床と天井の線。s は 塔のまん中から右へのきょり） ----
@@ -23902,12 +23905,15 @@ function owBuildUnder() {
   if (FK.on) { T.zones.push({ fl: OW_PIT_FL, zone: 'pit', spots: [], n: 11, y0: gy - 110, y1: EB }); try { fkBuild(); } catch (e) { console.warn('pit area', e); } }
   if (UW.on) { T.zones.push({ fl: OW_SEA_FL, zone: 'sea', spots: [], n: 11, y0: gy - 160, y1: EB }); try { uwBuild(); } catch (e) { console.warn('sea area', e); } }   // 2026-12-12：みなそこの海   // 2026-12-12：ふかみの大穴・カンテラの町   // 2026-12-10：ガラン岩山・岩の町ロッカ   // 2026-12-04：外の森・城塞都市
   if (SK.on) { T.zones.push({ fl: OW_SKY_FL, zone: 'sky', spots: [], n: 11, y0: 200, y1: 340 }); try { skBuild(); } catch (e) { console.warn('sky area', e); } }   // 2026-12-12：そらの群島
+  if (TI.on) { T.zones.push({ fl: OW_TROP_FL, zone: 'trop', spots: [], n: 12, y0: -2, y1: 60 }); try { tpBuild(); } catch (e) { console.warn('tropical area', e); } }   // 2026-12-18：とこなつ諸島
 }
 const caveY = (L, s) => { for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const a = L[i - 1], b = L[i], k = (s - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } return L[L.length - 1][1]; };
 function twFlAt(p) {   // その人のいる階（洞窟・地底の野原も）
   if (owCaveIn(p) && (p.z - OW.tower.cz) * OW.cave.sg > OWG.R1 + 0.2) return OW_CAVE_FL;
   if (SK.ride) return OW_SKTOWN_FL;   // 2026-12-12：飛空船の上（モンスターは 出ない）
   { const s = skZone(p.x, p.z, p.y); if (s) return s; }   // 2026-12-12：空の島
+  if (TI.ride) return OW_TTOWN_FL;   // 2026-12-18：連絡船の上（モンスターは 出ない）
+  { const s = tpZone(p.x, p.z, p.y); if (s) return s; }   // 2026-12-18：常夏の島
   const U = OW.ug; if (U && p.y < U.eb && Math.hypot(p.x - OW.tower.cx, p.z - OW.tower.cz) > OWG.R1 + 0.3 && !OW.tower.on2d) return cstZoneAt(p.x, p.z, p.y) || OW_UG_FL;   // 2026-12-04：町・外の森
   return twFloorAt(p.y);
 }
@@ -23942,6 +23948,7 @@ function ow2dClamp(p) {   // 塔の中から出ない（断面の側は見えな
 }
 function owGround(x, z, y) {   // 塔の床（なければ地面 0m）。y の 0.6m 上から下を見る
   if (y != null && y > 100) { const h = skH(x, z, y); if (h != null) return h; }   // 2026-12-12：空の島・つり橋・町
+  if (TI.on && y != null && y > -2 && y < 60) { const h = tpH(x, z); if (h != null) return h; }   // 2026-12-18：常夏の島・浅瀬・さん橋
   const T = OW.tower, B = T.gb || T.box, base = y != null && y < -0.5 && OW.ug ? OW.ug.gy + owAreaH(x, z, y) : 0;   // 2026-12-12：大穴も（海の洞くつは 高さ y で えらぶ）   // 2026-12-04：地面の下は 地底の野原（2026-12-10：岩山の だん・坂）
   if (!B || y == null || x < B.min.x - 1 || x > B.max.x + 1 || z < B.min.z - 1 || z > B.max.z + 1 || y < B.min.y - 1) return base;
   owRC.set(new THREE.Vector3(x, y + 0.6, z), new THREE.Vector3(0, -1, 0)); owRC.far = Math.min(45, y + 0.6 - B.min.y + 1);   // 2026-12-03：塔が高くなったので 45m 下まで（軽くするため）
@@ -23989,14 +23996,14 @@ function owBuild() {
   const S = new THREE.Scene(); OW.scene = S;
   S.fog = new THREE.Fog(0xc7b3e6, 600, 9000);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 24, 12), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uT: { value: 0 } },   // 2026-12-18：uT = 常夏の島の 青い空（0〜1）
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vP; void main(){ float h = normalize(vP).y;
-      vec3 top = vec3(0.16, 0.10, 0.42), mid = vec3(0.55, 0.45, 0.85), bot = vec3(0.92, 0.76, 0.88);
+    fragmentShader: `uniform float uT; varying vec3 vP; void main(){ float h = normalize(vP).y;
+      vec3 top = mix(vec3(0.16, 0.10, 0.42), vec3(0.10, 0.36, 0.82), uT), mid = mix(vec3(0.55, 0.45, 0.85), vec3(0.42, 0.74, 0.98), uT), bot = mix(vec3(0.92, 0.76, 0.88), vec3(0.86, 0.96, 1.0), uT);
       vec3 c = h > 0.15 ? mix(mid, top, smoothstep(0.15, 0.8, h)) : mix(bot, mid, smoothstep(-0.05, 0.15, h));
       gl_FragColor = vec4(c, 1.0); }`,
   }));
-  sky.renderOrder = -1; OW.sky = sky; S.add(sky);
+  sky.renderOrder = -1; OW.sky = sky; OW.skyU = sky.material.uniforms; S.add(sky);
   S.add(new THREE.HemisphereLight(0xe4dcff, 0x3e5a46, 1.25));
   const sunL = new THREE.DirectionalLight(0xfff1dc, 1.7); sunL.position.set(0.5, 1, 0.3); S.add(sunL);
   // 地面：草のもよう（くり返し）
@@ -24094,7 +24101,7 @@ window.__ow = { OW, CLIMB, CLIMBS, player, keys, owEnter, owLeave, regClimbs, ow
 const OW_ISO = { yaw: Math.PI / 4, pitch: 0.72 };   // ↑ = -z（世界の北）・→ = +x
 function owIsoReset() { camYaw = OW_ISO.yaw; camPitch = OW_ISO.pitch; }
 function owFightUi() {   // 2026-12-04：武器のボタン（塔の中・洞窟・地底の野原）
-  const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride));   // 2026-12-12：空の島でも 戦える
+  const U = OW.ug, on = !!(U && !OW.tower.on2d && (player.pos.y < U.eb || skZone(player.pos.x, player.pos.z, player.pos.y) || SK.ride || TI.ride || tpZone(player.pos.x, player.pos.z, player.pos.y)));   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも 戦える
   if (U && U.on !== on) { U.on = on; PL.uiT = 0; ow2dKeys(OW.tower.on2d); if (on && !U.told && player.pos.y < U.eb) { U.told = true; showMsg('🌼 地底の野原に出ました。木と花の野原ですが、強いモンスターもいます（攻撃ボタンで戦う）。たき火で休むと HP が全回復'); } }
   { const t = OW_TOWNS.has(twFlAt(player.pos)); if (t !== !!OW.town) { OW.town = t; PL.fire = false; PL.uiT = 0; } }   // 2026-12-13：町の中では 攻撃できない（攻撃ボタン押しっぱなしでのレベル上げを防ぐ）
   const f = owFight(); if (document.body.classList.contains('owf') !== f) document.body.classList.toggle('owf', f);
@@ -24114,7 +24121,8 @@ function ow2dCheck() {   // 塔の範囲にいれば 2D
 }
 function owStepPlayer(dt) {
   if (RIDE.on) { owFightUi(); stepRide(dt); return; }
-  if (SK.ride) { owFightUi(); stepShipRide(dt); return; }   // 2026-12-12：飛空船に 乗っている   // 2026-12-12：のりあい車に 乗っている
+  if (SK.ride) { owFightUi(); stepShipRide(dt); return; }
+  if (TI.ride) { owFightUi(); stepTpRide(dt); return; }   // 2026-12-18：連絡船に 乗っている   // 2026-12-12：飛空船に 乗っている   // 2026-12-12：のりあい車に 乗っている
   ow2dCheck(); owFightUi();
   if (stepClimb(dt)) return;
   const T = OW.tower, ox = player.pos.x, oz = player.pos.z, oy = player.pos.y;
@@ -24177,6 +24185,7 @@ function owStepPlayer(dt) {
   cstCollide(player.pos);   // 2026-12-04：城塞都市のかべ・建物
   rkCollide(player.pos, ox, oz, oy);   // 2026-12-10：岩山の がけ・岩・家
   skCollide(player.pos, ox, oz, oy);   // 2026-12-12：天空都市の 家・さく
+  tpCollide(player.pos, ox, oz, oy);   // 2026-12-18：常夏の島の 家・ヤシ・深い海
   const g = owGround(player.pos.x, player.pos.z, Math.max(oy, player.pos.y));
   player.onGround = false;
   if (player.pos.y <= g) { player.pos.y = g; player.vy = 0; player.onGround = true; }
@@ -24282,6 +24291,24 @@ Object.assign(TW_K, {   // 2026-12-12：そらの群島（風と かみなり。
   tenhei: twVar('skel', { n: '天空騎士', lv: 108, tint: 0xd8c070, vs: 1.55, max: 3 }),
   skboss: twVar('king', { n: '天空の主 ゼフィロス', lv: 112, tint: 0xfff4c0, vs: 1.8, max: 1 }),   // 天空の頂の ボス
 });
+Object.assign(TW_K, {   // 2026-12-18：とこなつ諸島（ヤシの実・ヤドカリ・人が すてた ゴミ。レベルは 種類ごとに 1 つ）
+  tpcoco: { n: 'ヤシの実ボール', lv: 60, hp: 1100, atk: 23, cd: 1.7, sp: 2.0, xp: 105, r: 0.5, h: 1.0, cy: 0.5, w: 10, reach: 0.9, see: 11, roll: 1 },   // ころがって ぶつかってくる
+  tpyado: { n: 'ヤドカリ', lv: 62, hp: 1400, atk: 25, cd: 1.6, sp: 1.7, xp: 115, r: 0.7, h: 1.2, cy: 0.6, w: 10, reach: 1.0, see: 9 },
+  tppalm: { n: 'ヤシおばけ', lv: 68, hp: 1300, atk: 22, cd: 2.4, sp: 1.0, xp: 130, r: 0.8, h: 4.2, cy: 2.0, w: 10, reach: 1.4, see: 16, rng: 17, shot: 0x7a4a22, shotE: 0x2a1404 },   // ヤシの実を なげる
+  tptrash: { n: 'ゴミのかたまり', lv: 72, hp: 1700, atk: 25, cd: 1.8, sp: 1.4, xp: 140, r: 0.8, h: 1.4, cy: 0.7, w: 10, reach: 1.1, see: 10, psn: 1 },   // 毒
+});
+Object.assign(TW_K, {
+  tpgull: twVar('bird', { n: 'ドロボウカモメ', lv: 61, tint: 0xf4f4f0, vs: 1.2 }),
+  tpjelly: twVar('slime', { n: 'ハマクラゲ', lv: 64, tint: 0xff3aa8, vs: 1.5, hp: 800, atk: 19, xp: 100, psn: 1 }),
+  tpcoco2: twVar('tpcoco', { n: 'ココナッツ隊長', lv: 65, tint: 0x4a2a10, vs: 1.35 }),
+  tpyado2: twVar('tpyado', { n: 'オオヤドカリ', lv: 67, tint: 0xd8a070, vs: 1.7, max: 2, big: 1 }),
+  tptiki: twVar('golem', { n: 'ティキゴーレム', lv: 70, tint: 0x9a6a3a, vs: 1.4, max: 2 }),
+  tpyado3: twVar('tpyado', { n: 'ヤドカリ番長', lv: 71, tint: 0xc83a2a, vs: 2.1, max: 2, big: 1 }),
+  tpgull2: twVar('bird', { n: 'ゴミあさりカモメ', lv: 73, tint: 0x7a7a70, vs: 1.35 }),
+  tppalm2: twVar('tppalm', { n: 'オオヤシおばけ', lv: 75, tint: 0x2a6a2a, vs: 1.45, rng: 20 }),
+  tptrash2: twVar('tptrash', { n: 'ヘドロのゴミ山', lv: 77, tint: 0x4a5a2a, vs: 1.7, max: 2, big: 1 }),
+  tpboss: twVar('tptrash', { n: 'ゴミ山の主 ガラクタドン', lv: 80, tint: 0x6a4a6a, vs: 2.8, max: 1, big: 1, hp: 5000, xp: 600 }),   // ゴミの島の てっぺんの ボス
+});
 const twB = (k) => TW_K[k].b || k;   // 見た目・動きの もとの種類
 const twKsLv = (ks) => { const L = ks.map(([k]) => TW_K[k].lv); return L.length ? [Math.min(...L), Math.max(...L)] : null; };   // その場所に出る種類の Lv（いちばん下〜上）
 const twKsTxt = (ks) => [...new Set(ks.map(([k]) => k))].sort((p, q) => TW_K[p].lv - TW_K[q].lv).map((k) => `${TW_K[k].n}(Lv${TW_K[k].lv})`).join('・');
@@ -24315,6 +24342,8 @@ const TW_FL = [
   [OW_STOWN_FL, []],   // あわの町マリネ（モンスターは出ない）
   [OW_SKY_FL, [['kumoslime', 3], ['kazedori', 2], ['raimushi', 1]]],   // 2026-12-12：そらの群島（ほんとうは 島で変わる：SK_AREAS）
   [OW_SKTOWN_FL, []],   // 天空都市エアリア（モンスターは出ない）
+  [OW_TROP_FL, [['tpcoco', 3], ['tpgull', 2], ['tpyado', 2]]],   // 2026-12-18：とこなつ諸島（ほんとうは 島で変わる：TP_AREAS）
+  [OW_TTOWN_FL, []],   // 常夏の町ルアナ（モンスターは出ない）
 ];
 const twFlKinds = (fl) => { let r = TW_FL[0][1]; for (const [f, k] of TW_FL) if (fl <= f) r = k; return r; };
 function twFloorAt(y) {   // その高さは何階か（塔の上・屋上は いちばん上の階）
@@ -24506,6 +24535,50 @@ function twModel(kind0, el) {
     for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.06, 8, 6), glow, sx * 0.12, 1.6, 0.27);
     add(new THREE.TorusGeometry(0.08, 0.02, 6, 10), M(0x3a2a1a), 0, 1.45, 0.3);
     for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * 0.3, 1.3, 0); body.add(arm); add(new THREE.ConeGeometry(0.09, 0.5, 6), sd, sx * 0.15, -0.15, 0.1, arm).rotation.z = sx * 1.9; P[sx < 0 ? 'al' : 'ar'] = arm; }
+  } else if (kind === 'tpcoco') {   // 2026-12-18：ヤシの実ボール（ころがる ヤシの実。けば・顔・頭の 若葉）
+    const sh = M(new THREE.Color(0x6a4422).lerp(new THREE.Color(c), 0.12).getHex(), { flatShading: true }), fib = M(0x9a7040), lf = M(0x5ac83a, { side: THREE.DoubleSide });
+    const rl = new THREE.Group(); rl.position.y = 0.5; body.add(rl); P.roll = rl;
+    add(new THREE.IcosahedronGeometry(0.5, 1), sh, 0, 0, 0, rl).scale.set(1, 0.94, 1.06);
+    for (let k = 0; k < 18; k++) { const u = (k * 0.618) % 1, th = k * 2.39996, y = 1 - 2 * u, rr2 = Math.sqrt(1 - y * y), q = add(new THREE.BoxGeometry(0.03, 0.2, 0.02), fib, Math.cos(th) * rr2 * 0.5, y * 0.47, Math.sin(th) * rr2 * 0.5, rl); q.rotation.set(th, u * 3, k); }
+    for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.09, 10, 8), M(0x2a1608), sx * 0.16, 0.1, 0.44, rl); add(new THREE.SphereGeometry(0.05, 8, 6), glow, sx * 0.16, 0.1, 0.5, rl); }
+    add(new THREE.SphereGeometry(0.07, 8, 6), M(0x2a1608), 0, -0.14, 0.47, rl);
+    for (let k = 0; k < 3; k++) { const q = add(new THREE.ConeGeometry(0.07, 0.42, 4), lf, Math.cos(k * 2.1) * 0.08, 0.6, Math.sin(k * 2.1) * 0.08, rl); q.rotation.set(Math.sin(k * 2.1) * 0.7, 0, -Math.cos(k * 2.1) * 0.7); }
+  } else if (kind === 'tpyado') {   // ヤドカリ：大きな まき貝を せおった カニ（はさみは 右が 大きい）
+    const sk = M(new THREE.Color(0xe0704a).lerp(new THREE.Color(c), 0.15).getHex()), s1 = M(0xf2e0c4, { flatShading: true }), s2 = M(0xc8946a, { flatShading: true });
+    const sg = new THREE.Group(); sg.position.set(0, 0.62, -0.3); sg.rotation.x = -0.55; body.add(sg); P.shell = sg;
+    for (let k = 0; k < 6; k++) { const r = 0.5 - k * 0.075; add(new THREE.TorusGeometry(r, 0.17 - k * 0.02, 8, 18), k % 2 ? s2 : s1, 0, k * 0.15, -k * 0.02, sg).rotation.x = Math.PI / 2; }
+    add(new THREE.ConeGeometry(0.12, 0.34, 8), s1, 0, 0.95, -0.12, sg);
+    add(new THREE.SphereGeometry(0.42, 10, 8), s2, 0, 0.05, 0, sg).scale.set(1, 0.6, 1);
+    add(new THREE.SphereGeometry(0.3, 12, 10), sk, 0, 0.42, 0.28).scale.set(1.25, 0.75, 1);
+    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 5), sk, sx * 0.12, 0.66, 0.42); add(new THREE.SphereGeometry(0.065, 8, 6), glow, sx * 0.12, 0.82, 0.44); }
+    const legs = [];
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const g = new THREE.Group(); g.position.set(sx * 0.3, 0.38, 0.32 - k * 0.2); body.add(g); add(new THREE.CylinderGeometry(0.045, 0.03, 0.52, 5), sk, sx * 0.2, -0.17, 0, g).rotation.z = sx * 0.95; legs.push(g); }
+    P.legs = legs;
+    for (const sx of [-1, 1]) { const big = sx > 0 ? 1.45 : 1, cl = new THREE.Group(); cl.position.set(sx * 0.36, 0.45, 0.5); body.add(cl); add(new THREE.SphereGeometry(0.15 * big, 10, 8), sk, sx * 0.06, 0, 0.16, cl).scale.set(1, 0.8, 1.4); P[sx < 0 ? 'pl' : 'pr'] = add(new THREE.BoxGeometry(0.07, 0.05, 0.24 * big), sk, sx * 0.04, 0.08, 0.36 * big, cl); P[sx < 0 ? 'cl' : 'cr'] = cl; }
+  } else if (kind === 'tppalm') {   // ヤシおばけ：顔のある ヤシの木。葉の うでで なぐり、遠くから ヤシの実を なげる
+    const bark = M(0x9a7a4a), ring = M(0x6a4a2a), leaf = M(new THREE.Color(0x4ab83a).lerp(new THREE.Color(c), 0.15).getHex(), { side: THREE.DoubleSide, flatShading: true }), nut = M(0x6a4422);
+    for (let k = 0; k < 6; k++) { const y = 0.75 + k * 0.5, x = k * k * 0.018; add(new THREE.CylinderGeometry(0.27 - k * 0.018, 0.3 - k * 0.018, 0.5, 8), bark, x, y, 0); add(new THREE.TorusGeometry(0.27 - k * 0.018, 0.035, 5, 12), ring, x, y + 0.25, 0).rotation.x = Math.PI / 2; }
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.075, 8, 6), glow, sx * 0.12, 2.05, 0.26);
+    add(new THREE.BoxGeometry(0.26, 0.08, 0.05), M(0x2a1608), 0.02, 1.78, 0.27);
+    const cr = new THREE.Group(); cr.position.set(0.55, 3.75, 0); body.add(cr); P.crown = cr;
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, g = new THREE.Group(); g.rotation.y = a; cr.add(g); const lfm = add(new THREE.ConeGeometry(0.3, 1.9, 4), leaf, 0, 0, 0.95, g); lfm.rotation.x = Math.PI / 2 + 0.55; lfm.scale.set(1, 1, 0.25); }
+    for (let k = 0; k < 3; k++) add(new THREE.SphereGeometry(0.16, 8, 6), nut, Math.cos(k * 2.1) * 0.2, -0.2, Math.sin(k * 2.1) * 0.2, cr);
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.3, 2.6, 0); body.add(arm);
+      const a = add(new THREE.ConeGeometry(0.22, 1.4, 4), leaf, sx * 0.45, -0.35, 0.1, arm); a.rotation.z = sx * 2.2; a.scale.set(1, 1, 0.3);
+      const leg = new THREE.Group(); leg.position.set(sx * 0.22, 0.5, 0); body.add(leg);
+      add(new THREE.CylinderGeometry(0.09, 0.15, 0.62, 6), ring, sx * 0.1, -0.24, 0, leg).rotation.z = sx * 0.4;
+      P[sx < 0 ? 'al' : 'ar'] = arm; P[sx < 0 ? 'll' : 'lr'] = leg;
+    }
+  } else if (kind === 'tptrash') {   // ゴミのかたまり：人が すてた ゴミが あつまって 動きだした（ハエが とぶ・毒）
+    const dirt = M(new THREE.Color(0x7a6a52).lerp(new THREE.Color(c), 0.12).getHex(), { flatShading: true }), slg = M(0x4a5a2a, { transparent: true, opacity: 0.85 });
+    const bl = new THREE.Group(); body.add(bl); P.blob = bl;
+    add(new THREE.DodecahedronGeometry(0.58, 1), dirt, 0, 0.6, 0, bl).scale.set(1.15, 0.85, 1);
+    const it = [[new THREE.BoxGeometry(0.5, 0.36, 0.42), 0xc89a5a, -0.5, 0.82, 0.12, 0.4], [new THREE.BoxGeometry(0.42, 0.3, 0.36), 0xb08a4a, 0.45, 1.0, -0.25, -0.3], [new THREE.CylinderGeometry(0.1, 0.1, 0.5, 6), 0x3ad06a, 0.32, 1.12, 0.32, 1.1], [new THREE.CylinderGeometry(0.09, 0.09, 0.46, 6), 0x5ab8ff, -0.25, 1.15, -0.3, 0.7], [new THREE.TorusGeometry(0.28, 0.11, 6, 12), 0x2a2a2a, 0.62, 0.55, 0.1, 1.3], [new THREE.IcosahedronGeometry(0.3, 0), 0xf4f4f4, -0.6, 0.45, -0.35, 0], [new THREE.CylinderGeometry(0.08, 0.08, 0.22, 8), 0xc0c0c8, 0.05, 1.18, 0.1, 0.4], [new THREE.BoxGeometry(0.6, 0.04, 0.4), 0x3a6ad8, -0.12, 1.0, 0.42, 0.2], [new THREE.BoxGeometry(0.34, 0.04, 0.12), 0xffd84a, 0.4, 0.75, 0.55, 0.6], [new THREE.IcosahedronGeometry(0.22, 0), 0xff7a3a, -0.3, 0.3, 0.6, 0.3], [new THREE.BoxGeometry(0.3, 0.42, 0.06), 0xf0e8d8, 0.15, 1.2, -0.4, 0.2]];
+    for (const [g, col, x, y, z, r] of it) { const q = add(g, M(col, col === 0x3ad06a || col === 0x5ab8ff ? { transparent: true, opacity: 0.85 } : {}), x, y, z, bl); q.rotation.set(r, r * 2, r * 0.5); }
+    for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.1, 10, 8), eyeW, sx * 0.2, 0.82, 0.5, bl); add(new THREE.SphereGeometry(0.055, 8, 6), glow, sx * 0.2, 0.82, 0.58, bl); }
+    add(new THREE.BoxGeometry(0.3, 0.06, 0.04), M(0x1a1a10), 0, 0.6, 0.6, bl);
+    const pd = add(new THREE.CircleGeometry(0.85, 16), slg, 0, 0.03, 0); pd.rotation.x = -Math.PI / 2;
   } else {   // golem
     const st = M(0x7d776c), moss = M(0x5f7d4a);
     add(new THREE.BoxGeometry(1.2, 1.0, 0.8), st, 0, 1.45, 0);
@@ -24585,10 +24658,10 @@ const twAtkK = (lv) => { twBalInit(); return TW_BAL.atk[Math.max(1, Math.min(TW_
 function twSpawn(fk, fel, fx, fy, fz, ffl) {   // f…：テスト用（種類・属性・場所を決めて出す）。ffl：この階に出す
   const T = OW.tower, fl0 = ffl || (fk ? twFloorAt(fy) : OW_TOP_FL), fld = owOutFl(fl0), S = fld ? [] : twSpots(fl0); if (!fk && !fld && !S.length) return;
   const P = player.pos;
-  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : fl0 === OW_SKY_FL ? skSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
+  let sp = fk ? [fx, fy, fz, fl0] : fld ? (fl0 === OW_ROCK_FL ? rkSpot() : fl0 === OW_PIT_FL ? fkSpot() : fl0 === OW_SEA_FL ? uwSpot() : fl0 === OW_SKY_FL ? skSpot() : fl0 === OW_TROP_FL ? tpSpot() : cstFieldSpot()) : null;   // 2026-12-12：大穴も   // 2026-12-10：岩山も プレイヤーのまわり（同じ高さ）に出る   // 2026-12-04：外の森は プレイヤーのまわりに出る
   for (let k = 0; k < 20 && !sp && S.length; k++) { const q = S[Math.floor(Math.random() * S.length)]; if (Math.hypot(q[0] - P.x, (q[1] - P.y) * 2, q[2] - P.z) > 8 && !TW.list.some((m) => Math.hypot(m.pos.x - q[0], m.pos.z - q[2]) < 2 && Math.abs(m.pos.y - q[1]) < 1)) sp = q; }
   if (!sp) return;
-  const fl = sp[3], zn = !fk && owOutFl(fl) ? znAt(fl, sp[0], sp[2], sp[1]) : null, fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (zn ? zn.ks : fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fl === OW_SKY_FL && !fk ? skKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => { const mx = znMax(k, zn); return !mx || TW.list.filter((m) => m.kind === k && m.fl === fl).length < mx; });   // 2026-12-14：区画の主は 多めに出る
+  const fl = sp[3], zn = !fk && owOutFl(fl) ? znAt(fl, sp[0], sp[2], sp[1]) : null, fLv = fl === OW_FIELD_FL ? cstFieldLv(sp[0], sp[2]) : 0, ks = (zn ? zn.ks : fl === OW_ROCK_FL && !fk ? rkKinds(sp) : fl === OW_PIT_FL && !fk ? fkKinds(sp) : fl === OW_SEA_FL && !fk ? uwKinds(sp) : fl === OW_SKY_FL && !fk ? skKinds(sp) : fl === OW_TROP_FL && !fk ? tpKinds(sp) : fLv ? cstFieldKinds(fLv) : twFlKinds(fl)).filter(([k]) => { const mx = znMax(k, zn); return !mx || TW.list.filter((m) => m.kind === k && m.fl === fl).length < mx; });   // 2026-12-14：区画の主は 多めに出る
   if (!ks.length && !fk) return;
   let u = Math.random() * ks.reduce((s, q) => s + q[1], 0), kind = ks.length ? ks[0][0] : fk;
   for (const [k, w] of ks) { u -= w; if (u <= 0) { kind = k; break; } }
@@ -24620,6 +24693,10 @@ const TW_ANIM = {
   sandg(m, B, K, lunge) { B.swirl.rotation.y = m.ph * 7; B.body.position.y = 0.3 + Math.sin(m.ph * 2) * 0.15; B.al.rotation.x = -lunge * 1.8; B.ar.rotation.x = -lunge * 1.8; if (Math.random() < 0.15) fxEmit(false, m.pos.x + rnd(0.5), m.pos.y + 0.2, m.pos.z + rnd(0.5), rnd(0.6), 0.4, rnd(0.6), 0.85, 0.72, 0.5, 0.2, 0.5, 0.8, 0.5, -0.1, 1); },
   tree(m, B, K, lunge) { const s = m.moving ? Math.sin(m.ph * 3.2) * 0.45 : 0; B.ll.rotation.x = s; B.lr.rotation.x = -s; B.al.rotation.x = -s * 0.5 - lunge * 1.5; B.ar.rotation.x = s * 0.5 - lunge * 1.5; B.crown.rotation.z = Math.sin(m.ph * 1.3) * 0.06; },
   flower(m, B, K, lunge) { B.head.rotation.z = Math.sin(m.ph * 1.6) * 0.15; B.head.rotation.x = -lunge * 0.8; B.head.position.z = lunge * 0.5; B.body.rotation.z = Math.sin(m.ph * 1.1) * 0.05; if (Math.random() < 0.05) fxEmit(false, m.pos.x + rnd(0.3), m.pos.y + 1.1, m.pos.z + rnd(0.3), 0, 0.5, 0, 0.65, 0.3, 0.8, 0.15, 0.6, 1.2, 0.7, -0.05, 1); },
+  tpcoco(m, B, K) { TW_ANIM.rockb(m, B, K); },   // 2026-12-18：とこなつ諸島
+  tpyado(m, B, K, lunge) { TW_ANIM.crab(m, B, K, lunge); B.shell.rotation.z = m.moving ? Math.sin(m.ph * 12) * 0.06 : 0; },
+  tppalm(m, B, K, lunge) { TW_ANIM.tree(m, B, K, lunge); },
+  tptrash(m, B, K) { const w = m.moving ? 1 : 0.35; B.blob.scale.set(1 + 0.07 * Math.sin(m.ph * 7) * w, 1 - 0.09 * Math.sin(m.ph * 7) * w, 1 + 0.05 * Math.cos(m.ph * 7) * w); B.blob.rotation.z = Math.sin(m.ph * 3.5) * 0.08 * w; if (Math.random() < 0.08) fxEmit(false, m.pos.x + rnd(0.6 * (K.vs || 1)), m.pos.y + K.h * (0.6 + Math.random() * 0.6), m.pos.z + rnd(0.6 * (K.vs || 1)), rnd(0.8), 0.3, rnd(0.8), 0.1, 0.1, 0.08, 0.08, 0.1, 0.8, 0.9, 0, 1); },
   bug(m, B, K) { const s = m.moving ? Math.sin(m.ph * 16) * 0.45 : 0; B.legs.forEach((g, i) => { g.rotation.y = (i % 2 ? s : -s) * (i < 3 ? 1 : -1); }); },
 };
 function plPoison(d) {   // 毒：5 秒間、1 秒ごとに少しへる
@@ -24642,6 +24719,7 @@ function twStep(m, ax, d) {
   else if (m.fl === OW_ROCK_FL) { if (rkZone(nx, nz) !== OW_ROCK_FL || dc > OW.ug.hr - 85) return 0; }
   else if (m.fl === OW_PIT_FL) { if (fkZone(nx, nz) !== OW_PIT_FL || dc > OW.ug.hr - 85) return 0; }
   else if (m.fl === OW_SEA_FL) { if (uwZone(nx, nz, m.pos.y + 0.5) !== OW_SEA_FL || !uwInCave(nx, nz)) return 0; }
+  else if (m.fl === OW_TROP_FL) { if (tpZone(nx, nz, m.pos.y + 0.5) !== OW_TROP_FL) return 0; }   // 2026-12-18：常夏の島：町・深い海へは 入らない
   else if (m.fl === OW_SKY_FL) { if (skZone(nx, nz, m.pos.y + 0.5) !== OW_SKY_FL) return 0; }   // 2026-12-12：空：町へは 入らない（島の ふちは 下の がけチェックで 止まる）   // 2026-12-12：海：あわの町・トンネルへは 入らない   // 2026-12-12：大穴：町（さくの中）へは入らない   // 2026-12-10：岩山：町（岩の輪の中）へは入らない
   else if (!ow2dInside(nx, nz) || dc > Math.min(T.R, OWG.R0 + 0.2) - m.K.r) return 0;   // テラス・出口の外へは出ない
   { const gn = owGround(nx, nz, p.y + 0.1); if (gn < p.y - 0.9 || gn > p.y + 0.8) return 0; }   // がけ・穴へは行かない（2026-12-10：高い段にも のぼらない）
@@ -24675,6 +24753,7 @@ function twDie(m) {
   if (m.fl === OW_ROCK_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('rkcrys');
   if (m.fl === OW_PIT_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('fkcrys');
   if (m.fl === OW_SEA_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('uwpearl');
+  if (m.fl === OW_TROP_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('tpshell');   // 2026-12-18：常夏の島の モンスターは きれいな貝がら
   if (m.fl === OW_SKY_FL && Math.random() < (big ? 0.5 : 0.15)) got.push('skfeather');   // 2026-12-12：空の モンスターは 天空の羽   // 2026-12-12：海の モンスターは 海のしんじゅ   // 2026-12-12：大穴の モンスターは ふかみの水晶   // 2026-12-10：岩山の モンスターは すなの結晶
   got.forEach((k, i) => twDrop(k, m.pos.x + (i ? 0.5 * Math.cos(i * 2) : 0), m.pos.y, m.pos.z + (i ? 0.5 * Math.sin(i * 2) : 0)));
   let gp = 0; if (owOutFl(m.fl)) { gp = Math.round(m.lv * (big ? 45 : 15) * (0.8 + Math.random() * 0.4)); addPoints(gp); }   // 2026-12-04：外の森のモンスターは お金も落とす
@@ -24753,6 +24832,7 @@ function twShoot(t, now, mul = 1, sure = false, aim0) {
 function twRevive() {
   CLIMB.on = null; CLIMB.cool = 0.6;
   const ck = twSv().ck, b = ck && OW.tower.blocks.find((q) => q.fl === ck && q.terr);
+  if (ck === 'tp' && townWarp(6)) return;   // 2026-12-18：常夏の町ルアナの宿屋
   if (ck === 'sk' && townWarp(5)) return;   // 2026-12-12：天空都市エアリアの宿屋
   if (ck === 'uw' && townWarp(4)) return;   // 2026-12-12：あわの町マリネの宿屋
   if (ck === 'fk' && townWarp(3)) return;   // 2026-12-12：カンテラの町の宿屋
@@ -24864,12 +24944,13 @@ function stepTw(dt) {
   if (!T.ready || !T.box || !T.col.length) return;
   { // いまの階と、すぐ上・下の階にだけモンスターがいる。はじめて来た階は すぐに出す
     const pf = twFlAt(player.pos);
-    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL) || (a === OW_SKTOWN_FL && b === OW_SKY_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
+    const pair = (a, b) => (a === -1 && b === OW_CAVE_FL) || (a === -OW_B_FL && b === OW_UG_FL) || (a === OW_UG_FL && b === OW_FIELD_FL) || (a === OW_FIELD_FL && b === OW_ROCK_FL) || (a === OW_RTOWN_FL && b === OW_ROCK_FL) || (a === OW_ROCK_FL && b === OW_PIT_FL) || (a === OW_PTOWN_FL && b === OW_PIT_FL) || (a === OW_PIT_FL && b === OW_SEA_FL) || (a === OW_STOWN_FL && b === OW_SEA_FL) || (a === OW_SKTOWN_FL && b === OW_SKY_FL) || (a === OW_TTOWN_FL && b === OW_TROP_FL);   // 2026-12-12：大穴・カンテラの町   // 2026-12-10：岩山・岩の町   // 2026-12-04：外の森も   // 2026-12-04：出口の内と外は いっしょに
     const ix = (f) => f > 0 ? f : f + 1;   // 1 階のすぐ下が 地下 1 階
     const act = (f) => f === pf || (f > OW_CAVE_FL && pf > OW_CAVE_FL && Math.abs(ix(f) - ix(pf)) <= 1) || pair(f, pf) || pair(pf, f);
     if (pf !== TW.fl) {
       const intro = { '-1': '：右の出口から洞窟へ、床の穴から地下2階へ', '-3': '：まわりの土がなくなり、地底の空が広がる', '-5': '：出口の外は 木と花の野原' }[pf] || '';
-      if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない（町の中では 攻撃できません）`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
+      if (pf === OW_TROP_FL || pf === OW_TTOWN_FL) { if (TW.fl && owFight() && pf === OW_TTOWN_FL && !TI.ride) showMsg(`🌺 ${TP_TOWN}：守りの大ヤシが あるので モンスターは 町へ入ってこない（町の中では 攻撃できません）`); }   // 2026-12-18：島の 名前は 区画の表示（znStep）
+      else if (pf === OW_SKY_FL || pf === OW_SKTOWN_FL) { if (TW.fl && owFight() && pf === OW_SKTOWN_FL) showMsg(`🏛 ${SK_TOWN}：モンスターは 町へ入ってこない（町の中では 攻撃できません）`); SK.sub = -1; }   // 2026-12-12：空の場所の名前は stepSky で出す
       else if (pf === OW_SEA_FL || pf === OW_STOWN_FL) { if (TW.fl && owFight() && pf === OW_STOWN_FL) showMsg(`🫧 ${UW_TOWN}：モンスターは あわの中へ入ってこない（町の中では 攻撃できません）`); UW.sub = -1; }   // 2026-12-12：海の場所の名前は stepSea で出す
       else if (pf === OW_PIT_FL || pf === OW_PTOWN_FL) { if (TW.fl && owFight() && pf === OW_PTOWN_FL) showMsg(`🏮 ${FK_TOWN}：モンスターは さくの中へ入ってこない（町の中では 攻撃できません）`); FK.sub = -1; }   // 2026-12-12：大穴の場所の名前は stepPit で出す
       else if (pf === OW_ROCK_FL || pf === OW_RTOWN_FL) { if (TW.fl && owFight() && pf === OW_RTOWN_FL) showMsg(`⛏ ${RK_NAME}：モンスターは 岩の輪の中へ入ってこない（町の中では 攻撃できません）`); RK.sub = -1; }   // 2026-12-10：岩山の場所の名前は stepRock で出す
@@ -25046,7 +25127,8 @@ function cstPlace(T, terr, gy) {
   try { rkPlace(); } catch (e) { console.warn('rock area place', e); RK.on = false; }
   try { fkPlace(); } catch (e) { console.warn('pit area place', e); FK.on = false; }   // 2026-12-12：岩山の横に ふかみの大穴   // 2026-12-10：森の出口の先に 岩山
   try { uwPlace(); } catch (e) { console.warn('sea area place', e); UW.on = false; }   // 2026-12-12：大穴の 封印の扉の先に みなそこの海
-  try { skPlace(); } catch (e) { console.warn('sky area place', e); SK.on = false; }   // 2026-12-12：塔のまわりの 空に そらの群島
+  try { skPlace(); } catch (e) { console.warn('sky area place', e); SK.on = false; }
+  try { tpPlace(); } catch (e) { console.warn('tropical area place', e); TI.on = false; }   // 2026-12-18：塔の南の 海に とこなつ諸島   // 2026-12-12：塔のまわりの 空に そらの群島
 }
 function cstStoneTex() {
   return owTex((g, N) => {
@@ -25309,9 +25391,9 @@ function cstCam(tg, cp) {
 }
 // ---- 話す・店 ----
 function cstClose() { if (CST.near) { CST.near = null; if (!TW.npcB) el('twDlg').hidden = true; } }
-function cstOpen(n) { if (RIDE.on || SK.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
+function cstOpen(n) { if (RIDE.on || SK.ride || TI.ride) return; CST.near = n; el('twDlgT').textContent = n.title; el('twDlg').hidden = false; cstRender(); monSnd('charge', player.pos.x, player.pos.y, player.pos.z, 0.25); }
 function cstGearHtml(kind) {
-  const town = (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-10：町ごとの 品ぞろえ
+  const town = TOWN_SHOP[(CST.near && CST.near.town) || 1] || (CST.near && CST.near.town) || 1, isW = kind === 'wp', all = isW ? Object.entries(PL_WP).filter(([, W]) => W.shop === town) : Object.entries(WEAR).filter(([, W]) => W.shop === town);   // 2026-12-18：TOWN_SHOP = ほかの町と 同じ 品ぞろえの 町   // 2026-12-10：町ごとの 品ぞろえ
   const L = PL.job ? all.filter(([, W]) => W.job === PL.job) : all;
   const slotN = { top: '上', bottom: '下', feet: '足' };
   let h = PL.job ? '' : '<p class="plnote">🧙 職業がまだです（☰ → 🧙 職業・スキル）。職業を決めると、その職業の装備が買えます</p>';
@@ -25324,6 +25406,7 @@ function cstGearHtml(kind) {
   return h;
 }
 function cstQOffers(town) {   // ギルドの 今日のたのみごと（3 つ）
+  if (town === 6) return tpQOffers();   // 2026-12-18：常夏の町ルアナのギルド
   if (town === 5) return skQOffers();   // 2026-12-12：天空都市エアリアのギルド
   if (town === 4) return uwQOffers();   // 2026-12-12：あわの町マリネのギルド
   if (town === 3) return fkQOffers();   // 2026-12-12：カンテラの町のギルド
@@ -25348,16 +25431,19 @@ function rkQOffers() {
   out.push(Object.assign({ id: `rq:${day}:2`, t: 'collect', cst: 2, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 12000) / 100) * 100, xp: Math.round(500 + v / 30) }; })()));
   return out;
 }
-const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw', 5: 'sk' }, townInnP = (t) => t === 5 ? SK_INN_P : t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
+const TOWN_SHOP = { 6: 3 };   // 2026-12-18：常夏の町ルアナの 武器屋・防具屋は カンテラと 同じ（Lv62〜78）
+const TOWN_CK = { 1: 'cst', 2: 'rk', 3: 'fk', 4: 'uw', 5: 'sk', 6: 'tp' }, townInnP = (t) => t === 6 ? TP_INN_P : t === 5 ? SK_INN_P : t === 4 ? UW_INN_P : t === 3 ? FK_INN_P : t === 2 ? RK_INN_P : CST_INN_P;   // 2026-12-12：町ごとの 宿屋
 function cstRender() {
   const n = CST.near; if (!n) return;
   const town = n.town || 1, innP = townInnP(town), ck = TOWN_CK[town];   // 2026-12-10：町ごと（2026-12-12：カンテラの町も）
   let h = `<p>「${escH(n.hi)}」</p><p class="plnote">💰 ${fmtP(wallet.p)}　${PL.job ? JOBS[PL.job].ic + JOBS[PL.job].n + '　' : ''}Lv${plLv()}　❤ ${Math.ceil(PL.hp)}/${plHpMax()}　💧 ${Math.floor(PL.mp)}/${plMpMax()}</p>`;
   if (n.kind === 'wp' || n.kind === 'ar') h += cstGearHtml(n.kind);
   else if (n.kind === 'ride') h += townRideHtml(town);
-  else if (n.kind === 'ship') h += skShipHtml(n.side);   // 2026-12-12：飛空船   // 2026-12-12：のりあい車
+  else if (n.kind === 'ship') h += skShipHtml(n.side);
+  else if (n.kind === 'tpship') h += tpShipHtml(n.side);   // 2026-12-18：連絡船   // 2026-12-12：飛空船   // 2026-12-12：のりあい車
   else if (n.kind === 'it') {
-    for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (I.shop || 0) <= town)) h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
+    for (const [k, I] of Object.entries(ITM). filter(([, I]) => I.buy && I.c === 'med' && (((I.shop || 0) <= (TOWN_SHOP[town] || town) && (I.shop || 0) <= 5) || I.shop === town)))   // 2026-12-18：町だけの 品（shop 6〜）は その町だけ
+ h += `<div class="cstRow"><button type="button" class="mi" data-cbuyi="${k}:1" ${wallet.p < I.buy ? 'disabled' : ''}>${itxt(k)}<small>${fmtP(I.buy)}・${I.d}・持っている ${invN(k)}</small></button><button type="button" class="mi cst5" data-cbuyi="${k}:5" ${wallet.p < I.buy * 5 ? 'disabled' : ''}>×5<small>${fmtP(I.buy * 5)}</small></button></div>`;
     h += '<p class="plnote">売るときは 🎒 持ち物（I キー）から。どこでも売れます</p>';
   } else if (n.kind === 'inn') {
     h += `<button type="button" class="mi" data-cinn="1" ${wallet.p < innP ? 'disabled' : ''}>🛏 泊まる（${fmtP(innP)}）<small>HP・MP が全回復、毒も消える。やられたときは この宿屋で目がさめる</small></button>`;
@@ -25380,6 +25466,9 @@ el('twDlgB').addEventListener('click', (e) => {
     addPoints(-innP); PL.hp = plHpMax(); PL.mp = plMpMax(); PL.psnT = 0; PL.uiT = 0; plSave();
     const sv = twSv(); sv.ck = TOWN_CK[town]; twSvSave();
     owFlash(); showMsg('🛏 ぐっすり休んだ。HP・MP が全回復！ やられたときは この宿屋で目がさめます');
+  } else if (d.ctship) {   // 2026-12-18：連絡船に 乗る
+    if (!tpBoard(d.ctship)) showMsg('🚤 いまは 乗れません（船が 着くのを まってね）');
+    return;
   } else if (d.cship) {   // 2026-12-12：飛空船に 乗る
     if (!skBoard(d.cship)) showMsg('🚢 いまは 乗れません（船が 着くのを まってね）');
     return;
@@ -25412,7 +25501,7 @@ function stepCastle(dt) {
     if (de < 10 && !CST.exitTold) { CST.exitTold = true; wildBanner('🌲 森の出口に着きました。この先は 岩と砂の ガラン岩山。少し行くと 岩の町ロッカ があります', 7); }
     else if (de > 40) CST.exitTold = false;
   }
-  if (!vis || d > 140) { if (!(CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk))) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る（2026-12-13：カンテラ・マリネ・エアリアの 店も それぞれが見る。ここで閉じると 毎フレーム 開きなおして ボタンも ✕ も 押せなかった）
+  if (!vis || d > 140) { if (!(CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp))) cstClose(); return; }   // 2026-12-10：岩の町の 店は stepRock が見る（2026-12-13：カンテラ・マリネ・エアリアの 店も それぞれが見る。ここで閉じると 毎フレーム 開きなおして ボタンも ✕ も 押せなかった）
   if (CST.water) { CST.water.scale.set(1 + Math.sin(OW.t * 6) * 0.06, 1 + Math.sin(OW.t * 9) * 0.1, 1 + Math.cos(OW.t * 6) * 0.06); CST.water.rotation.y += dt; }
   const [pa, pb] = cstL(P.x, P.z);
   for (const n of CST.npcs) {
@@ -25432,7 +25521,7 @@ function stepCastle(dt) {
     if (dp < 60) animAvatar(n.g, 'walk', spd, dt);
   }
   if (!plAlive()) { cstClose(); return; }
-  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk)) return;
+  if (CST.near && (CST.near.rk || CST.near.fk || CST.near.uw || CST.near.sk || CST.near.tp)) return;
   let best = null, bd = 2.3;
   for (const n of CST.npcs) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
   if (best && best.kind === 'talk') {
@@ -25805,7 +25894,7 @@ function rkBuildTown(G, M, str) {
 // ---- 砂の玉（すなぼうず などの 遠くからの攻撃） ----
 function rkShoot(m) {
   const P = player.pos, y0 = m.pos.y + (m.K.fly || 0) + m.K.cy, d = new THREE.Vector3(P.x - m.pos.x, P.y + 1.0 - y0, P.z - m.pos.z), L = d.length() || 1;
-  const g = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), new THREE.MeshLambertMaterial({ color: m.K.shot || 0xe0b070, emissive: m.K.shot ? 0x2a4a6a : 0x6a4a18 })); g.position.set(m.pos.x, y0, m.pos.z); OW.scene.add(g);
+  const g = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), new THREE.MeshLambertMaterial({ color: m.K.shot || 0xe0b070, emissive: m.K.shotE ?? (m.K.shot ? 0x2a4a6a : 0x6a4a18) })); g.position.set(m.pos.x, y0, m.pos.z); OW.scene.add(g);
   RK.shots.push({ G: g, v: d.multiplyScalar(13 / L), t: 0, dmg: m.atk * 1.6, m });
   monSnd('swing', m.pos.x, y0, m.pos.z, 0.35);
 }
@@ -26211,7 +26300,8 @@ const townFare = (a, b) => Math.abs(a - b) * 3000;
 function townVisited() { const sv = twSv(); sv.tv = sv.tv || { 1: 1 }; return sv.tv; }
 function townWarp(t) {   // その町の 宿屋の前へ
   let x, z, fx, fz, y = OW.ug.gy;
-  if (t === 5 && SK.G && SK.inn) { [x, z] = SK.inn; fx = SK.city.x; fz = SK.city.z; y = SK.city.top; }   // 2026-12-12：天空都市エアリア（空の上）
+  if (t === 6 && TI.G && TI.inn) { [x, z] = TI.inn; fx = TI.town.x; fz = TI.town.z; y = TI.town.y; }   // 2026-12-18：常夏の町ルアナ（地上の 南の 海）
+  else if (t === 5 && SK.G && SK.inn) { [x, z] = SK.inn; fx = SK.city.x; fz = SK.city.z; y = SK.city.top; }   // 2026-12-12：天空都市エアリア（空の上）
   else if (t === 4 && UW.G && UW.inn) { [x, z] = UW.inn; fx = UW.town.x; fz = UW.town.z; y = UW.gy + UW.town.fl; }   // 2026-12-12：あわの町マリネ（海の底）
   else if (t === 3 && FK.G && FK.inn) { [x, z] = FK.inn; fx = FK.town.x; fz = FK.town.z; }
   else if (t === 2 && RK.G && RK.inn) { [x, z] = RK.inn; fx = RK.town.x; fz = RK.town.z; }
@@ -27033,13 +27123,436 @@ function stepSky(dt) {
 }
 window.__sk = SK; window.__skH = (x, z, y) => skH(x, z, y); window.__skBoard = skBoard; window.__skState = skShipState;   // テスト用
 window.__fk = FK; window.__fkH = (x, z) => fkH(x, z); window.__townWarp = townWarp;   // テスト用
+/* ================= 2026-12-18：常夏の島「とこなつ諸島」と 常夏の町ルアナ（わんみゃさんの案） =================
+   塔のふもと（地上の野原）の 南に 丸い 海（はば 約 1.8km）。北の浜の 船着き場から 連絡船（時刻表どおり・お金がいる）で 島の町ルアナへ。
+   連絡船は 本当に 海を 走って行く（乗っている間は 操作できないが、モンスターの攻撃も 受けない）。
+   島は 4 つ：ルアナ島（町・ヤシの実の浜）・サンゴ礁の島（東）・ジャングルの島（南）・ゴミの島（西：人が すてた ゴミの山。てっぺんに ボス）。
+   島と島は 浅瀬の 砂の道（くるぶしまでの 水）で 歩いて行ける。深い 海へは 入れない。Lv60〜80（カンテラと 同じくらいの 強さ。モンスターは ぜんぶ ちがう種類）
+   地形は 高さの式（tpH）：海の底（tpBase）・島（tpIslH）・浅瀬の道（TI.bars）・さん橋（TI.br）。地面の 0m 〜 60m の 高さだけ */
+const TP_TOWN = '常夏の町ルアナ', TP_INN_P = 5000, TP_FARE = 3000, TP_PER = 140, TP_SHIP_NM = '連絡船 ヤシノミ号', TP_RS = 880, TP_NAME = 'とこなつ諸島';
+const TI = { on: false, C: null, isl: [], bars: [], br: [], blocks: [], G: null, npcs: [], told: false, townTold: false, pierTold: false, inT: false, ride: null, ship: null, town: null, dockG: null, dockT: null, k: 0, near: false, water: null, torches: [], safe: null };
+const TP_AREAS = [
+  { nm: 'ルアナ島', sub: '町のある 島', ks: [['tpcoco', 3], ['tpgull', 2], ['tpyado', 2]] },
+  { nm: 'サンゴ礁の島', sub: '東の 島', ks: [['tpyado', 2], ['tpjelly', 2], ['tpcoco2', 1]] },
+  { nm: 'ジャングルの島', sub: '南の 大きな島', ks: [['tppalm', 2], ['tpyado2', 1], ['tptiki', 1], ['tpyado3', 1]] },
+  { nm: 'ゴミの島', sub: '西の島（ゴミの山）', ks: [['tptrash', 3], ['tpgull2', 2], ['tptrash2', 1], ['tppalm2', 1], ['tpboss', 1]] },
+];
+const tpSm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+const tpRad = (I, th) => I.R * (1 + 0.08 * Math.sin(3 * th + I.s) + 0.05 * Math.sin(5 * th + 2 * I.s));
+function tpIslH(I, x, z) {   // 島の 高さ（浜 → 丘。まわりの 海は 浅瀬 9m → 深く）
+  const dx = x - I.x, dz = z - I.z, d = Math.hypot(dx, dz); if (d > I.R * 1.13 + 75) return -99;
+  const Rt = tpRad(I, Math.atan2(dz, dx)), e = Rt - d;
+  if (e < 0) return e > -9 ? e * 0.05 : Math.max(-14, -0.45 + (e + 9) * 0.22);
+  let h = Math.min(0.8, e * 0.05) + I.H * Math.pow(tpSm((e - 14) / (Rt * I.hk)), I.pk);
+  if (I.nz) h += I.nz * (Math.sin(x * 0.071 + I.s) * Math.cos(z * 0.063 - I.s) + 0.5 * Math.sin(x * 0.17 + z * 0.13)) * tpSm((e - 10) / 30);
+  return h;
+}
+function tpBarH(B, x, z) { const d = uwSegT(x, z, B.a, B.b)[0]; return d < B.w ? -0.22 - (d / B.w) ** 2 * 0.5 : Math.max(-14, -0.72 - (d - B.w) * 0.25); }
+function tpBase(x, z) {   // 海の底（ふちの 野原から 9m は 浅い 浜）
+  const e = TP_RS - Math.hypot(x - TI.C.x, z - TI.C.z);
+  return e < 0 ? 0 : e < 9 ? -e * 0.05 : Math.max(-14, -0.45 - (e - 9) * 0.2);
+}
+function tpLand(x, z) {   // さん橋を のぞいた 地面の 高さ
+  let h = tpBase(x, z);
+  for (const I of TI.isl) { const q = tpIslH(I, x, z); if (q > h) h = q; }
+  for (const B of TI.bars) { if (h > -0.2) break; const q = tpBarH(B, x, z); if (q > h) h = q; }
+  const T = TI.town; if (T) { const d = Math.hypot(x - T.x, z - T.z); if (d < T.R + 12) h += (T.y - h) * tpSm((T.R + 12 - d) / 12); }   // 町の 広場は 平ら
+  return h;
+}
+function tpH(x, z) {   // 足もとの 高さ（海の 丸の 外は null）
+  if (!TI.on || Math.hypot(x - TI.C.x, z - TI.C.z) > TP_RS + 3) return null;
+  let h = tpLand(x, z);
+  for (const B of TI.br) if (B.y > h && uwSegT(x, z, B.a, B.b)[0] < B.w / 2) h = B.y;
+  return h;
+}
+function tpNearIsl(x, z) {   // いちばん近い 島と その ふちからの きょり（+ = 陸の中）
+  let bi = null, be = -1e9;
+  for (const I of TI.isl) { const e = tpRad(I, Math.atan2(z - I.z, x - I.x)) - Math.hypot(x - I.x, z - I.z); if (e > be) { be = e; bi = I; } }
+  return [bi, be];
+}
+const tpSub = (x, z) => { const [I] = tpNearIsl(x, z); return I ? I.area : 0; };
+function tpZone(x, z, y) {   // 島（モンスターが出る）・町（出ない）・どちらでもない（0：北の浜・海）
+  if (!TI.on || y == null || y < -2 || y > 60) return 0;
+  if (Math.hypot(x - TI.C.x, z - TI.C.z) > TP_RS - 30) return 0;
+  const T = TI.town; if (T && Math.hypot(x - T.x, z - T.z) < T.R + 2) return OW_TTOWN_FL;
+  for (const B of TI.br) if (B.town && uwSegT(x, z, B.a, B.b)[0] < B.w / 2 + 1.5) return OW_TTOWN_FL;
+  const [, e] = tpNearIsl(x, z);
+  if (e < -45 && !TI.bars.some((B) => uwSegT(x, z, B.a, B.b)[0] < 25)) return 0;
+  return tpLand(x, z) < -0.45 ? 0 : OW_TROP_FL;
+}
+function tpSpot() {
+  const P = player.pos;
+  for (let k = 0; k < 24; k++) {
+    const a = Math.random() * 6.283, r = 18 + Math.random() * 42, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
+    if (tpZone(x, z, P.y) !== OW_TROP_FL) continue;
+    const y = tpLand(x, z); if (y < -0.35 || Math.abs(y - P.y) > 6) continue;
+    if (TI.blocks.some((b) => x >= b.x0 - 1 && x <= b.x1 + 1 && z >= b.z0 - 1 && z <= b.z1 + 1)) continue;
+    if (TW.list.some((m) => Math.hypot(m.pos.x - x, m.pos.z - z) < 4)) continue;
+    return [x, y, z, OW_TROP_FL];
+  }
+  return null;
+}
+const tpKinds = (sp) => TP_AREAS[tpSub(sp[0], sp[2])].ks;
+function tpAddBlock(p, h, kind) { const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]); const b = { p, h, kind, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; TI.blocks.push(b); return b; }
+// 家・ヤシの木の みき・岩へは 入れない。深い 海へも 入れない（浅瀬は 歩ける）
+function tpCollide(p, ox, oz, oy) {
+  if (!TI.on || TI.ride || p.y > 60 || p.y < -2 || Math.hypot(p.x - TI.C.x, p.z - TI.C.z) > TP_RS + 5) return;
+  const lim = Math.max(oy, p.y) + 0.8, deep0 = (tpH(ox, oz) ?? 0) < -0.45;
+  const bad = (x, z) => {
+    for (const k of TI.blocks) if (k.h > lim && k.h - 14 < lim && x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1 && rkInPoly(x, z, k.p)) return true;
+    return !deep0 && (tpH(x, z) ?? 0) < -0.45;
+  };
+  if (!bad(p.x, p.z)) return;
+  if (!TI.deepT || clock.elapsedTime > TI.deepT) { if ((tpH(p.x, p.z) ?? 0) < -0.45) { TI.deepT = clock.elapsedTime + 6; showMsg('🌊 ここから先は 深い海（泳げません）。島へは 浅瀬の 砂の道か 連絡船で'); } }
+  if (!bad(p.x, oz)) { p.z = oz; return; }
+  if (!bad(ox, p.z)) { p.x = ox; return; }
+  p.x = ox; p.z = oz;
+}
+// ---- 場所と形（塔の 南。北の浜の 船着き場は 塔から 約 420m） ----
+function tpPlace() {
+  const T = OW.tower; if (!T || T.cx == null) return;
+  const cx = T.cx, cz = T.cz, rr = wildRng(hash32('tokonatsu'));
+  const C = TI.C = { x: cx - 200, z: cz - 1300 };
+  TI.isl = []; TI.bars = []; TI.br = []; TI.blocks = [];
+  const isl = (dx, dz, R, H, area, kind, o) => { const I = Object.assign({ x: C.x + dx, z: C.z + dz, R, H, area, kind, s: rr() * 6.28, hk: 0.55, pk: 1, nz: 0 }, o || {}); TI.isl.push(I); return I; };
+  const M = isl(0, 400, 125, 5, 0, 'main'), E = isl(340, 320, 78, 2.5, 1, 'reef'), S = isl(40, -40, 150, 16, 2, 'jungle', { nz: 2.2 }), W = isl(-340, 150, 95, 24, 3, 'trash', { hk: 0.8, pk: 1.7 });
+  TI.main = M;
+  const bar = (A, B) => { const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L; TI.bars.push({ a: [A.x + ux * A.R * 0.85, A.z + uz * A.R * 0.85], b: [B.x - ux * B.R * 0.85, B.z - uz * B.R * 0.85], w: 9 }); };
+  bar(M, S); bar(M, E); bar(M, W);
+  // 町（ルアナ島の 北がわ。北の浜の ほうを 向く）
+  const Rn = tpRad(M, Math.PI / 2), xp = M.x;
+  TI.town = { x: M.x, z: M.z + Rn - 60, R: 38, y: 1.0 };
+  const zt = M.z + Rn + 38, ze = C.z + TP_RS - 42;
+  TI.br.push({ a: [xp, M.z + Rn - 16], b: [xp, zt], y: 0.9, w: 4.4, town: true });   // 町の さん橋
+  TI.br.push({ a: [xp, C.z + TP_RS + 3], b: [xp, ze], y: 0.9, w: 4.4 });   // 北の浜の さん橋
+  TI.dockT = { x: xp, z: zt - 3, y: 0.9, ship: [xp + 6.2, 0, zt - 5] };
+  TI.dockG = { x: xp, z: ze + 3, y: 0.9, ship: [xp + 6.2, 0, ze + 5] };
+  // 町の 家（a：東西・b：南北の ずれ）
+  const Tn = TI.town; TI.houses = [];
+  const house = (dx, dz, w, d, h, col, roof, sign, face) => { const x = Tn.x + dx, z = Tn.z + dz; TI.houses.push({ x, z, w, d, h, col, roof, sign, face }); tpAddBlock(skRect(x, z, w + 0.6, d + 0.6), Tn.y + h + 3, 'house'); return [x, z]; };
+  TI.shop = {
+    wp: house(-21, 6, 8, 7, 3.6, 0xd8aa6a, 0xd8b860, '⚔ 武器屋', 0), ar: house(-21, -10, 8, 7, 3.6, 0xd0a060, 0xd0b058, '🛡 防具屋', 0),
+    it: house(21, 6, 7, 6, 3.4, 0xe0b878, 0xd8c070, '🧪 薬屋', Math.PI), inn: house(21, -10, 9, 8, 3.8, 0xd8a868, 0xc8a850, '🛏 宿屋', Math.PI),
+    guild: house(0, -26, 11, 7, 4, 0xc89a5a, 0xd0b060, '📜 ギルド', -Math.PI / 2),
+  };
+  for (const [dx, dz] of [[-30, -24], [30, -24], [-31, 22], [31, 22]]) house(dx, dz, 6, 6, 3.2, 0xd0a468, 0xd8bc68, null, 0);
+  TI.inn = [TI.shop.inn[0] - 7, TI.shop.inn[1]];
+  tpAddBlock(rkBlob(Tn.x, Tn.z - 4, 1.3, 1.3, 10, 0, () => 0.5), Tn.y + 14, 'bigpalm');   // まん中の 守りの大ヤシ
+  TI.torchP = []; for (let k = 0; k < 12; k++) { const a = k / 12 * FK_TAU + 0.13; TI.torchP.push([Tn.x + Math.cos(a) * (Tn.R - 1), Tn.z + Math.sin(a) * (Tn.R - 1)]); }
+  // ヤシの木（島・北の浜）。みきには ぶつかる
+  TI.palms = [];
+  const inTown = (x, z) => Math.hypot(x - Tn.x, z - Tn.z) < Tn.R + 4;
+  const onPier = (x, z) => TI.br.some((B) => uwSegT(x, z, B.a, B.b)[0] < 6);
+  const onBar = (x, z) => TI.bars.some((B) => uwSegT(x, z, B.a, B.b)[0] < 12);
+  const palm = (x, z, s, kind) => { const y = tpLand(x, z); if (y < 0.2) return; const H = (6 + rr() * 3.5) * s, dir = rr() * 6.28; TI.palms.push({ x, z, y, s, H, dir, kind }); tpAddBlock(skRect(x, z, 0.7 * s, 0.7 * s), y + H * 0.8, 'palm'); };
+  const NP = { main: 46, reef: 16, jungle: 150, trash: 14 };
+  for (const I of TI.isl) for (let k = 0, n = 0; k < NP[I.kind] * 4 && n < NP[I.kind]; k++) {
+    const a = rr() * 6.28, R = tpRad(I, a), e = 6 + rr() * (I.kind === 'jungle' ? R * 0.92 : R * 0.6), x = I.x + Math.cos(a) * (R - e), z = I.z + Math.sin(a) * (R - e);
+    if (inTown(x, z) || onPier(x, z) || TI.palms.some((q) => Math.hypot(q.x - x, q.z - z) < 4)) continue;
+    if (I.kind === 'trash' && tpLand(x, z) > 6) continue;
+    palm(x, z, 0.8 + rr() * 0.5, I.kind); n++;
+  }
+  for (let k = 0; k < 26; k++) { const a = Math.PI / 2 + (rr() - 0.5) * 0.5, r = TP_RS + 6 + rr() * 18, x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r; if (Math.abs(x - xp) < 8) continue; palm(x, z, 0.9 + rr() * 0.4, 'shore'); }   // 北の浜（野原がわ）
+  // ジャングルの島の 東：ティキの 遺跡（石の 顔）
+  TI.tikis = [];
+  for (let k = 0; k < 7; k++) { const a = -0.9 + k * 0.3, r = S.R * (0.25 + 0.12 * (k % 3)), x = S.x + Math.cos(a) * r + 30, z = S.z + Math.sin(a) * r; const y = tpLand(x, z); TI.tikis.push({ x, z, y, s: 1 + (k % 3) * 0.35, f: Math.atan2(S.x - x, S.z - z) }); tpAddBlock(skRect(x, z, 1.6 * (1 + (k % 3) * 0.35), 1.6 * (1 + (k % 3) * 0.35)), y + 4, 'tiki'); }
+  // サンゴの 岩（サンゴ礁の島の まわり）
+  TI.corals = [];
+  for (let k = 0; k < 46; k++) { const a = rr() * 6.28, R = tpRad(E, a), x = E.x + Math.cos(a) * (R + 4 - rr() * 14), z = E.z + Math.sin(a) * (R + 4 - rr() * 14); if (onBar(x, z)) continue; const y = tpLand(x, z), s = 0.5 + rr() * 1.1; TI.corals.push({ x, z, y, s, c: [0xff8a8a, 0xffa860, 0xd08ae8, 0xff6a9a][k % 4] }); if (s > 0.9) tpAddBlock(skRect(x, z, s * 1.4, s * 1.4), y + s * 1.2, 'coral'); }
+  // ゴミ（ゴミの島に たくさん。ほかの 島の 浜にも 少し 流れついている）
+  TI.trash = [];
+  for (let k = 0; k < 520; k++) {
+    const far = k > 440, I = far ? TI.isl[k % 3] : W, a = rr() * 6.28, R = tpRad(I, a), e = far ? -3 + rr() * 14 : rr() * R * 0.95, x = I.x + Math.cos(a) * (R - e), z = I.z + Math.sin(a) * (R - e);
+    if (inTown(x, z) || onPier(x, z)) continue;
+    TI.trash.push({ x, z, y: tpLand(x, z), t: k % 5, r: rr(), r2: rr(), r3: rr() });
+  }
+  TI.umb = [[-14, 48], [12, 52], [26, 46], [-26, 50]].map(([dx, dz], i) => [Tn.x + dx, Tn.z + dz, [0xff5a5a, 0x3ab0ff, 0xffd84a, 0x5ad88a][i]]);
+  TI.on = true;
+}
+// ---- 連絡船の 時刻表（本当の 時計で きまる：だれが 見ても 同じ） ----
+function tpShipState() {
+  const tt = (Date.now() / 1000 + 70) % TP_PER;
+  if (tt < 30) return { at: 'G', u: 0, go: 30 - tt, tt };
+  if (tt < 70) return { at: null, u: (tt - 30) / 40, out: true, tt };
+  if (tt < 100) return { at: 'T', u: 1, go: 100 - tt, tt };
+  return { at: null, u: 1 - (tt - 100) / 40, out: false, tt };
+}
+const tpNextAt = (side) => { const tt = (Date.now() / 1000 + 70) % TP_PER; return side === 'G' ? (tt < 30 ? 0 : TP_PER - tt) : (tt >= 70 && tt < 100 ? 0 : (70 - tt + TP_PER) % TP_PER); };
+function tpShipPos(u) {   // 0：北の浜 → 1：ルアナ
+  const A = new THREE.Vector3(...TI.dockG.ship), D = new THREE.Vector3(...TI.dockT.ship);
+  const B = A.clone().add(new THREE.Vector3(14, 0, -70)), Cc = D.clone().add(new THREE.Vector3(14, 0, 70));
+  const k = u * u * (3 - 2 * u), q = 1 - k;
+  return A.multiplyScalar(q * q * q).add(B.multiplyScalar(3 * q * q * k)).add(Cc.multiplyScalar(3 * q * k * k)).add(D.multiplyScalar(k * k * k));
+}
+// ---- 見た目 ----
+const TP_COL = { sand: new THREE.Color(0xf2e2b0), wet: new THREE.Color(0xdcc690), shal: new THREE.Color(0x7ad8c8), mid: new THREE.Color(0x2aa0b0), deep: new THREE.Color(0x15507a), grass: new THREE.Color(0x6cc04a), jungle: new THREE.Color(0x2f7a32), reef: new THREE.Color(0xd8d49a), trash: new THREE.Color(0x857a66), trash2: new THREE.Color(0xa08e64), mead: new THREE.Color(0x5f9a6a) };
+function tpColor(out, h, kind, x, z) {
+  const C = TP_COL;
+  if (h < -0.45) { const t = Math.min(1, (-h - 0.45) / 4); out.copy(C.wet).lerp(C.shal, Math.min(1, t * 2)); if (t >= 0.5) out.copy(C.shal).lerp(C.mid, (t - 0.5) * 2); if (h < -4.5) out.copy(C.mid).lerp(C.deep, Math.min(1, (-h - 4.5) / 8)); return out; }
+  if (h < 0.05) return out.copy(C.wet);
+  if (h < 0.85 || !kind) return out.copy(C.sand);
+  const n = Math.sin(x * 0.21 + z * 0.17) * 0.5 + Math.sin(x * 0.05 - z * 0.07) * 0.5;
+  if (kind === 'trash') return out.copy(C.trash).lerp(C.trash2, 0.5 + 0.5 * n);
+  const L = kind === 'jungle' ? C.jungle : kind === 'reef' ? C.reef : C.grass;
+  return out.copy(C.sand).lerp(L, tpSm((h - 0.85) / 0.6)).offsetHSL(0, 0, n * 0.04);
+}
+function tpGridGeo(x0, z0, x1, z1, st, hf, kind) {
+  const nx = Math.ceil((x1 - x0) / st), nz = Math.ceil((z1 - z0) / st), pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array(pos.length), idx = [], c = new THREE.Color();
+  let i = 0;
+  for (let j = 0; j <= nz; j++) for (let k = 0; k <= nx; k++) { const x = x0 + k * st, z = z0 + j * st, h = hf(x, z); pos[i] = x; pos[i + 1] = h; pos[i + 2] = z; tpColor(c, h, kind, x, z); col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; i += 3; }
+  for (let j = 0; j < nz; j++) for (let k = 0; k < nx; k++) { const a = j * (nx + 1) + k, b = a + 1, d = a + nx + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function tpCrownGeo() {   // ヤシの 葉（8 まい。たれさがる）
+  const pos = [], idx = [];
+  for (let f = 0; f < 7; f++) {
+    const a = f / 7 * FK_TAU + (f % 2) * 0.2, ca = Math.cos(a), sa = Math.sin(a), N = 5, base = pos.length / 3, up = f % 2 ? 0.25 : 0.45;
+    for (let i = 0; i <= N; i++) { const t = i / N, r = t * 2.7, y = up * t * 2 - 1.9 * t * t, w = 0.42 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 0.03; const px = ca * r, pz = sa * r; pos.push(px - sa * w, y - 0.05, pz + ca * w, px, y + 0.08, pz, px + sa * w, y - 0.05, pz - ca * w); }
+    for (let i = 0; i < N; i++) { const p = base + i * 3, q = p + 3; idx.push(p, q, p + 1, p + 1, q, q + 1, p + 1, q + 1, p + 2, p + 2, q + 1, q + 2); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function tpTrunkGeo() {   // まがった みき（高さ 1。上で x へ 1.3 ずれる）
+  const g = new THREE.CylinderGeometry(0.17, 0.27, 1, 6, 5, true); g.translate(0, 0.5, 0);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + 1.3 * y * y); if (Math.abs((y * 5) % 1) < 0.01) { p.setX(i, p.getX(i) * 1.08); p.setZ(i, p.getZ(i) * 1.08); } }
+  g.computeVertexNormals(); return g;
+}
+function tpBuild() {
+  if (!TI.on || TI.G) return;
+  const S = OW.scene, G0 = new THREE.Group(); G0.name = '飾り_常夏の島'; S.add(G0); TI.G = G0;
+  const D0 = new THREE.Group(); G0.add(D0); TI.D = D0;   // こまかい物（ヤシ・草・ゴミ・サンゴ）：近くに来たときだけ 描く
+  let G = G0;
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+  const C = TI.C, vm = M(0xffffff, { vertexColors: true });
+  // 海の底（丸い 網。ふちほど 細かい）・島・浅瀬の道
+  { const rings = []; for (let r = 0; r < TP_RS - 160; r += 40) rings.push(r); for (let r = TP_RS - 160; r < TP_RS - 40; r += 10) rings.push(r); for (let r = TP_RS - 40; r <= TP_RS + 3.01; r += 2.5) rings.push(r);
+    const NA = 420, pos = [], col = [], idx = [], c = new THREE.Color();
+    rings.forEach((r) => { for (let s = 0; s < NA; s++) { const a = s / NA * FK_TAU, x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r, h = tpBase(x, z) - (r < TP_RS - 60 ? 0.3 : 0); pos.push(x, h, z); tpColor(c, h, null, x, z); if (r > TP_RS - 1) c.lerp(TP_COL.mead, tpSm((r - TP_RS + 1) / 4)); col.push(c.r, c.g, c.b); } });
+    for (let j = 0; j < rings.length - 1; j++) for (let s = 0; s < NA; s++) { const s1 = (s + 1) % NA, a = j * NA + s, b = j * NA + s1, d = (j + 1) * NA + s, e = (j + 1) * NA + s1; idx.push(a, b, d, b, e, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    G.add(new THREE.Mesh(g, vm)); }
+  for (const I of TI.isl) { const R = I.R * 1.13 + 32; G.add(new THREE.Mesh(tpGridGeo(I.x - R, I.z - R, I.x + R, I.z + R, 3.5, tpLand, I.kind), vm)); }
+  { const bm = M(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+    for (const B of TI.bars) { const [ax, az] = B.a, [bx, bz] = B.b, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, W = B.w + 14, nl = Math.ceil(L / 3), nw = Math.ceil(2 * W / 3), pos = [], col = [], idx = [], c = new THREE.Color();
+      for (let i = 0; i <= nl; i++) for (let j = 0; j <= nw; j++) { const t = i / nl * L, w = -W + j / nw * 2 * W, x = ax + ux * t - uz * w, z = az + uz * t + ux * w, h = tpLand(x, z); pos.push(x, h, z); tpColor(c, h, null, x, z); col.push(c.r, c.g, c.b); }
+      for (let i = 0; i < nl; i++) for (let j = 0; j < nw; j++) { const a = i * (nw + 1) + j, b = a + 1, d = a + nw + 1, e = d + 1; idx.push(a, b, d, b, e, d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); G.add(new THREE.Mesh(g, bm)); } }
+  // 海の 水面（すきとおった 水色。ゆらゆらの 光）
+  { const tx = uwCausticTex(); tx.repeat.set(90, 90);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(TP_RS, 180), new THREE.MeshPhongMaterial({ color: 0x3ac4e0, emissive: 0x0a3a4a, specular: 0xcff4ff, shininess: 90, transparent: true, opacity: 0.6, depthWrite: false, map: tx }));
+    w.rotation.x = -Math.PI / 2; w.position.set(C.x, 0.01, C.z); w.renderOrder = 2; G.add(w); TI.water = w; }
+  // さん橋
+  { const wd = M(0xa0784a), wd2 = M(0x7a5232);
+    for (const B of TI.br) { const [ax, az] = B.a, [bx, bz] = B.b, L = Math.hypot(bx - ax, bz - az), g = new THREE.Group(); g.position.set((ax + bx) / 2, B.y, (az + bz) / 2); g.rotation.y = Math.atan2(bx - ax, bz - az); G.add(g);
+      const dk = new THREE.Mesh(new THREE.BoxGeometry(B.w, 0.25, L), wd); dk.position.y = -0.125; g.add(dk);
+      for (let t = -L / 2 + 1; t <= L / 2; t += 5) for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6, 6), wd2); p.position.set(sx * (B.w / 2 - 0.2), -3, t); g.add(p); }
+      for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, L), wd2); r.position.set(sx * (B.w / 2 - 0.05), 0.75, 0); g.add(r); } } }
+  G = D0;   // ここから こまかい物
+  // ヤシの木（みき・葉・実）
+  { const N = TI.palms.length, tr = new THREE.InstancedMesh(tpTrunkGeo(), M(0x9a7a52), N), cr = new THREE.InstancedMesh(tpCrownGeo(), M(0xffffff, { side: THREE.DoubleSide }), N), nu = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.17, 0), M(0x6a4422), N * 2);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), cc = new THREE.Color();
+    TI.palms.forEach((p, i) => {
+      Q.setFromAxisAngle(Y, p.dir); Mx.compose(V.set(p.x, p.y - 0.2, p.z), Q, Sc.set(p.s, p.H, p.s)); tr.setMatrixAt(i, Mx);
+      const top = new THREE.Vector3(1.3 * p.s, p.H - 0.2, 0).applyQuaternion(Q).add(new THREE.Vector3(p.x, p.y, p.z));
+      Q.setFromAxisAngle(Y, p.dir * 1.7); Mx.compose(top, Q, Sc.set(p.s, p.s, p.s)); cr.setMatrixAt(i, Mx);
+      cr.setColorAt(i, cc.setHex(p.kind === 'trash' ? 0x9a8a4a : p.kind === 'jungle' ? 0x2f9a3a : 0x4ab83e).offsetHSL((i % 7) * 0.006, 0, ((i % 5) - 2) * 0.02));
+      for (let k = 0; k < 2; k++) { const a = k * 3.1 + p.dir; Mx.compose(V.set(top.x + Math.cos(a) * 0.2 * p.s, top.y - 0.25 * p.s, top.z + Math.sin(a) * 0.2 * p.s), Q.identity(), Sc.set(p.s, p.s, p.s)); nu.setMatrixAt(i * 2 + k, Mx); }
+    });
+    G.add(tr, cr, nu); owSeeAdd(tr, cr); TI.palmM = [tr, cr, nu]; }
+  // 草むら（ジャングル）
+  { const B = []; const rr = wildRng(hash32('tp-bush')); const Jg = TI.isl.find((I) => I.kind === 'jungle'), Mn = TI.main;
+    for (const [I, n] of [[Jg, 220], [Mn, 40]]) for (let k = 0; k < n; k++) { const a = rr() * 6.28, R = tpRad(I, a), e = 10 + rr() * R * 0.85, x = I.x + Math.cos(a) * (R - e), z = I.z + Math.sin(a) * (R - e); if (Math.hypot(x - TI.town.x, z - TI.town.z) < TI.town.R + 3) continue; B.push([x, tpLand(x, z), z, 0.6 + rr() * 1.2, rr()]); }
+    const bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), M(0xffffff, { flatShading: true }), B.length), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), cc = new THREE.Color();
+    B.forEach(([x, y, z, s, r], i) => { Mx.compose(V.set(x, y + s * 0.4, z), Q.identity(), Sc.set(s * 1.3, s * 0.8, s * 1.3)); bm.setMatrixAt(i, Mx); bm.setColorAt(i, cc.setHex(r < 0.15 ? 0xff7ab0 : r < 0.25 ? 0xffd84a : 0x3a9a3a).offsetHSL(0, 0, (r - 0.5) * 0.08)); });
+    G.add(bm); }
+  // ティキの 石の顔
+  { const st = M(0x8a8478, { flatShading: true }), eye = M(0x2a2420), red = M(0xff7a3a, { emissive: 0xff5a1a, emissiveIntensity: 0.7 });
+    for (const t of TI.tikis) { const g = new THREE.Group(); g.position.set(t.x, t.y, t.z); g.rotation.y = t.f; g.scale.setScalar(t.s); G.add(g);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.2), st); b.position.y = 1.6; g.add(b);
+      const hd = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 1.4), st); hd.position.y = 3.3; g.add(hd);
+      for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.1), eye); e.position.set(sx * 0.32, 2.4, 0.62); g.add(e); const r = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), red); r.position.set(sx * 0.32, 2.4, 0.68); g.add(r); }
+      const ns = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 0.3), st); ns.position.set(0, 1.95, 0.7); g.add(ns);
+      const mo = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.1), eye); mo.position.set(0, 1.35, 0.62); g.add(mo); owSeeAdd(b, hd); } }
+  // サンゴ
+  { const N = TI.corals.length, cm = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), M(0xffffff, { flatShading: true }), N), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), cc = new THREE.Color(), E = new THREE.Euler();
+    TI.corals.forEach((q, i) => { Q.setFromEuler(E.set(q.s, q.s * 3, 0)); Mx.compose(V.set(q.x, q.y + q.s * 0.3, q.z), Q, Sc.set(q.s * 1.1, q.s * 0.9, q.s)); cm.setMatrixAt(i, Mx); cm.setColorAt(i, cc.setHex(q.c)); });
+    G.add(cm); }
+  // ゴミ（はこ・びん・タイヤ・ふくろ・かん）
+  { const L = TI.trash, by = [0, 1, 2, 3, 4].map((t) => L.filter((q) => q.t === t));
+    const geo = [new THREE.BoxGeometry(0.7, 0.5, 0.6), new THREE.CylinderGeometry(0.09, 0.09, 0.36, 6), new THREE.TorusGeometry(0.32, 0.13, 5, 8), new THREE.IcosahedronGeometry(0.3, 0), new THREE.CylinderGeometry(0.07, 0.07, 0.2, 8)];
+    const cols = [[0xb08a5a, 0x9a7a4a, 0xc8a070], [0x5ab06a, 0x8ac8ff, 0xd8e8f0], [0x222222], [0xf0f0f0, 0x6a8ad8, 0xd8d0b0], [0xa8a8b0, 0xd8d8d8, 0x6a7a8a]];
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler(), cc = new THREE.Color();
+    by.forEach((A, t) => { if (!A.length) return; const im = new THREE.InstancedMesh(geo[t], M(0xffffff, t === 1 ? { transparent: true, opacity: 0.8 } : {}), A.length);
+      A.forEach((q, i) => { const s = (t === 0 ? 0.7 + q.r * 1.4 : t === 3 ? 0.7 + q.r : 1) * (q.y > 4 ? 1.5 : 1); Q.setFromEuler(E.set(t === 2 ? 1.2 + q.r2 * 0.6 : q.r2 * 3, q.r3 * 6.28, t === 1 || t === 4 ? 1.57 : q.r * 0.6)); Mx.compose(V.set(q.x, q.y + (t === 3 ? 0.12 : 0.1) * s, q.z), Q, Sc.set(s, t === 3 ? s * 0.45 : s, s)); im.setMatrixAt(i, Mx); im.setColorAt(i, cc.setHex(cols[t][Math.floor(q.r3 * cols[t].length)])); });
+      G.add(im); }); }
+  G = G0;
+  // 町：家（ワラ屋根）・守りの大ヤシ・たいまつ・パラソル
+  { const Tn = TI.town;
+    for (const h of TI.houses) {
+      const g = new THREE.Group(); g.position.set(h.x, Tn.y, h.z); G.add(g);
+      const w = new THREE.Mesh(new THREE.BoxGeometry(h.w, h.h, h.d), M(h.col)); w.position.y = h.h / 2; g.add(w);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, h.h + 0.4, 6), M(0x7a5232)); p.position.set(sx * h.w / 2, (h.h + 0.4) / 2, sz * h.d / 2); g.add(p); }
+      const rf = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(h.w, h.d) / 2 + 1.4, 3, 4), M(h.roof, { flatShading: true })); rf.rotation.y = Math.PI / 4; rf.scale.set(h.w / Math.hypot(h.w, h.d) * 1.41, 1, h.d / Math.hypot(h.w, h.d) * 1.41); rf.position.y = h.h + 1.5; g.add(rf);
+      owSeeAdd(w, rf);
+      if (h.sign) { const fx = Math.cos(h.face), fz = -Math.sin(h.face), dd = (Math.abs(fx) > 0.5 ? h.w : h.d) / 2 + 0.08;
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.3, 0.2), M(0x6a4422)); door.position.set(fx * dd, 1.15, fz * dd); door.rotation.y = h.face + Math.PI / 2; g.add(door);
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.95), new THREE.MeshBasicMaterial({ map: cstTagTex(h.sign, '#2a7a8a', '#fffbe8', 640, 130, 64) })); sg.position.set(fx * (dd + 0.06), 2.9, fz * (dd + 0.06)); sg.rotation.y = h.face + Math.PI / 2; g.add(sg); }
+    }
+    const big = { x: Tn.x, z: Tn.z - 4, y: Tn.y, s: 2.1, H: 15, dir: 0.4 }, Q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), big.dir);
+    const bt = new THREE.Mesh(tpTrunkGeo(), M(0xa88858)); bt.scale.set(big.s, big.H, big.s); bt.quaternion.copy(Q); bt.position.set(big.x, big.y - 0.2, big.z); G.add(bt);
+    const top = new THREE.Vector3(1.3 * big.s, big.H - 0.2, 0).applyQuaternion(Q).add(new THREE.Vector3(big.x, big.y, big.z));
+    const bc = new THREE.Mesh(tpCrownGeo(), M(0x5ad84a, { side: THREE.DoubleSide, emissive: 0x1a4a10 })); bc.scale.setScalar(big.s * 1.15); bc.position.copy(top); G.add(bc); TI.bigCrown = bc;
+    const fl = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 8, 24), M(0xff8ab8, { emissive: 0xff4a8a, emissiveIntensity: 0.5 })); fl.rotation.x = Math.PI / 2; fl.position.set(big.x, big.y + 2.4, big.z); G.add(fl); TI.lei = fl;
+    const fm = M(0xffb030, { emissive: 0xff7a10, emissiveIntensity: 1 }); TI.torches = [];
+    for (const [x, z] of TI.torchP) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 2.4, 6), M(0x6a4a2a)); p.position.set(x, Tn.y + 1.2, z); G.add(p); const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 7), fm); f.position.set(x, Tn.y + 2.65, z); G.add(f); TI.torches.push(f); }
+    for (const [x, z, c] of TI.umb) { const y = tpLand(x, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 5), M(0xeeeeee)); p.position.set(x, y + 1.2, z); G.add(p); const u = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.6, 10), M(c, { side: THREE.DoubleSide })); u.position.set(x, y + 2.4, z); G.add(u); const tw = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.04, 0.9), M(0xffffff)); tw.position.set(x + 1.2, y + 0.06, z + 0.4); tw.rotation.y = 0.3; G.add(tw); }
+    // 町の 名前の 門（さん橋の 根もと）
+    const gz = Tn.z + Tn.R + 2, gm = M(0x7a5232);
+    for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.2, 7), gm); p.position.set(Tn.x + sx * 3, Tn.y + 2.1, gz); G.add(p); }
+    const gs = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.2), new THREE.MeshBasicMaterial({ map: cstTagTex('🌺 ' + TP_TOWN, '#d86a3a', '#fff6d8', 768, 140, 70), side: THREE.DoubleSide })); gs.position.set(Tn.x, Tn.y + 4.1, gz); G.add(gs);
+    const D = TI.dockT; G.add(owSign('🚤 連絡船のりば（北の浜行き）', [D.x - 2.4, D.y + 1.3, D.z - 6], Math.PI / 2));
+    const Mn = TI.main;
+    for (const [I, txt] of TI.bars.map((B, i) => [B, ['🌴 ジャングルの島（Lv66〜）', '🪸 サンゴ礁の島（Lv62〜）', '🗑 ゴミの島（Lv72〜）'][i]])) { const [ax, az] = I.a, [bx, bz] = I.b, ux = bx - ax, uz = bz - az, L = Math.hypot(ux, uz), Rr = tpRad(Mn, Math.atan2(uz, ux)) - 6, x = Mn.x + ux / L * Rr + uz / L * 4, z = Mn.z + uz / L * Rr - ux / L * 4; G.add(owSign(txt, [x, tpLand(x, z) + 1.4, z], Math.atan2(ux, uz) + Math.PI)); } }
+  // 北の浜（野原がわ）：さん橋・小屋・塔からの 砂の道・立てふだ
+  { const D = TI.dockG, T = OW.tower, sx = T.cx - 6, sz = T.cz - 14, ex = D.x, ez = C.z + TP_RS + 4, L = Math.hypot(ex - sx, ez - sz);
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(3.2, L), M(0xe8d4a0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); road.rotation.x = -Math.PI / 2; const rg = new THREE.Group(); rg.add(road); rg.position.set((sx + ex) / 2, 0.02, (sz + ez) / 2); rg.rotation.y = Math.atan2(ex - sx, ez - sz); G.add(rg);
+    G.add(owSign('🌴 南の浜：連絡船（常夏の島）', [sx + 2.2, 1.3, sz], 0));
+    G.add(owSign('🚤 連絡船のりば（常夏の町ルアナ行き）', [D.x - 2.4, D.y + 1.3, C.z + TP_RS - 2], 0));
+    const hut = new THREE.Group(); hut.position.set(D.x - 9, 0, C.z + TP_RS + 9); G.add(hut);
+    const hw = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 4), M(0xd8aa6a)); hw.position.y = 1.5; hut.add(hw); const hr = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), M(0xd8bc68, { flatShading: true })); hr.rotation.y = Math.PI / 4; hr.scale.set(1, 1, 0.8); hr.position.y = 4.2; hut.add(hr);
+    tpAddBlock(skRect(D.x - 9, C.z + TP_RS + 9, 5.6, 4.6), 6, 'house'); }
+  // 連絡船
+  { const g = new THREE.Group(); G.add(g); TI.ship = { G: g };
+    const blu = M(0x2a6ac8), wh = M(0xf8f8f0), wd = M(0xc8a070), red = M(0xe04a3a), ylw = M(0xffd84a);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.3, 11), blu); hull.position.y = 0.2; g.add(hull);
+    const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.3, 3.4, 4, 1), blu); bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(1, 1, 0.56); bow.position.set(0, 0.2, 7.2); g.add(bow);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.25, 11.1), wh); st.position.y = 0.72; g.add(st);
+    const dk = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 12), wd); dk.position.set(0, 0.9, 0.5); g.add(dk);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2, 3.6), wh); cab.position.set(0, 1.95, -2.6); g.add(cab);
+    for (const sx of [-1, 1]) { const wi = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.7), M(0x7ac8f0)); wi.position.set(sx * 1.61, 2.2, -2.6); wi.rotation.y = sx * Math.PI / 2; g.add(wi); }
+    const rf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 4.4), red); rf.position.set(0, 3.05, -2.6); g.add(rf);
+    const fn = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.6, 10), ylw); fn.position.set(0, 3.9, -3.4); g.add(fn); TI.ship.fun = fn;
+    for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 8), wh); r.position.set(sx * 2.2, 1.25, 2.2); g.add(r); }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.1, 6, 14), M(0xff6a3a)); ring.position.set(1.65, 2.2, -0.75); g.add(ring);
+    const nm = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex('🚤 ' + TP_SHIP_NM, null, '#ffe58a', 512, 96, 44), transparent: true, depthWrite: false })); nm.scale.set(7, 1.3, 1); nm.position.y = 6; g.add(nm); }
+  tpBuildNpcs();
+}
+function tpBuildNpcs() {
+  const G = TI.G, Tn = TI.town;
+  const lk = (eye, skin, hair, hc, top, bottom, feet) => ({ eye, skin, hair, hc, top, bottom, feet });
+  const npc = (o) => {
+    const g = makeAvatar('#888888', o.look); g.position.set(o.x, o.y, o.z); g.rotation.y = o.face; G.add(g);
+    if (o.wp) avWeapon(g, o.wp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cstTagTex(o.tag, null, o.tc || '#ffe58a', 512, 96, 46), transparent: true, depthWrite: false })); sp.scale.set(3.2, 0.6, 1); sp.position.y = 2.3; sp.renderOrder = 7; g.add(sp);
+    const n = Object.assign({ g, face0: o.face, w: [o.x, o.z], tp: 1 }, o); TI.npcs.push(n); return n;
+  };
+  const front = (H, d, face) => { const fx = Math.cos(face), fz = -Math.sin(face); return { x: H[0] + fx * d, y: Tn.y, z: H[1] + fz * d, face: Math.atan2(fx, fz) + Math.PI }; };
+  const S = TI.shop;
+  npc(Object.assign(front(S.wp, 5.5, 0), { kind: 'wp', town: 6, tag: '⚔ 武器屋 カイ', title: '⚔ 武器屋 カイ', wp: 'gs', look: lk(1, 2, 4, 0, ['tshirt', '#ff7a3a'], ['shorts', '#2a5a8a'], ['sandals', '#7a5236']), hi: 'カンテラの 武器と 同じ 強さだよ。潮風で さびないように 手入れしてある！' }));
+  npc(Object.assign(front(S.ar, 5.5, 0), { kind: 'ar', town: 6, tag: '🛡 防具屋 ラニ', title: '🛡 防具屋 ラニ', look: lk(2, 2, 3, 3, ['vest', '#3ab0a0'], ['shorts', '#ffffff'], ['sandals', '#ffffff']), hi: 'いらっしゃい。暑くても 防具は ちゃんと 着てね' }));
+  npc(Object.assign(front(S.it, 5, Math.PI), { kind: 'it', town: 6, tag: '🧪 薬屋 ノア', title: '🧪 薬屋 ノア', look: lk(2, 1, 6, 1, ['tshirt', '#ffd84a'], ['shorts', '#5a8a3a'], ['sandals', '#ff8ab8']), hi: 'とれたての ココナッツジュースは ここでしか 飲めないよ' }));
+  npc(Object.assign(front(S.inn, 6, Math.PI), { kind: 'inn', town: 6, tag: '🛏 宿屋 マヒナ', title: '🛏 宿屋 マヒナ', look: lk(1, 2, 3, 2, ['tshirt', '#ff8ab8'], ['shorts', '#4a5a8a'], ['sandals', '#ffffff']), hi: 'ハンモックで ゆっくり 休んでいって' }));
+  npc(Object.assign(front(S.guild, 5, -Math.PI / 2), { kind: 'guild', town: 6, tag: '📜 ギルド受付 レア', title: '📜 ルアナ冒険者ギルド', look: lk(2, 1, 3, 4, ['vest', '#2a8a7a'], ['cargo', '#2a3a4a'], ['sandals', '#ffffff']), hi: 'ようこそ 島の ギルドへ。ゴミの島の そうじも たのみたいの' }));
+  const Dt = TI.dockT, Dg = TI.dockG;
+  npc({ kind: 'tpship', side: 'T', town: 6, x: Dt.x - 1.6, y: Dt.y, z: Dt.z - 2.5, face: Math.PI / 2, tag: '🚤 連絡船 係員 ケア', title: '🚤 連絡船のりば（ルアナ）', look: lk(3, 2, 2, 5, ['vest', '#ff7a3a'], ['shorts', '#2a3a4a'], ['sandals', '#2a3a4a']), hi: `${TP_SHIP_NM}は 時刻表どおりに 北の浜と ここを 行き来しているよ` });
+  npc({ kind: 'tpship', side: 'G', x: Dg.x - 1.6, y: Dg.y, z: Dg.z + 2.5, face: Math.PI / 2, tag: '🚤 連絡船 係員 ナル', title: '🚤 連絡船のりば（北の浜）', look: lk(3, 1, 2, 5, ['vest', '#ff7a3a'], ['shorts', '#2a3a4a'], ['sandals', '#2a3a4a']), hi: `南の 島の ${TP_TOWN}へ 行く ${TP_SHIP_NM}だよ。島には Lv60 から 80 くらいの モンスターが いるから 気をつけて` });
+  npc({ kind: 'talk', x: Tn.x + 5, y: Tn.y, z: Tn.z + 4, face: 0, tag: '島の おじいさん', tc: '#ffffff', look: lk(0, 2, 5, 0, ['tshirt', '#ffffff'], ['shorts', '#7a5a3a'], ['sandals', '#7a5236']), lines: ['西の 島は もとは きれいな 浜だった。人が すてた ゴミが 流れついて 山に なってしまったんじゃ', 'ゴミの山の てっぺんには ゴミが 集まって できた 大きな 主が いるらしい', 'この 守りの大ヤシが あるから 町には モンスターが 入ってこないんじゃよ'] });
+  npc({ kind: 'talk', x: Tn.x - 6, y: Tn.y, z: Tn.z + 10, face: Math.PI, tag: '島の 子ども', tc: '#ffffff', look: lk(1, 2, 7, 2, ['tshirt', '#5ad8ff'], ['shorts', '#ff7a3a'], ['sandals', '#ffffff']), lines: ['浅瀬の 砂の道を 歩いていくと ほかの 島へ 行けるよ！ 深い 海には 入れないけどね', 'ヤシの実ボールが ころがってくると いたいよ！', 'ヤドカリは 大きくなると 貝がらも 大きくなるんだ'] });
+}
+// ---- ギルド（id は tq:日:番号、cst: 6） ----
+function tpQOffers() {
+  const day = qDay(), r = wildRng(hash32(`tq:${day}:${wildMe()}`)), out = [];
+  const ks = ['tpcoco', 'tpgull', 'tpyado', 'tpjelly', 'tpcoco2', 'tpyado2', 'tppalm', 'tptiki', 'tptrash', 'tpgull2'], k = ks[Math.floor(r() * ks.length)], K = TW_K[k], n = K.big || K.max ? 2 + Math.floor(r() * 2) : 4 + Math.floor(r() * 3);
+  out.push({ id: `tq:${day}:0`, t: 'tw', cst: 6, k, n, p: Math.round(n * (K.xp * 120 + 12000) / 100) * 100, xp: Math.round(n * K.xp * 6) });
+  const lv = 62 + Math.floor(r() * 5) * 3, n2 = 3 + Math.floor(r() * 3);
+  out.push({ id: `tq:${day}:1`, t: 'tw', cst: 6, k: 'any', lv, n: n2, p: Math.round(n2 * (lv * 2400) / 100) * 100, xp: Math.round(n2 * lv * 90) });
+  const c = [['tpshell', 3], ['tpshell', 5], ['fkcrys', 4], ['core', 3]][Math.floor(r() * 4)];
+  out.push(Object.assign({ id: `tq:${day}:2`, t: 'collect', cst: 6, k: c[0], n: c[1] }, (() => { const v = ITM[c[0]].sell * c[1]; return { p: Math.round((v * 3 + 25000) / 100) * 100, xp: Math.round(900 + v / 25) }; })()));
+  return out;
+}
+function tpShipHtml(side) {
+  const st = tpShipState(), here = st.at === side, f = TP_FARE, to = side === 'G' ? TP_TOWN : '北の浜（塔のふもと）';
+  let h = `<p class="mh">🕰 時刻表（${TP_PER} 秒ごとに 1 往復）</p><p class="plnote">北の浜 発：30 秒 とまって 出発 → 40 秒で ルアナ → 30 秒 とまって 北の浜へ</p>`;
+  h += here ? `<p>🚤 <b>${TP_SHIP_NM}</b> が とまっています。出発まで あと <b>${Math.ceil(st.go)} 秒</b></p>` : `<p>🚤 ${TP_SHIP_NM}は いま ${st.at ? 'むこうの のりばに とまっています' : '海を 走っています'}。ここに 着くまで あと <b>${Math.ceil(tpNextAt(side))} 秒</b></p>`;
+  h += `<button type="button" class="mi" data-ctship="${side}" ${!here || wallet.p < f ? 'disabled' : ''}>🚤 ${to} へ 乗る<small>${fmtP(f)}・${here ? 'すぐ 乗れます' : '船が 着いたら 乗れます'}</small></button>`;
+  if (side === 'G' && plLv() < 55) h += `<p class="plnote">⚠ 島の モンスターは Lv60〜80。いまの Lv${plLv()} では とても 危ない</p>`;
+  return h + '<p class="plnote">乗っている間は 操作できませんが、モンスターの攻撃も受けません。着くと 自動で おります</p>';
+}
+function tpBoard(side) {
+  const st = tpShipState(); if (st.at !== side || wallet.p < TP_FARE) return false;
+  addPoints(-TP_FARE); plSave(); cstClose();
+  TI.ride = { from: side, to: side === 'G' ? 'T' : 'G', left: false };
+  CLIMB.on = null; for (const m of TW.list) { m.chase = false; m.aggro = 0; }
+  showMsg(`🚤 ${TP_SHIP_NM}に 乗りました（${fmtP(TP_FARE)}）。出発まで あと ${Math.ceil(st.go)} 秒`);
+  return true;
+}
+function stepTpRide(dt) {   // 乗っている間：船の デッキの上（操作できない）
+  const R = TI.ride, g = TI.ship.G, st = tpShipState();
+  if (!st.at) R.left = true;
+  if (R.left && st.at === R.to) {   // 着いた：のりばへ おりる
+    TI.ride = null; const D = R.to === 'G' ? TI.dockG : TI.dockT;
+    player.pos.set(D.x, D.y, D.z); player.vy = 0; player.onGround = true; TW.terIn = 0; player.moving = false; player.face = R.to === 'G' ? 0 : Math.PI;
+    wildBanner(R.to === 'G' ? '🚤 北の浜（塔のふもと）に 着きました' : `🌺 ${TP_TOWN}に 着きました！ 常夏の 島の 町です`, 6);
+    return;
+  }
+  const lp = new THREE.Vector3(-0.9, 0.96, 3).applyQuaternion(g.quaternion).add(g.position);
+  player.pos.copy(lp); player.vy = 0; player.onGround = true; player.face = g.rotation.y; player.moving = false; player.mode = 'walk';
+  if ((R.msgT = (R.msgT || 0) - dt) <= 0) { R.msgT = 6; showMsg(st.at ? `🚤 まもなく 出発します（あと ${Math.ceil(st.go)} 秒）` : `🚤 ${R.to === 'T' ? TP_TOWN : '北の浜'}へ 走っています…（あと 約 ${Math.ceil((st.out ? 1 - st.u : st.u) * 40)} 秒）`); }
+}
+// ---- 毎フレーム ----
+function stepTrop(dt) {
+  if (!TI.G) return;
+  const P = player.pos, Cc = TI.C;
+  // 連絡船：いつも 時刻表どおりに 動く
+  { const st = tpShipState(), g = TI.ship.G, p = tpShipPos(st.u), p2 = tpShipPos(Math.min(1, Math.max(0, st.u + (st.out === false ? -0.01 : 0.01))));
+    g.position.copy(p); g.position.y = Math.sin(OW.t * 1.3) * 0.08; g.rotation.z = Math.sin(OW.t * 0.9) * 0.025;
+    let to = st.at === 'G' ? Math.PI : st.at === 'T' ? 0 : null;
+    if (to == null) { const dx = p2.x - p.x, dz = p2.z - p.z; to = Math.hypot(dx, dz) > 0.01 ? Math.atan2(dx, dz) : g.rotation.y; }
+    let d = to - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * (st.at ? 0.8 : 1.6));
+    if (!st.at && Math.random() < dt * 30) { const bx = g.position.x - Math.sin(g.rotation.y) * 6, bz = g.position.z - Math.cos(g.rotation.y) * 6; fxEmit(false, bx + rnd(1.2), 0.2, bz + rnd(1.2), rnd(0.6), 0.6, rnd(0.6), 0.95, 0.98, 1, 0.35, 0.9, 1.2, 0.7, -0.4, 1); } }
+  const above = !OW.ug || P.y > OW.ug.eb + 5, vis = above; if (TI.G.visible !== vis) TI.G.visible = vis;
+  // 常夏の 空（島に 近いほど 青い 空・水色の きり）
+  { const dC = Math.hypot(P.x - Cc.x, P.z - Cc.z), tk = above && P.y < 150 ? 1 - tpSm((dC - (TP_RS - 150)) / 600) : 0; TI.k += (tk - TI.k) * Math.min(1, dt * 1.2); if (Math.abs(TI.k - tk) < 0.002) TI.k = tk;
+    if (OW.skyU) OW.skyU.uT.value = TI.k;
+    if (above && !(OW.ug && OW.ug.fogU)) OW.scene.fog.color.setHex(0xc7b3e6).lerp(TP_FOG, TI.k); TI.near = above && dC < TP_RS + 60; const dv = above && dC < TP_RS + 320; if (TI.D.visible !== dv) TI.D.visible = dv; }
+  if (!vis) { if (CST.near && CST.near.tp) cstClose(); return; }
+  if (TI.water) { TI.water.material.map.offset.x = (OW.t * 0.004) % 1; TI.water.material.map.offset.y = (OW.t * 0.0025) % 1; }
+  for (const f of TI.torches) f.scale.set(1 + Math.sin(OW.t * 11 + f.position.x) * 0.12, 1 + Math.sin(OW.t * 13 + f.position.z) * 0.2, 1);
+  if (TI.bigCrown) TI.bigCrown.rotation.z = Math.sin(OW.t * 0.7) * 0.04;
+  if (TI.ride) return;
+  const z = tpZone(P.x, P.z, P.y);
+  if (z && !TI.told) { TI.told = true; wildBanner(`🌴 ${TP_NAME}に 来ました（Lv60〜80）。島と島は 浅瀬の 砂の道で つながっています`, 7); }
+  const inT = z === OW_TTOWN_FL;
+  if (inT !== TI.inT) { TI.inT = inT; if (inT) { TW.terIn = 0; if (!TI.townTold) { TI.townTold = true; wildBanner(`🌺 ${TP_TOWN}に着きました！ 武器屋・防具屋・薬屋・宿屋・ギルド・🚤 連絡船（Lv62〜78 の装備）`, 7); } } }
+  if (TI.near && player.onGround) {
+    const h = tpH(P.x, P.z);
+    if (h != null && h < -0.6 && P.y < 1) { const D = TI.safe || TI.dockG; player.pos.set(D.x, D.y, D.z); player.vy = 0; showMsg('🌊 深い海に 落ちたので 浜に もどりました'); }
+    else if (h != null && h >= -0.45 && !TI.ride) TI.safe = { x: P.x, y: P.y, z: P.z };
+    if (h != null && h < -0.05 && player.moving && Math.random() < dt * 14) fxEmit(false, P.x + rnd(0.4), 0.05, P.z + rnd(0.4), rnd(0.8), 1.2 + Math.random(), rnd(0.8), 0.85, 0.95, 1, 0.25, 0.6, 0.6, 0.8, -0.3, 1);   // 水しぶき
+  }
+  if (!TI.pierTold && Math.hypot(P.x - TI.dockG.x, P.z - TI.dockG.z) < 40 && P.y < 5) { TI.pierTold = true; wildBanner(`🚤 南の浜の 船着き場：${TP_SHIP_NM}で ${TP_TOWN}へ（${fmtP(TP_FARE)}）。島は Lv60〜80`, 7); }
+  // 人（町の人・のりばの 係員）
+  const near = TI.npcs.filter((n) => Math.abs(P.y - n.y) < 4 && Math.hypot(P.x - n.x, P.z - n.z) < 60);
+  if (!near.length) { if (CST.near && CST.near.tp) cstClose(); return; }
+  for (const n of near) { const dd = Math.hypot(P.x - n.g.position.x, P.z - n.g.position.z); let to = n.face0; if (dd < 4) to = Math.atan2(P.x - n.g.position.x, P.z - n.g.position.z); let df = to - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 5); animAvatar(n.g, 'walk', 0, dt); }
+  if (!plAlive()) { if (CST.near && CST.near.tp) cstClose(); return; }
+  let best = null, bd = 2.3;
+  for (const n of near) { const dd = Math.hypot(P.x - n.w[0], P.z - n.w[1]); if (dd < bd) { bd = dd; best = n; } }
+  if (best && best.kind === 'talk') {
+    if (best !== CST.talkN || clock.elapsedTime > CST.talkT) { CST.talkN = best; CST.talkT = clock.elapsedTime + 7; showMsg(`💬 ${best.tag}「${best.lines[Math.floor(Math.random() * best.lines.length)]}」`); }
+  } else if (best && best !== CST.near) cstOpen(best);
+  if (CST.near && CST.near.tp && Math.hypot(P.x - CST.near.w[0], P.z - CST.near.w[1]) > 3.6) cstClose();
+  else if (CST.near && CST.near.tp && (CST.rT = (CST.rT || 0) - dt) <= 0) { CST.rT = 0.5; const st = tpShipState(); const sg = JSON.stringify([wallet.p, plLv(), PL.job, PL.q.map((q) => q.got), PL.own.length, (PL.wear || []).length, PL.inv, Math.ceil(PL.hp), Math.floor(PL.mp), twSv().ck, CST.near.kind === 'tpship' ? [st.at, Math.ceil(st.go || tpNextAt(CST.near.side))] : 0]); if (sg !== CST.sig) { CST.sig = sg; cstRender(); } }
+}
+const TP_FOG = new THREE.Color(0xb4e6ff);
+window.__tp = TI; window.__tpH = (x, z) => tpH(x, z); window.__tpBoard = tpBoard; window.__tpState = tpShipState; window.__tpZone = tpZone;   // テスト用
 /* ===== 2026-12-14：区画（わんみゃさんの案：広いエリアを 小さなマップ名で 区切る。区画ごとに 多いモンスターが ちがう）=====
    外の森・ガラン岩山・ふかみの大穴・みなそこの海・そらの群島 を それぞれ いくつかの「区画」に分ける。
    区画名は「近くの町の名前　区画の名前」（例：カンテラ　スイショウトカゲの巣）。入ると 画面に 名前が 出る。地図にも 出る。
    出るモンスターは その区画の「主（m）」が ほとんど（重み 7）で、ほかの種類が すこし まざる。Lv は 種類ごとに 決まったまま。
    主が 数の上限（max）つきの 大物なら、その区画では 上限を cap まで ふやす（ボス＝max 1 は ふやさない）。
    新しいエリアを足すときは ZN_DEF に 区画を足し、znAt で 場所 → 区画を きめる */
-const ZN_PRE = { fd: 'カナリア', rk: 'ロッカ', fk: 'カンテラ', uw: 'マリネ', sk: 'エアリア' };
+const ZN_PRE = { fd: 'カナリア', rk: 'ロッカ', fk: 'カンテラ', uw: 'マリネ', sk: 'エアリア', tp: 'ルアナ' };
 const znK = (m, ...o) => [[m, 7], ...o.map((k) => [k, 1])];
 const ZN_DEF = {
   // 外の森：[帯（町から遠いほど 奥）][方角 0・1・2]
@@ -27067,6 +27580,11 @@ const ZN_DEF = {
   sk1: [['カミナリカブトの草原', znK('raimushi', 'raiboz', 'kazedori')], ['カミナリぼうずの雷雲', znK('raiboz', 'raimushi', 'kumogolem')]],
   sk2: [['天空騎士の見張り台', znK('tenhei', 'arawashi', 'soraju', 'raiboz'), 5]],
   sk3: [['クモゴーレムの神殿', znK('kumogolem', 'tenhei', 'skboss'), 4]],
+  // 2026-12-18：とこなつ諸島（島ごと）
+  tp0: [['ヤシの実の浜', znK('tpcoco', 'tpgull', 'tpyado')], ['ドロボウカモメの岬', znK('tpgull', 'tpcoco', 'tpyado')]],
+  tp1: [['ヤドカリの磯', znK('tpyado', 'tpjelly', 'tpcoco')], ['ハマクラゲの入り江', znK('tpjelly', 'tpyado', 'tpgull')], ['ココナッツ隊長の砂丘', znK('tpcoco2', 'tpjelly', 'tpyado')]],
+  tp2: [['ヤシおばけの森', znK('tppalm', 'tpcoco2', 'tpyado2')], ['オオヤドカリの浜', znK('tpyado2', 'tppalm', 'tpyado3'), 4], ['ティキゴーレムの遺跡', znK('tptiki', 'tppalm', 'tpyado3'), 4]],
+  tp3: [['ゴミのかたまりの浜', znK('tptrash', 'tpgull2', 'tpyado3')], ['ヘドロのゴミ山', znK('tptrash2', 'tptrash', 'tppalm2'), 4], ['ゴミ山のてっぺん', znK('tpboss', 'tptrash2', 'tpgull2', 'tppalm2')]],
 };
 const ZN = {};   // id（'fk0_1' など）→ 区画
 for (const [area, L] of Object.entries(ZN_DEF)) L.forEach(([nm, ks, cap], i) => { const id = `${area}_${i}`; ZN[id] = { id, area, i, nm, ks, m: ks[0][0], cap: cap || 0, pre: ZN_PRE[area.slice(0, 2)] }; });
@@ -27095,6 +27613,14 @@ function znAt(fl, x, z, y) {   // その場所の 区画（なければ null）
       if (s === 2) { const L = UW.trench; let bi = 0, bd = 1e9; for (let i = 1; i < L.length; i++) { const d = uwSegT(a, b, L[i - 1], L[i])[0]; if (d < bd) { bd = d; bi = i; } } return znOf('uw2', bi <= 2 ? 0 : 1); }
       return znOf('uw3', 0);
     }
+    if (fl === OW_TROP_FL) {   // 2026-12-18：とこなつ諸島
+      const [I, e] = tpNearIsl(x, z); if (!I) return null;
+      const a = I.area, th = Math.atan2(z - I.z, x - I.x);
+      if (a === 0) return znOf('tp0', x < I.x ? 0 : 1);
+      if (a === 1) return znOf('tp1', Math.floor((th + Math.PI) / FK_TAU * 3) % 3);
+      if (a === 2) return znOf('tp2', e < 28 ? 1 : x < I.x ? 0 : 2);
+      const h = tpLand(x, z); return znOf('tp3', h < 6 ? 0 : h < 16 ? 1 : 2);
+    }
     if (fl === OW_SKY_FL) {
       const C = SK.chain || []; let bi = -1, bd = 1e9; C.forEach((I, i) => { const d = Math.hypot(x - I.x, z - I.z) - I.R; if (d < bd) { bd = d; bi = i; } });
       if (bi < 0) return null;
@@ -27118,7 +27644,7 @@ function znBanner(zn) {
   clearTimeout(ZNS.hideT); ZNS.hideT = setTimeout(() => { B.hidden = true; }, 3600);
 }
 function znStep(dt, pf) {
-  const P = player.pos, zn = OW.on && owOutFl(pf) && owFight() && !SK.ride ? znAt(pf, P.x, P.z, P.y) : null, id = zn ? zn.id : null;
+  const P = player.pos, zn = OW.on && owOutFl(pf) && owFight() && !SK.ride && !TI.ride ? znAt(pf, P.x, P.z, P.y) : null, id = zn ? zn.id : null;
   if (id === ZNS.cur) { ZNS.cand = null; return; }
   if (ZNS.cand !== id) { ZNS.cand = id; ZNS.t = 0; return; }
   ZNS.t += dt; if (ZNS.t < 0.5) return;
@@ -27129,7 +27655,7 @@ window.__zn = { ZN, znAt, here: () => ZNS.cur, at: (x, y, z) => { const fl = twF
 /* ---- 2026-12-04：井戸の中の世界のマップ（わんみゃさんの案：エリアごとの 名前・モンスター・レベル帯・町）----
    ☰ 🗺️ 地図・M キー（キー設定の「地図」）で開く。塔を横から見た断面の絵：空の入口 → 塔 25〜1 階 → ふもと → 地下 1〜5 階（洞窟）→ 地底の野原 → 城塞都市カナリア → 外の森。
    出るモンスター・レベルは ゲームの表（TW_FL・CST_FIELD・TW_K の lv）から つくるので、表を変えると マップも かわる。エリアをタップすると くわしく出る。赤いピン = いまいる所 */
-const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲', lizard: '🦎', crab: '🦀', rockb: '🪨', sandg: '🌪️' };
+const OM_EMO = { slime: '🫧', sslime: '🟢', bat: '🦇', skel: '💀', golem: '🗿', king: '👑', mole: '🐭', worm: '🪱', bird: '🐦', hawk: '🦅', tree: '🌳', flower: '🌺', bug: '🪲', lizard: '🦎', crab: '🦀', rockb: '🪨', sandg: '🌪️', tpcoco: '🥥', tpyado: '🐚', tppalm: '🌴', tptrash: '🗑️', tpjelly: '🪼', tpgull: '🕊️', tpgull2: '🕊️' };
 const omEmo = (k) => OM_EMO[k] || OM_EMO[twB(k)] || '👾';
 const OM_NM = { 25: 'てっぺんの間', 24: 'ぷるぷる回廊', 23: 'コウモリの吹き抜け', 22: '夜羽の階', 21: '骨の見張り場', 18: '石番人の広間', 14: 'まぜこぜの迷い階', 9: 'ガイコツ兵舎', 4: '石切りの階', 1: '王の間', '-1': '根っこの回廊', '-2': 'ミミズの深み', '-3': '地底の空', '-4': 'ソラワシの巣', '-5': '地底の花園' };
 const OM_FOREST = ['カナリアの森', '深い森', '古木の森', '石の王の森'];
@@ -27149,7 +27675,7 @@ function omAreas() {   // エリアの表（ゲームの表から）
     if (f === 1) info.push('出口から 塔のふもと（地上）へ。床の穴から 地下 1 階へ');
     A.push({ id: 'f' + f, fls: fl, key: f, nm: OM_NM[f] || `${f}階`, sub: lo === f ? `${f}階` : `${f}〜${lo}階`, lv: twKsLv(ks), ks, info, ter, link: `上：${f === OW_TOP_FL ? '天の入口（ロープ）' : (f + 1) + '階'}　下：${lo === 1 ? '地下1階・塔のふもと' : (lo - 1) + '階'}（ロープ・はしご・床の穴）` });
   });
-  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`], link: '塔の 1 階の出口・🚢 飛空船で 天空都市' });
+  A.push({ id: 'base', nm: '塔のふもと', sub: '地上の野原', lv: null, ks: [], info: ['1 階の出口から出た 塔のまわりの野原。モンスターは出ない', `🚢 飛空船のりば：${SK_TOWN}（空の上）へ ${SK_FARE}P（時刻表どおり）`, `🌴 南へ 砂の道を 約 400m：南の浜の 連絡船のりば（${TP_TOWN}へ ${TP_FARE}P）`], link: '塔の 1 階の出口・🚢 飛空船で 天空都市・🚤 南の浜から 常夏の島' });
   for (let b = 1; b <= OW_B_FL; b++) {
     const f = -b, info = [];
     if (b === 1) info.push('⛏ よこの出口から モグラ洞窟へ。床の穴から 地下 2 階へ（分かれ道）');
@@ -27196,6 +27722,15 @@ function omAreas() {   // エリアの表（ゲームの表から）
     skA(2, ['🦅 アラシオオワシ・🌳 そらの大樹は 大物（2 ひきまで）'], '下：かみなり雲の島　上：天空の頂');
     skA(3, ['👑 ボス：天空の主 ゼフィロス（1 ぴきだけ）', 'いちばん 高い 島（地上から 約 290m）'], '下：あらしの島');
   }
+  // 2026-12-18：とこなつ諸島（塔の南の 海）と 常夏の町ルアナ
+  {
+    A.push({ id: 'ttown', fls: [OW_TTOWN_FL], nm: TP_TOWN, sub: '常夏の 島の 町', lv: null, ks: [], town: 6, info: [`🚤 塔のふもとから 南へ 約 400m の 南の浜の のりばから ${TP_SHIP_NM}で 来る（${TP_FARE}P・${TP_PER} 秒ごとに 1 往復の 時刻表）`, '🌴 まん中の 守りの大ヤシが あるので モンスターは 入ってこない', '⚔ 武器屋・🛡 防具屋（Lv62〜78 の装備）・🧪 薬屋（🥥 ココナッツジュースは ここだけ）', `🛏 宿屋（${TP_INN_P}P で全回復・やられたら ここで起きる）・📜 冒険者ギルド`], link: 'さん橋：🚤 北の浜　浅瀬の道：サンゴ礁の島・ジャングルの島・ゴミの島' });
+    const tpA = (i, info, link) => { const R = TP_AREAS[i]; A.push({ id: 'tp' + i, fls: [OW_TROP_FL], nm: R.nm, sub: R.sub, lv: twKsLv(ZN_DEF['tp' + i].flatMap((z) => z[1])), ks: ZN_DEF['tp' + i].flatMap((z) => z[1]), info, link }); };
+    tpA(0, ['🏝 白い砂浜と ヤシの木の 島。北がわに 町', '🌊 島の まわりは 浅瀬（歩ける）。深い 海へは 入れない', '💰 モンスターは お金（P）と 🐚 きれいな貝がらも落とす'], '町の さん橋：🚤 北の浜　浅瀬の道：東・南・西の 島');
+    tpA(1, ['🪸 サンゴの 岩が ならぶ 小さな島', '🪼 ハマクラゲは 毒を もっている'], '浅瀬の道：ルアナ島');
+    tpA(2, ['🌴 ヤシと 草が しげる 大きな島。まん中は 高い 丘', '🗿 東がわに 古い ティキの 遺跡', '🥥 ヤシおばけは 遠くから ヤシの実を なげてくる'], '浅瀬の道：ルアナ島');
+    tpA(3, ['🗑 人が すてた ゴミが 流れついて できた 山（高さ 約 25m）', '☠ ゴミのかたまりは 毒を もっている', '👑 ボス：ゴミ山の主 ガラクタドン（てっぺん・1 ぴきだけ）'], '浅瀬の道：ルアナ島');
+  }
   // 2026-12-14：まだ だれも 行けない 雲の上（じゅんび中）
   A.push({ id: 'heaven', nm: '？？？', sub: '雲の 上の 上', lv: null, ks: [], lock: 'じゅんび中', info: ['🌈 そらの群島の さらに上。にじの向こうに なにかが あるらしい……', 'まだ だれも たどりついていない（じゅんび中）'], link: '下：天空の頂' });
   // 2026-12-14：区画（小さなマップ名）と 行けない所の しるし
@@ -27211,6 +27746,7 @@ function omHere() {   // いまいるエリア
   const p = player.pos, T = OW.tower;
   if (p.y > OW_TOP_Y + 1.5) return { id: 'sky' };
   if (!T.blocks || !T.blocks.length) return null;
+  { const tz = TI.ride ? OW_TTOWN_FL : tpZone(p.x, p.z, p.y); if (tz === OW_TTOWN_FL) return { id: 'ttown' }; if (tz === OW_TROP_FL) { const zn = znAt(tz, p.x, p.z, p.y); return zn ? { id: zn.area, zn } : { id: 'tp' + tpSub(p.x, p.z) }; } }   // 2026-12-18：常夏の島
   if (!T.on2d && p.y > -1.5 && p.y < 8 && T.cx != null && Math.hypot(p.x - T.cx, p.z - T.cz) > OWG.R1 + 0.6) return { id: 'base' };
   const fl = twFlAt(p);
   if (owOutFl(fl)) { const zn = znAt(fl, p.x, p.z, p.y); if (zn) return { id: zn.area, zn }; }   // 2026-12-14：区画も
@@ -27367,7 +27903,16 @@ function omSvg() {
   g.push(`<path d="M86 ${238} Q 70 ${SKH + 40} ${PX + 60} ${SKH + gy - 16}" stroke="#5a4ab0" stroke-width="2" stroke-dasharray="5 4" fill="none" opacity=".7"/><text x="64" y="${SKH - 2}" font-size="13">🚢</text>`);   // 飛空船（塔のふもと ⇔ 天空都市）
   for (const [id, [x, y, w, h]] of Object.entries(SP)) if (B2[id]) plate(B2[id], x, y, w, h, 1);
   g = gMain.length ? [...g, `<g transform="translate(0 ${SKH})">`, ...gMain, '</g>'] : g;
-  const H = H0 + SKH;
+  // 2026-12-18：とこなつ諸島（塔のふもとの 南の 海）を いちばん下に 足す
+  const TPY = H0 + SKH, TPH = 236;
+  g.push(`<defs><linearGradient id="omTp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ad8e8"/><stop offset="1" stop-color="#1a7ab8"/></linearGradient></defs><rect x="0" y="${TPY}" width="${W}" height="${TPH}" fill="url(#omTp)"/><rect x="0" y="${TPY}" width="${W}" height="26" fill="#7bbf5a"/><rect x="0" y="${TPY + 22}" width="${W}" height="6" fill="#f2e2b0"/>`);
+  g.push(`<text x="8" y="${TPY + 17}" font-size="10.5" font-weight="800" fill="#24401a">⬆ 塔のふもと（地上）から 南へ 約 400m の 海</text><line x1="190" y1="${TPY + 26}" x2="190" y2="${TPY + 50}" stroke="#7a5230" stroke-width="5"/><text x="196" y="${TPY + 44}" font-size="12">🚤</text>`);
+  for (const [x, y, rx, ry] of [[190, TPY + 86, 92, 46], [72, TPY + 162, 64, 34], [318, TPY + 142, 54, 30], [195, TPY + 194, 86, 34]]) g.push(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f2e2b0"/><ellipse cx="${x}" cy="${y}" rx="${rx - 10}" ry="${ry - 8}" fill="#7bc85a"/>`);
+  g.push(`<path d="M150 ${TPY + 118} L 100 ${TPY + 140} M 250 ${TPY + 110} L 285 ${TPY + 128} M 190 ${TPY + 132} L 192 ${TPY + 162}" stroke="#bff0f0" stroke-width="7" stroke-linecap="round" opacity=".8"/>`);   // 浅瀬の道
+  for (const [x, y, t] of [[30, TPY + 150, '🗑️'], [110, TPY + 186, '🗑️'], [270, TPY + 222, '🌴'], [120, TPY + 228, '🌴'], [350, TPY + 122, '🪸'], [10, TPY + 210, '🐚']]) g.push(`<text x="${x}" y="${y}" font-size="13">${t}</text>`);
+  const TPS = { ttown: [115, TPY + 52, 150, 36], tp0: [115, TPY + 92, 150, 32], tp3: [6, TPY + 138, 126, 40], tp1: [250, TPY + 118, 126, 40], tp2: [120, TPY + 174, 150, 40] };
+  for (const [id, [x, y, w, h]] of Object.entries(TPS)) if (B2[id]) plate(B2[id], x, y, w, h, 1);
+  const H = H0 + SKH + TPH;
   // 現在地のピン
   const hr = OM.now && byId[OM.now.id];
   if (hr && hr.pos) { const [x, y2, w] = hr.pos; g.push(`<g class="omPin"><path d="M${x + w - 10} ${y2 - 2} c -7 -9 -7 -17 0 -17 c 7 0 7 8 0 17 z" fill="#e0302a" stroke="#fff" stroke-width="1.5"/><circle cx="${x + w - 10}" cy="${y2 - 13}" r="2.6" fill="#fff"/></g>`); }
@@ -27476,8 +28021,8 @@ function owFrame(dt) {
   OW.t += dt; OW.swirl.uniforms.t.value = clock.elapsedTime;
   try { stepTown(); stepPaper(); stepBiz(); } catch (e) { /* 経済は止まっても歩ける */ }
   owStepPlayer(dt);
-  if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
-  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
+  if (player.onGround && !CLIMB.on && PL.hp > 0 && !OW.resume && !TI.ride) OW.safe = { x: player.pos.x, y: player.pos.y, z: player.pos.z, f: player.face };   // 2026-12-04：次に開いたとき ここから（足が着いているところ）
+  stepPl(dt); stepTw(dt); stepDmgPops(dt); stepUnder(dt); stepCastle(dt); stepRock(dt); stepPit(dt); stepSea(dt); stepSky(dt); stepTrop(dt);   // 2026-12-02：塔のモンスターと武器（2026-12-04：地下の飾り）
   for (const P of [FXP.add, FXP.norm]) if (P) { if (P.pts.parent !== OW.scene) OW.scene.add(P.pts); stepFxPool(P, dt); }
   { const hb = el('plHeal'), hk = owFight() && PL.hp > 0 && PL.hp < plHpMax() - 1 && Object.keys(ITM).some((k) => ITM[k].heal && invN(k)); if (hb.hidden === hk) hb.hidden = !hk; }
   avatar.position.copy(player.pos); avatar.rotation.y = player.face + stepAim(dt); avatar.rotation.x = 0;
@@ -27504,7 +28049,7 @@ function owFrame(dt) {
   if (camPos.y > OW_PORTAL_Y - 0.6 && Math.hypot(camPos.x, camPos.z) < 3.6) camPos.y = OW_PORTAL_Y - 0.6;   // ポータルの上へは行かない
   camera.position.lerp(camPos, 1 - Math.exp(-14 * dt));
   camera.lookAt(camTarget);
-  owSeeStep(player.pos.y < -0.5 || (SK.on && player.pos.y > 150));   // 2026-12-12：空の島でも   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
+  owSeeStep(player.pos.y < -0.5 || (SK.on && player.pos.y > 150) || TI.near);   // 2026-12-18：常夏の島でも   // 2026-12-12：空の島でも   // 2026-12-10：手前の木・岩を 半透明に（地底の野原・森・岩山）
   }
   if (camera.far < 12000) { camera.far = 12000; camera.updateProjectionMatrix(); }
   avatar.visible = camera.position.distanceTo(camTarget) > 0.9;
