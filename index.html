@@ -14539,7 +14539,7 @@ function updateHelm() {
   if (isSub) stepTubes();
   const nReady = tubeCount(tube, 'r'), li = tube.st.indexOf('l');
   const left = Math.max(0, tube.until - clock.elapsedTime);
-  const what = ord.ttype === 'decoy' ? `デコイ（${Math.round(ord.ttime)} 秒で消える）` : ord.ttype === 'guide' ? '誘導魚雷（音を追う・当たると爆発）' : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
+  const what = ord.ttype === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : ord.ttype === 'guide' ? '誘導魚雷（音を追う・当たると爆発）' : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
   const sa = subAim(v);
   const aimTxt = ord.ttype === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
   const am = ammoOf(v), stock = `残弾 弾頭${am.war}・誘導${am.guide}・デコイ${am.decoy}`;
@@ -14599,8 +14599,8 @@ helmEl.addEventListener('click', (e) => {
 
 /* ================= 魚雷：艦首の向きへ発射。弾頭は最高 80 ノット・決めた距離で爆発、誘導は最高 60 ノットで音を追い当たると爆発、デコイは艦の最高速度（被害なし） ================= */
 // 2026-12-19：弾頭 最高 80 ノット・誘導 60 ノット・デコイはその潜水艦の最高速度。発射管から 10 ノットで出て、約 9 秒で最高速度まで加速する
-const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 400, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの時間
-const SAFE_FIRE = 300;   // これより近い敵には撃てない（爆発に巻き込まれる）。デコイは別
+const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 30000, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの射程（2026-12-19：デコイも 30km 進んでから消える）
+const SAFE_FIRE = 1500;   // 2026-12-19：爆発安全距離 1500m。これより近い敵には撃てない（爆発に巻き込まれる）。デコイは別
 // 誘導魚雷：前 ±80°・300m 以内の音（動いている潜水艦とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
 const SEEK_R = 300, SEEK_CONE = (80 * Math.PI) / 180, SEEK_TURN = (20 * Math.PI) / 180;
 const torps = [];
@@ -14636,7 +14636,7 @@ function launchTorpedo(d, mine) {
   const decoy = d.k === 'decoy', guide = d.k === 'guide';
   const h0 = d.h0 != null && isFinite(d.h0) ? d.h0 : d.h;
   const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_SPEED : TORP_SPEED, v: 0,
-    maxDist: decoy ? Math.max(DECOY_RANGE, (d.sp > 0 ? d.sp * KT : DECOY_SPEED) * DECOY_TIME) : guide ? GUIDE_RANGE : d.dist, maxTime: decoy ? DECOY_TIME : (guide ? GUIDE_RANGE / GUIDE_SPEED : d.dist / TORP_SPEED) + 30, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
+    maxDist: decoy ? DECOY_RANGE : guide ? GUIDE_RANGE : d.dist, maxTime: (decoy ? DECOY_RANGE / (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_RANGE / GUIDE_SPEED : d.dist / TORP_SPEED) + 30, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
   t.v = Math.min(TORP_V0, t.speed);
   torps.push(t);
   placeTorp(t);
@@ -14700,7 +14700,7 @@ function fireTorpedo() {
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   // まっすぐ進んだとき、陸地や海底に当たらないか（当たるなら警告。もう一度押すと撃つ）
   const dp0 = Math.round(ord.tdp);
-  const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : maxKt(v) * KT * DECOY_TIME;
+  const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : 3000;   // デコイは 3km 先まで陸に当たらないか見る
   const bump = torpPathHit(x, y, z, h, dp0, type === 'decoy' ? maxKt(v) * KT : type === 'guide' ? GUIDE_SPEED : TORP_SPEED, reach);
   if (bump && clock.elapsedTime > fireConfirmUntil) {
     fireConfirmUntil = clock.elapsedTime + 6;
@@ -15556,13 +15556,13 @@ function stepAi(dt) {
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
-      if (fresh && tubeCount(a.tube, 'r') && d < 900 && d >= SAFE_FIRE + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
+      if (fresh && tubeCount(a.tube, 'r') && d < 6000 && d >= SAFE_FIRE + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
         const err = ((Math.random() * 2 - 1) * lv.err * Math.PI) / 180;
         const h = Math.atan2(c.x - v.pos.x, c.z - v.pos.y) + err;
         const type = lv.guide && a.ammo.guide && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : a.ammo.war ? 'war' : a.ammo.guide ? 'guide' : null;
         if (type && aiFire(v, type, h, SEA - c.y + (Math.random() * 2 - 1) * (lv.err / 3), d + 40)) a.lastFire = t;
       }
-      // 近づく。300m より近ければ（ふつう・つよい）機関を止めて静かに待つ
+      // 近づく。安全距離 +120m より近ければ（ふつう・つよい）機関を止めて静かに待つ
       a.ord.hdg = Math.round(bearingTo(v, c.x, c.z));
       a.ord.kt = lv.quiet && d < SAFE_FIRE + 120 ? 0 : Math.min(topKt, d > SAFE_FIRE + 120 ? 8 : 5);
       if (d < SAFE_FIRE + 20) { a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = Math.min(topKt, 8); }   // 近すぎて撃てないので離れる
