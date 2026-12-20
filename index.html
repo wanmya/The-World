@@ -70,6 +70,7 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #aiMenu[hidden], #aiStart[hidden] { display: none; }
 #menu .aibtns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 #menu .aibtns .mi { text-align: center; padding: 10px 4px; }
+#aiMenu .mh2 { font: 700 11px var(--font-ui); color: var(--ink-dim); margin-top: 2px; }
 #vehMenu { display: flex; flex-direction: column; gap: 6px; }
 #vehMenu[hidden] { display: none; }
 /* 船・潜水艦のボタンは、ピンガー（とイージス艦の主砲・CIWS）以外は ☰ メニューの中 */
@@ -828,7 +829,13 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <p class="mh">コンピュータと対戦</p>
     <div id="aiStart">
       <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 離れて（押すとランダムな海）</button>
+      <small class="mh2">1対1（敵は自分と同じ設計）</small>
       <div class="aibtns"><button class="mi" type="button" data-ai="easy">やさしい</button><button class="mi" type="button" data-ai="normal">ふつう</button><button class="mi" type="button" data-ai="hard">つよい</button></div>
+      <small class="mh2">1対2・1対3（敵の型がちがう）</small>
+      <button class="mi" type="button" data-ai="pack">1対3：やさしい・高速型×3</button>
+      <button class="mi" type="button" data-ai="duo">1対2：ふつう・標準型＋高速型</button>
+      <button class="mi" type="button" data-ai="heavy">1対2：つよい・重装型＋標準型</button>
+      <button class="mi" type="button" data-ai="trio">1対3：つよい・重装型＋標準型＋高速型</button>
     </div>
     <button class="mi" type="button" data-ai="stop" id="aiStop" hidden>対戦をやめる</button>
     <button class="mi" type="button" id="subRedesign" hidden>🛠 潜水艦の設計を変える</button>
@@ -14449,6 +14456,7 @@ function updateMap(dt) {
     for (const c of subContacts()) contact(c.x, c.z, c.y, c.key, c.parked);
   }   // 音（動いている・装填中・撃った直後）とピンガー、デコイ
   if (!ag) for (const t of torps) if (!t.decoy) {
+    if (!torpOnRadar(t, v)) continue;   // 2026-12-20：近づいてから 1500m 以上はなれた魚雷は映さない
     const p = polar(t.x, t.z);
     mapCx.fillStyle = t.mine ? '#ff5a3c' : '#ff2a2a'; mapCx.strokeStyle = '#fff'; mapCx.lineWidth = 1;
     mapCx.beginPath(); mapCx.arc(p.x, p.y, 3.5, 0, 7); mapCx.fill(); mapCx.stroke();
@@ -14924,9 +14932,9 @@ function torpSounds(t) {
     if (Math.abs(a) < SEEK_CONE) out.push({ x, y, z, d, a, decoy });
   };
   for (const o of net.others.values()) if (isSubDriver(o) && o.t.ns) add(o.t.x, o.t.y, o.t.z, false);
-  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && (v.ai ? aiNoisy(v) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
+  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai) && (v.ai ? aiNoisy(v) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
   if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk && subNoisy(ride)) add(ride.pos.x, ride.y, ride.pos.y, false);   // コンピュータの誘導魚雷はプレイヤーの音を追う
-  for (const o of torps) if (o.decoy) add(o.x, o.y, o.z, true);
+  for (const o of torps) if (o.decoy && !(t.ai && o.ai)) add(o.x, o.y, o.z, true);
   return out;
 }
 function steerGuide(t, dt) {
@@ -15373,6 +15381,24 @@ function heardSub(peer, o) {
   return (o.t.ns && !deaf() && inRange) || (pingers.get(peer) || 0) > clock.elapsedTime || (clock.elapsedTime < myPingUntil && (!me || pingLos(me.pos.x, me.y, me.pos.y, o.t.x, o.t.y, o.t.z, 'p:' + peer)));
 }
 // レーダーに映っている音（選べる目標）：key は 'p:<人>' か 't:<魚雷>'（デコイは潜水艦と見分けがつかない）
+/* 2026-12-20：自分に近づいたあと、いちばん近かった距離から 1500m 以上はなれた魚雷はレーダーから消す。
+   また近づいてきたら（誘導魚雷が向きを変えて戻ってきたなど）もう一度映す。近づいてこない魚雷（自分の魚雷など）はずっと映す */
+const TORP_AWAY = 1500;
+function torpOnRadar(t, me) {
+  if (!me || !me.pos) return true;
+  const d = Math.hypot(t.x - me.pos.x, t.z - me.pos.y);
+  const r = t.rv || (t.rv = { min: d, max: d, came: false, hide: false, far: d });
+  r.max = Math.max(r.max, d);
+  if (!r.came && d < r.max - 200) r.came = true;   // 200m 以上近づいた ＝ 自分へ近づいてきた魚雷
+  if (r.hide) {
+    r.far = Math.max(r.far, d);
+    if (d < r.far - 150) { r.hide = false; r.min = d; }   // また近づいてきた
+  } else {
+    r.min = Math.min(r.min, d);
+    if (r.came && d - r.min > TORP_AWAY) { r.hide = true; r.far = d; }
+  }
+  return !r.hide;
+}
 function subContacts() {
   const list = [];
   const me0 = ride || (aboard && aboard.v);
@@ -15402,7 +15428,7 @@ function trackGhosts() {
   for (const [k, g] of ghosts) {
     let gone = t - g.t > GHOST_LIFE;   // 古くなった点は消す
     if (k.startsWith('p:')) { const o = net.others.get(k.slice(2)); gone ||= !o || !isSubDriver(o); }   // いなくなった・降りた人
-    if (k.startsWith('a:')) gone ||= !aiSub || aiSub.sunk || 'a:' + aiSub.id !== k;
+    if (k.startsWith('a:')) gone ||= !aiAlive().some((u) => 'a:' + u.id === k);
     if (gone) { ghosts.delete(k); if (subTarget === k) { subTarget = null; helmShown = ''; } }
   }
 }
@@ -15440,7 +15466,7 @@ el('pingBtn').addEventListener('click', sendPing);
 //   自分が出した潜水艦は、いちばん新しい設計を保存する。ほかの人の潜水艦（みんな使える）は、自分が乗っている間だけ（保存しない。降りると持ち主の設計にもどる）
 el('subRedesign').addEventListener('click', async () => {
   const v = helmSub();
-  if (!v || aiSub) return;
+  if (!v || aiBattle) return;
   if (subHp(v) < hpMaxOf(v)) { showMsg('ダメージを受けている間は設計を変えられません'); return; }
   setMenu(false);
   const c = await openSubDesign(v.item, subScOf(v), `${v.name || '潜水艦'} の設計を変える`);
@@ -15620,11 +15646,29 @@ function drawAegisRadar(ag, polar, big) {
 /* ================= コンピュータの潜水艦（自分のブラウザの中だけで動く。サーバーは使わない） =================
    プレイヤーと同じ潜水艦・同じルール。プレイヤーが音を出したとき（またはピンガー）しか居場所はわからず、デコイと潜水艦の区別もつかない。 */
 const AI_LV = {
-  easy: { name: 'やさしい', hear: 0.7, err: 15, react: 4, decoy: false, guide: false, maxKt: 30, ping: false, evade: false, quiet: false },
-  normal: { name: 'ふつう', hear: 1, err: 6, react: 2, decoy: true, guide: true, maxKt: 30, ping: false, evade: true, quiet: true },
-  hard: { name: 'つよい', hear: 1, err: 2, react: 1, decoy: true, guide: true, maxKt: 30, ping: true, evade: true, quiet: true },
+  easy: { name: 'やさしい', longP: 0.25, hear: 0.7, err: 15, react: 4, decoy: false, guide: false, maxKt: 30, ping: false, evade: false, quiet: false },
+  normal: { name: 'ふつう', longP: 0.4, hear: 1, err: 6, react: 2, decoy: true, guide: true, maxKt: 30, ping: false, evade: true, quiet: true },
+  hard: { name: 'つよい', longP: 0.6, hear: 1, err: 2, react: 1, decoy: true, guide: true, maxKt: 30, ping: true, evade: true, quiet: true },
 };
-let aiSub = null;
+// 2026-12-20：敵は 1〜3 隻（対戦のパターン）。対戦の情報は aiBattle
+let aiSubs = [], aiBattle = null;
+const aiAlive = () => aiSubs.filter((u) => !u.sunk);
+// 敵の型：自分の設計をもとに変える（スペースや速さの上限は subCfgFix がおさめる）
+const AI_TYPES = {
+  std: { name: '標準型', f: (c) => Object.assign({}, c) },
+  fast: { name: '高速型', f: (c) => Object.assign({}, c, { dep: Math.min(c.dep, 300), kt: 99, tile: 0, war: Math.ceil(c.war * 0.6) }) },   // 速いが浅く HP が少ない・うるさい
+  heavy: { name: '重装型', f: (c) => Object.assign({}, c, { dep: 1000, kt: 99, tile: 1, sonar: c.sonar + 1 }) },   // 遅いが頑丈・静か・耳がいい
+};
+// 対戦のパターン：[難しさ, 型] を敵の数だけ
+const AI_PATS = {
+  easy: { name: '1対1・やさしい', subs: [['easy', 'std']] },
+  normal: { name: '1対1・ふつう', subs: [['normal', 'std']] },
+  hard: { name: '1対1・つよい', subs: [['hard', 'std']] },
+  pack: { name: '1対3・やさしい（高速型×3）', subs: [['easy', 'fast'], ['easy', 'fast'], ['easy', 'fast']] },
+  duo: { name: '1対2・ふつう（標準型＋高速型）', subs: [['normal', 'std'], ['normal', 'fast']] },
+  heavy: { name: '1対2・つよい（重装型＋標準型）', subs: [['hard', 'heavy'], ['normal', 'std']] },
+  trio: { name: '1対3・つよい（重装型＋標準型＋高速型）', subs: [['hard', 'heavy'], ['hard', 'std'], ['normal', 'fast']] },
+};
 let aiRandomStart = false;   // 対戦のスタート：5km 離れて／ランダムな海で 5km（2026-12-19：800m → 5km）
 el('aiPos').addEventListener('click', () => {
   aiRandomStart = !aiRandomStart;
@@ -15646,41 +15690,72 @@ function aiHeardByMe(v) {
   return aiNoisy(v) && sonarHears(d, Math.abs(v.vF) / KT <= 5, 'a:' + v.id);
 }
 const AI_START = 5000;   // 対戦のスタート距離（m）
-async function startAiBattle(lvKey) {
+async function startAiBattle(patKey) {
   const me = helmSub();
   if (!me) { showMsg('潜水艦に乗ってから「コンピュータと対戦」を選んでください'); return; }
-  if (aiSub) stopAiBattle(true);
-  // 5km 離れた深い海をさがす。ランダムなら、自分も海のどこかへ移ってから 5km 離れる
-  let spot = null, mine = null;
+  if (aiBattle || aiSubs.length) stopAiBattle(true);
+  const pat = AI_PATS[patKey] || AI_PATS.normal, n = pat.subs.length;
+  // 5km 離れた深い海をさがす（敵が何隻でも、それぞれ 5km 先に 20° ずつずらして並べる）。ランダムなら、自分も海のどこかへ移ってから
+  let spots = null, mine = null;
   const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45;
-  for (let i = 0; i < 600 && !spot; i++) {
+  for (let i = 0; i < 800 && !spots; i++) {
     let mx = me.pos.x, mz = me.pos.y;
     if (aiRandomStart) { mx = (Math.random() * 2 - 1) * 4600; mz = (Math.random() * 2 - 1) * 4600; if (!deep(mx, mz)) continue; }
-    const a = Math.random() * Math.PI * 2, r = AI_START, x = mx + Math.sin(a) * r, z = mz + Math.cos(a) * r;
-    if (deep(x, z)) { spot = [x, z]; mine = [mx, mz]; }
+    const a = Math.random() * Math.PI * 2, list = [];
+    for (let k = 0; k < n; k++) { const b = a + (k - (n - 1) / 2) * 0.35, x = mx + Math.sin(b) * AI_START, z = mz + Math.cos(b) * AI_START; if (!deep(x, z)) break; list.push([x, z]); }
+    if (list.length === n) { spots = list; mine = [mx, mz]; }
   }
-  if (spot && aiRandomStart) {   // 自分の潜水艦を移す（向きもランダム）
+  if (!spots) { showMsg('近くに敵を出せる深い海がありません。もっと沖へ出てください'); return; }
+  // もどる場所（対戦が終わったら、ここへ HP・魚雷を元どおりにしてもどす）
+  const home = { v: me, x: me.pos.x, z: me.pos.y, h: me.h, y: me.y };
+  if (aiRandomStart) {   // 自分の潜水艦を移す（向きもランダム）
     me.pos.set(mine[0], mine[1]); me.h = Math.random() * Math.PI * 2; me.vF = 0;
     initOrders(me); mapImg = null; mapBuild = null;
   }
-  if (!spot) { showMsg('近くに敵を出せる深い海がありません。もっと沖へ出てください'); return; }
   showMsg('コンピュータの潜水艦を準備しています…');
-  const src = me.item.def.source, source = src.buffer ? { buffer: src.buffer.slice(0) } : Object.assign({}, src);
-  let item;
-  try { item = await loadItem({ name: '敵潜水艦', kind: 'vehicle', rig: 'sub', source }); } catch (e) { showMsg('敵の潜水艦を作れませんでした'); return; }
-  if (subScOf(me)) applySubCfg(item, subScOf(me));   // 2026-12-19：敵も自分と同じ設計
-  const lv = AI_LV[lvKey] || AI_LV.normal;
-  const v = makeVehicle(item, spot[0], spot[1], Math.random() * Math.PI * 2, { name: '敵潜水艦', id: 'ai-' + Math.random().toString(36).slice(2, 10) });
-  v.ai = { lv, lvKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: subAmmoOf(v),
-    contact: null, think: 0, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60, over: false };
-  aiSub = v; lastSubSunk = false;
-  showMsg(`コンピュータと対戦（${lv.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦がいます。音を立てずに探しましょう`);
+  const src = me.item.def.source, base = subScOf(me) || SUBCFG_DEF, subs = [];
+  for (let k = 0; k < n; k++) {
+    const [lvKey, tyKey] = pat.subs[k], lv = AI_LV[lvKey] || AI_LV.normal, ty = AI_TYPES[tyKey] || AI_TYPES.std;
+    const source = src.buffer ? { buffer: src.buffer.slice(0) } : Object.assign({}, src);
+    let item;
+    try { item = await loadItem({ name: '敵潜水艦', kind: 'vehicle', rig: 'sub', source }); } catch (e) { for (const u of subs) removeVehicle(u); showMsg('敵の潜水艦を作れませんでした'); return; }
+    applySubCfg(item, ty.f(base));   // 2026-12-19：敵も自分と同じ設計 → 2026-12-20：型ごとに変える
+    const name = n > 1 ? `敵潜水艦${'ABC'[k]}（${ty.name}）` : '敵潜水艦';
+    const v = makeVehicle(item, spots[k][0], spots[k][1], Math.random() * Math.PI * 2, { name, id: 'ai-' + Math.random().toString(36).slice(2, 10) });
+    v.ai = { lv, lvKey, ty: tyKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30 }, tube: newTubes(tubesOf(v)), ammo: subAmmoOf(v),
+      contact: null, think: Math.random() * 0.5, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60 + k * 15, longAt: 0, dead: false };
+    subs.push(v);
+  }
+  if (helmSub() !== me) { for (const u of subs) removeVehicle(u); return; }   // 準備のあいだに降りた
+  aiSubs = subs; aiBattle = { pat, home, over: null, endAt: 0 }; lastSubSunk = false;
+  showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦が ${n} 隻います。音を立てずに探しましょう`);
 }
-function stopAiBattle(quiet) {
-  if (!aiSub) return;
-  for (const t of [...torps]) if (t.ai) removeTorp(t);
-  removeVehicle(aiSub); aiSub = null;
-  if (!quiet) showMsg('対戦をやめました');
+// 対戦で撃った魚雷・デコイを全部消す（自分の画面で動かしているもの。自分の魚雷はみんなの画面からも消す）
+function clearBattleTorps() {
+  for (const t of [...torps]) if (t.ai || t.mine) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
+  torpCalls.clear(); nearTorp = Infinity;
+  subTarget = null; lastHeard.clear(); ghosts.clear(); helmShown = '';
+}
+function stopAiBattle(quiet, goHome) {
+  if (!aiBattle && !aiSubs.length) return;
+  const B = aiBattle;
+  aiBattle = null;
+  clearBattleTorps();
+  for (const u of aiSubs) if (vehicles.includes(u)) removeVehicle(u);
+  aiSubs = [];
+  if (goHome && B && B.home) aiReturnHome(B.home);
+  else if (!quiet) showMsg('対戦をやめました（撃った魚雷とデコイは消しました）');
+}
+// 対戦が終わった：自分の潜水艦を、始めた場所へ HP・魚雷を元どおりにしてもどす（沈んでいたら浮かべて乗せる）
+function aiReturnHome(H) {
+  const v = H.v;
+  if (!v || !vehicles.includes(v) || (ride && ride !== v) || aboard || busRide) { showMsg('対戦が終わりました（撃った魚雷とデコイは消しました）'); return; }
+  v.sunk = 0; v.hp = null; v.ammo = null; v.remote = null;
+  v.pos.set(H.x, H.z); v.h = H.h; v.y = H.y; v.vF = 0; v.vL = 0; v.pitch = 0; v.roll = 0; v.yawOff = 0;
+  if (ride === v) initOrders(v); else takeWheel(v);
+  showCar(v);
+  lastSubSunk = false; mapImg = null; mapBuild = null; mapTick = 1;
+  showMsg('対戦が終わりました。元の場所にもどりました（HP と魚雷は元どおり。撃った魚雷とデコイは消しました）');
 }
 function aiFire(v, type, h, dp, dist) {
   const a = v.ai, V = v.item.def.vehicle;
@@ -15697,14 +15772,25 @@ function aiFire(v, type, h, dp, dist) {
   return true;
 }
 const bearingTo = (v, x, z) => bearingOf(Math.atan2(x - v.pos.x, z - v.pos.y));
+// 2026-12-20：敵が全滅するか自分が沈んだら、5 秒後に自動で対戦を終えて元の場所へもどる
+const AI_END_WAIT = 5;
 function stepAi(dt) {
-  const v = aiSub;
-  if (!v) return;
-  const a = v.ai, lv = a.lv, t = now_();
-  if (v.sunk) { if (!a.over) { a.over = true; showMsg('敵潜水艦を撃沈しました！ あなたの勝ちです'); } return; }
-  const me = ride && vtype(ride) === 'sub' ? ride : null;
-  if (!a.over && ((me && me.sunk) || lastSubSunk)) { a.over = true; showMsg('あなたの潜水艦が沈みました。負けです…（☰ メニューからもう一度対戦できます）'); }
-  if (a.over) { a.ord.kt = 0; return; }
+  const B = aiBattle;
+  if (!B) return;
+  const t = now_(), me = ride && vtype(ride) === 'sub' ? ride : null;
+  for (const u of aiSubs) if (u.sunk && !u.ai.dead) { u.ai.dead = true; const left = aiAlive().length; if (left && !B.over) showMsg(`${u.name} を撃沈！ のこり ${left} 隻`); }
+  if (!B.over) {
+    if (!aiAlive().length) { B.over = 'win'; showMsg(`敵潜水艦を${aiSubs.length > 1 ? 'すべて' : ''}撃沈しました！ あなたの勝ちです（${AI_END_WAIT} 秒後に元の場所へもどります）`); }
+    else if ((me && me.sunk) || lastSubSunk) { B.over = 'lose'; showMsg(`あなたの潜水艦が沈みました。負けです…（${AI_END_WAIT} 秒後に元の場所へもどります）`); }
+    if (B.over) B.endAt = t + AI_END_WAIT;
+  }
+  if (B.over && t >= B.endAt) { stopAiBattle(true, true); return; }
+  for (const v of aiSubs) stepAiSub(v, dt, me, t, B);
+}
+function stepAiSub(v, dt, me, t, B) {
+  const a = v.ai, lv = a.lv;
+  if (v.sunk) return;
+  if (B.over) { a.ord.kt = 0; return; }
   // 装填が終わった
   if (tubeStep(a.tube, t)) floodHeard(v.pos.x, v.pos.y);   // 1 門ずつ装填（音が出る）
   a.think -= dt;
@@ -15746,9 +15832,14 @@ function stepAi(dt) {
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
-      if (fresh && tubeCount(a.tube, 'r') && d < 6000 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
+      // 2026-12-20：6km をこえても撃つ（射程 30km まで）。遠いときは 10 秒ごとに「いま撃つか」を決める（わざと待つこともある）
+      let longOk = d < 6000;
+      if (!longOk && t >= a.longAt) { a.longAt = t + 10; longOk = Math.random() < lv.longP; }
+      const hc = Math.atan2(c.x - v.pos.x, c.z - v.pos.y);
+      const ally = aiAlive().some((u) => u !== v && Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y) < d + 1500 && Math.abs(wrapA(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y) - hc)) < 0.3);   // 味方が射線の近くにいたら撃たない
+      if (fresh && longOk && !ally && tubeCount(a.tube, 'r') && d < WAR_RANGE - 200 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
         const err = ((Math.random() * 2 - 1) * lv.err * Math.min(3, tgtKOf(me)) * Math.PI) / 180;   // 2026-12-19：静かな艦・無反響タイルはねらいがずれる
-        const h = Math.atan2(c.x - v.pos.x, c.z - v.pos.y) + err;
+        const h = hc + err;
         const type = lv.guide && a.ammo.guide && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : a.ammo.war ? 'war' : a.ammo.guide ? 'guide' : null;
         if (type && aiFire(v, type, h, SEA - c.y + (Math.random() * 2 - 1) * (lv.err / 3), d + 40)) a.lastFire = t;
       }
@@ -15791,7 +15882,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
   pingWarnTimer = setTimeout(() => { w.hidden = true; }, 1500);
 }
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
-window.__ai = () => aiSub;
+window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
 
 /* ================= 自動音声：ソナー員の報告 =================
@@ -15946,7 +16037,7 @@ function setMenu(open) {
     el('semiBtn').hidden = !canAuto(); el('semiBtn').textContent = SEMI.on ? '🚙 半自動運転をやめる' : '🚙 半自動運転（行き先なしで道なりに）';
     // コンピュータ対戦は潜水艦を操縦しているときだけ（対戦中は「やめる」も）
     const inSub = driving && ride && vtype(ride) === 'sub' && !ride.ai;
-    el('aiMenu').hidden = !(inSub || aiSub); el('aiStart').hidden = !inSub || !!aiSub; el('aiStop').hidden = !aiSub; el('subRedesign').hidden = !inSub || !!aiSub || !helmSub();
+    el('aiMenu').hidden = !(inSub || aiBattle); el('aiStart').hidden = !inSub || !!aiBattle; el('aiStop').hidden = !aiBattle; el('subRedesign').hidden = !inSub || !!aiBattle || !helmSub();
     el('seacatBtn').hidden = !(!driving && !aboard && (player.mode === 'swim' || player.mode === 'dive'));
   } else { setMyList(false); setMoveList(false); setMonList(false); }
 }
