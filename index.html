@@ -15078,7 +15078,7 @@ helmEl.addEventListener('click', (e) => {
 const TORP_SPEED = 80 * KT, GUIDE_SPEED = 60 * KT, DECOY_SPEED = 25 * KT, TORP_V0 = 10 * KT, TORP_ACC_T = 9, WAR_RANGE = 30000, GUIDE_RANGE = 30000, DECOY_RANGE = 30000, DECOY_TIME = 20;   // 弾頭の射程・誘導の燃料・デコイの射程（2026-12-19：デコイも 30km 進んでから消える）
 const TORP_CRUSH = 600;   // 2026-12-19：魚雷の圧壊深度（m）
 const SAFE_FIRE = 1500;   // 2026-12-19：爆発安全距離 ふつう 1500m。艦ごとの安全距離（blastSafeR）より近い敵には撃てない（爆圧に巻き込まれる）。デコイは別
-// 誘導魚雷：前 ±80°・300m 以内の音（動いている潜水艦とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
+// 誘導魚雷：前 ±80°・300m 以内の音（機関が動いている潜水艦〔無音航行でも〕とデコイ）を追う。音が消えたらまっすぐ。両方聞こえると見失って蛇行
 const SEEK_R = 300, SEEK_CONE = (80 * Math.PI) / 180, SEEK_TURN = (20 * Math.PI) / 180;
 const torps = [];
 const torpGeo = new THREE.CylinderGeometry(0.27, 0.27, 3, 10); torpGeo.rotateX(Math.PI / 2);
@@ -15253,6 +15253,12 @@ function explode(t, hit) {
   removeTorp(t);
 }
 // 誘導魚雷に聞こえる音：自分の潜水艦と、デコイ以外の魚雷には反応しない
+/* 2026-12-21（ユーザーのルール）：音を追う誘導魚雷は、ソナーの無音航行（原潜 5・通常動力 8 ノットまで）でも、
+   機関が動いていれば聞きつける。逃げるには機関停止（惰性・止まる）か、ほかの魚雷の爆発で誘爆させる */
+function torpHearsSub(v, o, tb) {
+  if (subNoiseLv(v, o, tb) > 0) return true;   // 注水・発射・充電・ふつうの音
+  return o.kt !== 0 && !batEmpty(v);   // 機関が動いている（電池切れでモーターが止まっていれば無音）
+}
 function torpSounds(t) {
   if (deaf()) return [];
   const out = [], add = (x, y, z, decoy) => {
@@ -15261,9 +15267,9 @@ function torpSounds(t) {
     let a = Math.atan2(x - t.x, z - t.z) - t.h; a = Math.atan2(Math.sin(a), Math.cos(a));
     if (Math.abs(a) < SEEK_CONE) out.push({ x, y, z, d, a, decoy });
   };
-  for (const o of net.others.values()) if (isSubDriver(o) && o.t.ns) add(o.t.x, o.t.y, o.t.z, false);
-  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai) && (v.ai ? aiNoisy(v) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
-  if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk && subNoisy(ride)) add(ride.pos.x, ride.y, ride.pos.y, false);   // コンピュータの誘導魚雷はプレイヤーの音を追う
+  for (const o of net.others.values()) if (isSubDriver(o) && (o.t.ns || (o.t.se & 5))) add(o.t.x, o.t.y, o.t.z, false);   // 2026-12-21：無音航行でも機関が動いていれば聞こえる
+  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai) && (v.ai ? torpHearsSub(v, v.ai.ord, v.ai.tube) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
+  if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk && torpHearsSub(ride, ord, tube)) add(ride.pos.x, ride.y, ride.pos.y, false);   // コンピュータの誘導魚雷はプレイヤーの音を追う
   for (const o of torps) if (o.decoy && !(t.ai && o.ai)) add(o.x, o.y, o.z, true);
   return out;
 }
@@ -16402,7 +16408,8 @@ function stepAiSub(v, dt, me, t, B) {
     // かわす：魚雷の進む向きに直角へ全速、深さも変える。デコイがあれば撃つ
     const side = Math.random() < 0.5 ? 1 : -1;
     a.ord.hdg = (bearingOf(threat.o.h) + 90 * side + 360) % 360;
-    a.ord.kt = topKt; a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
+    a.ord.kt = threat.o.guide && !threat.o.wp && lv.ping ? 0 : topKt;   // 2026-12-21：つよいは音を追う誘導魚雷には機関停止で逃げる
+    a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
     if (lv.decoy) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
     a.evadeUntil = t + 12;
   } else if (t > a.evadeUntil) {
@@ -16828,7 +16835,7 @@ function subHelpPages() {
 <ul><li>下の操艦パネルの数字（▲▼）で <b>角度・速力・深度</b> を決めます。速力と深度はすぐ効きます。</li>
 <li><b>取舵</b>（左）／<b>面舵</b>（右）：決めた角度だけ回ります（もう一度押すと止まる）。<b>針路</b>：角度の数字を方位（0〜360°、北＝0°＝地図の上）として、その向きへ近いほうから回ります。</li>
 <li><b>逆進</b>：スクリューを逆に回して後ろへ（最高速度の 4 割まで）。進んでいるときに押すと短い距離で止まるブレーキにもなります。</li>
-<li><b>機関停止</b>：速力 0。惰性ですべり、水の抵抗でゆっくり止まります（このあいだは無音）。</li>
+<li><b>機関停止</b>：速力 0。惰性ですべり、水の抵抗でゆっくり止まります（このあいだは無音。音を追う誘導魚雷からも聞こえません）。</li>
 <li>重い艦ほど回頭・加速・減速に時間がかかります。HP が減ると最高速度が下がります。</li></ul>
 <h4>パソコンのキー</h4>
 <table><tr><th>キー</th><th>すること</th></tr>
@@ -16878,7 +16885,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <h4>種類</h4>
 <table><tr><th>種類</th><th>速さ</th><th>はたらき</th></tr>
 <tr><td>弾頭</td><td>最高 ${Math.round(TORP_SPEED / KT)} kt</td><td>決めた方位・深度へまっすぐ。「爆発する距離」（20m〜${WAR_RANGE / 1000}km）で爆発。当たっても爆発。</td></tr>
-<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
+<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう。<b>無音航行でも機関が動いている艦は追われる</b>。逃げるには機関停止するか、ほかの魚雷の爆発で誘爆させる）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
 <tr><td>デコイ</td><td>自分の艦の最高速度</td><td>爆発しない。ソナーでは潜水艦とまったく同じに聞こえ、撃つ音も泡も出ない。${DECOY_RANGE / 1000}km 進むと消える。</td></tr></table>
 <p>どれも発射管を 10 ノットで出て、約 ${TORP_ACC_T} 秒で最高速度になります。</p>
 <h4>ねらい方</h4>
@@ -16896,7 +16903,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <tr><td>無音</td><td>${SILENT_KT.n} ノットまで・機関停止</td><td>${SILENT_KT.d} ノットまで・機関停止</td></tr>
 <tr><td>静か（${SONAR_QUIET_R / 1000}km まで）</td><td>${QUIET_KT.n} ノットまで</td><td>${QUIET_KT.d} ノットまで</td></tr>
 <tr><td>ふつうに聞こえる</td><td>それより速い</td><td>それより速い・充電中（ディーゼル）</td></tr></table>
-<ul><li>どちらも 注水の 10 秒・発射から 2 秒 は音が出ます。装填は無音です。</li>
+<ul><li>どちらも 注水の 10 秒・発射から 2 秒 は音が出ます。装填は無音です。</li><li>「無音」はソナーの話です。音を追う誘導魚雷（${SEEK_R}m 以内）は、無音航行でも機関が動いていれば聞きつけます。聞こえないのは機関停止のときだけです。</li>
 <li>魚雷はいつもレーダーに映ります。近づいたあと離れていった魚雷は 1500m 先で消えます。</li>
 <li>近くで爆発があると、しばらく何も聞こえません（ソナー 2 個で 30 秒。1 個ごとに −5 秒）。</li>
 <li>聞こえなくなった相手は「最後にいた場所」の点線の輪で残ります。</li></ul>
