@@ -836,9 +836,13 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div id="aiStart">
       <small class="mh2">コンピュータと対戦</small>
       <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 離れて（押すとランダムな海）</button>
+      <button class="mi" type="button" id="aiPer">敵の性格：おまかせ（押すと変わる）</button>
       <small class="mh2">1対1（敵は自分と同じ設計）</small>
+      <button class="mi" type="button" id="aiPw">1対1 の敵の動力：自分と同じ（押すと変わる）</button>
       <div class="aibtns"><button class="mi" type="button" data-ai="easy">やさしい</button><button class="mi" type="button" data-ai="normal">ふつう</button><button class="mi" type="button" data-ai="hard">つよい</button></div>
-      <small class="mh2">1対2・1対3（敵の型がちがう）</small>
+      <small class="mh2">🎲 完全ランダム（敵の大きさ・設計・動力・性格・強さ、ぜんぶ運まかせ）</small>
+      <div class="aibtns"><button class="mi" type="button" data-ai="rand1">🎲 1対1</button><button class="mi" type="button" data-ai="randN">🎲 敵 1〜3 隻</button></div>
+      <small class="mh2">1対2・1対3（敵の型がちがう・原潜と通常動力はランダム）</small>
       <button class="mi" type="button" data-ai="pack">1対3：やさしい・高速型×3</button>
       <button class="mi" type="button" data-ai="duo">1対2：ふつう・標準型＋高速型</button>
       <button class="mi" type="button" data-ai="heavy">1対2：つよい・重装型＋標準型</button>
@@ -8935,13 +8939,13 @@ async function tryAddProp(f) {
 }
 
 let msgTimer, lastMsg = '', lastMsgAt = -10;
-function showMsg(t) {
+function showMsg(t, ms = 4500) {
   if (t === lastMsg && clock.elapsedTime - lastMsgAt < 3) return;
   lastMsg = t; lastMsgAt = clock.elapsedTime;
   const el = document.getElementById('msg');
   el.textContent = t; el.hidden = false;
   clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => { el.hidden = true; }, 4500);
+  msgTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 /* ================= 乗り降り =================
@@ -12472,7 +12476,7 @@ function stepBoat(v, dt) {
   const worse = outNow ? !(outOld && Math.hypot(v.pos.x, v.pos.y) < Math.hypot(old.x, old.z)) : g > curY - V.draft - 0.15 && g > oldG + 0.01;
   if (worse) {
     v.pos.x = old.x; v.pos.y = old.z; v.h = old.h;
-    if (sub && ordered && Math.abs(v.vF) > 0.8) ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, Math.abs(v.vF) / 6));   // 2026-12-21：岸壁・浅瀬にぶつかった音
+    if (sub && ordered && Math.abs(v.vF) > 0.8) { ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, Math.abs(v.vF) / 6)); subCrashDmg(v, Math.abs(v.vF) / KT, '岸壁・浅瀬にぶつかった！'); }   // 2026-12-21：岸壁・浅瀬にぶつかった音とダメージ
     v.vF *= -0.2;
     g = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
     if (mine) showMsg(g > SEA - 0.3 ? 'ここから先は陸です。船では進めません' : '浅くてこれ以上進めません。動けないときは「救出」（R キー）');
@@ -12483,7 +12487,7 @@ function stepBoat(v, dt) {
   } else if (sub) v.vy = (v.vy || 0) + (k.up * 2.5 - (v.vy || 0)) * Math.min(1, dt * 2);
   if (sub) {   // うく・もぐる。海の底より下へは行かない
     const maxDive = Math.max(0, SEA - g - 0.2 - V.draft);
-    if (ordered && (v.vy || 0) < -0.6 && (v.dive || 0) - v.vy * dt > maxDive + 0.05 && maxDive > 1) ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, -v.vy / 4));   // 海底にぶつかった音
+    if (ordered && (v.vy || 0) < -0.6 && (v.dive || 0) - v.vy * dt > maxDive + 0.05 && maxDive > 1) { ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, -v.vy / 4)); subCrashDmg(v, Math.hypot(v.vy, v.vF * 0.5) / KT, '海底にぶつかった！'); }   // 海底にぶつかった音とダメージ
     v.dive = THREE.MathUtils.clamp((v.dive || 0) - v.vy * dt, 0, maxDive);
   }
   const wantY = sub && v.dive > 0.05 ? SEA - v.dive : surf;
@@ -16231,10 +16235,43 @@ function drawAegisRadar(ag, polar, big) {
 /* ================= コンピュータの潜水艦（自分のブラウザの中だけで動く。サーバーは使わない） =================
    プレイヤーと同じ潜水艦・同じルール。プレイヤーが音を出したとき（またはピンガー）しか居場所はわからず、デコイと潜水艦の区別もつかない。 */
 const AI_LV = {
-  easy: { name: 'やさしい', longP: 0.25, hear: 0.7, err: 15, react: 4, decoy: false, guide: false, maxKt: 30, ping: false, evade: false, quiet: false },
-  normal: { name: 'ふつう', longP: 0.4, hear: 1, err: 6, react: 2, decoy: true, guide: true, maxKt: 30, ping: false, evade: true, quiet: true },
-  hard: { name: 'つよい', longP: 0.6, hear: 1, err: 2, react: 1, decoy: true, guide: true, maxKt: 30, ping: true, evade: true, quiet: true },
+  easy: { name: 'やさしい', longP: 0.25, hear: 0.7, err: 15, react: 4, decoy: false, guide: false, maxKt: 30, ping: false, evade: false, quiet: false, judge: 0, lead: 0 },
+  normal: { name: 'ふつう', longP: 0.4, hear: 1, err: 6, react: 2, decoy: true, guide: true, maxKt: 30, ping: false, evade: true, quiet: true, judge: 30, lead: 0.5 },
+  hard: { name: 'つよい', longP: 0.6, hear: 1, err: 2, react: 1, decoy: true, guide: true, maxKt: 30, ping: true, evade: true, quiet: true, judge: 15, lead: 1 },
 };
+/* 2026-12-21（わんみゃさんの案）：敵の性格
+   ・ふつう：これまでどおり。聞こえたら近づいて 1 本ずつ撃つ
+   ・慎重・緻密：無音の速さで身を隠し、近くで機関を止めて待つ。本物と見きわめてから、進む先を読んで 1 本。撃ったら静かに場所を変える。
+     相手が回避で曲がったら（または音を消したら）、その向きの先へ「通過点の誘導魚雷」を撃つ。注水は撃つ直前に必要な門だけ
+   ・大胆・攻撃的：全速で突っこみ、注水ずみの門を全部、扇形に同時発射。よくピンガーを打つ。撃たれたら魚雷が来た方向へ撃ち返す
+   ・ずる賢い：デコイを走らせて自分は無音で横へ逃げ、デコイを撃った相手の音をねらう。回避の先も通過点でねらう
+   強さ（judge）があれば、音の動きで本物かデコイかを見分ける：デコイはまっすぐ・同じ速さで進み、止まらない。
+   途中で音が途切れて また聞こえる・曲がる・遅くなる・止まる → 本物。judge 秒のあいだ まっすぐ同じ速さのまま → デコイと見て撃たない */
+const AI_PERS = {
+  bal: { name: 'ふつう', ic: '⚖' },
+  calm: { name: '慎重・緻密', ic: '🎯' },
+  bold: { name: '大胆・攻撃的', ic: '🔥' },
+  sly: { name: 'ずる賢い', ic: '🦊' },
+};
+const AI_PER_KEYS = Object.keys(AI_PERS), AI_PW_OPTS = { same: '自分と同じ', n: '☢ 原潜', d: '🔋 通常動力', rand: '🎲 ランダム' };
+let aiPerSel = 'rand', aiPwSel = 'same';
+try { const p = localStorage.getItem('world.aiPer'), w = localStorage.getItem('world.aiPw'); if (p && (p === 'rand' || AI_PERS[p])) aiPerSel = p; if (w && AI_PW_OPTS[w]) aiPwSel = w; } catch (e) {}
+function aiSelLabels() {
+  el('aiPer').textContent = `敵の性格：${aiPerSel === 'rand' ? '🎲 おまかせ（敵ごとにランダム）' : AI_PERS[aiPerSel].ic + ' ' + AI_PERS[aiPerSel].name}（押すと変わる）`;
+  el('aiPw').textContent = `1対1 の敵の動力：${AI_PW_OPTS[aiPwSel]}（押すと変わる）`;
+}
+aiSelLabels();
+el('aiPer').addEventListener('click', () => {
+  const L = ['rand', ...AI_PER_KEYS]; aiPerSel = L[(L.indexOf(aiPerSel) + 1) % L.length];
+  try { localStorage.setItem('world.aiPer', aiPerSel); } catch (e) {}
+  aiSelLabels();
+});
+el('aiPw').addEventListener('click', () => {
+  const L = Object.keys(AI_PW_OPTS); aiPwSel = L[(L.indexOf(aiPwSel) + 1) % L.length];
+  try { localStorage.setItem('world.aiPw', aiPwSel); } catch (e) {}
+  aiSelLabels();
+});
+const pick1 = (L) => L[Math.floor(Math.random() * L.length)];
 // 2026-12-20：敵は 1〜3 隻（対戦のパターン）。対戦の情報は aiBattle
 let aiSubs = [], aiBattle = null;
 const aiAlive = () => aiSubs.filter((u) => !u.sunk);
@@ -16244,7 +16281,7 @@ const AI_TYPES = {
   fast: { name: '高速型', f: (c) => Object.assign({}, c, { dep: Math.min(c.dep, 300), kt: 99, tile: 0, war: Math.ceil(c.war * 0.6) }) },   // 速いが浅く HP が少ない・うるさい
   heavy: { name: '重装型', f: (c) => Object.assign({}, c, { dep: 1000, kt: 99, tile: 1, sonar: c.sonar + 1 }) },   // 遅いが頑丈・静か・耳がいい
 };
-// 対戦のパターン：[難しさ, 型] を敵の数だけ
+// 対戦のパターン：[難しさ, 型] を敵の数だけ。rand：完全ランダム（敵の数の最大）
 const AI_PATS = {
   easy: { name: '1対1・やさしい', subs: [['easy', 'std']] },
   normal: { name: '1対1・ふつう', subs: [['normal', 'std']] },
@@ -16253,7 +16290,52 @@ const AI_PATS = {
   duo: { name: '1対2・ふつう（標準型＋高速型）', subs: [['normal', 'std'], ['normal', 'fast']] },
   heavy: { name: '1対2・つよい（重装型＋標準型）', subs: [['hard', 'heavy'], ['normal', 'std']] },
   trio: { name: '1対3・つよい（重装型＋標準型＋高速型）', subs: [['hard', 'heavy'], ['hard', 'std'], ['normal', 'fast']] },
+  rand1: { name: '🎲 完全ランダム・1対1', rand: 1 },
+  randN: { name: '🎲 完全ランダム', rand: 3 },
 };
+/* 🎲 完全ランダム：敵の大きさ（あなたの艦の 0.45〜2.6 倍・全長 200m まで）・動力・最高速度・最大深度・無反響タイル・ソナー・電池・魚雷の割りふり・強さ・性格がぜんぶ運まかせ。
+   あなたの艦と性能がかけ離れることもある */
+function aiRandCfg(S) {
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pw = Math.random() < 0.5 ? 'n' : 'd', dep = r(5, 100) * 10;
+  const c = { pw, dep, kt: r(8, subKtCap(dep, pw)), tile: Math.random() < 0.4 ? 1 : 0, sonar: r(0, Math.max(0, Math.min(4, Math.floor(S / SONAR_COST / 2)))), bat: r(BAT_MIN, Math.max(BAT_MIN, Math.floor(S / BAT_COST / 3))) };
+  const room = Math.max(2, S - c.sonar * SONAR_COST - (pw === 'd' ? c.bat * BAT_COST : 0));
+  const w = [Math.random() + 0.3, Math.random(), Math.random() * 0.6], sum = w[0] + w[1] + w[2];
+  c.war = Math.max(1, Math.floor(room * w[0] / sum)); c.guide = Math.floor(room * w[1] / sum); c.decoy = Math.floor(room * w[2] / sum);
+  return c;
+}
+// 敵それぞれの中身を決める：[{ lvKey, tyKey, cfg, pers, s（大きさの倍率） }]
+function aiPlan(pat, base, size) {
+  if (pat.rand) {
+    const n = 1 + Math.floor(Math.random() * pat.rand), out = [];
+    const sMax = Math.min(195 / size.z, 29 / size.x, 59 / size.y), sMin = Math.min(sMax, Math.max(0.45, 8 / size.z));
+    for (let k = 0; k < n; k++) {
+      const s = THREE.MathUtils.clamp(Math.exp(Math.log(0.45) + Math.random() * Math.log(2.6 / 0.45)), sMin, sMax);
+      const S = subSpace({ x: size.x * s, y: size.y * s, z: size.z * s });
+      out.push({ lvKey: pick1(['easy', 'normal', 'hard']), tyKey: null, cfg: aiRandCfg(S), pers: pick1(AI_PER_KEYS), s });
+    }
+    return out;
+  }
+  const n = pat.subs.length;
+  return pat.subs.map(([lvKey, tyKey]) => {
+    const cfg = (AI_TYPES[tyKey] || AI_TYPES.std).f(base);
+    // 1対1：選んだ動力（自分と同じ・原潜・通常動力・ランダム）。1対2・1対3：1 隻ずつランダム（全部原潜・全部通常動力もある）
+    const pw = n === 1 ? (aiPwSel === 'same' ? base.pw : aiPwSel === 'rand' ? pick1(['n', 'd']) : aiPwSel) : pick1(['n', 'd']);
+    cfg.pw = pw === 'd' ? 'd' : 'n';
+    if (cfg.pw === 'd' && !(cfg.bat >= BAT_MIN)) cfg.bat = SUBCFG_DEF.bat;
+    // 電池でスペースが減ったら、魚雷の本数を 弾頭・誘導・デコイ の割合のまま減らす（弾頭だけ残って誘導・デコイが 0 にならないように）
+    const room = subSpace(size) - (cfg.sonar || 0) * SONAR_COST - (cfg.pw === 'd' ? cfg.bat * BAT_COST : 0), tot = cfg.war + cfg.guide + cfg.decoy;
+    if (tot > room && room > 0) { const f = room / tot; cfg.guide = Math.floor(cfg.guide * f); cfg.decoy = Math.floor(cfg.decoy * f); cfg.war = Math.max(1, room - cfg.guide - cfg.decoy); }
+    return { lvKey, tyKey, cfg, pers: aiPerSel === 'rand' ? pick1(AI_PER_KEYS) : aiPerSel, s: 1 };
+  });
+}
+// 対戦が終わったら、敵の正体を見せる
+function aiReveal() {
+  return aiSubs.map((u) => {
+    const c = subScOf(u) || {}, P = AI_PERS[u.ai.pers] || AI_PERS.bal;
+    return `${u.name}＝${c.pw === 'd' ? '🔋通常動力' : '☢原潜'}・${P.ic}${P.name}・${u.ai.lv.name}・全長${Math.round(u.item.size.z)}m・最高${c.kt}kt・深度${c.dep}m・HP${hpMaxOf(u)}`;
+  }).join(' ／ ');
+}
 let aiRandomStart = false;   // 対戦のスタート：5km 離れて／ランダムな海で 5km（2026-12-19：800m → 5km）
 el('aiPos').addEventListener('click', () => {
   aiRandomStart = !aiRandomStart;
@@ -16280,7 +16362,9 @@ async function startAiBattle(patKey) {
   if (!me) { showMsg('潜水艦に乗ってから「コンピュータと対戦」を選んでください'); return; }
   if (aiBattle || aiSubs.length) stopAiBattle(true);
   if (SPVP) { showMsg('プレイヤーとの対戦中は、コンピュータと対戦できません'); return; }
-  const pat = AI_PATS[patKey] || AI_PATS.normal, n = pat.subs.length;
+  const pat = AI_PATS[patKey] || AI_PATS.normal;
+  const src = me.item.def.source, base = subScOf(me) || SUBCFG_DEF;
+  const plan = aiPlan(pat, base, me.item.size), n = plan.length;
   // 5km 離れた深い海をさがす（敵が何隻でも、それぞれ 5km 先に 20° ずつずらして並べる）。ランダムなら、自分も海のどこかへ移ってから
   let spots = null, mine = null;
   const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45;
@@ -16299,24 +16383,36 @@ async function startAiBattle(patKey) {
     initOrders(me); mapImg = null; mapBuild = null;
   }
   showMsg('コンピュータの潜水艦を準備しています…');
-  const src = me.item.def.source, base = subScOf(me) || SUBCFG_DEF, subs = [];
+  let raw = null;   // 大きさを変えるときの元の .glb
+  if (plan.some((p) => p.s !== 1)) {
+    try { raw = src.buffer ? src.buffer.slice(0) : src.base64 ? b64ToBuf(src.base64) : await (await fetch(src.url)).arrayBuffer(); } catch (e) { raw = null; }
+  }
+  const subs = [];
   for (let k = 0; k < n; k++) {
-    const [lvKey, tyKey] = pat.subs[k], lv = AI_LV[lvKey] || AI_LV.normal, ty = AI_TYPES[tyKey] || AI_TYPES.std;
-    const source = src.buffer ? { buffer: src.buffer.slice(0) } : Object.assign({}, src);
+    const p = plan[k], lv = AI_LV[p.lvKey] || AI_LV.normal, ty = p.tyKey ? AI_TYPES[p.tyKey] || AI_TYPES.std : null;
+    let source = src.buffer ? { buffer: src.buffer.slice(0) } : Object.assign({}, src);
+    if (p.s !== 1 && raw) { try { source = { buffer: scaleGlb(raw.slice(0), p.s) }; } catch (e) {} }
     let item;
     try { item = await loadItem({ name: '敵潜水艦', kind: 'vehicle', rig: 'sub', source }); } catch (e) { for (const u of subs) removeVehicle(u); showMsg('敵の潜水艦を作れませんでした'); return; }
-    applySubCfg(item, ty.f(base));   // 2026-12-19：敵も自分と同じ設計 → 2026-12-20：型ごとに変える
-    const name = n > 1 ? `敵潜水艦${'ABC'[k]}（${ty.name}）` : '敵潜水艦';
+    applySubCfg(item, p.cfg);   // 2026-12-19：敵も自分と同じ設計 → 2026-12-20：型ごとに変える → 2026-12-21：動力・ランダム
+    const name = n > 1 ? `敵潜水艦${'ABC'[k]}${ty ? `（${ty.name}）` : ''}` : '敵潜水艦';
     const v = makeVehicle(item, spots[k][0], spots[k][1], Math.random() * Math.PI * 2, { name, id: 'ai-' + Math.random().toString(36).slice(2, 10) });
-    v.ai = { lv, lvKey, ty: tyKey, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30, trim: 15 }, tube: newTubes(tubesOf(v)), ammo: subAmmoOf(v),
-      contact: null, think: Math.random() * 0.5, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + 60 + k * 15, longAt: 0, dead: false };
+    const P = p.pers;
+    v.ai = { lv, lvKey: p.lvKey, ty: p.tyKey, pers: P, ord: { hdg: Math.round(Math.random() * 360), kt: 6, dp: 30, trim: 15 }, tube: newTubes(tubesOf(v)), ammo: subAmmoOf(v),
+      contact: null, tr: new Map(), judgeJ: lv.judge ? lv.judge * (P === 'calm' ? 0.7 : P === 'bold' ? 1.4 : 1) : 0, watch: null, scootUntil: 0, scootHdg: 0, hideUntil: 0, hideHdg: 0,
+      feintAt: now_() + 60 + Math.random() * 60, lastDeaf: -99,
+      think: Math.random() * 0.5, wanderAt: 0, listenUntil: 0, lastFire: -99, evadeUntil: -99, pingUntil: -99, nextPing: now_() + (P === 'bold' ? 30 : 60) + k * 15, longAt: 0, dead: false };
     subs.push(v);
   }
   if (helmSub() !== me) { for (const u of subs) removeVehicle(u); return; }   // 準備のあいだに降りた
   aiSubs = subs; aiBattle = { pat, home, over: null, endAt: 0 }; lastSubSunk = false;
   battleReady(me);   // 2026-12-21：はじめから 弾頭・誘導・デコイ 1 本ずつ装填ずみ・電池満タン（敵も同じ）
   for (const u of subs) { u.batE = null; u.chg = false; preloadTubes(u.ai.tube, u.ai.ammo); }
-  showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦が ${n} 隻います。音を立てずに探しましょう`);
+  // 選んだことは教える。おまかせ・ランダムで決まったことは、終わってから見せる
+  const tell = [];
+  if (!pat.rand && aiPerSel !== 'rand') tell.push(`性格 ${AI_PERS[aiPerSel].ic}${AI_PERS[aiPerSel].name}`);
+  if (!pat.rand && n === 1 && aiPwSel !== 'rand') tell.push(isDiesel(subs[0]) ? '🔋 通常動力' : '☢ 原潜');
+  showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦が ${n} 隻います${tell.length ? `（${tell.join('・')}）` : ''}。${pat.rand || aiPerSel === 'rand' ? '正体は対戦のあとで。' : ''}音を立てずに探しましょう`);
 }
 // 対戦で撃った魚雷・デコイを全部消す（自分の画面で動かしているもの。自分の魚雷はみんなの画面からも消す）
 function clearBattleTorps() {
@@ -16545,13 +16641,13 @@ function stepSpvp() {
 }
 function stopAiBattle(quiet, goHome) {
   if (!aiBattle && !aiSubs.length) return;
-  const B = aiBattle;
+  const B = aiBattle, rev = aiSubs.length && aiSubs[0].ai ? aiReveal() : '';
   aiBattle = null;
   clearBattleTorps();
   for (const u of aiSubs) if (vehicles.includes(u)) removeVehicle(u);
   aiSubs = [];
-  if (goHome && B && B.home) aiReturnHome(B.home);
-  else if (!quiet) showMsg('対戦をやめました（撃った魚雷とデコイは消しました）');
+  if (goHome && B && B.home) { aiReturnHome(B.home); if (rev) showMsg(`元の場所にもどりました（HP・魚雷は元どおり）。敵の正体：${rev}`, 15000); }
+  else if (!quiet) showMsg(`対戦をやめました（撃った魚雷とデコイは消しました）${rev ? `　敵の正体：${rev}` : ''}`, 15000);
 }
 // 対戦が終わった：自分の潜水艦を、始めた場所へ HP・魚雷を元どおりにしてもどす（沈んでいたら浮かべて乗せる）
 function aiReturnHome(H) {
@@ -16564,7 +16660,7 @@ function aiReturnHome(H) {
   lastSubSunk = false; mapImg = null; mapBuild = null; mapTick = 1;
   showMsg('対戦が終わりました。元の場所にもどりました（HP と魚雷は元どおり。撃った魚雷とデコイは消しました）');
 }
-function aiFire(v, type, h, dp, dist, noPath) {   // noPath：海底に当てるつもりで撃つ（音の壁）
+function aiFire(v, type, h, dp, dist, noPath, wp) {   // noPath：海底に当てるつもりで撃つ（音の壁）。wp：通過点 [{x,z}…]（誘導魚雷だけ）
   const a = v.ai, V = v.item.def.vehicle;
   if (Math.abs(wrapA(h - v.h)) > Math.PI / 2 || SEA - v.y > TORP_CRUSH) return false;   // 艦首の前 ±90° だけ。深さ 600m より深いと撃てない
   const ti = tubePick(a.tube, type);   // 2026-12-21：その種類を装填して注水ずみの門だけ
@@ -16573,10 +16669,11 @@ function aiFire(v, type, h, dp, dist, noPath) {   // noPath：海底に当てる
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) return false;
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
-  if (type !== 'decoy' && !noPath && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
+  const reach = wp ? Math.hypot(wp[0].x - x, wp[0].z - z) : Math.min(dist, WAR_RANGE);
+  if (type !== 'decoy' && !noPath && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, reach)) return false;   // 陸や海底に当たるなら撃たない
   tubeFire(a.tube, ti);
   if (type !== 'decoy') a.tube.firedAt = now_();
-  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: type === 'guide' ? GUIDE_RANGE : THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
+  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: type === 'guide' ? GUIDE_RANGE : THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id, wp: type === 'guide' && wp ? wp.map((q) => [Math.round(q.x), Math.round(q.z)]) : undefined }, true);
   t.ai = true;
   return true;
 }
@@ -16596,15 +16693,15 @@ function stepAi(dt) {
   const t = now_(), me = ride && vtype(ride) === 'sub' ? ride : null;
   for (const u of aiSubs) if (u.sunk && !u.ai.dead) { u.ai.dead = true; const left = aiAlive().length; if (left && !B.over) showMsg(`${u.name} を撃沈！ のこり ${left} 隻`); }
   if (!B.over) {
-    if (!aiAlive().length) { B.over = 'win'; showMsg(`敵潜水艦を${aiSubs.length > 1 ? 'すべて' : ''}撃沈しました！ あなたの勝ちです（${AI_END_WAIT} 秒後に元の場所へもどります）`); }
-    else if ((me && me.sunk) || lastSubSunk) { B.over = 'lose'; showMsg(`あなたの潜水艦が沈みました。負けです…（${AI_END_WAIT} 秒後に元の場所へもどります）`); }
+    if (!aiAlive().length) { B.over = 'win'; showMsg(`敵潜水艦を${aiSubs.length > 1 ? 'すべて' : ''}撃沈しました！ あなたの勝ちです（${AI_END_WAIT} 秒後に元の場所へもどります）　敵の正体：${aiReveal()}`); }
+    else if ((me && me.sunk) || lastSubSunk) { B.over = 'lose'; showMsg(`あなたの潜水艦が沈みました。負けです…（${AI_END_WAIT} 秒後に元の場所へもどります）　敵の正体：${aiReveal()}`); }
     if (B.over) B.endAt = t + AI_END_WAIT;
   }
   if (B.over && t >= B.endAt) { stopAiBattle(true, true); return; }
   for (const v of aiSubs) stepAiSub(v, dt, me, t, B);
 }
 function stepAiSub(v, dt, me, t, B) {
-  const a = v.ai, lv = a.lv;
+  const a = v.ai, lv = a.lv, P = a.pers;
   if (v.sunk) return;
   if (B.over) { a.ord.kt = 0; return; }
   // 装填が終わった
@@ -16613,19 +16710,19 @@ function stepAiSub(v, dt, me, t, B) {
   a.think -= dt;
   if (a.think > 0) return;
   a.think = 0.5;
-  // 聞こえる音：プレイヤーの潜水艦（音を出したとき・ピンガー）と、プレイヤーのデコイ（区別できない）
+  // 聞こえる音：プレイヤーの潜水艦（音を出したとき・ピンガー）と、プレイヤーのデコイ。音ごとに「航跡」として覚える（aiSubTrack）
   const heard = [];
   const sonarOk = !sysBroken(v, 'sonar');   // 2026-12-21：ソナー故障のあいだは何も聞こえない
+  if (!sonarOk || (me && screenedV(v, me.pos.x, me.pos.y))) a.lastDeaf = t;   // 聞こえなかったあいだの途切れは、本物かどうかの手がかりにしない
   if (me && !me.sunk && sonarOk && !screenedV(v, me.pos.x, me.pos.y)) {   // 2026-12-21：爆発の音の壁の向こうは聞こえない
     const d = Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y), nl = subNoiseLv(me, ord, tube);
     const lk = (k) => layerK(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, k);   // 2026-12-21：変温層の向こうは聞こえにくい
-    if ((nl > 0 && sonarHears(d / lv.hear / lk(LAYER_K), nl === 1, 'me')) || (t < myPingSeen && d <= PING_HEAR_R * lk(LAYER_PINGHEAR_K)) || (t < a.pingUntil && d <= PING_ECHO_R * lk(LAYER_PING_K) && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me')) || wireHeardFrom(me.id || 'local', v)) heard.push({ x: me.pos.x, y: me.y, z: me.pos.y, d });
+    if ((nl > 0 && sonarHears(d / lv.hear / lk(LAYER_K), nl === 1, 'me')) || (t < myPingSeen && d <= PING_HEAR_R * lk(LAYER_PINGHEAR_K)) || (t < a.pingUntil && d <= PING_ECHO_R * lk(LAYER_PING_K) && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me')) || wireHeardFrom(me.id || 'local', v)) heard.push({ k: 'me', x: me.pos.x, y: me.y, z: me.pos.y, d });
   }
-  if (sonarOk) for (const o of torps) if (o.decoy && !o.ai && !screenedV(v, o.x, o.z)) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear / layerK(v.pos.x, v.y, v.pos.y, o.x, o.y, o.z), false, 't:' + o.id)) heard.push({ x: o.x, y: o.y, z: o.z, d }); }
-  if (heard.length) {
-    const c = heard.reduce((p, q) => (q.d < p.d ? q : p));
-    if (!a.contact || t - a.contact.t > 2) a.contact = Object.assign({ t, first: t }, c); else Object.assign(a.contact, c, { t });
-  }
+  if (sonarOk) for (const o of torps) if (o.decoy && !o.ai && !screenedV(v, o.x, o.z)) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear / layerK(v.pos.x, v.y, v.pos.y, o.x, o.y, o.z), false, 't:' + o.id)) heard.push({ k: 't:' + o.id, x: o.x, y: o.y, z: o.z, d }); }
+  aiSubTrack(a, heard, t, v);
+  const c = aiPickTarget(a, t);
+  a.contact = c;
   // 向かってくる魚雷（魚雷はいつもレーダーに映る）
   let threat = null;
   for (const o of torps) {
@@ -16637,66 +16734,85 @@ function stepAiSub(v, dt, me, t, B) {
   }
   const safe = Math.max(5, safeDepth(v) - 5), bed = Math.max(0, SEA - heightAt(v.pos.x, v.pos.y) - 6);
   const maxDp = Math.min(safe, bed, 990);
-  const topKt = Math.min(lv.maxKt, maxKt(v));
+  const topKt = Math.min(lv.maxKt, maxKt(v)), quietKt = Math.min(topKt, SILENT_KT[isDiesel(v) ? 'd' : 'n']);
+  const SR = blastSafeR(v);
   if (threat && lv.evade && t > a.evadeUntil) {
     // かわす：魚雷の進む向きに直角へ全速、深さも変える。デコイがあれば撃つ
-    const side = Math.random() < 0.5 ? 1 : -1;
+    const side = Math.random() < 0.5 ? 1 : -1, homing = threat.o.guide && !threat.o.wp;
     a.ord.hdg = (bearingOf(threat.o.h) + 90 * side + 360) % 360;
-    a.ord.kt = threat.o.guide && !threat.o.wp && lv.ping ? 0 : topKt;   // 2026-12-21：つよいは音を追う誘導魚雷には機関停止で逃げる
+    a.ord.kt = homing && (lv.ping || P === 'calm' || P === 'sly') ? 0 : topKt;   // 2026-12-21：つよい・慎重・ずる賢いは、音を追う誘導魚雷には機関停止で逃げる
     a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
     const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：変温層があれば、層の反対側へ（音を追う魚雷の耳がにぶる）
     if (L && lv.quiet) a.ord.dp = THREE.MathUtils.clamp(subDepth(v) < L ? L + 40 : L - 30, 8, maxDp);
     if (lv.decoy) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
+    // 大胆：魚雷が来た方向へすぐ撃ち返す（距離は魚雷が走ってきた分）
+    if (P === 'bold') {
+      const back = wrapA(threat.o.h + Math.PI), est = (threat.o.dist || 0) + threat.d, ty = tubePick(a.tube, 'war') >= 0 ? 'war' : 'guide';
+      if (est > SR + 100 && aiFire(v, ty, back + ((Math.random() * 2 - 1) * lv.err * Math.PI) / 180, c ? SEA - c.y : SEA - threat.o.y, est + 150)) a.lastFire = t;
+    }
     a.evadeUntil = t + 12;
   } else if (t > a.evadeUntil) {
-    const c = a.contact && t - a.contact.t < 40 ? a.contact : null;
-    if (c && tubeFlood(a.tube, t)) { floodHeard(v.pos.x, v.pos.y, v.y); ssfxFlood(v.pos.x, v.pos.y, false); }   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
-    if (c) {
-      const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
+    aiFollowUp(v, a, t);
+    const live = c && t - c.last < 40 ? c : null;
+    if (live) {
+      const d = Math.hypot(live.x - v.pos.x, live.z - v.pos.y), fresh = t - live.last < 3, cls = aiJudge(a, live, t);
+      const wetAny = a.tube.st.some((x, i) => x === 'w' && a.tube.k[i] !== 'decoy');
+      // 注水：慎重は撃つと決めたときに 1 門（＋デコイ）だけ。ほかは聞こえたら全部（10 秒・注水音が出る）
+      if (P === 'calm') {
+        if (fresh && cls !== 'decoy' && d < 7000 && !wetAny && t >= a.tube.floodEnd) {
+          const i = a.tube.st.findIndex((x, k) => x === 'r' && a.tube.k[k] === 'war'), j = i >= 0 ? i : a.tube.st.findIndex((x, k) => x === 'r' && a.tube.k[k] === 'guide');
+          if (j >= 0) { tubeFlood(a.tube, t, j); const di = a.tube.st.findIndex((x, k) => x === 'r' && a.tube.k[k] === 'decoy'); if (di >= 0) tubeFlood(a.tube, t, di); floodHeard(v.pos.x, v.pos.y, v.y); ssfxFlood(v.pos.x, v.pos.y, false); }
+        }
+      } else if (tubeFlood(a.tube, t)) { floodHeard(v.pos.x, v.pos.y, v.y); ssfxFlood(v.pos.x, v.pos.y, false); }
       // 2026-12-21：ふつう・つよいは、傷ついたら 相手とのあいだの海底へ弾頭魚雷を撃って音の壁を作り、反対へ逃げる
       const SR0 = blastSafeR(v);
       if (lv.evade && subHp(v) < hpMaxOf(v) && t > (a.screenAt || 0) && d > SR0 + 700 && tubePick(a.tube, 'war') >= 0) {
-        const hc = Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dist = Math.max(SR0 + 150, Math.min(d - 400, d * 0.5));
+        const hc = Math.atan2(live.x - v.pos.x, live.z - v.pos.y), dist = Math.max(SR0 + 150, Math.min(d - 400, d * 0.5));
         const bx = v.pos.x + Math.sin(hc) * dist, bz = v.pos.y + Math.cos(hc) * dist, bed = Math.min(990, Math.max(5, SEA - heightAt(bx, bz) - 3));
         const ph = torpPathHit(v.pos.x, v.y, v.pos.y, hc, bed, TORP_SPEED, dist);   // 途中の海底に当たるなら、そこが自分から十分遠いときだけ
         if ((!ph || ph.d > SR0 + 100) && aiFire(v, 'war', hc, bed, dist, true)) {
           a.screenAt = t + 120; a.lastFire = t;
-          a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = topKt; a.evadeUntil = t + 30;
+          a.ord.hdg = Math.round((bearingTo(v, live.x, live.z) + 180) % 360); a.ord.kt = topKt; a.evadeUntil = t + 30;
         }
       }
-      // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
-      // 2026-12-20：6km をこえても撃つ（射程 30km まで）。遠いときは 10 秒ごとに「いま撃つか」を決める（わざと待つこともある）
-      let longOk = d < 6000;
-      if (!longOk && t >= a.longAt) { a.longAt = t + 10; longOk = Math.random() < lv.longP; }
-      const hc = Math.atan2(c.x - v.pos.x, c.z - v.pos.y);
+      // 撃つ：6km をこえても撃つ（射程 30km まで）。遠いときは 10 秒ごとに「いま撃つか」を決める。慎重は 5km より遠くは撃たない
+      let longOk = d < (P === 'calm' ? 5000 : 6000);
+      if (!longOk && P !== 'calm' && t >= a.longAt) { a.longAt = t + 10; longOk = Math.random() < Math.min(0.9, lv.longP * (P === 'bold' ? 1.6 : 1)); }
+      const hc = Math.atan2(live.x - v.pos.x, live.z - v.pos.y);
       const ally = aiAlive().some((u) => u !== v && Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y) < d + 1500 && Math.abs(wrapA(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y) - hc)) < 0.3);   // 味方が射線の近くにいたら撃たない
-      if (fresh && longOk && !ally && a.tube.st.some((x, i) => x === 'w' && a.tube.k[i] !== 'decoy') && d < WAR_RANGE - 200 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
-        const err = ((Math.random() * 2 - 1) * lv.err * Math.min(3, tgtKOf(me)) * Math.PI) / 180;   // 2026-12-19：静かな艦・無反響タイルはねらいがずれる
-        const h = hc + err;
-        const hasW = (k) => tubePick(a.tube, k) >= 0;
-        const type = lv.guide && hasW('guide') && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : hasW('war') ? 'war' : hasW('guide') ? 'guide' : null;
-        if (type && aiFire(v, type, h, SEA - c.y + (Math.random() * 2 - 1) * (lv.err / 3), d + 40)) a.lastFire = t;
+      const react = lv.react * (P === 'bold' ? 0.5 : P === 'calm' ? 1.5 : 1);
+      const calmOk = P !== 'calm' || (live.pts.length >= 8 && (cls === 'sub' || !a.judgeJ || t - live.first > 20));   // 慎重：しばらく聞いて動きをつかんでから
+      if (fresh && longOk && !ally && wetAny && cls !== 'decoy' && calmOk && d < WAR_RANGE - 200 && d >= SR + 10 && t - a.lastFire > react * 3 && t - live.first > react) {
+        if (P === 'bold') aiSalvo(v, a, live, me); else aiShot(v, a, live, me, t);
       }
-      // 近づく。安全距離 +120m より近ければ（ふつう・つよい）機関を止めて静かに待つ
-      a.ord.hdg = Math.round(bearingTo(v, c.x, c.z));
-      const SR = blastSafeR(v);
-      a.ord.kt = lv.quiet && d < SR + 120 ? 0 : Math.min(topKt, d > SR + 120 ? 8 : 5);
-      if (d < SR + 20) { a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = Math.min(topKt, 8); }   // 近すぎて撃てないので離れる
-      a.ord.dp = THREE.MathUtils.clamp(Math.round(SEA - c.y), 8, maxDp);
+      // ずる賢い：デコイを走らせ、自分は無音で横へ逃げる（デコイを撃った相手の音をねらう）
+      if (P === 'sly' && fresh && t > a.feintAt && d < 9000 && tubePick(a.tube, 'decoy') >= 0 && aiFire(v, 'decoy', v.h, SEA - v.y, 400)) {
+        a.hideUntil = t + 40; a.hideHdg = Math.round((bearingOf(v.h) + (Math.random() < 0.5 ? 110 : -110) + 360) % 360); a.feintAt = t + 100 + Math.random() * 60;
+      }
+      // 動き
+      a.ord.hdg = Math.round(bearingTo(v, live.x, live.z));
+      if (P === 'calm') a.ord.kt = d > 5000 ? quietKt : 0;   // 無音で近づき、5km からは止まって待つ
+      else if (P === 'bold') a.ord.kt = d > 2500 ? topKt : Math.min(topKt, 12);   // 全速で突っこむ
+      else a.ord.kt = lv.quiet && d < SR + 120 ? 0 : Math.min(topKt, d > SR + 120 ? 8 : 5);   // ふつう：近づく。安全距離 +120m より近ければ機関を止めて静かに待つ
+      const keep = P === 'calm' ? SR + 300 : P === 'bold' ? SR + 150 : SR + 20;
+      if (d < keep) { a.ord.hdg = Math.round((bearingTo(v, live.x, live.z) + 180) % 360); a.ord.kt = P === 'calm' ? quietKt : Math.min(topKt, P === 'bold' ? 15 : 8); }   // 近すぎて撃てないので離れる
+      a.ord.dp = THREE.MathUtils.clamp(Math.round(SEA - live.y), 8, maxDp);
     } else {
       // 見回り：ときどき向きを変えて進み、ときどき止まって耳をすます
       if (t > a.wanderAt) {
         a.wanderAt = t + 20 + Math.random() * 20;
-        a.listenUntil = lv.quiet && Math.random() < 0.5 ? t + 12 : 0;
+        a.listenUntil = (lv.quiet || P === 'calm') && Math.random() < (P === 'calm' ? 0.7 : P === 'bold' ? 0.15 : 0.5) ? t + (P === 'calm' ? 18 : 12) : 0;
         a.ord.hdg = Math.round((bearingOf(v.h) + (Math.random() * 2 - 1) * 100 + 360) % 360);
-        a.ord.dp = THREE.MathUtils.clamp(20 + Math.random() * 40, 8, maxDp);
-        const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：ふつう・つよいは 変温層の下にかくれて見回る
-        if (L && lv.quiet && maxDp > L + 25) a.ord.dp = Math.min(maxDp, L + 20 + Math.random() * 40);
+        a.ord.dp = THREE.MathUtils.clamp(20 + Math.random() * (P === 'calm' ? 120 : 40), 8, maxDp);
+        const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：ふつう・つよいは 変温層の下にかくれて見回る（慎重はいつも）
+        if (L && (lv.quiet || P === 'calm') && maxDp > L + 25) a.ord.dp = Math.min(maxDp, L + 20 + Math.random() * 40);
       }
-      a.ord.kt = t < a.listenUntil ? 0 : Math.min(topKt, 6);
-      // つよい：しばらく何も聞こえなければピンガー
-      if (lv.ping && t > a.nextPing) { a.nextPing = t + 60 + Math.random() * 40; a.pingUntil = t + PING_TIME; a.pingSeen = t + PING_SEEN; if (me && Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y) <= PING_HEAR_R * layerK(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y, LAYER_PINGHEAR_K)) aiPinged(); }
+      a.ord.kt = t < a.listenUntil ? 0 : P === 'calm' ? quietKt : P === 'bold' ? Math.min(topKt, 15) : Math.min(topKt, 6);
+      // つよい・大胆：しばらく何も聞こえなければピンガー（大胆はよく打つ）
+      if ((lv.ping || P === 'bold') && t > a.nextPing) { a.nextPing = t + (P === 'bold' ? 35 : 60) + Math.random() * 40; a.pingUntil = t + PING_TIME; a.pingSeen = t + PING_SEEN; if (me && Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y) <= PING_HEAR_R * layerK(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y, LAYER_PINGHEAR_K)) aiPinged(); }
     }
+    // 慎重：撃ったあと静かに場所を変える。ずる賢い：デコイを出したあと無音で横へ
+    if (t < a.scootUntil || t < a.hideUntil) { a.ord.hdg = t < a.hideUntil ? a.hideHdg : a.scootHdg; a.ord.kt = quietKt; }
   }
   // 陸・浅瀬・箱のふちをよける
   const hr = hOfBearing(a.ord.hdg), ax = v.pos.x + Math.sin(hr) * 50, az = v.pos.y + Math.cos(hr) * 50;
@@ -16711,13 +16827,159 @@ function stepAiSub(v, dt, me, t, B) {
   // 2026-12-21：通常動力の敵は、電池が 25% を切ったら（魚雷に追われていなければ）浅くして充電する。90% で潜る
   if (isDiesel(v)) {
     const pct = batPct(v);
-    if (!a.snork && pct < 25 && !threat) a.snork = true;
+    if (!a.snork && pct < (P === 'bold' ? 15 : P === 'calm' ? 35 : 25) && !threat) a.snork = true;
     if (a.snork && (pct >= 90 || threat)) { a.snork = false; v.chg = false; }
     if (a.snork) {
       a.ord.dp = Math.min(a.ord.dp, SNORKEL_DP - 5); a.ord.kt = Math.min(a.ord.kt, 5);
       if (!v.chg && subDepth(v) <= SNORKEL_DP && batOf(v) < batCap(v) - 0.5) v.chg = true;
-    } else if (pct < 60) a.ord.kt = Math.min(a.ord.kt, SILENT_KT.d);   // 電池が少ないうちは静かに
+    } else if (pct < 60 && P !== 'bold') a.ord.kt = Math.min(a.ord.kt, SILENT_KT.d);   // 電池が少ないうちは静かに（大胆は気にしない）
   }
+}
+/* 航跡：聞こえた音ごとに 0.5 秒おきの位置を 30 秒ぶん覚える。
+   音が 2.5〜20 秒とぎれて また聞こえた（爆発で耳が聞こえなかったとき・遠くて聞こえたり聞こえなかったりする距離は除く）→ 本物の潜水艦（デコイは止まらない） */
+function aiSubTrack(a, heard, t, v) {
+  const sure = SONAR_SURE * a.lv.hear;
+  for (const h of heard) {
+    let tr = a.tr.get(h.k);
+    if (tr && t - tr.last > 40) { a.tr.delete(h.k); tr = null; }
+    if (!tr) { tr = { k: h.k, pts: [], first: t, last: t, real: '', x: h.x, y: h.y, z: h.z, d: h.d }; a.tr.set(h.k, tr); }
+    else {
+      const gap = t - tr.last;
+      if (a.judgeJ && !tr.real && gap > 2.5 && gap <= 20 && a.lastDeaf < tr.last && h.d < sure && tr.d < sure) tr.real = 'gap';
+      if (gap > 20) { tr.pts = []; tr.first = t; }   // 長くとぎれたら、動きは見なおし
+    }
+    tr.pts.push({ t, x: h.x, y: h.y, z: h.z });
+    if (tr.pts.length > 60) tr.pts.shift();
+    Object.assign(tr, { last: t, x: h.x, y: h.y, z: h.z, d: h.d });
+  }
+  for (const [k, tr] of a.tr) if (t - tr.last > 40) a.tr.delete(k);
+}
+// 航跡の速さ（m/秒、x・z）：最後の win 秒。3 秒ぶんないときは null
+function trVel(tr, win) {
+  const P = tr.pts, L = P[P.length - 1];
+  if (!L) return null;
+  const F = P.find((p) => L.t - p.t <= win);
+  if (!F || L.t - F.t < 3) return null;
+  return { x: (L.x - F.x) / (L.t - F.t), z: (L.z - F.z) / (L.t - F.t) };
+}
+// 本物か、デコイか：'sub'・'decoy'・'?'（見分けられない強さなら いつも '?'）
+function aiJudge(a, tr, t) {
+  if (tr.real) return 'sub';
+  if (!a.judgeJ) return '?';
+  const P = tr.pts.filter((p) => p.t - tr.first >= 8 && t - p.t <= 20);   // 聞こえはじめの 8 秒（発射直後の加速・曲がり）は見ない
+  if (P.length >= 8) {
+    const A = P[0], M = P[Math.floor(P.length / 2)], Z = P[P.length - 1];
+    if (M.t - A.t >= 3 && Z.t - M.t >= 3) {
+      const v1x = (M.x - A.x) / (M.t - A.t), v1z = (M.z - A.z) / (M.t - A.t), v2x = (Z.x - M.x) / (Z.t - M.t), v2z = (Z.z - M.z) / (Z.t - M.t);
+      const s1 = Math.hypot(v1x, v1z), s2 = Math.hypot(v2x, v2z);
+      if (s1 > 1 && s2 > 1 && Math.abs(wrapA(Math.atan2(v2x, v2z) - Math.atan2(v1x, v1z))) > 0.3) tr.real = 'turn';   // 曲がった
+      else if (s2 < s1 * 0.6 - 0.5) tr.real = 'slow';   // 遅くなった
+      else if (s2 < 0.8) tr.real = 'stop';   // 止まっているのに音がする（注水・充電など）
+    }
+  }
+  if (tr.real) return 'sub';
+  return t - tr.first >= a.judgeJ ? 'decoy' : '?';
+}
+// ねらう相手：本物 → わからない → デコイらしい の順。同じなら近くて新しい音
+function aiPickTarget(a, t) {
+  let best = null, bs = -Infinity;
+  for (const tr of a.tr.values()) {
+    if (t - tr.last > 40) continue;
+    const cls = aiJudge(a, tr, t), s = (cls === 'sub' ? 2e5 : cls === '?' ? 1e5 : 0) - tr.d - (t - tr.last) * 200;
+    if (s > bs) { bs = s; best = tr; }
+  }
+  return best;
+}
+// 進む先を読む：魚雷（速さ sp）が着くころに相手がいる所。k = 読みの強さ（0 = いまの位置）
+function aiLead(v, tr, sp, k) {
+  const vel = trVel(tr, 10);
+  const lag = now_() - tr.last;   // 最後に聞こえてからの時間
+  let px = tr.x, pz = tr.z;
+  if (!vel || !k) return { x: px, z: pz, vel };
+  let T = Math.hypot(px - v.pos.x, pz - v.pos.y) / sp + 5;
+  for (let i = 0; i < 3; i++) { px = tr.x + vel.x * (T + lag) * k; pz = tr.z + vel.z * (T + lag) * k; T = Math.hypot(px - v.pos.x, pz - v.pos.y) / sp + 5; }
+  return { x: px, z: pz, vel };
+}
+const aiErr = (a, me, k = 1) => ((Math.random() * 2 - 1) * a.lv.err * k * Math.min(3, me ? tgtKOf(me) : 1) * Math.PI) / 180;   // 2026-12-19：静かな艦・無反響タイルはねらいがずれる
+// 1 本撃つ（ふつう・慎重・ずる賢い）。慎重とずる賢いは、撃ったあと相手の回避を見張る（aiFollowUp）
+function aiShot(v, a, tr, me, t) {
+  const P = a.pers, hasW = (k) => tubePick(a.tube, k) >= 0;
+  const leadK = P === 'calm' ? 1 : a.lv.lead;
+  const dp = SEA - tr.y + (Math.random() * 2 - 1) * (a.lv.err / 3) * (P === 'calm' ? 0.5 : 1);
+  let ok = false;
+  if (P === 'calm') {
+    // 緻密：弾頭で読んだ先へ。弾頭がなければ、誘導を通過点で読んだ先へ
+    if (hasW('war')) {
+      const L = aiLead(v, tr, TORP_SPEED, leadK), h = Math.atan2(L.x - v.pos.x, L.z - v.pos.y) + aiErr(a, me, 0.6);
+      ok = aiFire(v, 'war', h, dp, Math.hypot(L.x - v.pos.x, L.z - v.pos.y) + 60);
+    } else if (hasW('guide')) ok = aiWpShot(v, a, tr, me, aiLead(v, tr, GUIDE_SPEED, leadK), dp);
+  } else {
+    const L = aiLead(v, tr, TORP_SPEED, leadK), d = Math.hypot(L.x - v.pos.x, L.z - v.pos.y), h = Math.atan2(L.x - v.pos.x, L.z - v.pos.y) + aiErr(a, me);
+    const type = a.lv.guide && hasW('guide') && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : hasW('war') ? 'war' : hasW('guide') ? 'guide' : null;
+    if (type) ok = aiFire(v, type, h, dp, d + 40);
+  }
+  if (!ok) return false;
+  a.lastFire = t;
+  if (P === 'calm' || P === 'sly') {
+    const vel = trVel(tr, 10);
+    a.watch = { k: tr.k, t, vel, hd: vel ? Math.atan2(vel.x, vel.z) : 0, sp: vel ? Math.hypot(vel.x, vel.z) : 0 };
+  }
+  if (P === 'calm') { a.scootUntil = t + 45; a.scootHdg = Math.round((bearingTo(v, tr.x, tr.z) + (Math.random() < 0.5 ? 90 : -90) + 360) % 360); }
+  return true;
+}
+// 通過点の誘導魚雷：読んだ点 L を通って、相手の進む向きにそのまま 800m 追いかける
+function aiWpShot(v, a, tr, me, L, dp, dirH) {
+  const e = aiErr(a, me, 0.5), dx = L.x - v.pos.x, dz = L.z - v.pos.y, dd = Math.hypot(dx, dz);
+  const ha = Math.atan2(dx, dz) + e, px = v.pos.x + Math.sin(ha) * dd, pz = v.pos.y + Math.cos(ha) * dd;
+  const dir = dirH != null ? dirH : L.vel && Math.hypot(L.vel.x, L.vel.z) > 0.5 ? Math.atan2(L.vel.x, L.vel.z) : ha;
+  const wp = [{ x: px, z: pz }, { x: px + Math.sin(dir) * 800, z: pz + Math.cos(dir) * 800 }].filter((q) => !outsideBox(q.x, q.z, 20));
+  if (!wp.length) return false;
+  return aiFire(v, 'guide', ha, dp, GUIDE_RANGE, false, wp);
+}
+/* 慎重・ずる賢い：撃ったあと 60 秒、相手の動きを見張る。
+   曲がった・速さを変えた → その向きの先へ通過点の誘導魚雷。音が消えた（機関停止）→ 惰性で進んだあたりへ */
+function aiFollowUp(v, a, t) {
+  const W = a.watch;
+  if (!W) return;
+  if (t - W.t > 60 || !a.ammo || (!a.ammo.guide && a.tube.k.every((k, i) => k !== 'guide' || !a.tube.st[i]))) { a.watch = null; return; }
+  if (t - W.t < 4) return;
+  const tr = a.tr.get(W.k);
+  if (!tr) { a.watch = null; return; }
+  let go = null, vel = null;
+  if (t - tr.last < 2) {
+    vel = trVel(tr, 5);
+    if (vel) {
+      const sp = Math.hypot(vel.x, vel.z), hd = Math.atan2(vel.x, vel.z);
+      if ((W.sp > 1 && sp > 1 && Math.abs(wrapA(hd - W.hd)) > 0.4) || Math.abs(sp - W.sp) > Math.max(2, W.sp * 0.4)) go = 'turn';
+    }
+  } else if (t - tr.last > 4 && t - tr.last < 30) go = 'lost';
+  if (!go) return;
+  if (tubePick(a.tube, 'guide') < 0) {   // 誘導の門に注水（注水音が出る）。装填ずみがなければ待つ
+    if (t >= a.tube.floodEnd) { const i = a.tube.st.findIndex((x, k) => x === 'r' && a.tube.k[k] === 'guide'); if (i >= 0) { tubeFlood(a.tube, t, i); floodHeard(v.pos.x, v.pos.y, v.y); ssfxFlood(v.pos.x, v.pos.y, false); } }
+    return;
+  }
+  const me = ride && vtype(ride) === 'sub' ? ride : null;
+  let L, dir;
+  if (go === 'turn') { L = aiLead(v, { pts: tr.pts, x: tr.x, z: tr.z, last: tr.last }, GUIDE_SPEED, 1); dir = Math.atan2(vel.x, vel.z); }
+  else {   // 機関を止めた：止まるまで 100m ほど惰性で進む
+    const v0 = W.vel || { x: 0, z: 0 }, sp = Math.hypot(v0.x, v0.z), c = sp > 0.3 ? Math.min(120, sp * 12) / sp : 0;
+    L = { x: tr.x + v0.x * c, z: tr.z + v0.z * c, vel: v0 }; dir = sp > 0.3 ? Math.atan2(v0.x, v0.z) : null;
+  }
+  const h = Math.atan2(L.x - v.pos.x, L.z - v.pos.y);
+  if (Math.abs(wrapA(h - v.h)) > Math.PI / 2) { a.ord.hdg = Math.round(bearingTo(v, L.x, L.z)); return; }   // 艦首を向けてから
+  if (aiWpShot(v, a, tr, me, L, SEA - tr.y, dir)) { a.lastFire = t; a.watch = null; }
+}
+// 大胆：注水ずみの門を全部、扇形（5° ずつ）に同時発射
+function aiSalvo(v, a, tr, me) {
+  const L = aiLead(v, tr, TORP_SPEED, a.lv.lead * 0.5), d = Math.hypot(L.x - v.pos.x, L.z - v.pos.y), h0 = Math.atan2(L.x - v.pos.x, L.z - v.pos.y) + aiErr(a, me);
+  const kinds = a.tube.st.map((x, i) => (x === 'w' && a.tube.k[i] !== 'decoy' ? a.tube.k[i] : null)).filter(Boolean);
+  let n = 0;
+  for (let i = 0; i < kinds.length; i++) {
+    const off = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5 * Math.PI / 180;
+    if (aiFire(v, kinds[i], h0 + off, SEA - tr.y, d + 60)) n++;
+  }
+  if (n) a.lastFire = now_();
+  return n > 0;
 }
 let lastSubSunk = false;
 function aiPinged() {   // コンピュータがピンガーを打った：プレイヤーの画面に警告
@@ -16896,6 +17158,18 @@ function ssfxBoom(x, z, pw) {
   ssfxPlay('boom', Math.min(1.2, 1.2 * ssfxVol(x, z, R)) * (0.5 + 0.5 * pw), 0, pw < 1 ? 1.15 : 1);
 }
 // ぶつかった（同じ艦は 2 秒に 1 回）。自分の艦ならみんなに知らせる
+/* 2026-12-21（わんみゃさんの案）：海底や岸壁にぶつかるとダメージ。魚雷の直撃（TORP_DMG）よりずっと小さい。
+   速さ 3 ノットまでは無傷。そこから速いほど大きく、30 ノットで「直撃の 3 割」が上限（HP が直撃より少ない艦は HP の 3 割）。2 秒に 1 回まで */
+const CRASH_FREE_KT = 3, CRASH_MAX_F = 0.3;
+const crashDmg = (v, kt) => { const f = Math.min(CRASH_MAX_F, Math.max(0, kt - CRASH_FREE_KT) / 90); return f > 0 ? Math.max(1, Math.round(f * Math.min(TORP_DMG, hpMaxOf(v)))) : 0; };
+function subCrashDmg(v, kt, what) {
+  if (v.sunk || !(v === ride || v.ai)) return;   // 自分が動かしている艦とコンピュータの艦だけ（ほかの人の艦はその人の画面で）
+  const now = clock.elapsedTime;
+  if (now - (v.crashAt || -9) < 2) return;
+  v.crashAt = now;
+  const dm = crashDmg(v, kt);
+  if (dm) damageSub(v, dm, `${what}（${Math.round(kt)} ノット・−${dm}）`);
+}
 function ssfxCrash(v, x, z, hard) {
   const now = clock.elapsedTime, k = v.id || v;
   if (now - (SSFX.cool.get(k) || -9) < 2) return;
@@ -17223,9 +17497,14 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <ul><li>HP・魚雷・電池は満タン。発射管に 弾頭・誘導・デコイ が 1 本ずつ <b>装填ずみ</b>（撃つ前に注水 10 秒が要る）。</li></ul>
 <h4>コンピュータと対戦</h4>
 <ul><li>☰ → ⚔ 対戦 で、コンピュータの潜水艦と戦えます（あなたの画面だけ）。敵は ${AI_START / 1000}km 先のどこかにいます。</li>
-<li>1対1 の敵はあなたと同じ設計（動力も同じ）。1対2・1対3 は 高速型（浅く速い・うるさい）、重装型（頑丈・静か・耳がいい）がまざります。</li>
+<li>1対1 の敵はあなたと同じ設計。動力は「1対1 の敵の動力」で 自分と同じ・原潜・通常動力・ランダム から選べます。1対2・1対3 は 高速型（浅く速い・うるさい）、重装型（頑丈・静か・耳がいい）がまざり、動力は 1 隻ずつランダム（全部原潜・全部通常動力もある）。</li>
+<li>敵の性格（「敵の性格」で選ぶ。おまかせは敵ごとにランダム）：<br>⚖ ふつう：聞こえたら近づいて 1 本ずつ撃つ。<br>🎯 慎重・緻密：無音の速さで身を隠し、止まって待つ。動きを読んで進む先へ撃ち、撃ったら静かに場所を変える。あなたが曲がったり音を消したりすると、その先へ通過点の誘導魚雷を撃ってくる。<br>🔥 大胆・攻撃的：全速で突っこみ、何本も扇形に同時発射。ピンガーをよく打ち、撃たれると魚雷が来た方向へ撃ち返す。<br>🦊 ずる賢い：デコイを走らせて自分は無音で横へ逃げ、デコイを撃ったあなたの音をねらう。</li>
+<li>強い敵（ふつう・つよい）は、音の動きで本物かデコイかを見分けます。デコイはまっすぐ同じ速さで進み、止まりません。途中で音が途切れる・曲がる・遅くなる音は本物とばれます（つよいは 15 秒、ふつうは 30 秒まっすぐならデコイと見ぬく）。</li>
+<li>🎲 完全ランダム：敵の大きさ・設計・動力・性格・強さがぜんぶ運まかせ。あなたの艦と性能がかけ離れることもあります。「敵 1〜3 隻」は数もランダム。</li>
+<li>おまかせ・ランダムで決まった敵の正体は、対戦が終わると表示されます。</li>
 <li>通常動力の敵は、電池が減ると浅いところへ上がって充電します（そのときは音が聞こえるチャンス）。</li>
-<li>敵もあなたと同じルールで装填・注水・発射し、音だけを頼りに探します。デコイと潜水艦の区別はできません。</li>
+<li>敵もあなたと同じルールで装填・注水・発射し、音だけを頼りに探します。</li>
+<li>海底や岸壁にぶつかるとダメージ（${CRASH_FREE_KT} ノットまでは無傷。速いほど大きく、30 ノットで魚雷の直撃の 3 割まで）。</li>
 <li>全部沈めるか自分が沈むと、5 秒後に元の場所へもどり、HP・魚雷・電池は元どおりになります。</li></ul>` },
   };
 }
