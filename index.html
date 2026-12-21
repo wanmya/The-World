@@ -15110,6 +15110,7 @@ function stepWakes() {
   wakes.instanceMatrix.needsUpdate = true;
 }
 function launchTorpedo(d, mine) {
+  try { ssfxFire(d, mine && !String(d.id).startsWith('ai')); } catch (e) {}   // 2026-12-21：発射音
   const decoy = d.k === 'decoy', guide = d.k === 'guide';
   const h0 = d.h0 != null && isFinite(d.h0) ? d.h0 : d.h;
   const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_SPEED : TORP_SPEED, v: 0,
@@ -16579,7 +16580,7 @@ function audioCtx() {
    ・通常動力のモーター：sub-motor.mp3。始動で 1 回ぜんぶ鳴らし、そのあとは最後の 4 秒をくり返す。停止はフェードアウト
    ・海底や岸壁にぶつかった：sub-crash.mp3　・魚雷の爆発：torp-boom.mp3　・注水：flood-water.mp3 のあと flood-door.mp3
    ほかの人の機関の音は、ソナーに聞こえる音だけ（無音の速さなら聞こえない・静かなら 3km まで・ふつうは 15km まで） */
-const SSFX_FILES = { chg: 'sounds/sub-charge.mp3', nuc: 'sounds/sub-nuclear.mp3', mot: 'sounds/sub-motor.mp3', crash: 'sounds/sub-crash.mp3', boom: 'sounds/torp-boom.mp3', fw: 'sounds/flood-water.mp3', fd: 'sounds/flood-door.mp3' };
+const SSFX_FILES = { fire: 'sounds/torp-fire.mp3', chg: 'sounds/sub-charge.mp3', nuc: 'sounds/sub-nuclear.mp3', mot: 'sounds/sub-motor.mp3', crash: 'sounds/sub-crash.mp3', boom: 'sounds/torp-boom.mp3', fw: 'sounds/flood-water.mp3', fd: 'sounds/flood-door.mp3' };
 const SSFX = { buf: {}, loop: {}, p: {}, bad: {}, out: null, voices: new Map(), t: 0, cool: new Map() };
 let subSfxOn = true;
 try { subSfxOn = localStorage.getItem('world.subSfx') !== 'off'; } catch (e) {}
@@ -16634,6 +16635,12 @@ function ssfxFlood(x, z, mine) {
   if (v < 0.01) return;
   const d1 = ssfxPlay('fw', v); ssfxBuf('fd');
   if (d1) ssfxPlay('fd', v, d1);
+}
+// 2026-12-21：魚雷の発射音（ダイビング（水中）.mp3）。自分の発射はいつも、ほかの艦の発射は潜水艦に乗っているとき距離で。デコイは発射音が出ないルールなので、ほかの艦のデコイは鳴らさない
+function ssfxFire(d, own) {
+  if (own) { ssfxPlay('fire', 0.9); return; }
+  if (d.k === 'decoy' || !inSubNow()) return;
+  ssfxPlay('fire', 0.9 * ssfxVol(d.x, d.z, SONAR_MAX));
 }
 function ssfxBoom(x, z, pw) {
   const R = inSubNow() ? SONAR_MAX : 4000;
