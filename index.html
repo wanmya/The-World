@@ -1069,7 +1069,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="hq"><button type="button" data-tt="war" aria-pressed="true">弾頭</button><button type="button" data-tt="guide" aria-pressed="false">誘導</button><button type="button" data-tt="decoy" aria-pressed="false">デコイ</button></div>
     <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:100" aria-label="魚雷の深度 100 増やす">▲</button><b id="vTdpH">0</b><button type="button" data-n="tdp:-100" aria-label="魚雷の深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
     <div class="tubes" id="tubeRow"></div>
-    <div id="progRow" hidden><div class="hq"><button type="button" data-q="pSnd">🎧 音を追う</button><button type="button" data-q="pWp">📍 通過点</button><button type="button" data-q="pPut" id="pPutBtn">レーダーに置く</button><button type="button" data-q="pClr" id="pClrBtn">1 つ消す</button></div><div class="pinfo" id="progInfo"></div></div>
+    <div id="progRow" hidden><div class="hq"><button type="button" data-q="pSnd">🎧 音を追う</button><button type="button" data-q="pWp">📍 通過点</button><button type="button" data-q="pWire">🧵 有線</button><button type="button" data-q="pPut" id="pPutBtn">レーダーに置く</button><button type="button" data-q="pClr" id="pClrBtn">1 つ消す</button></div><div class="pinfo" id="progInfo"></div></div>
     <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" data-q="flood" id="floodBtn">注水</button><button type="button" data-q="floodAll" id="floodAllBtn">全門注水</button><button type="button" class="fire" id="fireBtn">発射</button></div>
     <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
   </div>
@@ -12400,7 +12400,8 @@ function stepTrim(v, dt, o, k, mk) {
   const tmax = THREE.MathUtils.clamp(o.trim == null ? 10 : o.trim, 0, TRIM_MAX) * Math.PI / 180;
   const err = (v.dive || 0) - (o._dpT != null ? o._dpT : o.dp);   // ＋なら浮く
   const sp = v.vF, vmax = BALLAST_V + Math.abs(sp) * Math.sin(tmax);
-  const want = THREE.MathUtils.clamp(err * 0.2, -vmax, vmax);
+  const fs = floodSink(v);   // 2026-12-21：浸水で重くなって沈む。バラストを目いっぱい使い、足りないぶんは進む力（トリム）で押し上げる
+  const want = THREE.MathUtils.clamp(err * 0.2 + fs, -vmax, vmax);
   const bal = THREE.MathUtils.clamp(want, -BALLAST_V, BALLAST_V);
   let tw = 0;
   if (Math.abs(sp) > 0.5) tw = Math.asin(THREE.MathUtils.clamp((want - bal) / sp, -Math.sin(tmax), Math.sin(tmax)));
@@ -12408,7 +12409,7 @@ function stepTrim(v, dt, o, k, mk) {
   const rate = (4 * Math.PI / 180) / mk;   // 1 秒に 4°（重いほど ゆっくり）
   v.trim = (v.trim || 0) + THREE.MathUtils.clamp(tw - (v.trim || 0), -rate * dt, rate * dt);
   v.bal = (v.bal || 0) + (bal - (v.bal || 0)) * Math.min(1, dt * 0.8);
-  v.vy = v.bal + sp * Math.sin(v.trim);
+  v.vy = v.bal + sp * Math.sin(v.trim) - (fs ? fs * (1 + 0.35 * Math.sin(clock.elapsedTime * 0.7)) : 0);
 }
 /* 電池（通常動力だけ）：v.batE（単位）。モーターを回すと減る。v.chg（充電中）ならディーゼルで 1 分に 4 単位ふえる（深さ 15m より浅いときだけ）。
    空になるとモーターが止まる（充電すればまた動ける） */
@@ -12427,8 +12428,7 @@ function stepBattery(v, dt, o) {
   if (v.batE > 0) v._batWarn = false;
 }
 // 音の大きさ（2026-12-21）：0 無音・1 静か（3km 以内でしか聞こえない）・2 ふつう（15km まで）
-function subNoiseLv(v, o, tb) {
-  if (deaf()) return 0;
+function subNoiseLv(v, o, tb) {   // 2026-12-21：爆発の壁は 聞く側で決める（screened）
   const t = clock.elapsedTime;
   if (v.chg || t < tb.floodEnd || t - tb.firedAt < 2) return 2;   // ディーゼル・注水・発射
   if (!(Math.abs(v.vF) > 0.3 && o.kt !== 0)) return 0;   // 機関停止（惰性）は無音
@@ -14419,13 +14419,13 @@ function updateUi() {
   const share = nv && nv.remote && canShareRide(nv);
   const locked = nv && !nv.remote && !canDrive(nv);   // 持ち主だけの乗り物
   const sv2 = vt === 'sub' ? ride : aboard && vtype(aboard.v) === 'sub' ? aboard.v : null;
-  const navTxt = sv2 ? `方位 ${String(Math.round(bearingOf(sv2.h)) % 360).padStart(3, '0')}°（${compassName(bearingOf(sv2.h))}）　海底 ${seabedAt(sv2.pos.x, sv2.pos.y).toFixed(1)}m` : '';
+  const navTxt = sv2 ? `方位 ${String(Math.round(bearingOf(sv2.h)) % 360).padStart(3, '0')}°（${compassName(bearingOf(sv2.h))}）　海底 ${seabedAt(sv2.pos.x, sv2.pos.y).toFixed(1)}m${layerAt(sv2.pos.x, sv2.pos.y) ? '　' + layerTxt(sv2) : ''}` : '';   // 2026-12-21：変温層
   const shipV = !sv2 && ride && vt === 'ship' ? ride : null, ag = shipV && shipV.item.def.vehicle.aegis ? shipV : null;
   // 2026-11-16：総重量（航空機はいつも、ほかは荷物があるとき）とギア。小さく 1 行で
   const wv = !sv2 && !shipV && driving && ride && ride.item.spec ? ride : null, ld = wv ? Math.max(0, (wv.loadKg || 0) - 70) : 0;
   const kgT = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}t` : `${Math.round(n / 10) * 10}kg`);
   const wtTxt = wv && (wv.item.def.vehicle.air || ld > 50) ? `${wv.item.gear ? (gearUp(wv) ? 'ギア▲　' : 'ギア▼　') : ''}総重量 ${kgT(wv.item.spec.mass + ld)}${ld > 50 ? `（荷物 ${kgT(ld)}）` : ''}${overLoad(wv) ? '　⚠重すぎ' : ''}` : '';
-  const hpTxt = sv2 ? `HP ${subHp(sv2)}／${hpMaxOf(sv2)}（最高 ${maxKt(sv2)}kt・安全 ${safeDepth(sv2)}m・${Math.round(sv2.item.def.vehicle.kg / 1000).toLocaleString()}t・爆圧 ${blastSafeR(sv2)}m）${sv2 === ride && isDiesel(sv2) ? `　🔋${batPct(sv2)}%${sv2.chg ? '⚡' : ''}` : '　☢'}` : shipV ? `HP ${subHp(shipV)}／${hpMaxOf(shipV)}` : wtTxt;
+  const hpTxt = sv2 ? `HP ${subHp(sv2)}／${hpMaxOf(sv2)}（最高 ${maxKt(sv2)}kt・安全 ${safeDepth(sv2)}m・${Math.round(sv2.item.def.vehicle.kg / 1000).toLocaleString()}t・爆圧 ${blastSafeR(sv2)}m）${sv2 === ride && isDiesel(sv2) ? `　🔋${batPct(sv2)}%${sv2.chg ? '⚡' : ''}` : '　☢'}${sysTxt(sv2) ? '　' + sysTxt(sv2) : ''}` : shipV ? `HP ${subHp(shipV)}／${hpMaxOf(shipV)}` : wtTxt;
   let tgtTxt = '';
   if (ag) {
     const t = targetNow(ag);
@@ -14637,6 +14637,7 @@ function updateMap(dt) {
     for (const c of subContacts()) contact(c.x, c.z, c.y, c.key, c.parked);
   }   // 音（動いている・装填中・撃った直後）とピンガー、デコイ
   if (!ag && v === helmSub()) drawWpRoute(v, polar, big);
+  if (!ag) drawScreens(v, polar, k, C, RP);   // 2026-12-21：爆発の音の壁
   if (!ag) for (const t of torps) if (!t.decoy) {
     if (!torpOnRadar(t, v)) continue;   // 2026-12-20：近づいてから 1500m 以上はなれた魚雷は映さない
     const p = polar(t.x, t.z);
@@ -14665,14 +14666,16 @@ function updateMap(dt) {
   }
   // 音を出している相手の、ここから見た方位と深度
   const lines = [];
-  if (deaf()) lines.push(`<span class="deaf">爆発音で聞こえない（あと ${Math.ceil(deafUntil - clock.elapsedTime)} 秒）</span>`);
+  if (deaf()) lines.push(`<span class="deaf">すぐ近くの爆発でソナーが聞こえない（あと ${Math.ceil(deafUntil - clock.elapsedTime)} 秒）</span>`);
+  lines.push(...screenLines(v));   // 2026-12-21：爆発の音の壁
+  if (sysBroken(v, 'sonar')) lines.push(`<span class="deaf">ソナー故障（修理 あと ${Math.ceil(sysUntil(v, 'sonar') - clock.elapsedTime)} 秒）</span>`);
   if (clock.elapsedTime < myPingUntil) lines.push(`ピンガー中（あと ${Math.ceil(myPingUntil - clock.elapsedTime)} 秒）`);
   for (const [peer, o] of net.others) {
     if (!heardSub(peer, o)) continue;
-    lines.push(`${(pingers.get(peer) || 0) > clock.elapsedTime ? 'ピンガー' : clock.elapsedTime < myPingUntil && !(o.t.ns && !deaf()) ? '反響' : '音'}：方位 ${fmtB(bearingOf(Math.atan2(o.t.x - v.pos.x, o.t.z - v.pos.y)))}°・${Math.round(Math.hypot(o.t.x - v.pos.x, o.t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - o.t.y).toFixed(0)}m`);
+    lines.push(`${(pingers.get(peer) || 0) > clock.elapsedTime ? 'ピンガー' : clock.elapsedTime < myPingUntil && !(o.t.ns && !deaf()) ? '反響' : !(o.t.ns && !deaf()) && wireHeardFrom(o.t.v, v) ? 'ワイヤー' : '音'}：方位 ${fmtB(bearingOf(Math.atan2(o.t.x - v.pos.x, o.t.z - v.pos.y)))}°・${Math.round(Math.hypot(o.t.x - v.pos.x, o.t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - o.t.y).toFixed(0)}m`);
   }
   for (const u of vehicles) if (u.ai && !u.sunk && aiHeardByMe(u)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y)))}°・${Math.round(Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y))}m・深度 ${Math.max(0, SEA - u.y).toFixed(0)}m`);
-  if (!deaf()) for (const t of torps) if (t.decoy && !t.mine) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
+  if (!sonarOut()) for (const t of torps) if (t.decoy && !t.mine) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
   if (!lines.length) lines.push('音は聞こえません');
   const sh = lines.join('<br>');
   if (el('sonar').innerHTML !== sh) el('sonar').innerHTML = sh;
@@ -14725,6 +14728,7 @@ function stepCrush(dt) {
   crushT -= CRUSH_EVERY;
   const dmg = crushDmg(v);
   damageSub(v, dmg, dmg >= subHp(v) ? '水圧で圧壊！' : '水圧で船体がきしむ！');
+  rollSysDmg(v, dmg, 'crush');   // 2026-12-21：水圧で浸水することがある
   if (net.room && v.shared && v.id) net.room.emit('hp', { id: v.id, hp: subHp(v) }).catch(() => {});   // みんなの画面の HP もそろえる
 }
 function onHpSync(p) {
@@ -14752,7 +14756,7 @@ const tube = newTubes();
 const tubesOf = (v) => (v && v.item.subTubes ? v.item.subTubes.length : TUBES);   // 2026-12-19：魚雷_N の数＝発射管の数
 const tubeCount = (tb, k) => tb.st.filter((x) => x === k).length;
 function tubeQueue(tb, type) {   // 空いている門を 1 つ、その種類で装填待ちにする。門の番号（0 なら無理）
-  const i = tb.st.indexOf('');
+  const i = tb.st.findIndex((x, j) => x === '' && !tubeBad(tb, j));   // 2026-12-21：こわれた門には入れない
   if (i < 0) return 0;
   tb.st[i] = 'q'; tb.k[i] = type; tb.prog[i] = { m: 'snd', wp: [] }; tb.q.push(i);
   return i + 1;
@@ -14760,7 +14764,7 @@ function tubeQueue(tb, type) {   // 空いている門を 1 つ、その種類�
 // 注水：装填ずみ（水なし）の門に水を入れる。10 秒（何門まとめても 10 秒）。始めた門の数
 function tubeFlood(tb, t, which) {
   let n = 0;
-  tb.st.forEach((x, i) => { if (x === 'r' && (which == null || which === i)) { tb.st[i] = 'f'; tb.fl[i] = t + FLOOD_TIME; n++; } });
+  tb.st.forEach((x, i) => { if (x === 'r' && !tubeBad(tb, i) && (which == null || which === i)) { tb.st[i] = 'f'; tb.fl[i] = t + FLOOD_TIME; n++; } });
   if (n) tb.floodEnd = Math.max(tb.floodEnd, t + FLOOD_TIME);
   return n;
 }
@@ -14769,6 +14773,8 @@ function tubeStep(tb, t) {   // 装填が終わったら次の門へ。新しく
   const li = tb.st.indexOf('l');
   if (li >= 0 && t >= tb.until) { tb.st[li] = 'r'; tb.done = li + 1; }
   if (!tb.st.includes('l')) {
+    if (tb.q.length > 1 && tubeBad(tb, tb.q[0])) tb.q.push(tb.q.shift());   // 2026-12-21：こわれた門は後回し
+    if (tb.q.length && tubeBad(tb, tb.q[0])) { tb.until = 0; return 0; }
     const qi = tb.q.shift();
     if (qi !== undefined) { tb.st[qi] = 'l'; tb.until = t + LOAD_TIME; return qi + 1; }
     tb.until = 0;
@@ -14777,8 +14783,8 @@ function tubeStep(tb, t) {   // 装填が終わったら次の門へ。新しく
 }
 // 撃つ門：選んだ門が注水ずみならそれ、ちがえば注水ずみの最初の門（type を渡すとその種類だけ）。-1 ならなし
 function tubePick(tb, type) {
-  if (tb.st[tb.sel] === 'w' && (!type || tb.k[tb.sel] === type)) return tb.sel;
-  return tb.st.findIndex((x, i) => x === 'w' && (!type || tb.k[i] === type));
+  if (tb.st[tb.sel] === 'w' && !tubeBad(tb, tb.sel) && (!type || tb.k[tb.sel] === type)) return tb.sel;
+  return tb.st.findIndex((x, i) => x === 'w' && !tubeBad(tb, i) && (!type || tb.k[i] === type));
 }
 function tubeFire(tb, i) { if (i >= 0) { tb.st[i] = ''; tb.k[i] = ''; tb.fl[i] = 0; tb.prog[i] = { m: 'snd', wp: [] }; } return i + 1; }
 // 魚雷が爆発してから 30 秒間は、だれの音も聞こえない（2026-12-19：5 → 30 秒。ソナーで聞こえる 15km より遠い爆発は関係ない）
@@ -14852,6 +14858,7 @@ function progPath(v, wp, sdDist) {
 }
 const fmtM = (m) => `${Math.round(m).toLocaleString('ja-JP')}m`;
 function progText(v, pr) {
+  if (pr.m === 'wire') return `🧵 有線誘導：${WIRE_KT} ノット・ワイヤー ${WIRE_LEN / 1000}km。選んでいる目標へ向かい続け、${WIRE_HOME}m まで近づくと自分で音を追う。<b>誘導中は自艦 ${WIRE_OWN_KT} ノット以下・ゆっくり曲がる</b>（こえるとワイヤーが切れて直進）。ワイヤーの雑音で相手に位置が知られる${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : ''}`;
   if (pr.m !== 'wp') return `🎧 エンジン音を探知して追う${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : '（当たるまで・自爆なし）'}`;
   if (!pr.wp.length) return '📍 通過点がまだありません。「レーダーに置く」を押して、大きいレーダーをタップ';
   const P = progPath(v, pr.wp, ord.gdist);
@@ -14982,7 +14989,7 @@ function updateHelm() {
   const nReady = tubeCount(tube, 'w'), nDry = tubeCount(tube, 'r'), li = tube.st.indexOf('l'), nowT = clock.elapsedTime;
   const left = Math.max(0, tube.until - nowT), mmss = (x) => `${Math.floor(Math.ceil(x) / 60)}:${String(Math.ceil(x) % 60).padStart(2, '0')}`;
   const fi = tubePick(tube), fk = fi >= 0 ? tube.k[fi] : '', fprog = fk === 'guide' ? tube.prog[fi] : null;
-  const what = fk === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : fk === 'guide' ? `誘導魚雷（${fprog.m === 'wp' ? `通過点 ${fprog.wp.length} つ` : 'エンジン音を追う'}${ord.gdist < GUIDE_RANGE ? `・${Math.round(ord.gdist)}m で自爆` : ''}）` : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
+  const what = fk === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : fk === 'guide' ? `誘導魚雷（${fprog.m === 'wp' ? `通過点 ${fprog.wp.length} つ` : fprog.m === 'wire' ? '有線' : 'エンジン音を追う'}${ord.gdist < GUIDE_RANGE ? `・${Math.round(ord.gdist)}m で自爆` : ''}）` : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
   const sa = subAim(v);
   const aimTxt = fk === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : fprog && fprog.m === 'wp' ? `1 番の通過点へ・深度 ${Math.round(ord.tdp)}m` : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
   const am = ammoOf(v), stock = `残弾 弾頭${am.war}・誘導${am.guide}・デコイ${am.decoy}`;
@@ -14990,7 +14997,10 @@ function updateHelm() {
   const tst = (nReady ? `${fi + 1} 番を発射：${what}・${aimTxt}` : flL > 0 ? `注水中… あと ${Math.ceil(flL)} 秒（注水音が出ています）` : nDry ? `${nDry} 門装填ずみ。撃つ前に「注水」（10 秒・音が出る）` : li >= 0 ? '' : `空です。種類を選んで「装填」（1 本 3 分・相手には聞こえない）。次に装填：${TNAME[ord.ttype]}`)
     + (li >= 0 ? `${nReady || nDry || flL > 0 ? '／' : ''}${li + 1} 番に${TNAME[tube.k[li]]}を装填中 あと ${mmss(left)}` : '');
   const cd = isSub ? crushDmg(v) : 0;
-  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
+  const wn = isSub ? wiredTorps(v) : [];   // 2026-12-21：有線誘導中の魚雷
+  const wireTxt = wn.length ? `🧵 有線誘導中 ${wn.length} 本（いちばん遠い魚雷まで ${fmtDist(Math.max(...wn.map((t) => Math.hypot(t.x - v.pos.x, t.z - v.pos.y))))}／${WIRE_LEN / 1000}km）：${WIRE_OWN_KT} ノット以下・ゆっくり曲がる` : '';
+  const flTxt = isSub && sysBroken(v, 'flood') ? `💧 浸水中！ 艦が沈んでいく（修理 あと ${Math.ceil(sysUntil(v, 'flood') - clock.elapsedTime)} 秒）。速力とトリムで深さを保つ` : '';
+  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
   const sp = tube.prog[tube.sel], progTxt = gSel ? progText(v, sp) : '';
   const tubeKey = tube.st.join(',') + tube.k.join(',') + tube.sel + Math.ceil(left) + Math.ceil(flL) + tube.st.map((x, i) => (x === 'f' ? Math.ceil(tube.fl[i] - nowT) : '')).join('') + progTxt + wpEditTube;
   const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
@@ -15014,7 +15024,7 @@ function updateHelm() {
   el('tupdBtn').disabled = !sa || selType === 'decoy';
   el('progRow').hidden = !gSel;
   if (gSel) {
-    for (const b2 of el('progRow').querySelectorAll('[data-q]')) if (b2.dataset.q === 'pSnd' || b2.dataset.q === 'pWp') b2.setAttribute('aria-pressed', String((b2.dataset.q === 'pWp') === (sp.m === 'wp')));
+    for (const b2 of el('progRow').querySelectorAll('[data-q]')) if (b2.dataset.q === 'pSnd' || b2.dataset.q === 'pWp' || b2.dataset.q === 'pWire') b2.setAttribute('aria-pressed', String(b2.dataset.q === { snd: 'pSnd', wp: 'pWp', wire: 'pWire' }[sp.m]));
     el('pPutBtn').hidden = el('pClrBtn').hidden = sp.m !== 'wp';
     el('pPutBtn').setAttribute('aria-pressed', String(wpEditTube === tube.sel));
     el('pPutBtn').textContent = wpEditTube === tube.sel ? `置く（${sp.wp.length}/3）おわる` : `レーダーに置く（${sp.wp.length}/3）`;
@@ -15028,7 +15038,7 @@ function updateHelm() {
   fire.disabled = !nReady;
   fire.textContent = `発射（${nReady}）`;
   const KS = { war: '弾', guide: '誘', decoy: 'デ' };
-  const tubeHtml = tube.st.map((x, i) => `<button type="button" data-tube="${i}" class="t${x || 'e'}${i === tube.sel ? ' sel' : ''}" aria-label="${i + 1} 番発射管を選ぶ">${i + 1}<small>${x ? KS[tube.k[i]] || '' : ''}${x === 'w' ? '発射可' : x === 'f' ? '注水' + Math.ceil(tube.fl[i] - nowT) + '秒' : x === 'r' ? '済' : x === 'l' ? mmss(left) : x === 'q' ? '待ち' : '空'}</small></button>`).join('');
+  const tubeHtml = tube.st.map((x, i) => `<button type="button" data-tube="${i}" class="t${x || 'e'}${i === tube.sel ? ' sel' : ''}" aria-label="${i + 1} 番発射管を選ぶ">${i + 1}<small>${tubeBad(tube, i) ? '🔧故障' : ''}${x ? KS[tube.k[i]] || '' : ''}${x === 'w' ? '発射可' : x === 'f' ? '注水' + Math.ceil(tube.fl[i] - nowT) + '秒' : x === 'r' ? '済' : x === 'l' ? mmss(left) : x === 'q' ? '待ち' : '空'}</small></button>`).join('');
   if (el('tubeRow').dataset.h !== tubeHtml) { el('tubeRow').innerHTML = tubeHtml; el('tubeRow').dataset.h = tubeHtml; }   // 変わったときだけ作り直す（押している最中に消えないように）
   el('loadBtn').disabled = !tube.st.includes('') || !am[ord.ttype];
   el('loadBtn').textContent = `装填（${{ war: '弾頭', guide: '誘導', decoy: 'デコイ' }[ord.ttype]}）`;
@@ -15058,6 +15068,7 @@ helmEl.addEventListener('click', (e) => {
   if (pr && tube.k[tube.sel] === 'guide') {
     if (t.dataset.q === 'pSnd') { pr.m = 'snd'; wpEdit(false); }
     if (t.dataset.q === 'pWp') { pr.m = 'wp'; if (!pr.wp.length) wpEdit(true); }
+    if (t.dataset.q === 'pWire') { pr.m = 'wire'; wpEdit(false); }
     if (t.dataset.q === 'pPut') wpEdit(wpEditTube !== tube.sel);
     if (t.dataset.q === 'pClr') { pr.wp.pop(); mapTick = 1; }
   }   // 角度は押すだけ、速力・深度はすぐ効く
@@ -15120,6 +15131,7 @@ function launchTorpedo(d, mine) {
     if (Array.isArray(d.wp)) t.wp = d.wp.slice(0, 3).map((q) => ({ x: num(q[0], X0, X1, d.x), z: num(q[1], Z0, Z1, d.z) }));   // 2026-12-21：通過点
     t.wpi = 0;
     if (d.dist > 0 && d.dist < GUIDE_RANGE) { t.sd = true; t.maxDist = d.dist; }   // 自爆する距離
+    if (d.wr) { t.wire = { on: true }; t.speed = WIRE_KT * KT; t.maxTime = GUIDE_RANGE / t.speed + 30; }   // 2026-12-21：有線誘導（遅い）
   }
   torps.push(t);
   placeTorp(t);
@@ -15160,11 +15172,15 @@ function fireTorpedo() {
   if (!v) return;
   stepTubes();
   const ti = tubePick(tube);
+  if (ti < 0 && tube.st.some((x, i) => x === 'w' && tubeBad(tube, i))) { showMsg(`🔧 撃てる門の発射管が故障しています（修理 あと ${Math.ceil(tube.bad.until - clock.elapsedTime)} 秒）`); return; }
   if (ti < 0) { showMsg(tube.st.includes('f') ? '注水中です。10 秒待ってください' : tube.st.includes('r') ? '撃つ前に「注水」してください（10 秒・相手に注水音が聞こえます）' : tube.st.includes('l') ? '装填中です（1 本 3 分）' : '魚雷が入っていません。種類を選んで「装填」を押してください'); return; }
   if (subDepth(v) > TORP_CRUSH) { showMsg(`⚠ 深さ ${TORP_CRUSH}m より深いと魚雷を撃てません（いま ${Math.round(subDepth(v))}m）。浅くしてください`); return; }   // 2026-12-19：魚雷の圧壊深度
   const type = tube.k[ti], am = ammoOf(v);   // 2026-12-21：種類は装填したときに決まっている
   const prog = type === 'guide' ? tube.prog[ti] : null, wps = prog && prog.m === 'wp' ? prog.wp : null;
   if (prog && prog.m === 'wp' && !wps.length) { showMsg('通過点がありません。「レーダーに置く」で通過点を置くか、「音を追う」にしてください'); return; }
+  const wire = !!(prog && prog.m === 'wire');   // 2026-12-21：有線誘導
+  if (wire && Math.abs(v.vF) / KT > WIRE_OWN_KT + 0.5) { showMsg(`🧵 有線誘導は 自艦が ${WIRE_OWN_KT} ノット以下でないと撃てません（撃ったあとも ${WIRE_OWN_KT} ノット以下・ゆっくり曲がる）`); return; }
+  if (wire && !subTarget) { showMsg('🧵 有線誘導は、先にレーダーで目標を選んでください（あとで目標を変えると、魚雷もそちらへ向かいます）'); return; }
   const aim = type === 'decoy' ? null : wps ? { h: Math.atan2(wps[0].x - v.pos.x, wps[0].z - v.pos.y), d: Math.hypot(wps[0].x - v.pos.x, wps[0].z - v.pos.y), wp: true } : subAim(v);   // 目標が映っていれば、その方位へ（深度は設定の値）。いなければ艦首の向き。デコイはいつも艦首の向き
   if (type !== 'decoy' && !wps && subTarget && !aim) showMsg('目標がレーダーから消えたので、艦首の向きに撃ちます');
   else if (aim && aim.ghost) showMsg('目標がさっきまで居た点へ撃ちます');
@@ -15200,11 +15216,12 @@ function fireTorpedo() {
   const dp = Math.round(ord.tdp);
   const d = { id: newId().slice(0, 12), k: type, x, y, z, h, dp, dist: Math.round(type === 'guide' ? ord.gdist : ord.tdist), time: Math.round(ord.ttime), src: v.id || 'local' };
   if (wps) d.wp = wps.map((p) => [Math.round(p.x), Math.round(p.z)]);   // 2026-12-21：通過点（最大 3。最後の点のあとはまっすぐ）
+  if (wire) d.wr = 1;
   if (wpEditTube === ti) wpEdit(false);
   if (type === 'decoy') d.sp = maxKt(v);   // デコイはこの潜水艦の最高速度
   if (TL) { d.h0 = +TL.h0.toFixed(3); d.ti = TL.ti; }
   launchTorpedo(d, true);
-  showMsg(`${tn} 番 ${TNAME[type]}発射！ ${wps ? `通過点 ${wps.length} つ・` : type === 'guide' ? 'エンジン音を追う・' : ''}方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m${type === 'guide' && ord.gdist < GUIDE_RANGE ? `・${fmtDist(ord.gdist)}で自爆` : ''}（撃てる門のこり ${tubeCount(tube, 'w')}・${TNAME[type]}の残弾 ${am[type]}）`);
+  showMsg(`${tn} 番 ${TNAME[type]}発射！ ${wire ? `🧵 有線（${WIRE_OWN_KT} ノット以下・ゆっくり曲がる）・` : wps ? `通過点 ${wps.length} つ・` : type === 'guide' ? 'エンジン音を追う・' : ''}方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m${type === 'guide' && ord.gdist < GUIDE_RANGE ? `・${fmtDist(ord.gdist)}で自爆` : ''}（撃てる門のこり ${tubeCount(tube, 'w')}・${TNAME[type]}の残弾 ${am[type]}）`);
   if (net.room) net.room.emit('torp', Object.assign({}, d, { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), h: +h.toFixed(3) })).catch(() => {});
 }
 function placeTorp(t) {
@@ -15261,16 +15278,17 @@ function torpHearsSub(v, o, tb) {
   return o.kt !== 0 && !batEmpty(v);   // 機関が動いている（電池切れでモーターが止まっていれば無音）
 }
 function torpSounds(t) {
-  if (deaf()) return [];
   const out = [], add = (x, y, z, decoy) => {
     const d = Math.hypot(x - t.x, z - t.z);
-    if (d > SEEK_R || d < 0.5) return;
+    if (screened(t.x, t.z, x, z)) return;   // 2026-12-21：爆発の音の壁の向こうは魚雷にも聞こえない
+    if (d > SEEK_R * layerK(t.x, t.y, t.z, x, y, z, LAYER_SEEK_K) || d < 0.5) return;   // 2026-12-21：変温層の向こうは半分の距離まで
     let a = Math.atan2(x - t.x, z - t.z) - t.h; a = Math.atan2(Math.sin(a), Math.cos(a));
     if (Math.abs(a) < SEEK_CONE) out.push({ x, y, z, d, a, decoy });
   };
-  for (const o of net.others.values()) if (isSubDriver(o) && (o.t.ns || (o.t.se & 5))) add(o.t.x, o.t.y, o.t.z, false);   // 2026-12-21：無音航行でも機関が動いていれば聞こえる
-  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai) && (v.ai ? torpHearsSub(v, v.ai.ord, v.ai.tube) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
-  if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk && torpHearsSub(ride, ord, tube)) add(ride.pos.x, ride.y, ride.pos.y, false);   // コンピュータの誘導魚雷はプレイヤーの音を追う
+  const tn = clock.elapsedTime;
+  for (const [pk, o] of net.others) if (isSubDriver(o) && (o.t.ns || (o.t.se & 5) || (pingers.get(pk) || 0) > tn)) add(o.t.x, o.t.y, o.t.z, false);   // 2026-12-21：ピンガーを打った艦も聞こえる   // 2026-12-21：無音航行でも機関が動いていれば聞こえる
+  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai) && (v.ai ? torpHearsSub(v, v.ai.ord, v.ai.tube) || tn < (v.ai.pingSeen || 0) : Math.abs(v.vF || 0) > 0.3)) add(v.pos.x, v.y, v.pos.y, false);
+  if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk && (torpHearsSub(ride, ord, tube) || tn < myPingSeen)) add(ride.pos.x, ride.y, ride.pos.y, false);   // コンピュータの誘導魚雷はプレイヤーの音を追う
   for (const o of torps) if (o.decoy && !(t.ai && o.ai)) add(o.x, o.y, o.z, true);
   return out;
 }
@@ -15307,6 +15325,7 @@ function onTorpGuide(p) {   // ほかの人の誘導魚雷の向きを合わせ�
   if (!t) return;
   if (d.gone) { removeTorp(t); return; }
   t.x = num(d.x, X0, X1, t.x); t.y = num(d.y, Y_BOTTOM, SEA, t.y); t.z = num(d.z, Z0, Z1, t.z); t.h = num(d.h, -100, 100, t.h); t.dp = num(d.dp, 1, 1000, t.dp);
+  if (d.wc === 1 && t.wire) t.wire.on = false;   // 2026-12-21：ワイヤーが切れた
 }
 /* 潜水艦の船体に 30° 以下の浅い角度で当たった魚雷は、爆発せず鏡のように跳ね返る（入った角度＝出る角度）。
    船体は箱とみなし、めり込みの浅いほうの面（横腹か、艦首・艦尾）に当たったことにする */
@@ -15336,7 +15355,7 @@ function stepTorps(dt) {
     t.age += dt;
     if (t.goal != null) {   // 2026-12-19：発射管の向きにまっすぐ出てから（6m）、決めた方位へ曲がる
       if (t.dist > 6) { const a = wrapA(t.goal - t.h), k = (40 * Math.PI / 180) * dt; if (Math.abs(a) <= k) { t.h = t.goal; t.goal = null; } else t.h += Math.sign(a) * k; }
-    } else if (t.guide && t.mine) { if (t.wp) steerWp(t, dt); else steerGuide(t, dt); }
+    } else if (t.guide && t.mine) { if (t.wire) steerWire(t, dt); else if (t.wp) steerWp(t, dt); else steerGuide(t, dt); }
     t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -6 * dt, 6 * dt);   // 2026-12-19：深い海に合わせて 3 → 6m/s
     t.v = Math.min(t.speed, t.v + Math.max(t.speed - TORP_V0, 0) / TORP_ACC_T * dt);   // 加速しながら進む
     const step = Math.min(t.v * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
@@ -15380,7 +15399,12 @@ let shakeUntil = 0, shakePow = 0;
 const isMine = (v) => v && (v === ride || (aboard && aboard.v === v));
 function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（水圧でつぶれた魚雷は 1/3）
   const meB = ride || (aboard && aboard.v);
-  if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + (meB ? deafTOf(meB) : DEAF_TIME));   // ソナーが多いほど短い
+  // 2026-12-21：みんなが聞こえなくなるのはやめて、爆発の場所に「音の壁」を作る（デコイは作らない）。
+  //   すぐ近く（壁の中）にいると、自分のソナーがしばらく使えない（ソナーが多いほど短い）
+  if (!decoy && addScreen(x, y, z, pw)) {
+    const S = SCREENS[SCREENS.length - 1];
+    if (meB && Math.hypot(meB.pos.x - x, meB.pos.y - z) < S.r) deafUntil = Math.max(deafUntil, clock.elapsedTime + Math.min(S.until - S.t0, deafTOf(meB)));
+  }
   if (!decoy) ssfxBoom(x, z, pw);   // 2026-12-21：大爆発1.mp3（距離で音量）
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
   flash.position.set(x, y, z); scene.add(flash);
@@ -15399,10 +15423,10 @@ function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（
   if (SEA - y < 14) hugeBoom(x, Math.max(y, SEA), z, 8, true);
   else for (let i = 0; i < 40; i++) fxEmit(true, x + rnd(6), y + rnd(6), z + rnd(6), rnd(6), rnd(6), rnd(6), 1, 0.85, 0.5, 2 + Math.random() * 3, 3, 0.8, 0.9, 0, 0.6);
   if (mineHit) { hitV.vF *= 0.2; hitV.roll += 0.25; hitV.pitch -= 0.1; }
-  if (hitV && isBoat(hitV) && !hitV.sunk) damageSub(hitV, hitDmg(hitV), '魚雷が直撃！');
+  if (hitV && isBoat(hitV) && !hitV.sunk) { damageSub(hitV, hitDmg(hitV), '魚雷が直撃！'); rollSysDmg(hitV, hitDmg(hitV), 'hit'); }   // 2026-12-21：損傷個所
   // 近くの魚雷は巻き込まれて誘爆する（デコイは消える）。自分の画面で動かしている魚雷だけ
   for (const t of torps) if (t.mine && !t.chainAt && Math.hypot(t.x - x, t.y - y, t.z - z) < CHAIN_R) t.chainAt = clock.elapsedTime + 0.15 + Math.random() * 0.1;
-  for (const v of near || []) { const dm0 = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v), dm = dm0 ? Math.max(1, Math.round(dm0 * pw)) : 0; if (!v.sunk && dm) damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); }
+  for (const v of near || []) { const dm0 = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v), dm = dm0 ? Math.max(1, Math.round(dm0 * pw)) : 0; if (!v.sunk && dm) { damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); rollSysDmg(v, dm, 'near'); } }
 }
 const SINK_LIFE = 180;   // 沈んでから 3 分で消える
 function damageSub(v, dmg, what) {
@@ -15452,7 +15476,7 @@ function onTorp(p) {
   if (torps.length > 40) return;
   launchTorpedo({ id: d.id, k: d.k === 'decoy' || d.k === 'guide' ? d.k : 'war', x: num(d.x, X0, X1), y: num(d.y, Y_BOTTOM, SEA), z: num(d.z, Z0, Z1), h: num(d.h, -10, 10), dp: num(d.dp, 1, 1000, 10),
     h0: d.h0 != null ? num(d.h0, -10, 10) : null, ti: d.ti != null ? num(d.ti, 0, 15) | 0 : null,
-    dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), sp: d.sp != null ? num(d.sp, 1, 80, 25) : 0, time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '' }, false);
+    dist: num(d.dist, 20, WAR_RANGE, WAR_RANGE), sp: d.sp != null ? num(d.sp, 1, 80, 25) : 0, time: DECOY_TIME, src: typeof d.src === 'string' ? d.src.slice(0, 40) : '', wr: d.k === 'guide' && d.wr === 1 ? 1 : 0 }, false);
 }
 function onBoom(p) {
   const d = p && p.data;
@@ -15729,11 +15753,215 @@ function pingLos(ax, ay, az, bx, by, bz, key) {
   if (losMemo.size > 200) losMemo.delete(losMemo.keys().next().value);
   return ok;
 }
+/* ================= 2026-12-21：爆発の音の壁（わんみゃさんの案） =================
+   前は爆発のあと 15km 以内のだれもが 30 秒なにも聞こえなかった。いまは、爆発でできた泡の雲と、海底で舞い上がった砂・泥（と残響）が
+   「壁」になり、聞く艦から見て その壁の向こう（と壁の中）の音だけが聞こえない。壁の横の音はふつうに聞こえる。
+   ・海底か岸壁（海底の山・崖・岸）の近く（40m 以内）で爆発したときだけ、砂・泥が舞い上がって壁になる：半径 600m・1 分（ユーザーの例）。
+     海の中ほどの爆発は壁を作らない
+   ・水圧でつぶれた魚雷（威力 1/3）は 大きさ・時間 0.6 倍。デコイは壁を作らない
+   敵との間の海底へわざと魚雷を撃って爆発させると、その方向が おたがい聞こえなくなる（盾にして逃げる・近づく）。
+   音の壁は ソナー・ピンガーの反響・ピンガーの音・ワイヤーの雑音・注水音・音を追う誘導魚雷の耳 すべてに効く。魚雷そのものはいつもレーダーに映る。
+   聞く艦が壁の中にいると、どの向きも聞こえない */
+const SCREENS = [];
+const SCREEN_R = 600, SCREEN_LIFE = 60, SCREEN_NEAR = 40;
+// 海底か岸壁の近くか：真下の海底と、まわり 8 方向 40m 先の地形（崖・岸・海底の山）が爆発の高さに届いているか
+function nearWall(x, y, z) {
+  if (y - heightAt(x, z) < SCREEN_NEAR) return true;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (heightAt(x + Math.sin(a) * SCREEN_NEAR, z + Math.cos(a) * SCREEN_NEAR) > y - 10) return true; }
+  return false;
+}
+function addScreen(x, y, z, pw = 1) {   // 壁ができたら true
+  if (!nearWall(x, y, z)) return false;
+  let r = SCREEN_R, life = SCREEN_LIFE;
+  if (pw < 0.9) { r *= 0.6; life *= 0.6; }
+  const t = clock.elapsedTime;
+  SCREENS.push({ x, z, r, t0: t, until: t + life, bed: true });
+  if (SCREENS.length > 30) SCREENS.shift();
+  return true;
+}
+// 点 B から線分 L→S までの距離（水平）
+function segDist(lx, lz, sx, sz, bx, bz) {
+  const dx = sx - lx, dz = sz - lz, L2 = dx * dx + dz * dz;
+  const u = L2 ? THREE.MathUtils.clamp(((bx - lx) * dx + (bz - lz) * dz) / L2, 0, 1) : 0;
+  return Math.hypot(lx + dx * u - bx, lz + dz * u - bz);
+}
+// L（聞く所）と S（音の出る所）のあいだに音の壁があるか
+function screened(lx, lz, sx, sz) {
+  const t = clock.elapsedTime;
+  for (let i = SCREENS.length - 1; i >= 0; i--) {
+    const s = SCREENS[i];
+    if (s.until <= t) { SCREENS.splice(i, 1); continue; }
+    if (segDist(lx, lz, sx, sz, s.x, s.z) < s.r) return true;
+  }
+  return false;
+}
+const screenedV = (v, sx, sz) => !!v && screened(v.pos.x, v.pos.y, sx, sz);
+// ソナーの欄に出す文：見えている壁（自分から 15km 以内）の方位と残り時間
+function screenLines(v) {
+  const t = clock.elapsedTime, out = [];
+  for (const s of SCREENS) {
+    if (s.until <= t) continue;
+    const d = Math.hypot(s.x - v.pos.x, s.z - v.pos.y);
+    if (d > SONAR_MAX + s.r) continue;
+    if (d < s.r) { out.push(`<span class="deaf">${s.bed ? '砂煙' : '爆発の泡'}の中：どの向きも聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`); continue; }
+    const w = Math.round(Math.asin(Math.min(1, s.r / d)) * 180 / Math.PI);
+    out.push(`<span class="deaf">${s.bed ? '砂煙' : '泡'}の壁：方位 ${fmtB(bearingOf(Math.atan2(s.x - v.pos.x, s.z - v.pos.y)))}°±${w}°・${fmtDist(d)}より向こうは聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`);
+  }
+  return out;
+}
+// レーダーに壁を描く（灰色の円と、その向こうの影）
+function drawScreens(v, polar, k, C, RP) {
+  const t = clock.elapsedTime;
+  for (const s of SCREENS) {
+    if (s.until <= t) continue;
+    const p = polar(s.x, s.z), fade = Math.min(1, (s.until - t) / 5);
+    mapCx.fillStyle = `rgba(200, 190, 160, ${0.45 * fade})`;
+    mapCx.beginPath(); mapCx.arc(p.x, p.y, Math.max(3, s.r * k), 0, 7); mapCx.fill();
+    if (p.d > s.r) {   // 壁の向こう（影）
+      const a = Math.atan2(p.x - C, -(p.y - C)), w = Math.asin(Math.min(1, s.r / p.d));
+      mapCx.fillStyle = `rgba(120, 120, 120, ${0.22 * fade})`;
+      mapCx.beginPath();
+      mapCx.moveTo(p.x, p.y);
+      mapCx.lineTo(C + Math.sin(a - w) * RP * 1.5, C - Math.cos(a - w) * RP * 1.5);
+      mapCx.lineTo(C + Math.sin(a + w) * RP * 1.5, C - Math.cos(a + w) * RP * 1.5);
+      mapCx.closePath(); mapCx.fill();
+    }
+  }
+}
+/* ================= 2026-12-21：変温層（サーモクライン）・損傷個所・ピンガーの代償・有線誘導（わんみゃさんの案） =================
+   変温層：海の深さ 80〜160m あたりにある、水温が急に変わる層（場所でゆっくり変わる）。海底がそれより 30m 以上深い所だけにある。
+     聞く側と音を出す側が層の上と下に分かれていると、音は層ではね返って届きにくい：ソナーの聞こえる距離 ×0.3、
+     音を追う誘導魚雷の耳 ×0.5、ピンガーの反響 ×0.5、ピンガーそのものが聞こえる距離 ×0.6、ワイヤーの雑音 ×0.5。
+   損傷個所：魚雷の直撃・近くの爆発・水圧で、ソナー／発射管 1 門／浸水 のどれかがこわれることがある。乗組員が直すまで時間がかかる。
+     ソナー故障：音もピンガーの反響も聞こえない（魚雷は船体で聞こえるのでレーダーに映る）。ピンガーも打てない。
+     発射管故障：その門は注水・発射・装填が止まる（入っている魚雷はそのまま。直ると使える）。
+     浸水：艦が重くなって沈んでいく。止まっているとバラストだけでは深さを保てない。速力とトリムで押し上げる。
+   ピンガーの代償：反響が返るのは 10km まで。でもピンガーの音そのものは 30km 先まで聞こえ、聞いた相手には
+     10 秒間 打った艦の位置が正確に映る（そのあと「最後にいた場所」が残る）。音を追う誘導魚雷にも聞こえる。
+   有線誘導：誘導魚雷のプログラム「🧵 有線」。魚雷は 30 ノットと遅く、ワイヤー（10km）で、いま選んでいる目標の
+     位置（ソナーで聞こえている点、なければ最後にいた点）へ向かい続ける。目標の 600m 以内に入ると自分で音を追う。
+     誘導中に 自艦が 8 ノットをこえる・1 秒に 3° より速く回る・ワイヤーが伸びきる・艦を降りる と、ワイヤーが切れて まっすぐ進むだけになる。
+     ワイヤーの雑音：魚雷から 5km 以内の艦には、撃った艦の位置が聞こえる。 */
+const LAYER_K = 0.3, LAYER_SEEK_K = 0.5, LAYER_PING_K = 0.5, LAYER_PINGHEAR_K = 0.6, LAYER_GAP = 30;
+function layerDp(x, z) { return Math.round(THREE.MathUtils.clamp(120 + 32 * Math.sin(x / 2300 + 0.7) * Math.cos(z / 3100 - 0.4) + 8 * Math.sin((x + z) / 900), 80, 160)); }
+const layerAt = (x, z) => { const L = layerDp(x, z); return seabedAt(x, z) > L + LAYER_GAP ? L : 0; };   // 0 ＝ 層がない（浅い海）
+// a と b（世界の x, y, z）が層の上と下に分かれているか。層の深さは ふたりのまんなかの場所で決める
+function layerSplit(ax, ay, az, bx, by, bz) {
+  const L = layerDp((ax + bx) / 2, (az + bz) / 2);
+  if (!(seabedAt(ax, az) > L + LAYER_GAP || seabedAt(bx, bz) > L + LAYER_GAP)) return false;
+  return (SEA - ay < L) !== (SEA - by < L);
+}
+const layerK = (ax, ay, az, bx, by, bz, k = LAYER_K) => (layerSplit(ax, ay, az, bx, by, bz) ? k : 1);
+function layerTxt(v) {
+  const L = layerAt(v.pos.x, v.pos.y);
+  return L ? `変温層 ${L}m（${subDepth(v) < L ? '上' : '下'}）` : '';
+}
+/* ---- 損傷個所 ---- */
+const SYS = { sonar: { n: 'ソナー', t: 90, say: 'ソナー損傷' }, tube: { n: '発射管', t: 120, say: '発射管損傷' }, flood: { n: '浸水', t: 150, say: '浸水発生' } };
+const FLOOD_SINK = { 1: 0.8, 2: 1.8 };   // 浸水の強さ 1（近くの爆発・水圧）・2（直撃）→ 沈む速さ m/秒
+const sysUntil = (v, k) => (v && v.dmg && v.dmg[k] ? v.dmg[k].until : 0);
+const sysBroken = (v, k) => sysUntil(v, k) > clock.elapsedTime;
+const tubeBad = (tb, i) => !!(tb.bad && tb.bad.i === i && tb.bad.until > clock.elapsedTime);
+const tubesOfV = (v) => (v && v.ai ? v.ai.tube : v && v === helmSub() ? tube : null);
+const floodSink = (v) => (sysBroken(v, 'flood') ? FLOOD_SINK[v.dmg.flood.sev] || 0.6 : 0);
+// こわれるかどうか：直撃は 85%（2 か所のことも）、ほかはダメージの大きさしだい。自分の画面で動かしている艦だけ（コンピュータの艦も）
+function rollSysDmg(v, dmg, how) {
+  if (!v || v.sunk || subHp(v) <= 0 || vtype(v) !== 'sub' || !(v === ride || v.ai)) return;
+  const direct = how === 'hit', p = direct ? 0.85 : how === 'crush' ? 0.5 : THREE.MathUtils.clamp((dmg / hpMaxOf(v)) * 3, 0.1, 0.7);
+  if (Math.random() > p) return;
+  const n = direct && Math.random() < 0.35 ? 2 : 1, pool = how === 'crush' ? ['flood'] : ['sonar', 'tube', 'flood'];
+  for (let i = 0; i < n && pool.length; i++) breakSys(v, pool.splice(Math.floor(Math.random() * pool.length), 1)[0], direct ? 2 : 1);
+}
+function breakSys(v, k, sev) {
+  const t = clock.elapsedTime, D = v.dmg || (v.dmg = {}), S = SYS[k], cur = D[k] && D[k].until > t ? D[k] : null;
+  D[k] = { until: Math.max(cur ? cur.until : 0, t + S.t * (sev > 1 ? 1 : 0.7)), sev: Math.max(sev, cur ? cur.sev || 1 : 1) };
+  let extra = '';
+  if (k === 'tube') {
+    const tb = tubesOfV(v);
+    if (tb) {
+      const used = tb.st.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), i = (used.length ? used : tb.st.map((x, j) => j))[Math.floor(Math.random() * (used.length || tb.st.length))];
+      tb.bad = { i, until: D[k].until };
+      if (tb.st[i] === 'f') tb.st[i] = 'r';   // 注水が止まる（水は抜ける）
+      if (tb.st[i] === 'l') tb.until += D[k].until - t;   // 装填は直るまで止まる
+      extra = `（${i + 1} 番）`;
+    }
+  }
+  if (v === ride) {
+    showMsg(`💥 ${S.n}が損傷${extra}！ 修理に ${Math.ceil(D[k].until - t)} 秒${k === 'sonar' ? '（音が聞こえない・ピンガーも打てない）' : k === 'flood' ? '（艦が沈んでいく。速力とトリムで深さを保つ）' : '（その門は使えない）'}`);
+    try { say(S.say, true); } catch (e) {}
+    helmShown = '';
+  }
+}
+function stepSysRepair(v) {   // 直ったら知らせる
+  if (!v || !v.dmg) return;
+  const t = clock.elapsedTime;
+  for (const k in v.dmg) if (v.dmg[k] && v.dmg[k].until <= t) { delete v.dmg[k]; if (v === ride) { showMsg(`🔧 ${SYS[k].n}の修理が終わりました`); helmShown = ''; } }
+}
+function sysTxt(v) {
+  if (!v || !v.dmg) return '';
+  const t = clock.elapsedTime, tb = tubesOfV(v);
+  return Object.keys(v.dmg).filter((k) => v.dmg[k].until > t).map((k) => `🔧${SYS[k].n}${k === 'tube' && tb && tb.bad ? tb.bad.i + 1 + '番' : ''} ${Math.ceil(v.dmg[k].until - t)}秒`).join(' ');
+}
+const sonarOut = () => deaf() || sysBroken(ride || (aboard && aboard.v), 'sonar');   // 自分のソナーが使えない（爆発のあと・故障）
+/* ---- ピンガーの代償 ---- */
+const PING_ECHO_R = 10000, PING_HEAR_R = 30000, PING_SEEN = 10;
+let myPingSeen = 0;   // 自分のピンガーが相手に聞こえている時刻の終わり（コンピュータに知られる）
+// 自分（me）がピンガーの反響でその点を見られるか
+const pingEcho = (me, x, y, z, key) => Math.hypot(x - me.pos.x, z - me.pos.y) <= PING_ECHO_R * layerK(me.pos.x, me.y, me.pos.y, x, y, z, LAYER_PING_K) && pingLos(me.pos.x, me.y, me.pos.y, x, y, z, key);
+// ほかの艦のピンガーの音が、自分（me）に聞こえるか
+const pingHeard = (me, x, y, z) => !me || Math.hypot(x - me.pos.x, z - me.pos.y) <= PING_HEAR_R * layerK(me.pos.x, me.y, me.pos.y, x, y, z, LAYER_PINGHEAR_K);
+/* ---- 有線誘導 ---- */
+const WIRE_LEN = 10000, WIRE_KT = 30, WIRE_OWN_KT = 8, WIRE_TURN = 3, WIRE_HOME = 600, WIRE_HEAR_R = 5000;
+const wiredTorps = (v) => torps.filter((t) => t.mine && !t.ai && t.wire && t.wire.on && (t.src === (v.id || 'local')));
+// いま選んでいる目標の点（ソナーで聞こえている点か、最後にいた点）
+function subAimPt() {
+  if (!subTarget) return null;
+  return subContacts().find((c) => c.key === subTarget) || (ghosts.has(subTarget) ? ghosts.get(subTarget) : null);
+}
+function wireCut(t, why) {
+  if (!t.wire || !t.wire.on) return;
+  t.wire.on = false; t.seek = '';
+  if (t.mine && !t.ai) showMsg(`🧵 ワイヤーが切れました（${why}）。魚雷はまっすぐ進みます`);
+  if (net.room && t.mine && !t.ai) net.room.emit('tg', { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), h: +t.h.toFixed(3), dp: +t.dp.toFixed(1), wc: 1 }).catch(() => {});
+}
+function steerWire(t, dt) {
+  const w = t.wire;
+  if (!w.on) { syncGuide(t, dt); return; }   // 切れたらまっすぐ
+  const v = helmSub();
+  if (!v || v.sunk || (v.id || 'local') !== t.src) { wireCut(t, '艦を離れた'); return; }
+  const kt = Math.abs(v.vF) / KT;
+  let rate = 0;
+  if (w.ph != null) rate = Math.abs(wrapA(v.h - w.ph)) / Math.max(dt, 1e-3) * 180 / Math.PI;
+  w.ph = v.h;
+  w.rt = (w.rt || 0) * 0.8 + rate * 0.2;   // 1 フレームのぶれで切れないように少しならす
+  if (kt > WIRE_OWN_KT + 0.5) { wireCut(t, `自艦が ${WIRE_OWN_KT} ノットをこえた`); return; }
+  if (w.rt > WIRE_TURN) { wireCut(t, '自艦が急に曲がった'); return; }
+  if (Math.hypot(t.x - v.pos.x, t.z - v.pos.y) > WIRE_LEN) { wireCut(t, `ワイヤー ${WIRE_LEN / 1000}km が伸びきった`); return; }
+  const c = subAimPt();
+  if (c && Math.hypot(c.x - t.x, c.z - t.z) < WIRE_HOME) {   // 目標の近く：自分で音を追う（聞こえなければ点へ）
+    const s = torpSounds(t);
+    if (s.length) { steerGuide(t, dt); return; }
+  }
+  if (c) {
+    const a = wrapA(Math.atan2(c.x - t.x, c.z - t.z) - t.h);
+    t.h += THREE.MathUtils.clamp(a, -SEEK_TURN * dt, SEEK_TURN * dt);
+    t.dp = THREE.MathUtils.clamp(SEA - c.y, 1, 1000); t.seek = 'wire';
+  } else t.seek = '';
+  syncGuide(t, dt);
+}
+// ワイヤーの雑音：魚雷から WIRE_HEAR_R 以内の艦（me）に、撃った艦（乗り物の id）の位置が聞こえる
+function wireHeardFrom(srcId, me) {
+  if (!me || !srcId) return false;
+  for (const t of torps) if (t.wire && t.wire.on && t.src === srcId && !screenedV(me, t.x, t.z) && Math.hypot(t.x - me.pos.x, t.z - me.pos.y) <= WIRE_HEAR_R * layerK(me.pos.x, me.y, me.pos.y, t.x, t.y, t.z, LAYER_SEEK_K)) return true;
+  return false;
+}
 function heardSub(peer, o) {
   if (!isSubDriver(o)) return false;
   const me = ride || (aboard && aboard.v);
-  const inRange = !me || sonarHears(Math.hypot(o.t.x - me.pos.x, o.t.z - me.pos.y), o.t.nq != null ? o.t.nq : o.t.sp <= 5, 'p:' + peer);   // 2026-12-21：静か（nq）は送る側が決める
-  return (o.t.ns && !deaf() && inRange) || (pingers.get(peer) || 0) > clock.elapsedTime || (clock.elapsedTime < myPingUntil && (!me || pingLos(me.pos.x, me.y, me.pos.y, o.t.x, o.t.y, o.t.z, 'p:' + peer)));
+  const lk = me ? layerK(me.pos.x, me.y, me.pos.y, o.t.x, o.t.y, o.t.z) : 1;   // 2026-12-21：変温層の上と下では聞こえにくい
+  const inRange = !me || sonarHears(Math.hypot(o.t.x - me.pos.x, o.t.z - me.pos.y) / lk, o.t.nq != null ? o.t.nq : o.t.sp <= 5, 'p:' + peer);   // 2026-12-21：静か（nq）は送る側が決める
+  if (sysBroken(me, 'sonar') || screenedV(me, o.t.x, o.t.z)) return false;   // 2026-12-21：ソナー故障・爆発の音の壁
+  return (o.t.ns && !deaf() && inRange) || ((pingers.get(peer) || 0) > clock.elapsedTime && pingHeard(me, o.t.x, o.t.y, o.t.z)) || (clock.elapsedTime < myPingUntil && (!me || pingEcho(me, o.t.x, o.t.y, o.t.z, 'p:' + peer))) || (!deaf() && wireHeardFrom(o.t.v, me));
 }
 // レーダーに映っている音（選べる目標）：key は 'p:<人>' か 't:<魚雷>'（デコイは潜水艦と見分けがつかない）
 /* 2026-12-20：自分に近づいたあと、いちばん近かった距離から 1500m 以上はなれた魚雷はレーダーから消す。
@@ -15758,7 +15986,7 @@ function subContacts() {
   const list = [];
   const me0 = ride || (aboard && aboard.v);
   for (const [peer, o] of net.others) if (heardSub(peer, o)) list.push(sonarBlur({ key: 'p:' + peer, x: o.t.x, y: o.t.y, z: o.t.z, k: o.t.sk || 1 }, me0));
-  if (!deaf()) for (const t of torps) if (t.decoy && (!me0 || sonarHears(Math.hypot(t.x - me0.pos.x, t.z - me0.pos.y), false, 't:' + t.id))) list.push(sonarBlur({ key: 't:' + t.id, x: t.x, y: t.y, z: t.z }, me0));
+  if (!sonarOut()) for (const t of torps) if (t.decoy && !screenedV(me0, t.x, t.z) && (!me0 || sonarHears(Math.hypot(t.x - me0.pos.x, t.z - me0.pos.y) / layerK(me0.pos.x, me0.y, me0.pos.y, t.x, t.y, t.z), false, 't:' + t.id))) list.push(sonarBlur({ key: 't:' + t.id, x: t.x, y: t.y, z: t.z }, me0));
   // 誰も乗っていない停泊中の船・潜水艦（イージス艦も）。灰色の印
   for (const u of vehicles) {
     if (u.ai) { if (!u.sunk && aiHeardByMe(u)) list.push(sonarBlur({ key: 'a:' + u.id, x: u.pos.x, y: u.y, z: u.pos.y, k: tgtKOf(u) }, me0)); continue; }   // コンピュータの潜水艦（音が聞こえたときだけ）
@@ -15812,8 +16040,9 @@ function sendPing() {
   const v = helmSub();
   if (!v) return;
   if (clock.elapsedTime < myPingUntil) { showMsg('ピンガーの反響を聞いています'); return; }
-  myPingUntil = clock.elapsedTime + PING_TIME;
-  showMsg('ピンガーを打ちました。5 秒間、相手の位置がわかります（陸や海底の山のかげにいる相手はわかりません。相手にも自分の位置が知られます）');
+  if (sysBroken(v, 'sonar')) { showMsg('ソナーが故障しているのでピンガーは打てません'); return; }
+  myPingUntil = clock.elapsedTime + PING_TIME; myPingSeen = clock.elapsedTime + PING_SEEN;
+  showMsg(`ピンガーを打ちました。${PING_TIME} 秒間、${PING_ECHO_R / 1000}km 以内の相手の位置がわかります（陸や海底の山のかげ・変温層の向こうは近くまで）。⚠ ピンガーの音は ${PING_HEAR_R / 1000}km 先まで届き、相手には ${PING_SEEN} 秒間 あなたの位置が正確に知られます`);
   if (net.room) net.room.emit('ping', {}).catch(() => {});
 }
 el('pingBtn').addEventListener('click', sendPing);
@@ -15839,7 +16068,7 @@ async function redesignMySub() {
 }
 let pingWarnTimer = 0;
 function onPing(p) {
-  pingers.set(p.tab, clock.elapsedTime + PING_TIME);
+  pingers.set(p.tab, clock.elapsedTime + PING_SEEN);   // 2026-12-21：打った艦は 10 秒間 映る（遠くからでも）
   const inSub = helmSub() || (aboard && vtype(aboard.v) === 'sub');
   if (!inSub) return;
   const w = el('pingWarn');
@@ -16038,8 +16267,10 @@ function aiNoisy(v) { return subNoiseLv(v, v.ai.ord, v.ai.tube) > 0; }
 function aiHeardByMe(v) {
   const me = ride || (aboard && aboard.v);
   if (!me) return false;
-  if (now_() < v.ai.pingUntil || (now_() < myPingUntil && pingLos(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y, 'a:' + v.id))) return true;
-  const d = Math.hypot(v.pos.x - me.pos.x, v.pos.y - me.pos.y);
+  if (sysBroken(me, 'sonar') || screenedV(me, v.pos.x, v.pos.y)) return false;   // 2026-12-21：ソナー故障・爆発の音の壁
+  if ((now_() < (v.ai.pingSeen || 0) && pingHeard(me, v.pos.x, v.y, v.pos.y)) || (now_() < myPingUntil && pingEcho(me, v.pos.x, v.y, v.pos.y, 'a:' + v.id))) return true;
+  if (!deaf() && wireHeardFrom(v.id, me)) return true;
+  const d = Math.hypot(v.pos.x - me.pos.x, v.pos.y - me.pos.y) / layerK(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y);
   const lv = subNoiseLv(v, v.ai.ord, v.ai.tube);
   return lv > 0 && sonarHears(d, lv === 1, 'a:' + v.id);
 }
@@ -16113,7 +16344,7 @@ function preloadTubes(tb, am) {   // 弾頭・誘導・デコイを 1 本ずつ�
   }
 }
 function battleReady(v) {   // 対戦の始まり：自分の艦を満タンにして、1 本ずつ装填ずみ
-  v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.sunk = 0;
+  v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.sunk = 0; v.dmg = null;
   if (helmSub() === v) { Object.assign(tube, newTubes(tubesOf(v))); preloadTubes(tube, ammoOf(v)); helmShown = ''; }
 }
 const mySubs = () => vehicles.filter((v) => v.mine && vtype(v) === 'sub' && !v.sunk && !v.ai);
@@ -16326,14 +16557,14 @@ function stopAiBattle(quiet, goHome) {
 function aiReturnHome(H) {
   const v = H.v;
   if (!v || !vehicles.includes(v) || (ride && ride !== v) || aboard || busRide) { showMsg('対戦が終わりました（撃った魚雷とデコイは消しました）'); return; }
-  v.sunk = 0; v.hp = null; v.ammo = null; v.remote = null; v.batE = null; v.chg = false; v.trim = 0;
+  v.sunk = 0; v.hp = null; v.ammo = null; v.remote = null; v.batE = null; v.chg = false; v.trim = 0; v.dmg = null;
   v.pos.set(H.x, H.z); v.h = H.h; v.y = H.y; v.vF = 0; v.vL = 0; v.pitch = 0; v.roll = 0; v.yawOff = 0;
   if (ride === v) initOrders(v); else takeWheel(v);
   showCar(v);
   lastSubSunk = false; mapImg = null; mapBuild = null; mapTick = 1;
   showMsg('対戦が終わりました。元の場所にもどりました（HP と魚雷は元どおり。撃った魚雷とデコイは消しました）');
 }
-function aiFire(v, type, h, dp, dist) {
+function aiFire(v, type, h, dp, dist, noPath) {   // noPath：海底に当てるつもりで撃つ（音の壁）
   const a = v.ai, V = v.item.def.vehicle;
   if (Math.abs(wrapA(h - v.h)) > Math.PI / 2 || SEA - v.y > TORP_CRUSH) return false;   // 艦首の前 ±90° だけ。深さ 600m より深いと撃てない
   const ti = tubePick(a.tube, type);   // 2026-12-21：その種類を装填して注水ずみの門だけ
@@ -16342,7 +16573,7 @@ function aiFire(v, type, h, dp, dist) {
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) return false;
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
-  if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
+  if (type !== 'decoy' && !noPath && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
   tubeFire(a.tube, ti);
   if (type !== 'decoy') a.tube.firedAt = now_();
   const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: type === 'guide' ? GUIDE_RANGE : THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
@@ -16384,11 +16615,13 @@ function stepAiSub(v, dt, me, t, B) {
   a.think = 0.5;
   // 聞こえる音：プレイヤーの潜水艦（音を出したとき・ピンガー）と、プレイヤーのデコイ（区別できない）
   const heard = [];
-  if (me && !me.sunk) {
+  const sonarOk = !sysBroken(v, 'sonar');   // 2026-12-21：ソナー故障のあいだは何も聞こえない
+  if (me && !me.sunk && sonarOk && !screenedV(v, me.pos.x, me.pos.y)) {   // 2026-12-21：爆発の音の壁の向こうは聞こえない
     const d = Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y), nl = subNoiseLv(me, ord, tube);
-    if ((nl > 0 && sonarHears(d / lv.hear, nl === 1, 'me')) || t < myPingUntil || (t < a.pingUntil && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me'))) heard.push({ x: me.pos.x, y: me.y, z: me.pos.y, d });
+    const lk = (k) => layerK(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, k);   // 2026-12-21：変温層の向こうは聞こえにくい
+    if ((nl > 0 && sonarHears(d / lv.hear / lk(LAYER_K), nl === 1, 'me')) || (t < myPingSeen && d <= PING_HEAR_R * lk(LAYER_PINGHEAR_K)) || (t < a.pingUntil && d <= PING_ECHO_R * lk(LAYER_PING_K) && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me')) || wireHeardFrom(me.id || 'local', v)) heard.push({ x: me.pos.x, y: me.y, z: me.pos.y, d });
   }
-  if (!deaf()) for (const o of torps) if (o.decoy && !o.ai) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear, false, 't:' + o.id)) heard.push({ x: o.x, y: o.y, z: o.z, d }); }
+  if (sonarOk) for (const o of torps) if (o.decoy && !o.ai && !screenedV(v, o.x, o.z)) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear / layerK(v.pos.x, v.y, v.pos.y, o.x, o.y, o.z), false, 't:' + o.id)) heard.push({ x: o.x, y: o.y, z: o.z, d }); }
   if (heard.length) {
     const c = heard.reduce((p, q) => (q.d < p.d ? q : p));
     if (!a.contact || t - a.contact.t > 2) a.contact = Object.assign({ t, first: t }, c); else Object.assign(a.contact, c, { t });
@@ -16411,13 +16644,26 @@ function stepAiSub(v, dt, me, t, B) {
     a.ord.hdg = (bearingOf(threat.o.h) + 90 * side + 360) % 360;
     a.ord.kt = threat.o.guide && !threat.o.wp && lv.ping ? 0 : topKt;   // 2026-12-21：つよいは音を追う誘導魚雷には機関停止で逃げる
     a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
+    const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：変温層があれば、層の反対側へ（音を追う魚雷の耳がにぶる）
+    if (L && lv.quiet) a.ord.dp = THREE.MathUtils.clamp(subDepth(v) < L ? L + 40 : L - 30, 8, maxDp);
     if (lv.decoy) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
     a.evadeUntil = t + 12;
   } else if (t > a.evadeUntil) {
     const c = a.contact && t - a.contact.t < 40 ? a.contact : null;
-    if (c && tubeFlood(a.tube, t)) { floodHeard(v.pos.x, v.pos.y); ssfxFlood(v.pos.x, v.pos.y, false); }   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
+    if (c && tubeFlood(a.tube, t)) { floodHeard(v.pos.x, v.pos.y, v.y); ssfxFlood(v.pos.x, v.pos.y, false); }   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
+      // 2026-12-21：ふつう・つよいは、傷ついたら 相手とのあいだの海底へ弾頭魚雷を撃って音の壁を作り、反対へ逃げる
+      const SR0 = blastSafeR(v);
+      if (lv.evade && subHp(v) < hpMaxOf(v) && t > (a.screenAt || 0) && d > SR0 + 700 && tubePick(a.tube, 'war') >= 0) {
+        const hc = Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dist = Math.max(SR0 + 150, Math.min(d - 400, d * 0.5));
+        const bx = v.pos.x + Math.sin(hc) * dist, bz = v.pos.y + Math.cos(hc) * dist, bed = Math.min(990, Math.max(5, SEA - heightAt(bx, bz) - 3));
+        const ph = torpPathHit(v.pos.x, v.y, v.pos.y, hc, bed, TORP_SPEED, dist);   // 途中の海底に当たるなら、そこが自分から十分遠いときだけ
+        if ((!ph || ph.d > SR0 + 100) && aiFire(v, 'war', hc, bed, dist, true)) {
+          a.screenAt = t + 120; a.lastFire = t;
+          a.ord.hdg = Math.round((bearingTo(v, c.x, c.z) + 180) % 360); a.ord.kt = topKt; a.evadeUntil = t + 30;
+        }
+      }
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
       // 2026-12-20：6km をこえても撃つ（射程 30km まで）。遠いときは 10 秒ごとに「いま撃つか」を決める（わざと待つこともある）
       let longOk = d < 6000;
@@ -16444,10 +16690,12 @@ function stepAiSub(v, dt, me, t, B) {
         a.listenUntil = lv.quiet && Math.random() < 0.5 ? t + 12 : 0;
         a.ord.hdg = Math.round((bearingOf(v.h) + (Math.random() * 2 - 1) * 100 + 360) % 360);
         a.ord.dp = THREE.MathUtils.clamp(20 + Math.random() * 40, 8, maxDp);
+        const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：ふつう・つよいは 変温層の下にかくれて見回る
+        if (L && lv.quiet && maxDp > L + 25) a.ord.dp = Math.min(maxDp, L + 20 + Math.random() * 40);
       }
       a.ord.kt = t < a.listenUntil ? 0 : Math.min(topKt, 6);
       // つよい：しばらく何も聞こえなければピンガー
-      if (lv.ping && t > a.nextPing) { a.nextPing = t + 60 + Math.random() * 40; a.pingUntil = t + PING_TIME; aiPinged(); }
+      if (lv.ping && t > a.nextPing) { a.nextPing = t + 60 + Math.random() * 40; a.pingUntil = t + PING_TIME; a.pingSeen = t + PING_SEEN; if (me && Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y) <= PING_HEAR_R * layerK(me.pos.x, me.y, me.pos.y, v.pos.x, v.y, v.pos.y, LAYER_PINGHEAR_K)) aiPinged(); }
     }
   }
   // 陸・浅瀬・箱のふちをよける
@@ -16482,6 +16730,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
 window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
+window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; } };   // テスト用
 
 /* ================= 自動音声：ソナー員の報告 =================
    聞こえている音だけを読み上げる。魚雷の接近（方位・距離）と、敵の装填の注水音（方位・距離）。 */
@@ -16525,16 +16774,16 @@ function sideName(me, x, z) {
   return a < 22.5 ? '前方' : a > 157.5 ? '後方' : a < 67.5 ? side + '前方' : a > 112.5 ? side + '後方' : side;
 }
 // 敵の装填（注水音）
-function floodHeard(x, z) {
+function floodHeard(x, z, y) {
   const me = helmSub();
-  if (!me || deaf()) return;
+  if (!me || sonarOut()) return;
   const d = Math.hypot(x - me.pos.x, z - me.pos.y);
-  if (!sonarHears(d, false, 'flood')) return;
+  if (screenedV(me, x, z) || !sonarHears(d / (y != null ? layerK(me.pos.x, me.y, me.pos.y, x, y, z) : 1), false, 'flood')) return;   // 2026-12-21：変温層の向こうは聞こえにくい
   say(`注水音、方位${sayNum(bearingTo(me, x, z))}、距離${sayNum(Math.round(d / 10) * 10)}`, false);
 }
 function onLoadSound(p) {
   const o = net.others.get(p.tab);
-  if (o && o.t && isSubDriver(o)) { floodHeard(o.t.x, o.t.z); ssfxFlood(o.t.x, o.t.z, false); }
+  if (o && o.t && isSubDriver(o)) { floodHeard(o.t.x, o.t.z, o.t.y); ssfxFlood(o.t.x, o.t.z, false); }
 }
 // 近づいてくる魚雷（自分の魚雷とデコイは除く）。見つけたときと、100m 近づくごとに知らせる
 const torpCalls = new Map();
@@ -16701,7 +16950,7 @@ function stepSubSfx(dt) {
     }
     if (inSubNow()) {
       for (const [tab, o] of net.others) {   // ほかの人の艦（ソナーに聞こえる音だけ）
-        if (!o.t || !isSubDriver(o) || !o.t.ns || deaf()) continue;
+        if (!o.t || !isSubDriver(o) || !o.t.ns || deaf() || screenedV(ride || (aboard && aboard.v), o.t.x, o.t.z)) continue;
         const se = o.t.se | 0, R = o.t.nq ? SONAR_QUIET_R : SONAR_MAX, k = ssfxVol(o.t.x, o.t.z, R);
         if (se & 1) add('p:' + tab + ':e', se & 2 ? 'mot' : 'nuc', 0.6 * k);
         if (se & 4) add('p:' + tab + ':c', 'chg', 0.7 * ssfxVol(o.t.x, o.t.z, SONAR_MAX));
@@ -16892,9 +17141,14 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <h4>種類</h4>
 <table><tr><th>種類</th><th>速さ</th><th>はたらき</th></tr>
 <tr><td>弾頭</td><td>最高 ${Math.round(TORP_SPEED / KT)} kt</td><td>決めた方位・深度へまっすぐ。「爆発する距離」（20m〜${WAR_RANGE / 1000}km）で爆発。当たっても爆発。</td></tr>
-<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう。<b>無音航行でも機関が動いている艦は追われる</b>。逃げるには機関停止するか、ほかの魚雷の爆発で誘爆させる）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
+<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう。<b>無音航行でも機関が動いている艦は追われる</b>。逃げるには機関停止するか、ほかの魚雷の爆発で誘爆させる）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）／<b>🧵 有線</b>（下の説明）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
 <tr><td>デコイ</td><td>自分の艦の最高速度</td><td>爆発しない。ソナーでは潜水艦とまったく同じに聞こえ、撃つ音も泡も出ない。${DECOY_RANGE / 1000}km 進むと消える。</td></tr></table>
 <p>どれも発射管を 10 ノットで出て、約 ${TORP_ACC_T} 秒で最高速度になります。</p>
+<h4>🧵 有線誘導（誘導魚雷のプログラム）</h4>
+<ul><li>ワイヤー（${WIRE_LEN / 1000}km）でつながったまま、<b>いま選んでいる目標</b>（ソナーの点。聞こえなくなったら最後にいた点）へ向かい続けます。途中で目標を選びなおすと、そちらへ曲がります。目標の ${WIRE_HOME}m 以内に入ると、自分でエンジン音を追います。</li>
+<li>弱点：魚雷は <b>${WIRE_KT} ノット</b>と遅い（逃げる時間がある）。撃つときも誘導中も <b>自艦は ${WIRE_OWN_KT} ノット以下</b>、<b>1 秒に ${WIRE_TURN}° より速く曲がらない</b>こと。こえる・ワイヤーが伸びきる・艦を降りる と<b>ワイヤーが切れて、まっすぐ進むだけ</b>になります（音も追わない）。</li>
+<li>ワイヤーの雑音：魚雷から ${WIRE_HEAR_R / 1000}km 以内の艦には、<b>撃った艦の位置が聞こえます</b>（レーダーの下に「ワイヤー」と出る）。撃つ側も動けないので、反撃されやすくなります。</li>
+<li>目標を選んでからでないと撃てません。</li></ul>
 <h4>ねらい方</h4>
 <ul><li>レーダーを大きくして音の点を選ぶと目標になります。「更新」で目標の深度・距離が入ります。撃つときの目標の方位へ向かいます（聞こえていなければ艦首の向き）。</li>
 <li>目標が<b>爆圧の安全距離</b>（あなたの艦は ${v ? blastSafeR(v) : SAFE_FIRE}m）より近いと撃てません（自分も巻きこまれるため）。デコイは別。</li>
@@ -16912,11 +17166,23 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <tr><td>ふつうに聞こえる</td><td>それより速い</td><td>それより速い・充電中（ディーゼル）</td></tr></table>
 <ul><li>どちらも 注水の 10 秒・発射から 2 秒 は音が出ます。装填は無音です。</li><li>「無音」はソナーの話です。音を追う誘導魚雷（${SEEK_R}m 以内）は、無音航行でも機関が動いていれば聞きつけます。聞こえないのは機関停止のときだけです。</li>
 <li>魚雷はいつもレーダーに映ります。近づいたあと離れていった魚雷は 1500m 先で消えます。</li>
-<li>近くで爆発があると、しばらく何も聞こえません（ソナー 2 個で 30 秒。1 個ごとに −5 秒）。</li>
+</ul>
+<h4>💥 砂煙の音の壁</h4>
+<ul><li>魚雷が <b>海底か岸壁（崖・岸・海底の山）の ${SCREEN_NEAR}m 以内</b>で爆発すると、砂や堆積物が舞い上がって <b>音の壁</b>（半径 ${SCREEN_R}m・${SCREEN_LIFE} 秒）になります。<b>あなたから見て壁の方向（壁の向こうと壁の中）だけ</b>ソナーが聞こえなくなり、ほかの方向はふつうに聞こえます。レーダーに茶色の円と灰色の影で出ます。</li>
+<li>海の中ほどでの爆発は壁を作りません。</li>
+<li>使いかた：<b>敵とのあいだの海底へ弾頭魚雷を撃って爆発させる</b>（深度を海底に合わせ、爆発する距離を敵の手前に）と、その方向が おたがい聞こえなくなります。そのすきに逃げる・回りこむ・近づく。</li>
+<li>ソナー・ピンガーの反響・ピンガーの音・ワイヤーの雑音・注水音、音を追う誘導魚雷の耳にも効きます（魚雷そのものはいつもレーダーに映る）。</li>
+<li>壁の中（爆発のすぐ近く）にいると、どの向きも聞こえません（ソナー 2 個で 30 秒。1 個ごとに −5 秒）。</li>
 <li>聞こえなくなった相手は「最後にいた場所」の点線の輪で残ります。</li></ul>
-<h4>ピンガー（N）</h4>
-<ul><li>打つと ${PING_TIME} 秒間、まわりの艦の位置がわかります。でも相手にも自分の位置が知られます（相手の画面に「ピンガーが打たれました」）。</li>
-<li>あいだに陸や海底の山があると反響は返ってきません。</li></ul>` },
+<h4>🌡 変温層（サーモクライン）</h4>
+<ul><li>海の深さ 80〜160m あたりに、水温が急に変わる層があります（場所でゆっくり変わる。海底がそれより ${LAYER_GAP}m 以上深い所だけ）。いまの層の深さは画面の上（海底の横）に出ます。</li>
+<li>聞く艦と音を出す艦が <b>層の上と下に分かれていると、音が届きにくい</b>：ソナーの聞こえる距離 ×${LAYER_K}（${SONAR_SURE / 1000}km → ${(SONAR_SURE * LAYER_K / 1000).toFixed(1)}km、静かな艦は ${(SONAR_QUIET_R * LAYER_K / 1000).toFixed(1)}km）、音を追う誘導魚雷の耳 ×${LAYER_SEEK_K}（${SEEK_R}m → ${SEEK_R * LAYER_SEEK_K}m）、ピンガーの反響 ×${LAYER_PING_K}、注水音も同じ。</li>
+<li>層の下にかくれると見つかりにくい。でも層の上の相手も聞こえにくくなります。コンピュータの敵（ふつう・つよい）も層の下にかくれ、魚雷をかわすときは層の反対側へ逃げます。</li></ul>
+<h4>ピンガー（N）＝アクティブソナー</h4>
+<ul><li>打つと ${PING_TIME} 秒間、<b>${PING_ECHO_R / 1000}km 以内</b>の艦の位置がわかります（変温層の向こうは ${PING_ECHO_R * LAYER_PING_K / 1000}km まで。陸や海底の山のかげは返ってこない）。</li>
+<li><b>代償</b>：ピンガーの音そのものは <b>${PING_HEAR_R / 1000}km 先まで</b>届き（層の向こうは ${PING_HEAR_R * LAYER_PINGHEAR_K / 1000}km）、聞いた相手には <b>${PING_SEEN} 秒間、あなたの位置が正確に</b>映ります（そのあとも「最後にいた場所」が残る）。遠くの相手には自分だけ見つかる、ということがあります。</li>
+<li>打った ${PING_SEEN} 秒間は、音を追う誘導魚雷にも聞こえます。</li>
+<li>ソナーが故障していると打てません。</li></ul>` },
     dmg: { t: '💥 ダメージの条件', h: `${me}
 <table><tr><th>原因</th><th>ダメージ</th></tr>
 <tr><td>魚雷の直撃</td><td>どの艦にも −${TORP_DMG}（いちばん頑丈な艦でも 3 発で沈む。小さい・浅い艦は 1 発のことも）</td></tr>
@@ -16928,7 +17194,14 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <ul><li>魚雷は深さの差が ±5m 以内で当たります。</li>
 <li>近くで爆発があると、${CHAIN_R}m 以内の魚雷は誘爆します。</li>
 <li>HP が減ると：最高速度が下がる・安全な深さが浅くなる・爆圧の安全距離が長くなる・無反響タイルの効き目が落ちる。</li>
-<li>HP 0 で沈没。修理はありません（ページを読みこみなおすと HP は元どおり）。対戦が終わると元どおりになります。</li></ul>` },
+<li>HP 0 で沈没。HP の修理はありません（ページを読みこみなおすと HP は元どおり）。対戦が終わると元どおりになります。</li></ul>
+<h4>損傷個所（乗組員が直す）</h4>
+<p>魚雷の直撃は 85%（3 回に 1 回は 2 か所）、近くの爆発はダメージが大きいほど、水圧は 50% で、どこかがこわれます。HP の横に 🔧 と修理の残り時間が出ます。</p>
+<table><tr><th>こわれる所</th><th>どうなる</th><th>修理</th></tr>
+<tr><td>ソナー</td><td>ほかの艦・デコイの音も、ピンガーの反響も聞こえない。ピンガーも打てない（魚雷は船体で聞こえるのでレーダーに映る）</td><td>${SYS.sonar.t} 秒（爆発・水圧は 7 割）</td></tr>
+<tr><td>発射管 1 門</td><td>その門は装填・注水・発射ができない（入っている魚雷はそのまま。直れば撃てる）</td><td>${SYS.tube.t} 秒</td></tr>
+<tr><td>浸水</td><td>艦が重くなり、毎秒 ${FLOOD_SINK[1]}m（直撃は ${FLOOD_SINK[2]}m）ずつ沈もうとする。バラストは毎秒 ${BALLAST_V}m しか押し返せないので、止まっていると沈んでいく。速力とトリムで押し上げて深さを保つ（そのぶん音が出る）。水圧でも起きる</td><td>${SYS.flood.t} 秒</td></tr></table>
+<ul><li>同じ所がまたこわれると、修理の時間がのびます。対戦が終わると元どおりになります。</li></ul>` },
     design: { t: '🛠 設計', h: `${me}
 <p>潜水艦を置くとき（と ☰ → ⚙ 設定 →「🛠 潜水艦の設計を変える」）で決めます。スペースは艦の大きさで決まります（60×8×8m で 40）。</p>
 <table><tr><th>項目</th><th>きまり</th></tr>
@@ -31441,6 +31714,7 @@ function frame() {
   stepAegis(dt);
   stepCrush(dt);
   stepAi(dt); stepSpvp(); stepSubSfx(dt);
+  if (ride) stepSysRepair(ride); for (const u of aiSubs) stepSysRepair(u);   // 2026-12-21：損傷個所の修理
   stepVoice(dt);
   stepWmap(dt);
   stepShells(dt);
