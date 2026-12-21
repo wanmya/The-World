@@ -849,7 +849,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     </details>
     <details class="sg" data-g="set"><summary>⚙ 設定</summary>
       <button class="mi" type="button" id="subRedesign" hidden>🛠 潜水艦の設計を変える（動力・電池・武装）</button>
-      <div class="mgrid"><button class="mi" type="button" data-sp="mVoice"></button><button class="mi" type="button" data-sp="dayBtn"></button><button class="mi" type="button" data-sp="mSpec"></button><button class="mi" type="button" data-sp="mpNewBtn"></button><button class="mi" type="button" data-sp="mpEditBtn"></button></div>
+      <div class="mgrid"><button class="mi" type="button" id="mSubSfx">🔊 効果音：オン</button><button class="mi" type="button" data-sp="mVoice"></button><button class="mi" type="button" data-sp="dayBtn"></button><button class="mi" type="button" data-sp="mSpec"></button><button class="mi" type="button" data-sp="mpNewBtn"></button><button class="mi" type="button" data-sp="mpEditBtn"></button></div>
     </details>
     <details class="sg" data-g="help"><summary>📖 説明シート</summary>
       <div class="mgrid"><button class="mi" type="button" data-help="nav">🧭 操艦のしかた</button><button class="mi" type="button" data-help="trim">↕ 深度とトリム</button><button class="mi" type="button" data-help="power">☢🔋 動力と電池</button><button class="mi" type="button" data-help="torp">🎯 魚雷の設定</button><button class="mi" type="button" data-help="sonar">🎧 ソナーと音</button><button class="mi" type="button" data-help="dmg">💥 ダメージの条件</button><button class="mi" type="button" data-help="design">🛠 設計</button><button class="mi" type="button" data-help="battle">⚔ 対戦</button></div>
@@ -12472,6 +12472,7 @@ function stepBoat(v, dt) {
   const worse = outNow ? !(outOld && Math.hypot(v.pos.x, v.pos.y) < Math.hypot(old.x, old.z)) : g > curY - V.draft - 0.15 && g > oldG + 0.01;
   if (worse) {
     v.pos.x = old.x; v.pos.y = old.z; v.h = old.h;
+    if (sub && ordered && Math.abs(v.vF) > 0.8) ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, Math.abs(v.vF) / 6));   // 2026-12-21：岸壁・浅瀬にぶつかった音
     v.vF *= -0.2;
     g = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
     if (mine) showMsg(g > SEA - 0.3 ? 'ここから先は陸です。船では進めません' : '浅くてこれ以上進めません。動けないときは「救出」（R キー）');
@@ -12482,6 +12483,7 @@ function stepBoat(v, dt) {
   } else if (sub) v.vy = (v.vy || 0) + (k.up * 2.5 - (v.vy || 0)) * Math.min(1, dt * 2);
   if (sub) {   // うく・もぐる。海の底より下へは行かない
     const maxDive = Math.max(0, SEA - g - 0.2 - V.draft);
+    if (ordered && (v.vy || 0) < -0.6 && (v.dive || 0) - v.vy * dt > maxDive + 0.05 && maxDive > 1) ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, -v.vy / 4));   // 海底にぶつかった音
     v.dive = THREE.MathUtils.clamp((v.dive || 0) - v.vy * dt, 0, maxDive);
   }
   const wantY = sub && v.dive > 0.05 ? SEA - v.dive : surf;
@@ -13607,7 +13609,7 @@ function syncPeers(peers) {
     o.t.pv = o.t.m === 'ride' && typeof pr.pv === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(pr.pv) ? pr.pv : null;
     o.t.ps = Number.isInteger(pr.ps) && pr.ps >= 0 && pr.ps < 16 ? pr.ps : 0;
     o.t.cl = Number.isInteger(pr.cl) ? pr.cl & 511 : 0;   // 車のライト（16 は作業中）、旅客機のギア（32）とフラップ（64〜448）
-    o.t.lt = pr.lt === 1; o.t.py = num(pr.py, -7, 7); o.t.ns = pr.ns === 1; o.t.sp = num(pr.sp, 0, 99, 0); o.t.sk = num(pr.sk, 0.2, 5, 1); o.t.nq = pr.nq === 1 ? true : pr.nq === 0 ? false : null;
+    o.t.lt = pr.lt === 1; o.t.py = num(pr.py, -7, 7); o.t.ns = pr.ns === 1; o.t.sp = num(pr.sp, 0, 99, 0); o.t.sk = num(pr.sk, 0.2, 5, 1); o.t.nq = pr.nq === 1 ? true : pr.nq === 0 ? false : null; o.t.se = Number.isInteger(pr.se) ? pr.se & 7 : 0;
     o.t.mp = Array.isArray(pr.mp) ? pr.mp.slice(0, 32).map((x) => (typeof x === 'number' && Number.isFinite(x) ? THREE.MathUtils.clamp(x, -360, 360) : null)) : null;   // 動く部品の値（砲塔の角度など）
     o.t.pm = Array.isArray(pr.pm) ? pr.pm.slice(0, 4).filter((e) => Array.isArray(e) && typeof e[0] === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(e[0]) && Array.isArray(e[1])).map((e) => [e[0], e[1].slice(0, 32).map((x) => (typeof x === 'number' && Number.isFinite(x) ? THREE.MathUtils.clamp(x, -360, 360) : null))]) : null;   // 止めた乗り物の、動く部品の値（開けたままのゲートなど）
     o.t.cp = Array.isArray(pr.cp) ? pr.cp.slice(0, 8).filter((e) => Array.isArray(e) && (e[0] === 'v' || e[0] === 'p') && typeof e[1] === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(e[1])).map((e) => [e[0], e[1], num(e[2], 0, 31) | 0, num(e[3], -1, 7, -1) | 0, num(e[4], -60, 60), num(e[5], -60, 60), num(e[6], -60, 60), num(e[7], 0, 60)]) : null;   // 連結している物
@@ -13700,6 +13702,7 @@ function sendPresence() {
     ns: ride && isBoat(ride) && (vtype(ride) === 'sub' || ride.item.def.vehicle.aegis ? subNoisy(ride) : Math.abs(ride.vF) > 0.3) ? 1 : 0,   // スクリューの音
     sk: ride && vtype(ride) === 'sub' ? Math.round(tgtKOf(ride) * 100) / 100 : undefined,   // 2026-12-19：相手に映る位置のずれ（速さ・無反響タイル）
     sp: ride && isBoat(ride) ? Math.round(Math.abs(ride.vF) / KT) : 0,
+    se: subSeBits(ride),   // 2026-12-21：機関の音（1 機関・2 通常動力・4 充電中）
     nq: ride && vtype(ride) === 'sub' && driving ? (subNoiseLv(ride, ord, tube) === 1 ? 1 : 0) : undefined,   // 2026-12-21：静か（3km 以内でしか聞こえない）   // 速さ（ノット）。5 ノット以下は 300m まで近づかないと聞こえない
     gy: ride && ride.item.guns ? [r((ride.item.guns.main[0] || { pivot: { rotation: { y: 0 } } }).pivot.rotation.y), r((ride.item.guns.ciws[0] || { pivot: { rotation: { y: 0 } } }).pivot.rotation.y)] : null,   // イージス艦の砲塔の向き   // 潜水艦の音（動いている・装填中・撃った直後）
     cl: ride && ride.shared ? ((ride.item.lamps ? ride.lampBits & 47 : 0) | (ride.workOn ? 16 : 0) | (ride.item.jet ? jetBits(ride) : 0)) : 0,   // 旅客機：32 ギアを上げた・64〜 フラップの段   // 車のライト（1 ライト・2 ブレーキ・4 左・8 右）と作業中（16）
@@ -14157,6 +14160,7 @@ async function startNet() {
   ch.on('broadcast', { event: 'bld' }, ({ payload }) => { const p = heard(payload); if (p) onBldMsg(p); });
   ch.on('broadcast', { event: 'vfx' }, ({ payload }) => { const p = heard(payload); if (p) onVfx(p); });
   ch.on('broadcast', { event: 'pvp' }, ({ payload }) => { const p = heard(payload); if (p) onPvpNet(p); });
+  ch.on('broadcast', { event: 'sfx' }, ({ payload }) => { const p = heard(payload); if (p) onSubSfx(p); });   // 2026-12-21：潜水艦がぶつかった音
   ch.on('broadcast', { event: 'spvp' }, ({ payload }) => { const p = heard(payload); if (p) onSpvpNet(p); });   // 2026-12-21：プレイヤーどうしの潜水艦の対戦   // プレイヤーどうしの対戦
   ch.on('broadcast', { event: 'mon' }, ({ payload }) => { const p = heard(payload); if (p) onMonNet(p); });
   ch.on('broadcast', { event: 'dig' }, ({ payload }) => { const p = heard(payload); if (p) onDigNet(p); });   // 2026-12-02：だれかが地面を掘った・盛った   // モンスターの位置・HP・攻撃   // 発射・切り離し・1 回のエフェクト・乗り物のドア
@@ -14823,6 +14827,7 @@ function floodTubes(all) {
   if (!n) return;
   showMsg(`${all ? `${n} 門まとめて` : `${which + 1} 番を`}注水しています（10 秒・注水音は相手に聞こえます）`);
   if (net.room) net.room.emit('load', {}).catch(() => {});   // 注水音（近くの潜水艦に聞こえる）
+  ssfxFlood(v.pos.x, v.pos.y, true);
   helmShown = '';
 }
 /* 誘導魚雷のプログラム：通過点（最大 3）をレーダーをタップして置く。wpEditTube：いま点を置いている門（-1 なら置いていない） */
@@ -15369,6 +15374,7 @@ const isMine = (v) => v && (v === ride || (aboard && aboard.v === v));
 function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（水圧でつぶれた魚雷は 1/3）
   const meB = ride || (aboard && aboard.v);
   if (!meB || Math.hypot(meB.pos.x - x, meB.pos.y - z) <= SONAR_MAX) deafUntil = Math.max(deafUntil, clock.elapsedTime + (meB ? deafTOf(meB) : DEAF_TIME));   // ソナーが多いほど短い
+  if (!decoy) ssfxBoom(x, z, pw);   // 2026-12-21：大爆発1.mp3（距離で音量）
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
   flash.position.set(x, y, z); scene.add(flash);
   const b = { flash, col: null, t: 0 };
@@ -16401,7 +16407,7 @@ function stepAiSub(v, dt, me, t, B) {
     a.evadeUntil = t + 12;
   } else if (t > a.evadeUntil) {
     const c = a.contact && t - a.contact.t < 40 ? a.contact : null;
-    if (c && tubeFlood(a.tube, t)) floodHeard(v.pos.x, v.pos.y);   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
+    if (c && tubeFlood(a.tube, t)) { floodHeard(v.pos.x, v.pos.y); ssfxFlood(v.pos.x, v.pos.y, false); }   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
@@ -16520,7 +16526,7 @@ function floodHeard(x, z) {
 }
 function onLoadSound(p) {
   const o = net.others.get(p.tab);
-  if (o && o.t && isSubDriver(o)) floodHeard(o.t.x, o.t.z);
+  if (o && o.t && isSubDriver(o)) { floodHeard(o.t.x, o.t.z); ssfxFlood(o.t.x, o.t.z, false); }
 }
 // 近づいてくる魚雷（自分の魚雷とデコイは除く）。見つけたときと、100m 近づくごとに知らせる
 const torpCalls = new Map();
@@ -16559,6 +16565,146 @@ function audioCtx() {
   } catch (e) { actx = null; }
   return actx;
 }
+/* ================= 2026-12-21：潜水艦の効果音（わんみゃさんの音声） =================
+   自分にも、ほかの人にも聞こえる。ほかの人の音は距離で小さくなる（自分が潜水艦に乗っているときだけ。魚雷の爆発はだれにでも）
+   ・充電中（通常動力のディーゼル）：sub-charge.mp3（ループ）
+   ・原潜の機関：sub-nuclear.mp3。最初と最後の 5 秒を切ってループ、つなぎ目はクロスフェード。始動・停止はフェードイン／アウト
+   ・通常動力のモーター：sub-motor.mp3。始動で 1 回ぜんぶ鳴らし、そのあとは最後の 4 秒をくり返す。停止はフェードアウト
+   ・海底や岸壁にぶつかった：sub-crash.mp3　・魚雷の爆発：torp-boom.mp3　・注水：flood-water.mp3 のあと flood-door.mp3
+   ほかの人の機関の音は、ソナーに聞こえる音だけ（無音の速さなら聞こえない・静かなら 3km まで・ふつうは 15km まで） */
+const SSFX_FILES = { chg: 'sounds/sub-charge.mp3', nuc: 'sounds/sub-nuclear.mp3', mot: 'sounds/sub-motor.mp3', crash: 'sounds/sub-crash.mp3', boom: 'sounds/torp-boom.mp3', fw: 'sounds/flood-water.mp3', fd: 'sounds/flood-door.mp3' };
+const SSFX = { buf: {}, loop: {}, p: {}, bad: {}, out: null, voices: new Map(), t: 0, cool: new Map() };
+let subSfxOn = true;
+try { subSfxOn = localStorage.getItem('world.subSfx') !== 'off'; } catch (e) {}
+function ssfxOut() {
+  const c = actx; if (!c) return null;
+  if (!SSFX.out) { SSFX.out = c.createGain(); SSFX.out.gain.value = 0.8; SSFX.out.connect(c.destination); }
+  return SSFX.out;
+}
+function ssfxBuf(k) {
+  if (SSFX.buf[k] || SSFX.bad[k] || SSFX.p[k]) return SSFX.buf[k] || null;
+  const c = actx; if (!c) return null;
+  SSFX.p[k] = fetch(SSFX_FILES[k]).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((a) => c.decodeAudioData(a))
+    .then((b) => { SSFX.buf[k] = b; SSFX.p[k] = null; }).catch(() => { SSFX.bad[k] = true; SSFX.p[k] = null; });
+  return null;
+}
+// ループの つなぎ目：ループの終わりの xf 秒を、ループの始まりの直前の音へだんだん移す（終わり→始まりで音が続く）
+function ssfxLoopBuf(k) {
+  if (SSFX.loop[k]) return SSFX.loop[k];
+  const B = ssfxBuf(k); if (!B) return null;
+  const sr = B.sampleRate, dur = B.duration;
+  const R = k === 'nuc' ? [5, dur - 5, 1.5] : k === 'mot' ? [dur - 4, dur, 0.6] : [1, dur - 1, 1];   // [ループの始め, 終わり, クロスフェード秒]
+  const ls = Math.floor(Math.max(0, R[0]) * sr), le = Math.floor(Math.min(dur, R[1]) * sr), X = Math.min(Math.floor(R[2] * sr), ls, Math.floor((le - ls) / 2));
+  const c = actx, out = c.createBuffer(B.numberOfChannels, B.length, sr);
+  for (let ch = 0; ch < B.numberOfChannels; ch++) {
+    const src = B.getChannelData(ch), dst = out.getChannelData(ch);
+    dst.set(src);
+    for (let j = 0; j < X; j++) { const a = j / X, w1 = Math.cos(a * Math.PI / 2), w2 = Math.sin(a * Math.PI / 2); dst[le - X + j] = src[le - X + j] * w1 + src[ls - X + j] * w2; }
+  }
+  return (SSFX.loop[k] = { buf: out, ls: ls / sr, le: le / sr });
+}
+// 1 回鳴らす（vol 0〜1、delay 秒あと）
+function ssfxPlay(k, vol, delay = 0, rate = 1) {
+  if (!subSfxOn || vol < 0.01) return 0;
+  const c = actx, out = ssfxOut(), B = ssfxBuf(k);
+  if (!c || !out || !B || c.state !== 'running') return 0;
+  const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + delay;
+  s.buffer = B; s.playbackRate.value = rate; g.gain.value = Math.min(1.5, vol);
+  s.connect(g); g.connect(out); s.start(t);
+  return B.duration / rate;
+}
+// 距離で音量：1 −（距離/届く距離）の 2 乗。listen：聞く人の位置
+function ssfxVol(x, z, R) {
+  const me = ride || (aboard && aboard.v);
+  const lx = me ? me.pos.x : camera.position.x, lz = me ? me.pos.y : camera.position.z;
+  const d = Math.hypot(x - lx, z - lz);
+  return d >= R ? 0 : Math.pow(1 - d / R, 2);
+}
+const inSubNow = () => !!(helmSub() || (aboard && aboard.v && vtype(aboard.v) === 'sub'));
+// 注水音：溺れる音のあとにドアの音（1 回ずつ）
+function ssfxFlood(x, z, mine) {
+  const v = mine ? 0.9 : inSubNow() ? ssfxVol(x, z, SONAR_MAX) * 0.9 : 0;
+  if (v < 0.01) return;
+  const d1 = ssfxPlay('fw', v); ssfxBuf('fd');
+  if (d1) ssfxPlay('fd', v, d1);
+}
+function ssfxBoom(x, z, pw) {
+  const R = inSubNow() ? SONAR_MAX : 4000;
+  ssfxPlay('boom', Math.min(1.2, 1.2 * ssfxVol(x, z, R)) * (0.5 + 0.5 * pw), 0, pw < 1 ? 1.15 : 1);
+}
+// ぶつかった（同じ艦は 2 秒に 1 回）。自分の艦ならみんなに知らせる
+function ssfxCrash(v, x, z, hard) {
+  const now = clock.elapsedTime, k = v.id || v;
+  if (now - (SSFX.cool.get(k) || -9) < 2) return;
+  SSFX.cool.set(k, now);
+  const mine = v === ride;
+  ssfxPlay('crash', mine ? 0.5 + 0.5 * hard : inSubNow() ? ssfxVol(x, z, 5000) * (0.5 + 0.5 * hard) : 0);
+  if (mine && net.room) net.room.emit('sfx', { k: 'crash', x: Math.round(x), z: Math.round(z), h: Math.round(hard * 10) / 10 }).catch(() => {});
+}
+function onSubSfx(p) {
+  const d = p && p.data; if (!d || d.k !== 'crash') return;
+  const x = num(d.x, X0, X1), z = num(d.z, Z0, Z1);
+  if (inSubNow()) ssfxPlay('crash', ssfxVol(x, z, 5000) * (0.5 + 0.5 * num(d.h, 0, 1, 0.5)));
+}
+// 機関・充電の音：鳴っているべき音を毎回まとめて、増えた音は始め、消えた音はフェードアウトして止める
+function ssfxVoice(key, kind, vol) {
+  const c = actx, out = ssfxOut(); if (!c || !out) return;
+  let V = SSFX.voices.get(key);
+  if (V && V.kind !== kind) { ssfxStop(key, V); V = null; }
+  if (!V) {
+    const L = ssfxLoopBuf(kind); if (!L) return;
+    const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime;
+    s.buffer = L.buf; s.loop = true; s.loopStart = L.ls; s.loopEnd = L.le;
+    g.gain.setValueAtTime(0.0001, t);
+    const fadeIn = kind === 'nuc' ? 2 : kind === 'mot' ? 0.05 : 0.6;   // モーターは始動音そのものがはじまり
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, vol), t + fadeIn);
+    s.connect(g); g.connect(out);
+    s.start(t, kind === 'nuc' ? L.ls : 0);
+    V = { kind, s, g, vol }; SSFX.voices.set(key, V);
+    return;
+  }
+  if (Math.abs(V.vol - vol) > 0.01) { V.vol = vol; V.g.gain.setTargetAtTime(Math.max(0.0001, vol), c.currentTime, 0.3); }
+}
+function ssfxStop(key, V) {
+  const c = actx; SSFX.voices.delete(key);
+  if (!c || !V) return;
+  const t = c.currentTime, fo = V.kind === 'nuc' ? 2 : 1.5;
+  try { V.g.gain.cancelScheduledValues(t); V.g.gain.setValueAtTime(Math.max(0.0001, V.g.gain.value), t); V.g.gain.linearRampToValueAtTime(0.0001, t + fo); V.s.stop(t + fo + 0.05); } catch (e) { /* もう止まっている */ }
+}
+function stepSubSfx(dt) {
+  if ((SSFX.t -= dt) > 0) return;
+  SSFX.t = 0.15;
+  const want = new Map();
+  if (subSfxOn && actx && actx.state === 'running') {
+    const me = helmSub();
+    if (inSubNow()) for (const k in SSFX_FILES) ssfxBuf(k);   // 潜水艦に乗ったら音を読みこんでおく
+    const add = (key, kind, vol) => { if (vol >= 0.01) want.set(key, [kind, vol]); };
+    const engineVol = (v, o) => 0.3 + 0.5 * Math.min(1, Math.abs(v.vF) / Math.max(1, v.item.def.vehicle.maxSpeed));
+    if (me && !me.sunk) {   // 自分の艦
+      const dsl = isDiesel(me);
+      if (ord.kt !== 0 && !batEmpty(me)) add('me:e', dsl ? 'mot' : 'nuc', engineVol(me));
+      if (me.chg) add('me:c', 'chg', 0.7);
+    }
+    if (inSubNow()) {
+      for (const [tab, o] of net.others) {   // ほかの人の艦（ソナーに聞こえる音だけ）
+        if (!o.t || !isSubDriver(o) || !o.t.ns || deaf()) continue;
+        const se = o.t.se | 0, R = o.t.nq ? SONAR_QUIET_R : SONAR_MAX, k = ssfxVol(o.t.x, o.t.z, R);
+        if (se & 1) add('p:' + tab + ':e', se & 2 ? 'mot' : 'nuc', 0.6 * k);
+        if (se & 4) add('p:' + tab + ':c', 'chg', 0.7 * ssfxVol(o.t.x, o.t.z, SONAR_MAX));
+      }
+      for (const v of aiSubs) {   // コンピュータの艦
+        if (v.sunk || !v.ai) continue;
+        const lv = subNoiseLv(v, v.ai.ord, v.ai.tube); if (!lv) continue;
+        const k = ssfxVol(v.pos.x, v.pos.y, lv === 1 ? SONAR_QUIET_R : SONAR_MAX);
+        if (v.ai.ord.kt !== 0 && !batEmpty(v)) add('a:' + v.id + ':e', isDiesel(v) ? 'mot' : 'nuc', 0.6 * k);
+        if (v.chg) add('a:' + v.id + ':c', 'chg', 0.7 * ssfxVol(v.pos.x, v.pos.y, SONAR_MAX));
+      }
+    }
+    for (const [key, [kind, vol]] of want) ssfxVoice(key, kind, vol);
+  }
+  for (const [key, V] of [...SSFX.voices]) if (!want.has(key) || want.get(key)[0] !== V.kind) ssfxStop(key, V);
+}
+const subSeBits = (v) => (v && vtype(v) === 'sub' && driving ? (ord.kt !== 0 && !batEmpty(v) ? 1 : 0) | (isDiesel(v) ? 2 : 0) | (v.chg ? 4 : 0) : undefined);
 function sonarPing(len) {
   const c = actx;
   if (!c || c.state !== 'running') return;
@@ -16636,6 +16782,7 @@ function subMenuMode() {
 }
 function renderSubMenu() {
   const on = subMenuMode();
+  el('mSubSfx').textContent = `${subSfxOn ? '🔊' : '🔇'} 効果音：${subSfxOn ? 'オン' : 'オフ'}`;
   menuEl.classList.toggle('subMode', on);
   el('subMenu').hidden = !on;
   if (!on) return;
@@ -16666,6 +16813,7 @@ function renderSubMenu() {
     t.click();
     if (!menuEl.hidden) { if (/^(mVoice|dayBtn)$/.test(b.dataset.sp)) renderSubMenu(); else setMenu(false); }
   });
+  el('mSubSfx').addEventListener('click', () => { subSfxOn = !subSfxOn; try { localStorage.setItem('world.subSfx', subSfxOn ? 'on' : 'off'); } catch (e) {} audioCtx(); renderSubMenu(); showMsg(subSfxOn ? '🔊 潜水艦の効果音を出します' : '🔇 潜水艦の効果音を消しました'); });
   for (const b of el('subMenu').querySelectorAll('[data-help]')) b.addEventListener('click', () => { setMenu(false); openSubHelp(b.dataset.help); });
 })();
 
@@ -31278,7 +31426,7 @@ function frame() {
   stepWeaponBlast(dt);
   stepAegis(dt);
   stepCrush(dt);
-  stepAi(dt); stepSpvp();
+  stepAi(dt); stepSpvp(); stepSubSfx(dt);
   stepVoice(dt);
   stepWmap(dt);
   stepShells(dt);
