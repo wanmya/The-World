@@ -16047,6 +16047,7 @@ function sendPing() {
   if (sysBroken(v, 'sonar')) { showMsg('ソナーが故障しているのでピンガーは打てません'); return; }
   myPingUntil = clock.elapsedTime + PING_TIME; myPingSeen = clock.elapsedTime + PING_SEEN;
   showMsg(`ピンガーを打ちました。${PING_TIME} 秒間、${PING_ECHO_R / 1000}km 以内の相手の位置がわかります（陸や海底の山のかげ・変温層の向こうは近くまで）。⚠ ピンガーの音は ${PING_HEAR_R / 1000}km 先まで届き、相手には ${PING_SEEN} 秒間 あなたの位置が正確に知られます`);
+  pingerSnd(1);
   if (net.room) net.room.emit('ping', {}).catch(() => {});
 }
 el('pingBtn').addEventListener('click', sendPing);
@@ -16075,6 +16076,7 @@ function onPing(p) {
   pingers.set(p.tab, clock.elapsedTime + PING_SEEN);   // 2026-12-21：打った艦は 10 秒間 映る（遠くからでも）
   const inSub = helmSub() || (aboard && vtype(aboard.v) === 'sub');
   if (!inSub) return;
+  pingerSnd(0.8);
   const w = el('pingWarn');
   w.hidden = false;
   clearTimeout(pingWarnTimer);
@@ -16984,6 +16986,7 @@ function aiSalvo(v, a, tr, me) {
 let lastSubSunk = false;
 function aiPinged() {   // コンピュータがピンガーを打った：プレイヤーの画面に警告
   if (!helmSub()) return;
+  pingerSnd(0.8);
   const w = el('pingWarn');
   w.hidden = false;
   clearTimeout(pingWarnTimer);
@@ -17242,6 +17245,26 @@ function stepSubSfx(dt) {
   for (const [key, V] of [...SSFX.voices]) if (!want.has(key) || want.get(key)[0] !== V.kind) ssfxStop(key, V);
 }
 const subSeBits = (v) => (v && vtype(v) === 'sub' && driving ? (ord.kt !== 0 && !batEmpty(v) ? 1 : 0) | (isDiesel(v) ? 2 : 0) | (v.chg ? 4 : 0) : undefined);
+// 2026-12-21：ピンガーの音。魚雷接近のピーン（1150Hz）よりずっと高く、立ち上がりの鋭い「ピーーン」。
+//   自分が打ったとき・打たれたとき（ほかの人／コンピュータ）に鳴る。☰ の潜水艦「効果音」オフで消える
+function pingerSnd(vol = 1) {
+  const c = actx;
+  if (!subSfxOn || !c || c.state !== 'running') return;
+  const t = c.currentTime, len = 0.9, g = c.createGain(), out = c.createGain();
+  out.gain.value = 0.55 * vol;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.003); g.gain.exponentialRampToValueAtTime(0.25, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  const os = [];
+  for (const [f, a, type] of [[3400, 1, 'sine'], [6800, 0.22, 'sine'], [3400, 0.12, 'triangle']]) {
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); o.frequency.exponentialRampToValueAtTime(f * 0.985, t + len);
+    og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05); os.push(og);
+  }
+  g.connect(out); out.connect(c.destination);
+  // 水中の残響：こだまを 2 回ほど
+  const d = c.createDelay(1), fb = c.createGain(); d.delayTime.value = 0.16; fb.gain.value = 0.32;
+  g.connect(d); d.connect(fb); fb.connect(d); fb.connect(out);
+  setTimeout(() => { try { for (const n of os) n.disconnect(); g.disconnect(); d.disconnect(); fb.disconnect(); out.disconnect(); } catch (e) {} }, (len + 2) * 1000);
+}
 function sonarPing(len) {
   const c = actx;
   if (!c || c.state !== 'running') return;
