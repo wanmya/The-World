@@ -738,6 +738,23 @@ body.jetOn #map { display: none !important; }
 #pvpFire:active { background: #ff3b1f; }
 #pvpAsk { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); width: min(340px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 8px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 8; font: 500 14px var(--font-ui); }
 #pvpAsk .ptitle { margin: 0; font-weight: 800; font-size: 15px; }
+#spvpAsk { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(360px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 8px; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 32; font: 500 14px var(--font-ui); }
+#spvpAsk[hidden], #spvpDlg[hidden] { display: none; }
+#spvpAsk .ptitle, #spvpDlg .ptitle { margin: 0; font-weight: 800; font-size: 15px; }
+#spvpAsk .mpnote { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-dim); }
+#spvpAsk .pfoot { display: flex; gap: 8px; justify-content: flex-end; }
+#spvpAsk .pfoot button, #spvpDlg .row button { font: 800 13px var(--font-ui); border-radius: 999px; padding: 8px 14px; border: 1px solid var(--line); background: #f3f6f9; color: var(--ink); cursor: pointer; }
+#spvpAsk .pfoot .pok, #spvpDlg .row .go { background: var(--go); color: #fff; border-color: transparent; }
+#spvpDlg .row .go[aria-pressed="true"] { background: #1f8f5f; }
+#spvpDlg .row button:disabled { opacity: 0.5; cursor: default; }
+#spvpDlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 20px)); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 6px; padding: 12px 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(22, 50, 79, 0.25); z-index: 30; font: 500 13.5px/1.5 var(--font-ui); }
+#spvpDlg p { margin: 2px 0; } #spvpDlg h4 { margin: 6px 0 2px; font-size: 13px; color: var(--ink-dim); border-bottom: 1px solid var(--line); }
+#spvpDlg small { display: block; color: var(--ink-dim); font-size: 11.5px; }
+#spvpDlg .spl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#spvpDlg .spl button { font: 800 13px var(--font-ui); border: 1px solid var(--line); border-radius: 10px; background: #f3f6f9; color: var(--ink); padding: 8px 4px; cursor: pointer; }
+#spvpDlg .spl button[aria-pressed="true"] { background: #f5a623; color: #fff; border-color: #f5a623; }
+#spvpDlg .spl button small { color: inherit; opacity: 0.8; font-weight: 600; }
+#spvpDlg .row { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
 #pvpAsk .mpnote { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
 #pvpAsk .pfoot { display: flex; justify-content: flex-end; gap: 8px; }
 #pvpAsk .pfoot button { font: 800 13px var(--font-ui); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
@@ -814,7 +831,10 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     </details>
     <details class="sg" data-g="battle"><summary>⚔ 対戦</summary>
     <div id="aiMenu" hidden>
+    <small class="mh2">プレイヤーと対戦</small>
+    <div id="spvpList"></div>
     <div id="aiStart">
+      <small class="mh2">コンピュータと対戦</small>
       <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 離れて（押すとランダムな海）</button>
       <small class="mh2">1対1（敵は自分と同じ設計）</small>
       <div class="aibtns"><button class="mi" type="button" data-ai="easy">やさしい</button><button class="mi" type="button" data-ai="normal">ふつう</button><button class="mi" type="button" data-ai="hard">つよい</button></div>
@@ -1088,6 +1108,8 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 <button type="button" id="specBtn" hidden>👁 観戦</button>
 <button type="button" id="pvpBtn" hidden>⚔ 対戦</button>
 <button type="button" id="pvpFire" hidden>🔫 攻撃</button>
+<div id="spvpAsk" role="dialog" aria-modal="true" aria-labelledby="spvpAskT" hidden><p class="ptitle" id="spvpAskT"></p><p class="mpnote">参加すると、潜水艦を選んで（自分の艦か、小型艦・中型艦・大型艦）設計を決め、「準備完了」を押します。ふたりとも準備完了で、5km 以上はなれた海から対戦が始まります。</p><div class="pfoot"><button type="button" id="spvpAskNo">ことわる</button><button type="button" class="pok" id="spvpAskGo">⚔ 参加する</button></div></div>
+<div id="spvpDlg" role="dialog" aria-modal="true" aria-labelledby="spvpDlgT" hidden><p class="ptitle" id="spvpDlgT"></p><div id="spvpDlgB"></div></div>
 <div id="pvpAsk" role="dialog" aria-modal="true" aria-labelledby="pvpAskT" hidden><p class="ptitle" id="pvpAskT"></p><p class="mpnote">受けると対戦が始まります。負けると爆発して、乗り物ごと対戦を始めた場所にもどります（消えません）。</p><div class="pfoot"><button type="button" id="pvpAskNo">ことわる</button><button type="button" class="pok" id="pvpAskGo">⚔ 受ける</button></div></div>
 <div id="specBar" hidden><span id="specTxt"></span><div class="sv"><button type="button" data-sv="eyeA"></button><button type="button" data-sv="eyeB"></button><button type="button" data-sv="backA"></button><button type="button" data-sv="backB"></button><button type="button" data-sv="top"></button><button type="button" data-sv="side"></button><button type="button" data-sv="auto"></button><button type="button" id="specSnd">🔊</button><button type="button" id="specX" aria-label="観戦をやめる">✕</button></div></div>
 <div id="monHud" hidden><span id="monHudTxt"></span><button type="button" id="monHudSnd">🔊</button><button type="button" id="monHudStop">やめる</button></div>
@@ -14134,7 +14156,8 @@ async function startNet() {
   ch.on('broadcast', { event: 'eject' }, ({ payload }) => { const p = heard(payload); if (p) onEject(p); });
   ch.on('broadcast', { event: 'bld' }, ({ payload }) => { const p = heard(payload); if (p) onBldMsg(p); });
   ch.on('broadcast', { event: 'vfx' }, ({ payload }) => { const p = heard(payload); if (p) onVfx(p); });
-  ch.on('broadcast', { event: 'pvp' }, ({ payload }) => { const p = heard(payload); if (p) onPvpNet(p); });   // プレイヤーどうしの対戦
+  ch.on('broadcast', { event: 'pvp' }, ({ payload }) => { const p = heard(payload); if (p) onPvpNet(p); });
+  ch.on('broadcast', { event: 'spvp' }, ({ payload }) => { const p = heard(payload); if (p) onSpvpNet(p); });   // 2026-12-21：プレイヤーどうしの潜水艦の対戦   // プレイヤーどうしの対戦
   ch.on('broadcast', { event: 'mon' }, ({ payload }) => { const p = heard(payload); if (p) onMonNet(p); });
   ch.on('broadcast', { event: 'dig' }, ({ payload }) => { const p = heard(payload); if (p) onDigNet(p); });   // 2026-12-02：だれかが地面を掘った・盛った   // モンスターの位置・HP・攻撃   // 発射・切り離し・1 回のエフェクト・乗り物のドア
   ch.on('presence', { event: 'leave' }, ({ key }) => { if (others.delete(key)) syncPeers(peerList()); });
@@ -15783,9 +15806,10 @@ function sendPing() {
 el('pingBtn').addEventListener('click', sendPing);
 // 2026-12-19：HP が満タンのとき ☰ から設計を変えられる（魚雷は新しい本数に入れかえ）。
 //   自分が出した潜水艦は、いちばん新しい設計を保存する。ほかの人の潜水艦（みんな使える）は、自分が乗っている間だけ（保存しない。降りると持ち主の設計にもどる）
-el('subRedesign').addEventListener('click', async () => {
+el('subRedesign').addEventListener('click', () => redesignMySub());
+async function redesignMySub() {
   const v = helmSub();
-  if (!v || aiBattle) return;
+  if (!v || aiBattle || (SPVP && SPVP.ph !== 'pick')) return;
   if (subHp(v) < hpMaxOf(v)) { showMsg('ダメージを受けている間は設計を変えられません'); return; }
   setMenu(false);
   const c = await openSubDesign(v.item, subScOf(v), `${v.name || '潜水艦'} の設計を変える`);
@@ -15799,7 +15823,7 @@ el('subRedesign').addEventListener('click', async () => {
   applySubCfg(v.item, c); v.ammo = null; v.hp = null; v.batE = null; v.chg = false; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
   if (v.shared && v.id && net.db && net.db.sndSet) net.db.sndSet(v.id, JSON.stringify({ sc: c })).then(() => showMsg('設計を変えて保存しました（魚雷は新しい本数に入れかえました）')).catch(() => showMsg('設計を変えました（保存はできませんでした）'));
   else showMsg('設計を変えました（魚雷は新しい本数に入れかえました）');
-});
+}
 let pingWarnTimer = 0;
 function onPing(p) {
   pingers.set(p.tab, clock.elapsedTime + PING_TIME);
@@ -16011,6 +16035,7 @@ async function startAiBattle(patKey) {
   const me = helmSub();
   if (!me) { showMsg('潜水艦に乗ってから「コンピュータと対戦」を選んでください'); return; }
   if (aiBattle || aiSubs.length) stopAiBattle(true);
+  if (SPVP) { showMsg('プレイヤーとの対戦中は、コンピュータと対戦できません'); return; }
   const pat = AI_PATS[patKey] || AI_PATS.normal, n = pat.subs.length;
   // 5km 離れた深い海をさがす（敵が何隻でも、それぞれ 5km 先に 20° ずつずらして並べる）。ランダムなら、自分も海のどこかへ移ってから
   let spots = null, mine = null;
@@ -16045,6 +16070,8 @@ async function startAiBattle(patKey) {
   }
   if (helmSub() !== me) { for (const u of subs) removeVehicle(u); return; }   // 準備のあいだに降りた
   aiSubs = subs; aiBattle = { pat, home, over: null, endAt: 0 }; lastSubSunk = false;
+  battleReady(me);   // 2026-12-21：はじめから 弾頭・誘導・デコイ 1 本ずつ装填ずみ・電池満タン（敵も同じ）
+  for (const u of subs) { u.batE = null; u.chg = false; preloadTubes(u.ai.tube, u.ai.ammo); }
   showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦が ${n} 隻います。音を立てずに探しましょう`);
 }
 // 対戦で撃った魚雷・デコイを全部消す（自分の画面で動かしているもの。自分の魚雷はみんなの画面からも消す）
@@ -16052,6 +16079,225 @@ function clearBattleTorps() {
   for (const t of [...torps]) if (t.ai || t.mine) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
   torpCalls.clear(); nearTorp = Infinity;
   subTarget = null; lastHeard.clear(); ghosts.clear(); helmShown = '';
+}
+/* ================= 2026-12-21：プレイヤーどうしの潜水艦の対戦（わんみゃさんの案） =================
+   1. 潜水艦に乗っている人が ☰ → ⚔ 対戦 →「プレイヤーと対戦」で相手を選ぶ → 相手に案内が届く
+   2. 相手が「参加する」を押すと、ふたりとも準備の画面へ。自分が出した潜水艦か、小型艦・中型艦・大型艦（シーキャットの大きさ違い）を選び、設計も変えられる
+   3. ふたりとも「準備完了」を押すと開始。誘った人（host）が 5km 以上はなれた深い海を 2 か所えらんで送る。それぞれ自分の艦をそこへ移す
+   4. 開始時：HP・魚雷・電池は満タン、発射管に 弾頭・誘導・デコイ を 1 本ずつ装填ずみ（コンピュータとの対戦も同じ）
+   5. どちらかが沈むと、5 秒後に ふたりとも元の場所へもどる（HP・魚雷・電池は元どおり）。降りる・やめる・相手がいなくなる と引き分け
+   知らせは 'spvp' イベント：ask（誘う）・yes／no（返事）・rdy（準備完了）・go（開始と位置）・sunk（沈んだ）・end（やめた） */
+const SPVP_MIN = 5000, SPVP_MAX = 7000, SPVP_WAIT = 5;
+let SPVP = null;   // { id, host, peer, name, ph:'ask'|'pick'|'battle'|'over', me:{rdy,v}, them:{rdy,v}, home, v, endAt, at }
+const spvpEmit = (d) => { if (net.room) net.room.emit('spvp', d).catch(() => {}); };
+const peerName = (tab) => { const o = net.others.get(tab); return (o && net.names.get(o.by)) || 'だれか'; };
+function preloadTubes(tb, am) {   // 弾頭・誘導・デコイを 1 本ずつ「装填ずみ（注水はまだ）」にする（残弾から減らす）
+  for (const k of ['war', 'guide', 'decoy']) {
+    const i = tb.st.indexOf('');
+    if (i < 0) break;
+    if (!am[k]) continue;
+    am[k]--; tb.st[i] = 'r'; tb.k[i] = k; tb.prog[i] = { m: 'snd', wp: [] };
+  }
+}
+function battleReady(v) {   // 対戦の始まり：自分の艦を満タンにして、1 本ずつ装填ずみ
+  v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.sunk = 0;
+  if (helmSub() === v) { Object.assign(tube, newTubes(tubesOf(v))); preloadTubes(tube, ammoOf(v)); helmShown = ''; }
+}
+const mySubs = () => vehicles.filter((v) => v.mine && vtype(v) === 'sub' && !v.sunk && !v.ai);
+// 小型艦・中型艦・大型艦：シーキャットの .glb をそのまま大きさだけ変える（いちばん上の部品の位置と大きさを何倍かにする）
+const SPVP_KINDS = [{ k: 's', name: '小型艦', s: 0.7 }, { k: 'm', name: '中型艦', s: 1.4 }, { k: 'l', name: '大型艦', s: 2.5 }];
+function scaleGlb(buf, s) {
+  const dv = new DataView(buf), jl = dv.getUint32(12, true);
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+  const roots = (j.scenes && j.scenes[j.scene || 0] && j.scenes[j.scene || 0].nodes) || [];
+  for (const i of roots) {
+    const n = j.nodes[i];
+    if (n.matrix) { n.matrix = n.matrix.map((x, k) => (k === 15 ? x : x * s)); continue; }
+    n.scale = (n.scale || [1, 1, 1]).map((x) => x * s);
+    if (n.translation) n.translation = n.translation.map((x) => x * s);
+  }
+  let js = new TextEncoder().encode(JSON.stringify(j));
+  const pad = (4 - (js.length % 4)) % 4;
+  if (pad) { const t = new Uint8Array(js.length + pad); t.set(js); t.fill(0x20, js.length); js = t; }
+  const rest = new Uint8Array(buf, 20 + jl);
+  const out = new Uint8Array(12 + 8 + js.length + rest.length), ov = new DataView(out.buffer);
+  out.set(new Uint8Array(buf, 0, 12)); ov.setUint32(8, out.length, true);
+  ov.setUint32(12, js.length, true); ov.setUint32(16, 0x4e4f534a, true); out.set(js, 20); out.set(rest, 20 + js.length);
+  return out.buffer;
+}
+function deepSpotNear(x, z, minDepth) {   // いちばん近い深い海（らせん状にさがす）
+  for (let r = 0; r <= 24000; r += 300) {
+    const n = Math.max(1, Math.round(r / 150));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
+      if (!outsideBox(px, pz, 200) && heightAt(px, pz) < -minDepth) return [px, pz];
+    }
+  }
+  return null;
+}
+function spvpStartSpots() {   // 5〜7km はなれた深い海を 2 か所
+  const deep = (x, z) => !outsideBox(x, z, 300) && heightAt(x, z) < -80;
+  for (let i = 0; i < 3000; i++) {
+    const ax = (Math.random() * 2 - 1) * 22000, az = (Math.random() * 2 - 1) * 22000;
+    if (!deep(ax, az)) continue;
+    const a = Math.random() * Math.PI * 2, d = SPVP_MIN + Math.random() * (SPVP_MAX - SPVP_MIN), bx = ax + Math.sin(a) * d, bz = az + Math.cos(a) * d;
+    if (!deep(bx, bz)) continue;
+    return [[Math.round(ax), Math.round(az), +(Math.random() * 6.28).toFixed(2)], [Math.round(bx), Math.round(bz), +(Math.random() * 6.28).toFixed(2)]];
+  }
+  return null;
+}
+// ☰ → ⚔ 対戦 の「プレイヤーと対戦」
+function renderSpvpList() {
+  const box = el('spvpList'); if (!box) return;
+  const inSub = !!helmSub();
+  if (SPVP) {
+    box.innerHTML = `<button class="mi" type="button" data-spvp="open">⚔ ${escH(SPVP.name)}さんとの対戦：${SPVP.ph === 'battle' ? '対戦中' : SPVP.ph === 'over' ? 'おわり' : SPVP.ph === 'ask' ? '返事を待っています' : '準備中（画面を開く）'}</button><button class="mi" type="button" data-spvp="quit">対戦をやめる</button>`;
+    return;
+  }
+  const list = [...net.others.entries()].filter(([, o]) => o && o.t).slice(0, 12);
+  if (!net.room) { box.innerHTML = '<small class="mh2">オンラインのときに、ほかのプレイヤーと対戦できます</small>'; return; }
+  if (!list.length) { box.innerHTML = '<small class="mh2">いまはほかのプレイヤーがいません</small>'; return; }
+  box.innerHTML = list.map(([tab, o]) => `<button class="mi" type="button" data-spvp="ask" data-tab="${escH(tab)}"${inSub && !aiBattle ? '' : ' disabled'}>⚔ ${escH(peerName(tab))}さんを誘う<small>${o.t.m === 'drive' ? '運転中' : ''}</small></button>`).join('')
+    + (inSub ? '' : '<small class="mh2">潜水艦に乗ってから誘えます</small>');
+}
+el('spvpList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-spvp]'); if (!b || b.disabled) return;
+  setMenu(false);
+  if (b.dataset.spvp === 'ask') spvpAsk(b.dataset.tab);
+  if (b.dataset.spvp === 'open') openSpvpDlg();
+  if (b.dataset.spvp === 'quit') spvpQuit(true);
+});
+function spvpAsk(tab) {
+  if (SPVP || aiBattle || !helmSub()) return;
+  if (!net.others.has(tab)) { showMsg('その人はもういません'); return; }
+  SPVP = { id: Math.random().toString(36).slice(2, 10), host: true, peer: tab, name: peerName(tab), ph: 'ask', me: { rdy: false, v: null }, them: { rdy: false, v: null }, at: Date.now() };
+  spvpEmit({ t: 'ask', id: SPVP.id, to: tab, n: myName || '' });
+  showMsg(`⚔ ${SPVP.name}さんに潜水艦の対戦の案内を送りました（返事を待っています）`);
+}
+function onSpvpNet(p) {
+  const d = p && p.data;
+  if (!d || typeof d.t !== 'string' || d.to !== myTab || typeof d.id !== 'string') return;
+  const from = p.tab;
+  if (d.t === 'ask') {
+    if (SPVP || aiBattle || OW.on || busRide) { spvpEmit({ t: 'no', id: d.id, to: from, why: OW.on ? 'べつの世界にいます' : '対戦中です' }); return; }
+    SPVP = { id: d.id, host: false, peer: from, name: (typeof d.n === 'string' && cleanName(d.n)) || peerName(from), ph: 'invited', me: { rdy: false, v: null }, them: { rdy: false, v: null }, at: Date.now() };
+    el('spvpAskT').textContent = `⚔ ${SPVP.name}さんから、潜水艦の対戦の案内が届きました`;
+    el('spvpAsk').hidden = false;
+    return;
+  }
+  if (!SPVP || SPVP.id !== d.id || SPVP.peer !== from) return;
+  if (d.t === 'no') { showMsg(`⚔ ${SPVP.name}さんは参加しませんでした${typeof d.why === 'string' ? `（${d.why.slice(0, 30)}）` : ''}`); SPVP = null; return; }
+  if (d.t === 'yes') { SPVP.ph = 'pick'; showMsg(`⚔ ${SPVP.name}さんが参加します。潜水艦を選んで「準備完了」を押してください`); openSpvpDlg(); return; }
+  if (d.t === 'rdy') { SPVP.them.rdy = d.on === 1; SPVP.them.v = typeof d.v === 'string' ? d.v.slice(0, 40) : null; SPVP.them.vn = typeof d.vn === 'string' ? d.vn.slice(0, 40) : ''; renderSpvpDlg(); spvpTryGo(); return; }
+  if (d.t === 'go' && !SPVP.host && SPVP.ph === 'pick') { const s = Array.isArray(d.b) && d.b.length === 3 ? d.b.map(Number) : null; if (s && s.every(Number.isFinite)) spvpBegin(s); return; }
+  if (d.t === 'sunk' && SPVP.ph === 'battle') { spvpOver('win'); return; }
+  if (d.t === 'end') { showMsg(`⚔ ${SPVP.name}さんが対戦をやめました${SPVP.ph === 'battle' ? '（引き分け）' : ''}`); spvpQuit(false); }
+}
+el('spvpAsk').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !SPVP) return;
+  el('spvpAsk').hidden = true;
+  if (b.id === 'spvpAskNo') { spvpEmit({ t: 'no', id: SPVP.id, to: SPVP.peer }); SPVP = null; return; }
+  if (b.id === 'spvpAskGo') { SPVP.ph = 'pick'; spvpEmit({ t: 'yes', id: SPVP.id, to: SPVP.peer }); openSpvpDlg(); }
+});
+// 準備の画面
+function openSpvpDlg() { if (!SPVP || SPVP.ph === 'battle') return; el('spvpDlg').hidden = false; renderSpvpDlg(); }
+function renderSpvpDlg() {
+  if (!SPVP || el('spvpDlg').hidden) return;
+  const cur = helmSub(), subs = mySubs();
+  el('spvpDlgT').textContent = `⚔ ${SPVP.name}さんと潜水艦の対戦`;
+  const them = SPVP.ph === 'ask' ? '返事を待っています…' : SPVP.them.rdy ? `✅ 準備完了（${escH(SPVP.them.vn || '潜水艦')}）` : '潜水艦を選んでいます…';
+  const curTxt = cur ? (() => { const c = subScOf(cur); return `<b>${escH(cur.name || '潜水艦')}</b>・${c && c.pw === 'd' ? `🔋 通常動力（電池 ${c.bat} 個）` : '☢ 原潜'}・最高 ${maxKt(cur)} ノット・HP ${hpMaxOf(cur)}・最大深度 ${maxDepthOf(cur)}m`; })() : 'まだ潜水艦に乗っていません';
+  el('spvpDlgB').innerHTML = `<p>相手：${them}</p><p>あなたの艦：${curTxt}</p>
+    <h4>自分が出した潜水艦</h4><div class="spl">${subs.length ? subs.map((v, i) => `<button type="button" data-sv="${i}"${v === cur ? ' aria-pressed="true"' : ''}>${escH(v.name || '潜水艦')}<small>${(v.item.size.z).toFixed(0)}m・HP ${hpMaxOf(v)}</small></button>`).join('') : '<small>ありません</small>'}</div>
+    <h4>新しく出す（設計も決める）</h4><div class="spl">${SPVP_KINDS.map((K) => `<button type="button" data-sk="${K.k}">${K.name}<small>長さ ${Math.round(30 * K.s)}m</small></button>`).join('')}</div>
+    <div class="row"><button type="button" data-q="design"${cur ? '' : ' disabled'}>🛠 設計を変える</button><button type="button" data-q="help">📖 説明</button></div>
+    <small>開始すると、5km 以上はなれたランダムな海へ移ります。HP・魚雷・電池は満タン、弾頭・誘導・デコイが 1 本ずつ装填ずみです（撃つ前に注水が要ります）。</small>
+    <div class="row"><button type="button" data-q="quit">やめる</button><button type="button" data-q="hide">閉じる</button><button type="button" class="go" data-q="rdy"${cur && SPVP.ph === 'pick' ? '' : ' disabled'} aria-pressed="${SPVP.me.rdy}">${SPVP.me.rdy ? '✅ 準備完了（取り消す）' : '準備完了'}</button></div>`;
+}
+el('spvpDlg').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled || !SPVP) return;
+  const q = b.dataset.q;
+  if (q === 'hide') { el('spvpDlg').hidden = true; return; }
+  if (q === 'quit') { el('spvpDlg').hidden = true; spvpQuit(true); return; }
+  if (q === 'help') { openSubHelp('battle'); return; }
+  if (q === 'rdy') { spvpSetReady(!SPVP.me.rdy); return; }
+  spvpSetReady(false);
+  if (q === 'design') { el('spvpDlg').hidden = true; await redesignMySub(); if (SPVP && SPVP.ph === 'pick') openSpvpDlg(); return; }
+  if (b.dataset.sv != null) {
+    const v = mySubs()[+b.dataset.sv]; if (!v || v === helmSub()) return;
+    if (v.remote) { showMsg(`${v.name} はほかの人が使っています`); return; }
+    if (ride) { leaveRide(true); if (ride) return; }
+    if (aboard) getOff();
+    takeWheel(v); showMsg(`${v.name} に乗りました`); renderSpvpDlg(); return;
+  }
+  if (b.dataset.sk) {
+    const K = SPVP_KINDS.find((x) => x.k === b.dataset.sk); if (!K) return;
+    el('spvpDlg').hidden = true;
+    if (ride) { leaveRide(true); if (ride) { openSpvpDlg(); return; } }
+    if (aboard) getOff();
+    const at = deepSpotNear(player.pos.x, player.pos.z, 40);
+    if (!at) { showMsg('深い海が見つかりませんでした'); openSpvpDlg(); return; }
+    player.pos.set(at[0], SEA - 1, at[1]); player.mode = 'swim'; player.vy = 0;
+    const before = new Set(vehicles);
+    try { await addPropFromBuffer(scaleGlb(b64ToBuf(SEACAT_GLB_B64), K.s), K.name, 'sub'); }
+    catch (err) { showMsg(err && err.reasons ? err.reasons.join(' ') : `${K.name} を出せませんでした`); }
+    const nv = vehicles.find((v) => !before.has(v) && v.mine && vtype(v) === 'sub');
+    if (nv) { takeWheel(nv); showMsg(`${K.name} に乗りました`); }
+    if (SPVP && SPVP.ph === 'pick') openSpvpDlg();
+  }
+});
+function spvpSetReady(on) {
+  if (!SPVP || SPVP.ph !== 'pick') return;
+  const v = helmSub();
+  if (on && !v) { showMsg('潜水艦に乗ってから「準備完了」を押してください'); return; }
+  if (SPVP.me.rdy === on && (!on || SPVP.me.v === v)) return;
+  SPVP.me.rdy = on; SPVP.me.v = on ? v : null;
+  spvpEmit({ t: 'rdy', id: SPVP.id, to: SPVP.peer, on: on ? 1 : 0, v: v && v.id != null ? String(v.id) : '', vn: v ? String(v.name || '').slice(0, 40) : '' });
+  renderSpvpDlg(); spvpTryGo();
+}
+function spvpTryGo() {   // 誘った人が、ふたりの準備完了を見て始める
+  if (!SPVP || !SPVP.host || SPVP.ph !== 'pick' || !SPVP.me.rdy || !SPVP.them.rdy) return;
+  const sp = spvpStartSpots();
+  if (!sp) { showMsg('対戦できる深い海が見つかりませんでした'); return; }
+  spvpEmit({ t: 'go', id: SPVP.id, to: SPVP.peer, a: sp[0], b: sp[1] });
+  spvpBegin(sp[0]);
+}
+function spvpBegin(s) {
+  const v = helmSub();
+  if (!v || v !== SPVP.me.v) { spvpEmit({ t: 'end', id: SPVP.id, to: SPVP.peer }); showMsg('潜水艦に乗っていないので、対戦を始められませんでした'); spvpQuit(false); return; }
+  el('spvpDlg').hidden = true; el('spvpAsk').hidden = true;
+  SPVP.ph = 'battle'; SPVP.v = v; SPVP.home = { v, x: v.pos.x, z: v.pos.y, h: v.h, y: v.y };
+  clearBattleTorps();
+  v.pos.set(s[0], s[1]); v.h = s[2]; v.vF = 0; v.y = SEA; v.dive = 0; v.trim = 0;
+  initOrders(v); battleReady(v); mapImg = null; mapBuild = null; mapTick = 1;
+  lastSubSunk = false;
+  showMsg(`⚔ ${SPVP.name}さんとの対戦開始！ 5km 以上はなれたどこかにいます。弾頭・誘導・デコイが 1 本ずつ装填ずみです（撃つ前に注水）`);
+}
+function spvpOver(res) {
+  if (!SPVP || SPVP.ph !== 'battle') return;
+  SPVP.ph = 'over'; SPVP.endAt = clock.elapsedTime + SPVP_WAIT;
+  showMsg(res === 'win' ? `🏆 ${SPVP.name}さんの潜水艦を撃沈！ あなたの勝ちです（${SPVP_WAIT} 秒後に元の場所へもどります）` : `💥 あなたの潜水艦が沈みました。${SPVP.name}さんの勝ちです…（${SPVP_WAIT} 秒後に元の場所へもどります）`);
+}
+function spvpQuit(tell) {
+  if (!SPVP) return;
+  const S = SPVP;
+  if (tell) spvpEmit({ t: 'end', id: S.id, to: S.peer });
+  SPVP = null;
+  el('spvpDlg').hidden = true; el('spvpAsk').hidden = true;
+  if (S.ph === 'battle' || S.ph === 'over') { clearBattleTorps(); if (S.home) aiReturnHome(S.home); }
+  else if (tell) showMsg('対戦をやめました');
+}
+function stepSpvp() {
+  const S = SPVP; if (!S) return;
+  if (!net.others.has(S.peer) && Date.now() - S.at > 5000) { showMsg(`⚔ ${S.name}さんがいなくなったので、対戦をやめました`); spvpQuit(false); return; }
+  if (S.ph === 'ask' && Date.now() - S.at > 60000) { showMsg(`⚔ ${S.name}さんから返事がありませんでした`); SPVP = null; return; }
+  if (S.ph === 'invited' && Date.now() - S.at > 60000) { el('spvpAsk').hidden = true; spvpEmit({ t: 'no', id: S.id, to: S.peer }); SPVP = null; return; }
+  if (S.ph === 'pick' && S.me.rdy && helmSub() !== S.me.v) spvpSetReady(false);   // 降りた・乗りかえた
+  if (S.ph === 'battle') {
+    if (S.v.sunk || lastSubSunk) { spvpEmit({ t: 'sunk', id: S.id, to: S.peer }); spvpOver('lose'); return; }
+    if (helmSub() !== S.v) { showMsg('⚔ 潜水艦を降りたので、対戦は引き分けになりました'); spvpQuit(true); }
+  }
+  if (S.ph === 'over' && clock.elapsedTime >= S.endAt) { const H = S.home; SPVP = null; clearBattleTorps(); if (H) aiReturnHome(H); }
 }
 function stopAiBattle(quiet, goHome) {
   if (!aiBattle && !aiSubs.length) return;
@@ -16375,7 +16621,8 @@ function setMenu(open) {
     el('semiBtn').hidden = !canAuto(); el('semiBtn').textContent = SEMI.on ? '🚙 半自動運転をやめる' : '🚙 半自動運転（行き先なしで道なりに）';
     // コンピュータ対戦は潜水艦を操縦しているときだけ（対戦中は「やめる」も）
     const inSub = driving && ride && vtype(ride) === 'sub' && !ride.ai;
-    el('aiMenu').hidden = !(inSub || aiBattle); el('aiStart').hidden = !inSub || !!aiBattle; el('aiStop').hidden = !aiBattle; el('subRedesign').hidden = !inSub || !!aiBattle || !helmSub();
+    el('aiMenu').hidden = !(inSub || aiBattle || SPVP); el('aiStart').hidden = !inSub || !!aiBattle || !!SPVP; el('aiStop').hidden = !aiBattle; el('subRedesign').hidden = !inSub || !!aiBattle || !helmSub() || !!(SPVP && SPVP.ph !== 'pick');
+    renderSpvpList();
     el('seacatBtn').hidden = !(!driving && !aboard && (player.mode === 'swim' || player.mode === 'dive'));
     renderSubMenu();
   } else { setMyList(false); setMoveList(false); setMonList(false); }
@@ -16385,7 +16632,7 @@ const SUBMENU_KEY = 'world.subMenuOpen';
 const hiddenChain = (n) => { for (; n && n !== document.body; n = n.parentElement) if (n.hidden) return true; return false; };
 function subMenuMode() {
   const subV = (driving && ride && vtype(ride) === 'sub' && !ride.ai) || (aboard && aboard.v && vtype(aboard.v) === 'sub');
-  return !!(subV || aiBattle);
+  return !!(subV || aiBattle || (SPVP && SPVP.ph !== 'invited'));
 }
 function renderSubMenu() {
   const on = subMenuMode();
@@ -16532,6 +16779,14 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <tr><td>ソナー装置</td><td>1 個 = スペース ${SONAR_COST}。多いほど位置が正確・爆発のあと早く聞こえる</td></tr></table>
 <p>重いほど回頭・加速・減速・トリムの傾きがにぶくなります。</p>` },
     battle: { t: '⚔ 対戦', h: `${me}
+<h4>プレイヤーと対戦</h4>
+<ul><li>潜水艦に乗って ☰ → ⚔ 対戦 →「○○さんを誘う」。相手に案内が届き、「参加する」を押すと ふたりとも準備の画面になります。</li>
+<li>準備の画面で、自分が出した潜水艦か、新しく 小型艦（${Math.round(30 * 0.7)}m）・中型艦（${Math.round(30 * 1.4)}m）・大型艦（${Math.round(30 * 2.5)}m）を選び、「🛠 設計を変える」で動力・電池・武装などを自由に決めます。</li>
+<li>ふたりとも「準備完了」を押すと開始。おたがい ${SPVP_MIN / 1000}km 以上はなれたランダムな深い海から始まります。</li>
+<li>相手を沈めたら勝ち。降りる・やめる・相手がいなくなると引き分けです。終わると 5 秒後に元の場所へもどります。</li></ul>
+<h4>はじまりの状態（プレイヤー・コンピュータどちらとの対戦も）</h4>
+<ul><li>HP・魚雷・電池は満タン。発射管に 弾頭・誘導・デコイ が 1 本ずつ <b>装填ずみ</b>（撃つ前に注水 10 秒が要る）。</li></ul>
+<h4>コンピュータと対戦</h4>
 <ul><li>☰ → ⚔ 対戦 で、コンピュータの潜水艦と戦えます（あなたの画面だけ）。敵は ${AI_START / 1000}km 先のどこかにいます。</li>
 <li>1対1 の敵はあなたと同じ設計（動力も同じ）。1対2・1対3 は 高速型（浅く速い・うるさい）、重装型（頑丈・静か・耳がいい）がまざります。</li>
 <li>通常動力の敵は、電池が減ると浅いところへ上がって充電します（そのときは音が聞こえるチャンス）。</li>
@@ -31023,7 +31278,7 @@ function frame() {
   stepWeaponBlast(dt);
   stepAegis(dt);
   stepCrush(dt);
-  stepAi(dt);
+  stepAi(dt); stepSpvp();
   stepVoice(dt);
   stepWmap(dt);
   stepShells(dt);
