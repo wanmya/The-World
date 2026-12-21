@@ -529,13 +529,21 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #helm .hq button.fire { background: #c8402a; color: #fff; border-color: transparent; font-size: 14px; }
 #helm .hq button:disabled { opacity: 0.55; cursor: default; }
 #helm .hmsg { margin-top: 6px; font-size: 11px; color: var(--ink-dim); }
+#helm .pinfo { margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--ink); }
+#helm.mini .pinfo { display: none; }
 #helm .htabs .minibtn { flex: 0 0 36px; }
 #helm.mini #helmNav, #helm.mini #helmTorp, #helm.mini .hmsg { display: none !important; }
 #helm .hq button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: transparent; }
 #helm .hrow.off, #helm .dial.off { display: none !important; }
 #helm .tubes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
-#helm .tubes span { display: flex; justify-content: center; align-items: baseline; gap: 4px; padding: 3px 0; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: 800 13px var(--font-mono); color: var(--ink-dim); }
+#helm .tubes button.sel { outline: 3px solid #2a6fdb; outline-offset: 1px; }
+#helm .tubes .tf { background: #7cc4f2; color: #06324d; border-color: transparent; }
+#helm .tubes .tw { background: #c8402a; color: #fff; border-color: transparent; }
+#helm #progRow .hq button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+#helm .tubes button { display: flex; cursor: pointer; touch-action: manipulation; }
+#helm .tubes button, #helm .tubes span { justify-content: center; align-items: baseline; gap: 4px; padding: 3px 0; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: 800 13px var(--font-mono); color: var(--ink-dim); }
 #helm .tubes small { font: 500 10px var(--font-ui); }
+#helm .tubes .tr small, #helm .tubes .tw small, #helm .tubes .tf small, #helm .tubes .tl small { color: inherit; }
 #helm .tubes .tr { background: #1f8f5f; color: #fff; border-color: transparent; }
 #helm .tubes .tl { background: #f2b33d; color: #222; border-color: transparent; }
 #helm .tubes .tq { background: #fdf3dc; color: #7a5a12; }
@@ -996,7 +1004,8 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="hq"><button type="button" data-tt="war" aria-pressed="true">弾頭</button><button type="button" data-tt="guide" aria-pressed="false">誘導</button><button type="button" data-tt="decoy" aria-pressed="false">デコイ</button></div>
     <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:100" aria-label="魚雷の深度 100 増やす">▲</button><b id="vTdpH">0</b><button type="button" data-n="tdp:-100" aria-label="魚雷の深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
     <div class="tubes" id="tubeRow"></div>
-    <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" class="fire" id="fireBtn">発射</button></div>
+    <div id="progRow" hidden><div class="hq"><button type="button" data-q="pSnd">🎧 音を追う</button><button type="button" data-q="pWp">📍 通過点</button><button type="button" data-q="pPut" id="pPutBtn">レーダーに置く</button><button type="button" data-q="pClr" id="pClrBtn">1 つ消す</button></div><div class="pinfo" id="progInfo"></div></div>
+    <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" data-q="flood" id="floodBtn">注水</button><button type="button" data-q="floodAll" id="floodAllBtn">全門注水</button><button type="button" class="fire" id="fireBtn">発射</button></div>
     <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
   </div>
   <div class="hmsg" id="helmMsg"></div>
@@ -8617,6 +8626,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyQ' && !e.repeat) toggleRearView();   // 視点：前方 ⇄ 後方（好きな角度のときは前方へ）
   if (e.code === 'KeyG') { if (driving && ride && ride.item.gear) gearToggle(ride); else fireTorpedo(); }   // 航空機のギア
   if (e.code === 'KeyB') loadTubes();
+  if (e.code === 'KeyH' && !e.repeat && helmSub()) floodTubes(e.shiftKey);   // 2026-12-21：注水（Shift で全門）
   if (e.code === 'KeyN') sendPing();
   if (e.code === 'KeyX' && ride && vtype(ride) === 'robot') ejectRobot();
   if (e.code === KB.swap && !e.repeat && !e.__vk && plCanAct()) plSwap();   // 2026-12-02：歩いているとき 武器・道具の持ちかえ（キーは設定できる）
@@ -14192,7 +14202,7 @@ const K = (k, t) => `<span>${k.map((x) => `<kbd>${x}</kbd>`).join('')}${t}</span
 const KEYS_HTML = {
   car: K(['W'], 'アクセル') + K(['S'], 'ブレーキ／バック') + K(['A', 'D'], 'ハンドル') + K(['Space'], 'サイドブレーキ') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
   ship: K(['W'], '前へ') + K(['S'], '後ろへ') + K(['A', 'D'], 'かじ') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
-  sub: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['Space'], '浅く') + K(['C'], '深く') + K(['B'], '装填') + K(['G'], '発射（艦首の向き）') + K(['N'], 'ピンガー') + K(['L'], 'ライト') + K(['P'], '潜望鏡') + K(['Z', 'X'], '潜望鏡を回す') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる'),
+  sub: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['Space'], '浅く') + K(['C'], '深く') + K(['B'], '装填') + K(['H'], '注水（Shift+H 全門）') + K(['G'], '発射') + K(['N'], 'ピンガー') + K(['L'], 'ライト') + K(['P'], '潜望鏡') + K(['Z', 'X'], '潜望鏡を回す') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる'),
   plane: K(['W'], '出力を上げる') + K(['S'], '下げる・ブレーキ') + K(['A', 'D'], '曲がる') + K(['Space'], '上昇') + K(['C'], '下降') + K(['G'], 'ギア') + K(['Q'], '視点') + K(['E'], '降りる'),
   jet: K(['W', 'S'], '推力（地上で出力ゼロのまま S：ブレーキ・逆噴射）') + K(['A', 'D'], 'かたむける・地上はハンドル') + K(['Space', '↓'], '機首上げ') + K(['C', '↑'], '機首下げ') + K(['G'], 'ギア') + K([',', '.'], 'フラップ') + K(['/'], 'スピードブレーキ') + K(['U'], 'AP') + K(['Y'], 'オートスロットル') + K(['Q'], '視点') + K(['E'], '降りる'),
   ride: K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点・ホイールで距離</span>',
@@ -14355,6 +14365,7 @@ function stepMapImage(px, pz) {
 mapEl.addEventListener('click', (e) => {   // 小さいときはタップで拡大。大きいときは「近く／全体」と「閉じる」
   if ((helmAegis() || helmSub()) && mapEl.classList.contains('big') && e.target === mapCv) {   // イージス艦・潜水艦：印をタップして目標にする
     const r0 = mapCv.getBoundingClientRect(), s = 296 / r0.width, px = (e.clientX - r0.left) * s, py = (e.clientY - r0.top) * s;
+    if (helmSub() && wpEditTube >= 0) { wpAddAt(px, py); return; }   // 2026-12-21：誘導魚雷の通過点を置く
     let best = null, bd = 22;
     for (const m of radarMarks) { const d = Math.hypot(m.px - px, m.py - py); if (d < bd) { bd = d; best = m; } }
     if (best) { if (helmAegis()) selectTarget(best.t); else selectSubTarget(best.t.key); }
@@ -14455,6 +14466,7 @@ function updateMap(dt) {
     for (const [k, g] of ghosts) contact(g.x, g.z, g.y, k, false, true);   // さっきまで居た点（水色の輪）
     for (const c of subContacts()) contact(c.x, c.z, c.y, c.key, c.parked);
   }   // 音（動いている・装填中・撃った直後）とピンガー、デコイ
+  if (!ag && v === helmSub()) drawWpRoute(v, polar, big);
   if (!ag) for (const t of torps) if (!t.decoy) {
     if (!torpOnRadar(t, v)) continue;   // 2026-12-20：近づいてから 1500m 以上はなれた魚雷は映さない
     const p = polar(t.x, t.z);
@@ -14505,7 +14517,8 @@ const KT = 1852 / 3600;   // 1 ノット = 0.514 m/s
 const COMPASS = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
 const compassName = (b) => COMPASS[Math.round(b / 45) % 8];
 // 指示（操艦）と、次に装填する魚雷の設定
-const ord = { hdg: 0, kt: 0, dp: 0, ang: 0, spd: 0, rev: false, ttype: 'war', tdp: 10, tdist: 400, ttime: 20 };
+// ttype：次に装填する種類。gdist：誘導魚雷が自爆する距離（30km ＝ 自爆しない）
+const ord = { hdg: 0, kt: 0, dp: 0, ang: 0, spd: 0, rev: false, ttype: 'war', tdp: 10, tdist: 400, gdist: 30000, ttime: 20 };
 // 旋回中の指示：null か {mode:'left'|'right'|'course', remain（残りの角度）, prevB（前の方位）}
 let helmTurn = null;
 const TURN_NAME = { left: '取舵', right: '面舵', course: '針路' };
@@ -14553,24 +14566,36 @@ function onHpSync(p) {
 const subHp = (v) => (v.hp == null ? hpMaxOf(v) : v.hp);
 function subMax(v) { const m = v.item.def.vehicle.maxSpeed; return vtype(v) === 'sub' ? m * Math.max(0, subHp(v)) / hpMaxOf(v) : m; }   // 潜水艦の最高速度は HP に比例（満タンで 30 ノット）
 function maxKt(v) { return Math.round(subMax(v) / KT); }
-// 魚雷発射管 4 門：「装填」を 1 回押すごとに 1 門。1 番から順に 1 門ずつ、1 門 25 秒。装填中と発射後 2 秒は音が出る
-const LOAD_TIME = 25, TUBES = 4;
+/* 魚雷発射管（2026-12-21 わんみゃさんのルール）：
+   装填は 1 本 3 分、1 門ずつ順番に。装填するときに種類（弾頭・誘導・デコイ）を決める。装填の音は相手に聞こえない。
+   撃つ前に注水が要る：1 門ずつでも、まとめてでも 10 秒。注水の 10 秒間は音が出て、相手に聞こえる（注水音）。発射後 2 秒も音が出る */
+const LOAD_TIME = 180, FLOOD_TIME = 10, TUBES = 4;
 // 残弾：潜水艦ごとに 弾頭 20・誘導 10・デコイ 10
 const TNAME = { war: '弾頭魚雷', guide: '誘導魚雷', decoy: 'デコイ' };
 const AMMO = { war: 20, guide: 10, decoy: 10 };
 const ammoOf = (v) => v.ammo || (v.ammo = subAmmoOf(v));   // 2026-12-19：設計で決めた本数
-// 発射管：st は門ごとに ''（空）・'q'（装填待ち）・'l'（装填中）・'r'（装填ずみ）。種類は撃つときに選ぶ
-const newTubes = (n = TUBES) => ({ st: Array(Math.max(1, Math.min(16, n))).fill(''), q: [], until: 0, firedAt: -99, done: 0 });
+// 発射管：st は門ごとに ''（空）・'q'（装填待ち）・'l'（装填中）・'r'（装填ずみ・水なし）・'f'（注水中）・'w'（注水ずみ＝撃てる）。
+//   k：門ごとの魚雷の種類（装填するときに決まる）。prog：誘導魚雷のプログラム {m:'snd'（エンジン音を追う）|'wp'（通過点）, wp:[{x,z}…最大 3]}
+//   fl：門ごとの注水が終わる時刻。floodEnd：注水音が止む時刻。sel：選んでいる門
+const newTubes = (n = TUBES) => { const N = Math.max(1, Math.min(16, n)); return { st: Array(N).fill(''), k: Array(N).fill(''), prog: Array.from({ length: N }, () => ({ m: 'snd', wp: [] })), fl: Array(N).fill(0), q: [], until: 0, floodEnd: 0, firedAt: -99, done: 0, sel: 0 }; };
 const tube = newTubes();
 const tubesOf = (v) => (v && v.item.subTubes ? v.item.subTubes.length : TUBES);   // 2026-12-19：魚雷_N の数＝発射管の数
 const tubeCount = (tb, k) => tb.st.filter((x) => x === k).length;
-function tubeQueue(tb, total) {   // 空いている門を 1 つ装填待ちにする。門の番号（0 なら無理）
+function tubeQueue(tb, type) {   // 空いている門を 1 つ、その種類で装填待ちにする。門の番号（0 なら無理）
   const i = tb.st.indexOf('');
-  if (i < 0 || tb.st.filter(Boolean).length >= total) return 0;
-  tb.st[i] = 'q'; tb.q.push(i);
+  if (i < 0) return 0;
+  tb.st[i] = 'q'; tb.k[i] = type; tb.prog[i] = { m: 'snd', wp: [] }; tb.q.push(i);
   return i + 1;
 }
+// 注水：装填ずみ（水なし）の門に水を入れる。10 秒（何門まとめても 10 秒）。始めた門の数
+function tubeFlood(tb, t, which) {
+  let n = 0;
+  tb.st.forEach((x, i) => { if (x === 'r' && (which == null || which === i)) { tb.st[i] = 'f'; tb.fl[i] = t + FLOOD_TIME; n++; } });
+  if (n) tb.floodEnd = Math.max(tb.floodEnd, t + FLOOD_TIME);
+  return n;
+}
 function tubeStep(tb, t) {   // 装填が終わったら次の門へ。新しく始めた門の番号を返す
+  tb.st.forEach((x, i) => { if (x === 'f' && t >= tb.fl[i]) { tb.st[i] = 'w'; tb.flDone = (tb.flDone || 0) + 1; } });
   const li = tb.st.indexOf('l');
   if (li >= 0 && t >= tb.until) { tb.st[li] = 'r'; tb.done = li + 1; }
   if (!tb.st.includes('l')) {
@@ -14580,13 +14605,18 @@ function tubeStep(tb, t) {   // 装填が終わったら次の門へ。新しく
   }
   return 0;
 }
-function tubeFire(tb) { const i = tb.st.indexOf('r'); if (i >= 0) tb.st[i] = ''; return i + 1; }
+// 撃つ門：選んだ門が注水ずみならそれ、ちがえば注水ずみの最初の門（type を渡すとその種類だけ）。-1 ならなし
+function tubePick(tb, type) {
+  if (tb.st[tb.sel] === 'w' && (!type || tb.k[tb.sel] === type)) return tb.sel;
+  return tb.st.findIndex((x, i) => x === 'w' && (!type || tb.k[i] === type));
+}
+function tubeFire(tb, i) { if (i >= 0) { tb.st[i] = ''; tb.k[i] = ''; tb.fl[i] = 0; tb.prog[i] = { m: 'snd', wp: [] }; } return i + 1; }
 // 魚雷が爆発してから 30 秒間は、だれの音も聞こえない（2026-12-19：5 → 30 秒。ソナーで聞こえる 15km より遠い爆発は関係ない）
 const DEAF_TIME = 30;
 let deafUntil = 0;
 const deaf = () => clock.elapsedTime < deafUntil;
 // 音：スクリューを回して進んでいる（機関停止の惰性は無音）・装填中・撃った直後
-function subNoisy(v) { return !deaf() && ((Math.abs(v.vF) > 0.3 && ord.kt !== 0) || clock.elapsedTime < tube.until || clock.elapsedTime - tube.firedAt < 2); }
+function subNoisy(v) { return !deaf() && ((Math.abs(v.vF) > 0.3 && ord.kt !== 0) || clock.elapsedTime < tube.floodEnd || clock.elapsedTime - tube.firedAt < 2); }   // 2026-12-21：装填は無音、注水の 10 秒は音が出る
 const helmSub = () => (driving && ride && vtype(ride) === 'sub' ? ride : null);
 const subDepth = (v) => Math.max(0, SEA - v.y);
 const seabedAt = (x, z) => Math.max(0, SEA - heightAt(x, z));
@@ -14595,26 +14625,107 @@ function initOrders(v) {
   ord.ang = 0; ord.spd = 0; ord.rev = false; helmTurn = null;
   ord.tdp = Math.max(2, Math.round(subDepth(v)) || 10);
   helmShown = '';
-  Object.assign(tube, newTubes(tubesOf(v))); subTarget = null; lastHeard.clear(); ghosts.clear();
+  Object.assign(tube, newTubes(tubesOf(v))); wpEditTube = -1; subTarget = null; lastHeard.clear(); ghosts.clear();
 }
 function loadTubes() {
   const v = helmSub();
   if (!v) return;
-  const am = ammoOf(v), total = am.war + am.guide + am.decoy;
-  if (!total) { showMsg('残弾がありません'); return; }
-  if (!tube.st.includes('')) { showMsg(`発射管 ${tube.st.length} 門とも、装填ずみか装填待ちです`); return; }
-  const k = tubeQueue(tube, total);
-  if (!k) { showMsg('これ以上装填できる魚雷がありません'); return; }
+  const am = ammoOf(v), type = ord.ttype;
+  if (!am[type]) { showMsg(`${TNAME[type]}の残弾がありません。ほかの種類を選んでから「装填」を押してください`); return; }
+  if (!tube.st.includes('')) { showMsg(`発射管 ${tube.st.length} 門とも、使っています`); return; }
+  const k = tubeQueue(tube, type);
+  if (!k) return;
+  am[type]--; tube.sel = k - 1;   // 装填した時点で種類が決まる（残弾から減らす）
   stepTubes();
-  if (tube.st[k - 1] === 'q') showMsg(`${k} 番も装填します（前の門が終わってから 25 秒）`);
+  if (tube.st[k - 1] === 'q') showMsg(`${k} 番に${TNAME[type]}を装填します（前の門が終わってから 3 分）`);
   helmShown = '';
 }
 function stepTubes() {
   const k = tubeStep(tube, clock.elapsedTime);
-  if (tube.done) { showMsg(`${tube.done} 番発射管の装填が終わりました（装填ずみ ${tubeCount(tube, 'r')} 門）`); tube.done = 0; helmShown = ''; }
-  if (k) {
-    showMsg(`${k} 番発射管の装填をはじめました（25 秒・音が出ます）`); helmShown = '';
-    if (net.room) net.room.emit('load', {}).catch(() => {});   // 注水音（近くの潜水艦に聞こえる）
+  if (tube.done) { showMsg(`${tube.done} 番発射管（${TNAME[tube.k[tube.done - 1]]}）の装填が終わりました。撃つ前に「注水」してください`); tube.done = 0; helmShown = ''; }
+  if (tube.flDone) { const w = tube.st.map((x, i) => (x === 'w' ? i + 1 : 0)).filter(Boolean); showMsg(`注水が終わりました。撃てる門：${w.join('・')} 番`); tube.flDone = 0; helmShown = ''; }
+  if (k) { showMsg(`${k} 番発射管に${TNAME[tube.k[k - 1]]}の装填をはじめました（3 分・相手には聞こえません）`); helmShown = ''; }
+}
+// 注水（all：装填ずみの門を全部。ちがえば選んだ門）。10 秒・相手に注水音が聞こえる
+function floodTubes(all) {
+  const v = helmSub();
+  if (!v) return;
+  stepTubes();
+  const which = all ? null : tube.st[tube.sel] === 'r' ? tube.sel : tube.st.indexOf('r');
+  if (which === -1) { showMsg(tube.st.some((x) => x === 'f') ? '注水中です' : '注水できる門がありません（装填ずみの門だけ注水できます）'); return; }
+  const n = tubeFlood(tube, clock.elapsedTime, which);
+  if (!n) return;
+  showMsg(`${all ? `${n} 門まとめて` : `${which + 1} 番を`}注水しています（10 秒・注水音は相手に聞こえます）`);
+  if (net.room) net.room.emit('load', {}).catch(() => {});   // 注水音（近くの潜水艦に聞こえる）
+  helmShown = '';
+}
+/* 誘導魚雷のプログラム：通過点（最大 3）をレーダーをタップして置く。wpEditTube：いま点を置いている門（-1 なら置いていない） */
+let wpEditTube = -1;
+function wpEdit(on) {
+  wpEditTube = on ? tube.sel : -1;
+  if (on) { mapEl.classList.add('big'); showMsg('大きいレーダーをタップして通過点を置いてください（最大 3 つ。最後の点のあとはまっすぐ進みます）'); }
+  mapTick = 1; helmShown = '';
+}
+// 通過点の道のり：点ごとに { x, z, cum（艦からの航程）, me（艦からのまっすぐの距離） }。sd：自爆する点（なければ null）
+function progPath(v, wp, sdDist) {
+  let px = v.pos.x, pz = v.pos.y, cum = 0, h = v.h, sd = null;
+  const pts = wp.map((q) => {
+    const L = Math.hypot(q.x - px, q.z - pz);
+    if (!sd && sdDist < cum + L) { const f = (sdDist - cum) / Math.max(1, L); sd = { x: px + (q.x - px) * f, z: pz + (q.z - pz) * f }; }
+    if (L > 0.5) h = Math.atan2(q.x - px, q.z - pz);
+    cum += L; px = q.x; pz = q.z;
+    return { x: q.x, z: q.z, cum, me: Math.hypot(q.x - v.pos.x, q.z - v.pos.y) };
+  });
+  if (!sd && sdDist < GUIDE_RANGE) { const r = sdDist - cum; sd = { x: px + Math.sin(h) * r, z: pz + Math.cos(h) * r }; }   // 最後の点のあとは、まっすぐ
+  return { pts, sd, end: { x: px, z: pz, h } };
+}
+const fmtM = (m) => `${Math.round(m).toLocaleString('ja-JP')}m`;
+function progText(v, pr) {
+  if (pr.m !== 'wp') return `🎧 エンジン音を探知して追う${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : '（当たるまで・自爆なし）'}`;
+  if (!pr.wp.length) return '📍 通過点がまだありません。「レーダーに置く」を押して、大きいレーダーをタップ';
+  const P = progPath(v, pr.wp, ord.gdist);
+  return P.pts.map((q, i) => `P${i + 1}：航程 <b>${fmtM(q.cum)}</b>（艦から ${fmtM(q.me)}）`).join('<br>') + `<br>${ord.gdist < GUIDE_RANGE ? `自爆：${fmtM(ord.gdist)}${ord.gdist < P.pts[P.pts.length - 1].cum ? '（最後の点より手前！）' : `（最後の点のあと ${fmtM(ord.gdist - P.pts[P.pts.length - 1].cum)} まっすぐ）`}` : '自爆なし（最後の点のあとはまっすぐ）'}`;
+}
+// レーダー（大）をタップした所に通過点を置く
+function wpAddAt(px, py) {
+  const v = helmSub(), pr = v && tube.prog[wpEditTube];
+  if (!pr || tube.k[wpEditTube] !== 'guide') { wpEdit(false); return; }
+  const RANGE = radarR.sub, k = 132 / RANGE, dx = px - 148, dy = py - 148;
+  if (Math.hypot(dx, dy) > 132) return;
+  const d = Math.hypot(dx, dy) / k, b = (Math.atan2(dx, -dy) * 180) / Math.PI + bearingOf(v.h), h = hOfBearing(b);
+  const x = v.pos.x + Math.sin(h) * d, z = v.pos.y + Math.cos(h) * d;
+  if (outsideBox(x, z, 5)) { showMsg('世界の外には置けません'); return; }
+  pr.m = 'wp'; pr.wp.push({ x, z });
+  const P = progPath(v, pr.wp, ord.gdist), q = P.pts[P.pts.length - 1];
+  showMsg(`通過点 P${pr.wp.length}：航程 ${fmtM(q.cum)}・艦から ${fmtM(q.me)}${heightAt(x, z) > SEA - 3 ? '（⚠ 陸か浅瀬です）' : ''}`);
+  if (pr.wp.length >= 3) wpEdit(false);
+  mapTick = 1; helmShown = '';
+}
+// レーダーに通過点の道すじを描く（選んでいる門が通過点の誘導魚雷のとき）
+function drawWpRoute(v, polar, big) {
+  const pr = tube.prog[tube.sel];
+  if (tube.k[tube.sel] !== 'guide' || !pr || pr.m !== 'wp' || !pr.wp.length) return;
+  const P = progPath(v, pr.wp, ord.gdist);
+  mapCx.strokeStyle = '#ffe14a'; mapCx.lineWidth = 1.6; mapCx.setLineDash([5, 4]);
+  mapCx.beginPath(); mapCx.moveTo(148, 148);
+  for (const q of P.pts) { const p = polar(q.x, q.z); mapCx.lineTo(p.x, p.y); }
+  const L = P.pts[P.pts.length - 1], ex = polar(L.x + Math.sin(P.end.h) * 1e5, L.z + Math.cos(P.end.h) * 1e5);
+  mapCx.stroke(); mapCx.setLineDash([2, 6]); mapCx.beginPath(); const lp = polar(L.x, L.z); mapCx.moveTo(lp.x, lp.y); mapCx.lineTo(ex.x, ex.y); mapCx.stroke(); mapCx.setLineDash([]);
+  mapCx.font = '800 9px sans-serif'; mapCx.textAlign = 'left';
+  P.pts.forEach((q, i) => {
+    const p = polar(q.x, q.z);
+    mapCx.fillStyle = '#ffe14a'; mapCx.strokeStyle = '#000'; mapCx.lineWidth = 1;
+    mapCx.beginPath(); mapCx.arc(p.x, p.y, 5, 0, 7); mapCx.fill(); mapCx.stroke();
+    const tx = big ? `P${i + 1} 航程${fmtM(q.cum)}・艦${fmtM(q.me)}` : `P${i + 1}`, rt = p.x > 148, lx = p.x + (rt ? -8 : 8);
+    mapCx.textAlign = rt ? 'right' : 'left';
+    mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.8)'; mapCx.strokeText(tx, lx, p.y + 3);
+    mapCx.fillStyle = '#ffe14a'; mapCx.fillText(tx, lx, p.y + 3);
+  });
+  if (P.sd) {   // 自爆する所：✕
+    const p = polar(P.sd.x, P.sd.z); P.sdOut = p.out;
+    mapCx.strokeStyle = '#ff5a3c'; mapCx.lineWidth = 2.5;
+    mapCx.beginPath(); mapCx.moveTo(p.x - 5, p.y - 5); mapCx.lineTo(p.x + 5, p.y + 5); mapCx.moveTo(p.x + 5, p.y - 5); mapCx.lineTo(p.x - 5, p.y + 5); mapCx.stroke();
+    if (big) { const tx = `自爆 ${fmtM(ord.gdist)}${P.sdOut ? '（円の外）' : ''}`; mapCx.textAlign = p.x > 148 ? 'right' : 'left'; mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.8)'; const sx = p.x + (p.x > 148 ? -8 : 8); mapCx.strokeText(tx, sx, p.y - 6); mapCx.fillStyle = '#ff8a70'; mapCx.fillText(tx, sx, p.y - 6); }
   }
 }
 function clampOrders(v) {
@@ -14626,6 +14737,7 @@ function clampOrders(v) {
   ord.dp = THREE.MathUtils.clamp(ord.dp, 0, 1000);
   ord.tdp = THREE.MathUtils.clamp(ord.tdp, 1, 1000);
   ord.tdist = THREE.MathUtils.clamp(ord.tdist, 20, WAR_RANGE);
+  ord.gdist = THREE.MathUtils.clamp(ord.gdist, 20, GUIDE_RANGE);
   ord.ttime = DECOY_TIME;
 }
 // 指示から、かじ・出力・うく／もぐるを決める（PC のキーは指示の数字を動かす）
@@ -14688,21 +14800,26 @@ function updateHelm() {
   const b = bearingOf(v.h);
   const dig = { vAngT: Math.floor(Math.round(ord.ang) / 10), vAngO: Math.round(ord.ang) % 10, vSpdT: Math.floor(Math.round(ord.spd) / 10), vSpdO: Math.round(ord.spd) % 10, vDpH: Math.floor(Math.round(ord.dp) / 100) % 10, vDpT: Math.floor(Math.round(ord.dp) / 10) % 10, vDpO: Math.round(ord.dp) % 10 };
   const tn = helmTurn ? (helmTurn.mode === 'course' ? `針路 ${fmtB(helmTurn.target)}° へ旋回中（もう一度押すと止まる）` : `${TURN_NAME[helmTurn.mode]} 旋回中… あと ${Math.max(0, Math.round(helmTurn.remain))}°（もう一度押すと止まる）`) : '';
-  const td = Math.round(ord.tdist), tp = Math.round(ord.tdp);
+  if (isSub) stepTubes();
+  const selK = tube.k[tube.sel] || '', selType = selK || ord.ttype, gSel = selK === 'guide';   // 2026-12-21：選んだ門の種類で設定が変わる
+  const td = Math.round(gSel ? ord.gdist : ord.tdist), tp = Math.round(ord.tdp);
   Object.assign(dig, { vTdpH: Math.floor(tp / 100) % 10, vTdpT: Math.floor(tp / 10) % 10, vTdpO: tp % 10, vTdM: Math.floor(td / 10000), vTdK: Math.floor(td / 1000) % 10, vTdH: Math.floor(td / 100) % 10, vTdT: Math.floor(td / 10) % 10, vTdO: td % 10 });
   const vals = {};
   const now = { cHdg: fmtB(b), cKt: String(Math.round(v.vF / KT)), cDp: subDepth(v).toFixed(0) };
-  if (isSub) stepTubes();
-  const nReady = tubeCount(tube, 'r'), li = tube.st.indexOf('l');
-  const left = Math.max(0, tube.until - clock.elapsedTime);
-  const what = ord.ttype === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : ord.ttype === 'guide' ? '誘導魚雷（音を追う・当たると爆発）' : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
+  const nReady = tubeCount(tube, 'w'), nDry = tubeCount(tube, 'r'), li = tube.st.indexOf('l'), nowT = clock.elapsedTime;
+  const left = Math.max(0, tube.until - nowT), mmss = (x) => `${Math.floor(Math.ceil(x) / 60)}:${String(Math.ceil(x) % 60).padStart(2, '0')}`;
+  const fi = tubePick(tube), fk = fi >= 0 ? tube.k[fi] : '', fprog = fk === 'guide' ? tube.prog[fi] : null;
+  const what = fk === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : fk === 'guide' ? `誘導魚雷（${fprog.m === 'wp' ? `通過点 ${fprog.wp.length} つ` : 'エンジン音を追う'}${ord.gdist < GUIDE_RANGE ? `・${Math.round(ord.gdist)}m で自爆` : ''}）` : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
   const sa = subAim(v);
-  const aimTxt = ord.ttype === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
+  const aimTxt = fk === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : fprog && fprog.m === 'wp' ? `1 番の通過点へ・深度 ${Math.round(ord.tdp)}m` : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
   const am = ammoOf(v), stock = `残弾 弾頭${am.war}・誘導${am.guide}・デコイ${am.decoy}`;
-  const tst = nReady ? `${nReady} 門装填ずみ。発射：${what}・${aimTxt}${li >= 0 ? `（${li + 1} 番 装填中 あと ${Math.ceil(left)} 秒）` : ''}` : li >= 0 ? `${li + 1} 番 装填中… あと ${Math.ceil(left)} 秒（音が出ています）` : '空です。「装填」を 1 回押すごとに 1 門ずつ装填します（1 門 25 秒）';
+  const flL = Math.max(0, tube.floodEnd - nowT);
+  const tst = (nReady ? `${fi + 1} 番を発射：${what}・${aimTxt}` : flL > 0 ? `注水中… あと ${Math.ceil(flL)} 秒（注水音が出ています）` : nDry ? `${nDry} 門装填ずみ。撃つ前に「注水」（10 秒・音が出る）` : li >= 0 ? '' : `空です。種類を選んで「装填」（1 本 3 分・相手には聞こえない）。次に装填：${TNAME[ord.ttype]}`)
+    + (li >= 0 ? `${nReady || nDry || flL > 0 ? '／' : ''}${li + 1} 番に${TNAME[tube.k[li]]}を装填中 あと ${mmss(left)}` : '');
   const cd = isSub ? crushDmg(v) : 0;
   const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : ''}`;
-  const tubeKey = tube.st.join(',') + Math.ceil(left);
+  const sp = tube.prog[tube.sel], progTxt = gSel ? progText(v, sp) : '';
+  const tubeKey = tube.st.join(',') + tube.k.join(',') + tube.sel + Math.ceil(left) + Math.ceil(flL) + tube.st.map((x, i) => (x === 'f' ? Math.ceil(tube.fl[i] - nowT) : '')).join('') + progTxt + wpEditTube;
   const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
   const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, mslKey, ord.ttype, ord.rev, helmTurn && helmTurn.mode, st].join('|');
   if (key === helmShown) return;
@@ -14714,16 +14831,30 @@ function updateHelm() {
   el('revBtn').setAttribute('aria-pressed', String(ord.rev)); helmEl.querySelector('[data-tab="torp"]').hidden = !isSub;
   for (const b2 of helmEl.querySelectorAll('[data-tab]')) b2.setAttribute('aria-pressed', String(b2.dataset.tab === helmTab));
   for (const b2 of helmEl.querySelectorAll('[data-tt]')) { b2.setAttribute('aria-pressed', String(b2.dataset.tt === ord.ttype)); b2.textContent = `${{ war: '弾頭', guide: '誘導', decoy: 'デコイ' }[b2.dataset.tt]} ${am[b2.dataset.tt]}`; }
-  el('rowDist').classList.toggle('off', ord.ttype !== 'war');
-  el('tupdBtn').disabled = !sa || ord.ttype === 'decoy';
+  el('rowDist').classList.toggle('off', selType === 'decoy');
+  el('rowDist').querySelector('.dl').textContent = gSel ? '自爆する距離（30000＝しない）' : '爆発する距離';
+  el('tupdBtn').disabled = !sa || selType === 'decoy';
+  el('progRow').hidden = !gSel;
+  if (gSel) {
+    for (const b2 of el('progRow').querySelectorAll('[data-q]')) if (b2.dataset.q === 'pSnd' || b2.dataset.q === 'pWp') b2.setAttribute('aria-pressed', String((b2.dataset.q === 'pWp') === (sp.m === 'wp')));
+    el('pPutBtn').hidden = el('pClrBtn').hidden = sp.m !== 'wp';
+    el('pPutBtn').setAttribute('aria-pressed', String(wpEditTube === tube.sel));
+    el('pPutBtn').textContent = wpEditTube === tube.sel ? `置く（${sp.wp.length}/3）おわる` : `レーダーに置く（${sp.wp.length}/3）`;
+    el('pPutBtn').disabled = sp.wp.length >= 3 && wpEditTube !== tube.sel;
+    el('pClrBtn').disabled = !sp.wp.length;
+    el('progInfo').innerHTML = progTxt;
+  }
   for (const id in now) el(id).textContent = now[id];
   el('helmMsg').textContent = st;
   const fire = el('fireBtn');
   fire.disabled = !nReady;
   fire.textContent = `発射（${nReady}）`;
-  el('tubeRow').innerHTML = tube.st.map((x, i) => `<span class="t${x || 'e'}">${i + 1}<small>${x === 'r' ? '済' : x === 'l' ? Math.ceil(left) + '秒' : x === 'q' ? '待ち' : '空'}</small></span>`).join('');
-  el('loadBtn').disabled = !tube.st.includes('');
-  el('loadBtn').textContent = '装填';
+  const KS = { war: '弾', guide: '誘', decoy: 'デ' };
+  const tubeHtml = tube.st.map((x, i) => `<button type="button" data-tube="${i}" class="t${x || 'e'}${i === tube.sel ? ' sel' : ''}" aria-label="${i + 1} 番発射管を選ぶ">${i + 1}<small>${x ? KS[tube.k[i]] || '' : ''}${x === 'w' ? '発射可' : x === 'f' ? '注水' + Math.ceil(tube.fl[i] - nowT) + '秒' : x === 'r' ? '済' : x === 'l' ? mmss(left) : x === 'q' ? '待ち' : '空'}</small></button>`).join('');
+  if (el('tubeRow').dataset.h !== tubeHtml) { el('tubeRow').innerHTML = tubeHtml; el('tubeRow').dataset.h = tubeHtml; }   // 変わったときだけ作り直す（押している最中に消えないように）
+  el('loadBtn').disabled = !tube.st.includes('') || !am[ord.ttype];
+  el('loadBtn').textContent = `装填（${{ war: '弾頭', guide: '誘導', decoy: 'デコイ' }[ord.ttype]}）`;
+  el('floodBtn').disabled = el('floodAllBtn').disabled = !nDry;
   const ms = isSub && v.item.subMsls;   // 2026-12-19：ミサイル_N の部品があるときだけ
   el('mslRow').hidden = !ms;
   if (ms) { const n = ms.filter((T) => T.ready).length; el('mslBtn').textContent = `🚀 ミサイル（${n}／${ms.length}）地図でねらう`; el('mslBtn').disabled = !n; }
@@ -14741,7 +14872,17 @@ helmEl.addEventListener('click', (e) => {
     else showMsg(subTarget ? '目標が聞こえていないので更新できません' : 'レーダーで目標を選ぶと更新できます');
   }
   if (t.dataset.d) { const [k, d] = t.dataset.d.split(':'); ord[k] = Math.round(ord[k]) + Number(d); }
-  if (t.dataset.n) { const [k, d] = t.dataset.n.split(':'); ord[k] = Math.round(ord[k]) + Number(d); }   // 角度は押すだけ、速力・深度はすぐ効く
+  if (t.dataset.n) { let [k, d] = t.dataset.n.split(':'); if (k === 'tdist' && tube.k[tube.sel] === 'guide') k = 'gdist'; ord[k] = Math.round(ord[k]) + Number(d); }   // 誘導魚雷の門では「自爆する距離」
+  if (t.dataset.tube) { tube.sel = Number(t.dataset.tube) || 0; if (wpEditTube >= 0 && wpEditTube !== tube.sel) wpEdit(false); }
+  if (t.dataset.q === 'flood') floodTubes(false);
+  if (t.dataset.q === 'floodAll') floodTubes(true);
+  const pr = tube.prog[tube.sel];
+  if (pr && tube.k[tube.sel] === 'guide') {
+    if (t.dataset.q === 'pSnd') { pr.m = 'snd'; wpEdit(false); }
+    if (t.dataset.q === 'pWp') { pr.m = 'wp'; if (!pr.wp.length) wpEdit(true); }
+    if (t.dataset.q === 'pPut') wpEdit(wpEditTube !== tube.sel);
+    if (t.dataset.q === 'pClr') { pr.wp.pop(); mapTick = 1; }
+  }   // 角度は押すだけ、速力・深度はすぐ効く
   if (t.dataset.turn) startHelmTurn(v, t.dataset.turn);
   if (t.dataset.q === 'rev') { ord.rev = !ord.rev; if (ord.rev && !Math.round(ord.spd)) ord.spd = Math.max(1, Math.round(maxKt(v) * 0.4)); }
   if (t.dataset.q === 'stop') { ord.spd = 0; ord.rev = false; }
@@ -14795,6 +14936,11 @@ function launchTorpedo(d, mine) {
   const t = { id: d.id, mine, decoy, guide, x: d.x, y: d.y, z: d.z, h: h0, goal: Math.abs(wrapA(d.h - h0)) > 0.01 ? d.h : null, dp: d.dp, src: d.src, speed: decoy ? (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_SPEED : TORP_SPEED, v: 0,
     maxDist: decoy ? DECOY_RANGE : guide ? GUIDE_RANGE : d.dist, maxTime: (decoy ? DECOY_RANGE / (d.sp > 0 ? d.sp * KT : DECOY_SPEED) : guide ? GUIDE_RANGE / GUIDE_SPEED : d.dist / TORP_SPEED) + 30, dist: 0, age: 0, wakeT: 0, syncT: 0, seek: '', mesh: subTorpMesh(d) || torpMesh(decoy, guide) };
   t.v = Math.min(TORP_V0, t.speed);
+  if (guide) {
+    if (Array.isArray(d.wp)) t.wp = d.wp.slice(0, 3).map((q) => ({ x: num(q[0], X0, X1, d.x), z: num(q[1], Z0, Z1, d.z) }));   // 2026-12-21：通過点
+    t.wpi = 0;
+    if (d.dist > 0 && d.dist < GUIDE_RANGE) { t.sd = true; t.maxDist = d.dist; }   // 自爆する距離
+  }
   torps.push(t);
   placeTorp(t);
   return t;
@@ -14832,18 +14978,21 @@ function torpPathHit(x, y, z, h, dp, speed, reach) {
 function fireTorpedo() {
   const v = helmSub();
   if (!v) return;
-  if (!tubeCount(tube, 'r')) { showMsg(tube.st.includes('l') ? '装填中です。終わるまで待ってください' : '魚雷が入っていません。「装填」を押してください'); return; }
+  stepTubes();
+  const ti = tubePick(tube);
+  if (ti < 0) { showMsg(tube.st.includes('f') ? '注水中です。10 秒待ってください' : tube.st.includes('r') ? '撃つ前に「注水」してください（10 秒・相手に注水音が聞こえます）' : tube.st.includes('l') ? '装填中です（1 本 3 分）' : '魚雷が入っていません。種類を選んで「装填」を押してください'); return; }
   if (subDepth(v) > TORP_CRUSH) { showMsg(`⚠ 深さ ${TORP_CRUSH}m より深いと魚雷を撃てません（いま ${Math.round(subDepth(v))}m）。浅くしてください`); return; }   // 2026-12-19：魚雷の圧壊深度
-  const type = ord.ttype, am = ammoOf(v);
-  if (!am[type]) { showMsg(`${TNAME[type]}の残弾がありません。ほかの種類を選んでください`); return; }
-  const aim = type === 'decoy' ? null : subAim(v);   // 目標が映っていれば、その方位へ（深度は設定の値）。いなければ艦首の向き。デコイはいつも艦首の向き
-  if (type !== 'decoy' && subTarget && !aim) showMsg('目標がレーダーから消えたので、艦首の向きに撃ちます');
+  const type = tube.k[ti], am = ammoOf(v);   // 2026-12-21：種類は装填したときに決まっている
+  const prog = type === 'guide' ? tube.prog[ti] : null, wps = prog && prog.m === 'wp' ? prog.wp : null;
+  if (prog && prog.m === 'wp' && !wps.length) { showMsg('通過点がありません。「レーダーに置く」で通過点を置くか、「音を追う」にしてください'); return; }
+  const aim = type === 'decoy' ? null : wps ? { h: Math.atan2(wps[0].x - v.pos.x, wps[0].z - v.pos.y), d: Math.hypot(wps[0].x - v.pos.x, wps[0].z - v.pos.y), wp: true } : subAim(v);   // 目標が映っていれば、その方位へ（深度は設定の値）。いなければ艦首の向き。デコイはいつも艦首の向き
+  if (type !== 'decoy' && !wps && subTarget && !aim) showMsg('目標がレーダーから消えたので、艦首の向きに撃ちます');
   else if (aim && aim.ghost) showMsg('目標がさっきまで居た点へ撃ちます');
   const V = v.item.def.vehicle, h = aim ? aim.h : visYaw(v);
   // 魚雷は艦首の前 ±90° にしか撃てない
   const off = Math.round(Math.abs(wrapA(h - v.h)) * 180 / Math.PI);
-  if (off > 90) { showMsg(`⚠ 目標が艦首から ${off}° の向きにいます。魚雷は艦首の前 ±90° にしか撃てません。艦首を目標へ向けてください`); return; }
-  if (type !== 'decoy') {   // 安全距離：目標（選んでいなければ、撃つ向き ±45° にいる近くの相手）が 150m 以内なら撃たない
+  if (off > 90) { showMsg(`⚠ ${wps ? '最初の通過点' : '目標'}が艦首から ${off}° の向きにあります。魚雷は艦首の前 ±90° にしか撃てません。艦首を${wps ? '通過点' : '目標'}へ向けてください`); return; }
+  if (type !== 'decoy' && !wps) {   // 安全距離：目標（選んでいなければ、撃つ向き ±45° にいる近くの相手）が 150m 以内なら撃たない
     let near = aim && !aim.ghost ? aim.d : Infinity;
     if (!aim) for (const c of subContacts()) {
       if (c.key.startsWith('t:')) continue;
@@ -14852,13 +15001,13 @@ function fireTorpedo() {
     }
     const SR = blastSafeR(v); if (near < SR) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。この艦の安全距離 ${SR}m 以上離れないと撃てません（爆圧に巻き込まれます）。デコイは撃てます`); return; }
   }
-  const TL = subTubeLaunch(v, Math.max(0, tube.st.indexOf('r')), h);
+  const TL = subTubeLaunch(v, ti, h);
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
   if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) { showMsg(TL ? '発射管の先が浅くて撃てません' : '前が浅くて撃てません'); return; }
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   // まっすぐ進んだとき、陸地や海底に当たらないか（当たるなら警告。もう一度押すと撃つ）
   const dp0 = Math.round(ord.tdp);
-  const reach = type === 'war' ? ord.tdist : aim ? aim.d : type === 'guide' ? GUIDE_RANGE : 3000;   // デコイは 3km 先まで陸に当たらないか見る
+  const reach = type === 'war' ? ord.tdist : aim ? Math.min(aim.d, type === 'guide' ? ord.gdist : Infinity) : type === 'guide' ? ord.gdist : 3000;   // デコイは 3km 先まで陸に当たらないか見る
   const bump = torpPathHit(x, y, z, h, dp0, type === 'decoy' ? maxKt(v) * KT : type === 'guide' ? GUIDE_SPEED : TORP_SPEED, reach);
   if (bump && clock.elapsedTime > fireConfirmUntil) {
     fireConfirmUntil = clock.elapsedTime + 6;
@@ -14866,14 +15015,16 @@ function fireTorpedo() {
     return;
   }
   fireConfirmUntil = 0;
-  const tn = tubeFire(tube); am[type]--; helmShown = '';
+  const tn = tubeFire(tube, ti); helmShown = '';
   if (type !== 'decoy') tube.firedAt = clock.elapsedTime;   // デコイだけは発射音がしない
   const dp = Math.round(ord.tdp);
-  const d = { id: newId().slice(0, 12), k: type, x, y, z, h, dp, dist: Math.round(ord.tdist), time: Math.round(ord.ttime), src: v.id || 'local' };
+  const d = { id: newId().slice(0, 12), k: type, x, y, z, h, dp, dist: Math.round(type === 'guide' ? ord.gdist : ord.tdist), time: Math.round(ord.ttime), src: v.id || 'local' };
+  if (wps) d.wp = wps.map((p) => [Math.round(p.x), Math.round(p.z)]);   // 2026-12-21：通過点（最大 3。最後の点のあとはまっすぐ）
+  if (wpEditTube === ti) wpEdit(false);
   if (type === 'decoy') d.sp = maxKt(v);   // デコイはこの潜水艦の最高速度
   if (TL) { d.h0 = +TL.h0.toFixed(3); d.ti = TL.ti; }
   launchTorpedo(d, true);
-  showMsg(`${tn} 番 ${TNAME[type]}発射！ 方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m（装填ずみのこり ${tubeCount(tube, 'r')} 門・${TNAME[type]}の残弾 ${am[type]}）`);
+  showMsg(`${tn} 番 ${TNAME[type]}発射！ ${wps ? `通過点 ${wps.length} つ・` : type === 'guide' ? 'エンジン音を追う・' : ''}方位 ${fmtB(bearingOf(h))}°・深度 ${dp}m${type === 'guide' && ord.gdist < GUIDE_RANGE ? `・${fmtDist(ord.gdist)}で自爆` : ''}（撃てる門のこり ${tubeCount(tube, 'w')}・${TNAME[type]}の残弾 ${am[type]}）`);
   if (net.room) net.room.emit('torp', Object.assign({}, d, { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), h: +h.toFixed(3) })).catch(() => {});
 }
 function placeTorp(t) {
@@ -14946,8 +15097,24 @@ function steerGuide(t, dt) {
     t.h += THREE.MathUtils.clamp(g.a, -SEEK_TURN * dt, SEEK_TURN * dt);
     t.dp = THREE.MathUtils.clamp(SEA - g.y, 1, 1000); t.seek = 'lock';
   } else t.seek = '';   // 音がなければそのまま直進
+  syncGuide(t, dt);
+}
+function syncGuide(t, dt) {   // みんなの画面の誘導魚雷の位置・向きをそろえる
   t.syncT += dt;
   if (t.syncT > 0.5 && net.room && !t.ai) { t.syncT = 0; net.room.emit('tg', { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), h: +t.h.toFixed(3), dp: +t.dp.toFixed(1) }).catch(() => {}); }
+}
+/* 2026-12-21：通過点で動く誘導魚雷。音は追わず、1 番の通過点から順に向かう（1 秒に 20° まで曲がる）。
+   点の 40m 以内に入るか、曲がりきれずに追い越したら次の点へ。最後の点を通ったらまっすぐ進む */
+const WP_REACH = 40;   // 角を小さく回るので、表示の航程と実際の距離がほぼ同じ
+function steerWp(t, dt) {
+  const q = t.wp[t.wpi];
+  if (q) {
+    const dx = q.x - t.x, dz = q.z - t.z, d = Math.hypot(dx, dz), a = wrapA(Math.atan2(dx, dz) - t.h);
+    if (d < WP_REACH || (d < 300 && Math.abs(a) > Math.PI / 2)) { t.wpi++; if (t.mine && !t.ai && t.wpi >= t.wp.length) showMsg('誘導魚雷が最後の通過点を通りました（このあとはまっすぐ）'); }
+    else t.h += THREE.MathUtils.clamp(a, -SEEK_TURN * dt, SEEK_TURN * dt);
+  }
+  t.seek = '';
+  syncGuide(t, dt);
 }
 function onTorpGuide(p) {   // ほかの人の誘導魚雷の向きを合わせる
   const d = p && p.data, t = d && typeof d.id === 'string' && torps.find((o) => o.id === d.id && !o.mine);
@@ -14983,7 +15150,7 @@ function stepTorps(dt) {
     t.age += dt;
     if (t.goal != null) {   // 2026-12-19：発射管の向きにまっすぐ出てから（6m）、決めた方位へ曲がる
       if (t.dist > 6) { const a = wrapA(t.goal - t.h), k = (40 * Math.PI / 180) * dt; if (Math.abs(a) <= k) { t.h = t.goal; t.goal = null; } else t.h += Math.sign(a) * k; }
-    } else if (t.guide && t.mine) steerGuide(t, dt);
+    } else if (t.guide && t.mine) { if (t.wp) steerWp(t, dt); else steerGuide(t, dt); }
     t.y += THREE.MathUtils.clamp(SEA - t.dp - t.y, -6 * dt, 6 * dt);   // 2026-12-19：深い海に合わせて 3 → 6m/s
     t.v = Math.min(t.speed, t.v + Math.max(t.speed - TORP_V0, 0) / TORP_ACC_T * dt);   // 加速しながら進む
     const step = Math.min(t.v * dt, Math.max(0, t.maxDist - t.dist) + 0.01);
@@ -15004,6 +15171,7 @@ function stepTorps(dt) {
     if (t.mine) {
       const hit = torpHit(t);
       if (hit && hit.kind === 'vehicle' && vtype(hit.v) === 'sub' && glance(t, hit.v)) continue;   // 浅い角度なので跳ね返った
+      if (t.guide && t.sd && !hit && t.dist >= t.maxDist) { explode(t, null); continue; }   // 2026-12-21：決めた距離で自爆
       if (t.guide && !hit && (t.dist >= t.maxDist || t.age >= t.maxTime)) {   // 誘導魚雷は当たらないと爆発しない。燃料切れで沈む
         if (!t.ai) showMsg('誘導魚雷は何にも当たらず、燃料が切れました');
         if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {});
@@ -15679,7 +15847,7 @@ const now_ = () => clock.elapsedTime;
 // コンピュータの潜水艦の音（スクリューを回して進む・装填中・撃った直後）
 function aiNoisy(v) {
   const a = v.ai, t = now_();
-  return !deaf() && ((Math.abs(v.vF) > 0.3 && a.ord.kt !== 0) || t < a.tube.until || t - a.tube.firedAt < 2);
+  return !deaf() && ((Math.abs(v.vF) > 0.3 && a.ord.kt !== 0) || t < a.tube.floodEnd || t - a.tube.firedAt < 2);
 }
 // プレイヤーのソナーに聞こえるか（距離のルールは人と同じ）。コンピュータがピンガーを打ったあいだは位置がわかる
 function aiHeardByMe(v) {
@@ -15760,16 +15928,25 @@ function aiReturnHome(H) {
 function aiFire(v, type, h, dp, dist) {
   const a = v.ai, V = v.item.def.vehicle;
   if (Math.abs(wrapA(h - v.h)) > Math.PI / 2 || SEA - v.y > TORP_CRUSH) return false;   // 艦首の前 ±90° だけ。深さ 600m より深いと撃てない
-  const TL = subTubeLaunch(v, Math.max(0, a.tube.st.indexOf('r')), h);
+  const ti = tubePick(a.tube, type);   // 2026-12-21：その種類を装填して注水ずみの門だけ
+  if (ti < 0) return false;
+  const TL = subTubeLaunch(v, ti, h);
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
-  if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5 || !tubeCount(a.tube, 'r') || !a.ammo[type]) return false;
+  if (outsideBox(x, z, 1) || heightAt(x, z) > SEA - 1.5) return false;
   const y = Math.max(heightAt(x, z) + 0.6, Math.min(TL ? TL.y : v.y - V.draft * 0.5, SEA - 1));
   if (type !== 'decoy' && torpPathHit(x, y, z, h, THREE.MathUtils.clamp(Math.round(dp), 1, 1000), type === 'guide' ? GUIDE_SPEED : TORP_SPEED, Math.min(dist, WAR_RANGE))) return false;   // 陸や海底に当たるなら撃たない
-  tubeFire(a.tube); a.ammo[type]--;
+  tubeFire(a.tube, ti);
   if (type !== 'decoy') a.tube.firedAt = now_();
-  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
+  const t = launchTorpedo({ id: 'ai' + Math.random().toString(36).slice(2, 10), k: type, x, y, z, h, h0: TL ? TL.h0 : null, ti: TL ? TL.ti : null, dp: THREE.MathUtils.clamp(Math.round(dp), 1, 1000), dist: type === 'guide' ? GUIDE_RANGE : THREE.MathUtils.clamp(Math.round(dist), 20, WAR_RANGE), time: DECOY_TIME, sp: type === 'decoy' ? maxKt(v) : 0, src: v.id }, true);
   t.ai = true;
   return true;
+}
+// コンピュータが次に装填する種類：デコイを 1 門（使えるなら）、あとは誘導と弾頭を交互に
+function aiLoadType(a) {
+  const tb = a.tube, has = (k) => tb.k.filter((x, i) => tb.st[i] && x === k).length, am = a.ammo;
+  if (a.lv.decoy && am.decoy && !has('decoy')) return 'decoy';
+  if (a.lv.guide && am.guide && (has('guide') <= has('war') || !am.war)) return 'guide';
+  return am.war ? 'war' : am.guide ? 'guide' : null;
 }
 const bearingTo = (v, x, z) => bearingOf(Math.atan2(x - v.pos.x, z - v.pos.y));
 // 2026-12-20：敵が全滅するか自分が沈んだら、5 秒後に自動で対戦を終えて元の場所へもどる
@@ -15792,7 +15969,8 @@ function stepAiSub(v, dt, me, t, B) {
   if (v.sunk) return;
   if (B.over) { a.ord.kt = 0; return; }
   // 装填が終わった
-  if (tubeStep(a.tube, t)) floodHeard(v.pos.x, v.pos.y);   // 1 門ずつ装填（音が出る）
+  tubeStep(a.tube, t);   // 1 門ずつ装填（3 分・無音）。注水が終わった門は撃てる
+  if (a.tube.st.includes('')) { const ty = aiLoadType(a); if (ty && tubeQueue(a.tube, ty)) a.ammo[ty]--; }   // 2026-12-21：空いた門にすぐ装填（種類はここで決まる）
   a.think -= dt;
   if (a.think > 0) return;
   a.think = 0.5;
@@ -15824,11 +16002,11 @@ function stepAiSub(v, dt, me, t, B) {
     const side = Math.random() < 0.5 ? 1 : -1;
     a.ord.hdg = (bearingOf(threat.o.h) + 90 * side + 360) % 360;
     a.ord.kt = topKt; a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
-    if (lv.decoy && a.ammo.decoy && tubeCount(a.tube, 'r')) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
+    if (lv.decoy) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
     a.evadeUntil = t + 12;
   } else if (t > a.evadeUntil) {
     const c = a.contact && t - a.contact.t < 40 ? a.contact : null;
-    if (c || lv.quiet) tubeQueue(a.tube, a.ammo.war + a.ammo.guide + a.ammo.decoy);   // 空いた門を順に装填（1 門 25 秒・音が出る）
+    if (c && tubeFlood(a.tube, t)) floodHeard(v.pos.x, v.pos.y);   // 2026-12-21：相手が聞こえたら装填ずみの門を全部注水（10 秒・注水音が出る）
     if (c) {
       const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y), fresh = t - c.t < 3;
       // 撃つ：聞こえている目標の方位と深度へ（ずれは難しさしだい）。少し考えてから
@@ -15837,10 +16015,11 @@ function stepAiSub(v, dt, me, t, B) {
       if (!longOk && t >= a.longAt) { a.longAt = t + 10; longOk = Math.random() < lv.longP; }
       const hc = Math.atan2(c.x - v.pos.x, c.z - v.pos.y);
       const ally = aiAlive().some((u) => u !== v && Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y) < d + 1500 && Math.abs(wrapA(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y) - hc)) < 0.3);   // 味方が射線の近くにいたら撃たない
-      if (fresh && longOk && !ally && tubeCount(a.tube, 'r') && d < WAR_RANGE - 200 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
+      if (fresh && longOk && !ally && a.tube.st.some((x, i) => x === 'w' && a.tube.k[i] !== 'decoy') && d < WAR_RANGE - 200 && d >= blastSafeR(v) + 10 && t - a.lastFire > lv.react * 3 && t - c.first > lv.react) {
         const err = ((Math.random() * 2 - 1) * lv.err * Math.min(3, tgtKOf(me)) * Math.PI) / 180;   // 2026-12-19：静かな艦・無反響タイルはねらいがずれる
         const h = hc + err;
-        const type = lv.guide && a.ammo.guide && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : a.ammo.war ? 'war' : a.ammo.guide ? 'guide' : null;
+        const hasW = (k) => tubePick(a.tube, k) >= 0;
+        const type = lv.guide && hasW('guide') && d > 120 && d < GUIDE_RANGE - 40 ? 'guide' : hasW('war') ? 'war' : hasW('guide') ? 'guide' : null;
         if (type && aiFire(v, type, h, SEA - c.y + (Math.random() * 2 - 1) * (lv.err / 3), d + 40)) a.lastFire = t;
       }
       // 近づく。安全距離 +120m より近ければ（ふつう・つよい）機関を止めて静かに待つ
