@@ -25110,7 +25110,7 @@ function wildKill(k, by, name, t, mine) {
   }
   const near = W && W.pos.distanceTo(camera.position) < 3000;
   const paid = wildReward(k, mine, nm);
-  if (!paid && (near || mine)) wildBanner(`🏆 ${nm} が倒されました${name && !mine ? `（${cleanName(name)}さん）` : ''}`, 6);
+  if (!paid && (near || mine) && !subFighting()) wildBanner(`🏆 ${nm} が倒されました${name && !mine ? `（${cleanName(name)}さん）` : ''}`, 6);
   renderWildList();
 }
 function wildReward(k, killer, nm) {
@@ -25127,6 +25127,8 @@ function wildReward(k, killer, nm) {
   wildBanner(`🏆 ${nm} を討伐！ ほうしゅう +${pay.toLocaleString()}P（削った分 ${Math.round(share * 100)}%${killer ? '・とどめ +10%' : ''}）${drop ? `　ドロップ：${drop}` : ''}`, 9);
   return true;
 }
+// 2026-12-21：潜水艦の対戦中（コンピュータ・人との対戦、結果の 5 秒も）は、町のモンスターの HP・知らせ・地図の印を出さない
+const subFighting = () => !!(aiBattle || (SPVP && (SPVP.ph === 'battle' || SPVP.ph === 'over')));
 // 知らせ（赤い帯。タップすると ☰ の一覧）
 let wildBannerT = 0;
 function wildBanner(t, sec = 9) {
@@ -25265,13 +25267,13 @@ function stepWild0(dt) {
       wildAt(P, T, _wb); const d = Math.hypot(_wb.x - camera.position.x, _wb.z - camera.position.z);
       if (!WILD.ms.has(k) && !WILD.loading.has(k) && d < 5000) wildSpawn(P);
       else if (WILD.ms.has(k) && d > 6500) wildDrop(k, 'far');
-      if (!WILD.told.has(k) && T - P.t0 < 6 * 60000) {   // 出た知らせ
+      if (!WILD.told.has(k) && T - P.t0 < 6 * 60000 && !subFighting()) {   // 出た知らせ（潜水艦の対戦中は、終わってから）
         const B = wildBase(P); if (!B && T - P.t0 < 120000) continue;
         WILD.told.add(k);
         wildBanner(`🚨 モンスター出現！ ${B ? B.name : 'なぞのモンスター'}（規模：${P.cls.n}${B && elOf(B) !== 'n' ? `・${MON_EL[elOf(B)].ic}${MON_EL[elOf(B)].n}属性` : ''}）— ${wildPlaceTxt(P.sx, P.sz)} 付近（ここから ${wildDirTxt(P.sx, P.sz)}）`, 12);
         audioCtx(); monSnd('charge', camera.position.x, camera.position.y, camera.position.z, 1.2);
       }
-      if (T >= P.t1 - 1500 && T < P.t1 && WILD.ms.has(k) && !WILD.told.has('g' + k)) { WILD.told.add('g' + k); wildBanner(`${WILD.ms.get(k).name} は去っていきました`, 5); }
+      if (T >= P.t1 - 1500 && T < P.t1 && WILD.ms.has(k) && !WILD.told.has('g' + k) && !subFighting()) { WILD.told.add('g' + k); wildBanner(`${WILD.ms.get(k).name} は去っていきました`, 5); }
     }
     if ((WILD.tick += 1) % 2 === 0) wildProps(T);
     renderWildBtn();
@@ -25282,7 +25284,7 @@ function stepWild0(dt) {
       if (!m.mine || m.wild || m.bt || m.copyOf || m.down || mbIn(m)) continue;
       if (m.wt && (!MONS.includes(m.wt) || m.wt.pos.distanceTo(m.pos) > 1500)) { m.wt = null; m.chg = null; if (m.mode !== 'follow') monGoHome(m, m.home, false); monSendNow = true; continue; }
       if (m.wt || (m.wcool || 0) > now) continue;
-      for (const W of WILD.ms.values()) { const d = Math.hypot(W.pos.x - m.pos.x, W.pos.z - m.pos.z) - monRad(W) - monRad(m); if (d < W.item.mon.range + 55) { m.wt = W; m.ai = null; m.know = null; showMsg(`⚔ ${m.name} が ${W.name} と戦いはじめました`); break; } }
+      for (const W of WILD.ms.values()) { const d = Math.hypot(W.pos.x - m.pos.x, W.pos.z - m.pos.z) - monRad(W) - monRad(m); if (d < W.item.mon.range + 55) { m.wt = W; m.ai = null; m.know = null; if (!subFighting()) showMsg(`⚔ ${m.name} が ${W.name} と戦いはじめました`); break; } }
     }
   }
   // 煙（こわれた所）
@@ -25323,6 +25325,7 @@ function stepWildUi(dt) {
   let W = null, bd = 450;
   for (const q of WILD.ms.values()) { const d = Math.hypot(q.pos.x - _mo.x, q.pos.z - _mo.z) - monRad(q); if (d < bd) { bd = d; W = q; } }
   const box = el('wildHud');
+  if (subFighting()) { box.hidden = true; if (/モンスター|討伐|倒され|去っていき/.test(el('wildAlert').textContent)) el('wildAlert').hidden = true; return; }
   if (!W || MB.on || PVP.mine || SPEC.on) { box.hidden = true; return; }
   const f = Math.max(0, W.hp / W.item.mon.hpMax), P = WILD.veh;
   el('wildHudTxt').textContent = `🚨 ${W.name}`;
@@ -25384,6 +25387,7 @@ el('wildBtn').addEventListener('click', () => {
 });
 // 地図：いる場所と、こわれた所
 function drawWildOnMap(g, P, sc, det) {
+  if (subFighting()) return;
   const T = Date.now();
   if (det) { g.fillStyle = 'rgba(40,30,25,.8)'; for (const [o] of WILD.state) { const [x, y] = P(o.x, o.z); g.fillRect(x - 2.5, y - 2.5, 5, 5); } }
   g.font = '800 12px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center';
