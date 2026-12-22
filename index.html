@@ -23726,7 +23726,7 @@ function stepPl(dt) {
   el('plFire').classList.toggle('tool', !!W.tool);
   const L = plLvOf(PL.xp);
   el('plLabel').textContent = `・${PL.job ? JOBS[PL.job].ic : ''}Lv${L.lv}`;
-  const mm = plMpMax(), hb = el('plHp'), show = near || PL.hp < mx - 0.5 || PL.mp < mm - 0.5;
+  const mm = plMpMax(), hb = el('plHp'), show = (near || PL.hp < mx - 0.5 || PL.mp < mm - 0.5) && !subFighting();
   hb.hidden = !show;
   if (show) { el('plHpTxt').textContent = `❤ ${Math.ceil(PL.hp)}/${mx}`; el('plHpBar').style.width = `${Math.round((PL.hp / mx) * 100)}%`; el('plMpTxt').textContent = `💧${Math.floor(PL.mp)}`; el('plMpBar').style.width = `${Math.round((PL.mp / mm) * 100)}%`; const xc = Math.max(0, Math.floor(PL.xp - L.b)), xk = (n) => n >= 10000 ? `${Math.floor(n / 1000)}k` : n; el('plXpTxt').textContent = L.lv >= 99 ? '⭐MAX' : `⭐${xk(xc)}/${xk(L.need)}`; el('plXpBar').style.width = `${L.lv >= 99 ? 100 : Math.min(100, Math.round((xc / L.need) * 100))}%`; }
   if ((PL.saveT -= 0.25) <= 0) { PL.saveT = 10; plSave(); }
@@ -25195,7 +25195,8 @@ function wildReward(k, killer, nm) {
   return true;
 }
 // 2026-12-21：潜水艦の対戦中（コンピュータ・人との対戦、結果の 5 秒も）は、町のモンスターの HP・知らせ・地図の印を出さない
-const subFighting = () => !!(aiBattle || (SPVP && (SPVP.ph === 'battle' || SPVP.ph === 'over')));
+// 2026-12-22：対戦していなくても、潜水艦に乗っている（運転・同乗）あいだはずっと出さない
+const subFighting = () => { const me = ride || (aboard && aboard.v); return !!(aiBattle || (SPVP && (SPVP.ph === 'battle' || SPVP.ph === 'over')) || (me && vtype(me) === 'sub')); };
 // 知らせ（赤い帯。タップすると ☰ の一覧）
 let wildBannerT = 0;
 function wildBanner(t, sec = 9) {
@@ -25334,7 +25335,7 @@ function stepWild0(dt) {
       wildAt(P, T, _wb); const d = Math.hypot(_wb.x - camera.position.x, _wb.z - camera.position.z);
       if (!WILD.ms.has(k) && !WILD.loading.has(k) && d < 5000) wildSpawn(P);
       else if (WILD.ms.has(k) && d > 6500) wildDrop(k, 'far');
-      if (!WILD.told.has(k) && T - P.t0 < 6 * 60000 && !subFighting()) {   // 出た知らせ（潜水艦の対戦中は、終わってから）
+      if (!WILD.told.has(k) && T - P.t0 < 6 * 60000 && !subFighting()) {   // 出た知らせ（潜水艦に乗っている間は、降りてから）
         const B = wildBase(P); if (!B && T - P.t0 < 120000) continue;
         WILD.told.add(k);
         wildBanner(`🚨 モンスター出現！ ${B ? B.name : 'なぞのモンスター'}（規模：${P.cls.n}${B && elOf(B) !== 'n' ? `・${MON_EL[elOf(B)].ic}${MON_EL[elOf(B)].n}属性` : ''}）— ${wildPlaceTxt(P.sx, P.sz)} 付近（ここから ${wildDirTxt(P.sx, P.sz)}）`, 12);
