@@ -5066,7 +5066,8 @@ function updateAtmosphere() {
     const depth = THREE.MathUtils.clamp((SEA - camera.position.y) / 100, 0, 1);
     tmpFog.copy(DEEP).multiplyScalar((1 - depth * 0.6) * (0.25 + 0.75 * day));
     const lit = ride && ride.item.light && ride.item.light.on;
-    const base = ride && driving ? camera.position.distanceTo(TMPV.set(ride.pos.x, ride.y, ride.pos.y)) : 0;   // カメラから自分の潜水艦まで
+    let base = ride && driving ? camera.position.distanceTo(TMPV.set(ride.pos.x, ride.y, ride.pos.y)) : 0;   // カメラから自分の潜水艦まで
+    if (ride && driving && ride.item.def.vehicle) base += Math.max(0, (ride.item.def.vehicle.halfLength || 0) - 12);   // 大きな潜水艦は船尾まで霞まない
     scene.fog.color.copy(tmpFog); scene.fog.near = base + 12; scene.fog.far = base + 170 - 70 * depth + (lit ? 30 : 0);
     if (lit) scene.fog.color.lerp(SKYC.sun, 0.04);
     scene.background = scene.fog.color;
@@ -8795,6 +8796,8 @@ let camYaw = SPAWN.face + Math.PI, camPitch = 0.35, camDist = 7;
 
 const cv = renderer.domElement;
 const CAM_MIN = 3, CAM_MAX = 120;
+// 乗り物に乗っているときは、大きさに合わせてもっと引ける（全長 300 m の潜水艦でも全体が見えるように：全長の 4 倍まで）
+const camMax = () => { const hl = driving && ride && ride.item.def.vehicle ? ride.item.def.vehicle.halfLength || 0 : 0; return Math.max(CAM_MAX, hl * 8); };
 const camPts = new Map();   // 視点用の指（2 本でつまむとズーム）
 let pinchD = 0;
 const pinchDist = () => { const [a, b] = [...camPts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -8820,7 +8823,7 @@ cv.addEventListener('pointermove', (e) => {
     camPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (camPts.size >= 2) {
       const d = pinchDist();
-      if (pinchD > 0 && d > 0) camDist = THREE.MathUtils.clamp(camDist * (pinchD / d), CAM_MIN, CAM_MAX);
+      if (pinchD > 0 && d > 0) camDist = THREE.MathUtils.clamp(camDist * (pinchD / d), CAM_MIN, camMax());
       pinchD = d; camDrag.last = clock.elapsedTime;
       return;
     }
@@ -8901,7 +8904,7 @@ cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('lostpointercapture', endPointer);
 cv.addEventListener('wheel', (e) => {   // 1 目盛りでおよそ 1.2 倍。トラックパッドでもなめらかに
   const d = THREE.MathUtils.clamp(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, -300, 300);
-  camDist = THREE.MathUtils.clamp(camDist * Math.exp(d * 0.002), CAM_MIN, CAM_MAX); e.preventDefault();
+  camDist = THREE.MathUtils.clamp(camDist * Math.exp(d * 0.002), CAM_MIN, camMax()); e.preventDefault();
 }, { passive: false });
 cv.tabIndex = 0;
 
@@ -14383,6 +14386,7 @@ function updateCamera(dt) {
       applyCamTurn(dt, player.face);
     }
   }
+  if (!driving && camDist > CAM_MAX) camDist = CAM_MAX;   // 大きな乗り物から降りたら、ふだんの引きの上限へ
   const jetCam = driving && ride.item.jet;
   if (jetCam) camTarget.y += 5;
   const dist = driving ? Math.max(camDist, jetCam ? ride.item.def.vehicle.halfLength * 2.4 : vtype(ride) === 'plane' ? 13 : isBoat(ride) ? Math.max(10, ride.item.def.vehicle.halfLength * 1.6) : 7.5) : camDist;
