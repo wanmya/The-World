@@ -3386,17 +3386,57 @@ function rigBoat(item, root, model, gltf, def) {
   const V0 = item.def.vehicle, dUser = mpNum(bodyProp(root, XP.maxDepth));
   V0.maxDepth = dUser != null && dUser > 0 ? Math.round(THREE.MathUtils.clamp(dUser, 10, 1000)) : 500;
   const vol = Math.max(1, size.x * size.y * size.z);
-  V0.kg = Math.round(vol * 0.5 * 1000 * (0.5 + 0.5 * V0.maxDepth / 500));
+  item.shapeVol = shapeVolume(root, model, size);   // 2026-12-22：重さは箱ではなく形そのものの体積から（横舵・セイルの張り出しで重くならない）
+  V0.kg = Math.round(item.shapeVol * SUB_KG_M3 * (0.5 + 0.5 * V0.maxDepth / 500));
   V0.massK = THREE.MathUtils.clamp(Math.cbrt(V0.kg / BOAT_KG_REF), 0.5, 3);
   V0.hpMax = boatHpMax(vol, 500);   // 潜水艦は設計の最大深度でも変わる（applySubCfg）
   item.size = size;
   if (kind === 'sub') applySubCfg(item, { kt: ktOk ? ktUser : 30, dep: V0.maxDepth });   // 2026-12-19：設計（置くときに決め直す。カスタムプロパティはそのはじめの値）
 }
 const BOAT_KG_REF = 60 * 8 * 8 * 0.5 * 1000;   // 60×8×8m・最大深度 500m の艦の重さ（これより重いと にぶい）
+/* 2026-12-22（わんみゃさんの指摘：全長 105m で 4〜5 万トンは重すぎる）：艦体の重さ ＝ 形の体積（㎥）× SUB_KG_M3 ×（0.5＋0.5×最大深度/500）。
+   むかしは「全長×全幅×全高の箱 × 0.5t」で、全幅に横舵・昇降舵の張り出し、全高にセイル・潜望鏡まで入っていた。
+   いまは上から見た細かいマス目ごとに、形のいちばん下からいちばん上までの厚みを足す（shapeVolume）。横に飛び出た舵は舵そのものの薄い体積だけになる。
+   700 kg/㎥ は、ふつうの設計（原潜・最大深度 500m・魚雷 32 本・ソナー 2 個）で 1 ㎥ ≒ 1t（水中の潜水艦の重さ＝押しのけた水の重さ）になる値。
+   全長 105m・太さ 10m くらいの艦で 7,000t 前後（現実のロサンゼルス級は約 6,900t） */
+const SUB_KG_M3 = 700;
+function shapeVolume(root, model, size) {
+  root.updateMatrixWorld(true);
+  const rootInv = root.matrixWorld.clone().invert(), box = modelBox(root, model);
+  const L = Math.max(size.x, size.z, 0.5), cell = Math.max(0.05, L / 220);
+  const nx = Math.min(400, Math.max(2, Math.ceil(size.x / cell))), nz = Math.min(400, Math.max(2, Math.ceil(size.z / cell)));
+  const cx = size.x / nx, cz = size.z / nz, x0 = box.min.x, z0 = box.min.z;
+  const lo = new Float32Array(nx * nz).fill(Infinity), hi = new Float32Array(nx * nz).fill(-Infinity);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  model.traverseVisible((q) => {
+    const g = q.isMesh && q.geometry, P = g && g.attributes.position; if (!P) return;
+    const m = new THREE.Matrix4().multiplyMatrices(rootInv, q.matrixWorld), idx = g.index, n = idx ? idx.count : P.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      a.fromBufferAttribute(P, idx ? idx.getX(i) : i).applyMatrix4(m); b.fromBufferAttribute(P, idx ? idx.getX(i + 1) : i + 1).applyMatrix4(m); c.fromBufferAttribute(P, idx ? idx.getX(i + 2) : i + 2).applyMatrix4(m);
+      const d = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z); if (Math.abs(d) < 1e-9) continue;   // 上から見て線になる面（たての壁）は とばす
+      const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x, c.x) - x0) / cx - 0.5)), i1 = Math.min(nx - 1, Math.ceil((Math.max(a.x, b.x, c.x) - x0) / cx - 0.5));
+      const k0 = Math.max(0, Math.floor((Math.min(a.z, b.z, c.z) - z0) / cz - 0.5)), k1 = Math.min(nz - 1, Math.ceil((Math.max(a.z, b.z, c.z) - z0) / cz - 0.5));
+      for (let k = k0; k <= k1; k++) {
+        const pz = z0 + (k + 0.5) * cz;
+        for (let j = i0; j <= i1; j++) {
+          const px = x0 + (j + 0.5) * cx;
+          const u = ((b.x - px) * (c.z - pz) - (c.x - px) * (b.z - pz)) / d, v = ((c.x - px) * (a.z - pz) - (a.x - px) * (c.z - pz)) / d, w = 1 - u - v;
+          if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
+          const y = u * a.y + v * b.y + w * c.y, o = k * nx + j;
+          if (y < lo[o]) lo[o] = y; if (y > hi[o]) hi[o] = y;
+        }
+      }
+    }
+  });
+  let V = 0; for (let o = 0; o < lo.length; o++) if (hi[o] > lo[o]) V += hi[o] - lo[o];
+  V *= cx * cz;
+  const boxV = Math.max(1, size.x * size.y * size.z);
+  return V > boxV * 0.02 ? Math.min(V, boxV) : boxV * 0.45;   // 平らすぎて測れない形は 箱の 45%（円柱くらい）
+}
 /* ================= 2026-12-19：潜水艦の設計（わんみゃさんの案）=================
    置くときに、ゲームの中で 艦体（最高速度・最大深度・無反響タイル）・武装（魚雷の種類と本数）・ソナー（個数）を決める。props.snd に {"sc":{…}} で保存
    ・スペース：艦の大きさで決まる（60×8×8m で 40）。魚雷 1 本 = 1、ソナー 1 個 = 4。ソナーを積みすぎると魚雷が減る
-   ・重さ：艦体（体積 × 0.5t ×（0.5＋0.5×最大深度/500））＋ 魚雷 1 本 1%・ソナー 1 個 3%（500m の艦体の重さに対して）＋ 無反響タイル 艦体の 15%。重いほど回頭・加速・減速がにぶい
+   ・重さ：艦体（形の体積 × 0.7t ×（0.5＋0.5×最大深度/500）。2026-12-22 から箱ではなく形の体積：shapeVolume）＋ 魚雷 1 本 1%・ソナー 1 個 3%（500m の艦体の重さに対して）＋ 無反響タイル 艦体の 15%。重いほど回頭・加速・減速がにぶい
    ・最高速度：5 ノット〜（最大深度 50m で 50 ノット、1000m で 30 ノットまで）。速いほどスクリューと機関の音が大きく、相手に位置を正確に知られやすい
    ・無反響タイル：相手に映る位置のずれが大きくなる（無傷で 2.5 倍）。HP が減るとこわれて効き目も減る
    ・ソナー：多いほど遠くの相手の位置が正確（2 個でふつう）、爆発のあと聞こえない時間が短い（2 個で 30 秒、1 個ふえるごとに −5 秒、6 秒まで） */
@@ -3429,7 +3469,7 @@ const SILENT_KT = { n: 5, d: 8 }, QUIET_KT = { n: 10, d: 14 };   // これ以下
 const batUse = (kt) => (BAT_HOTEL + Math.pow(Math.max(0, kt) / 10, 2.5)) / 60;   // 1 秒あたり
 const batMinutes = (c, kt) => (c.bat * BAT_UNIT) / (batUse(kt) * 60);
 function subCfgStats(item, c) {   // 設計から決まる数（画面の説明にも使う）
-  const sz = item.size, vol = Math.max(1, sz.x * sz.y * sz.z), base = vol * 0.5 * 1000, hull = base * (0.5 + 0.5 * c.dep / 500);
+  const sz = item.size, vol = item.shapeVol || Math.max(1, sz.x * sz.y * sz.z) * 0.45, base = vol * SUB_KG_M3, hull = base * (0.5 + 0.5 * c.dep / 500);
   const dsl = c.pw === 'd';
   const kg = Math.round(hull + base * (0.01 * (c.war + c.guide + c.decoy) + 0.03 * c.sonar + (dsl ? 0.03 * c.bat : 0)) + (c.tile ? hull * 0.15 : 0) + (dsl ? 0 : hull * 0.1));
   return { S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST + (dsl ? c.bat * BAT_COST : 0), kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: subHpMax(item, c),
