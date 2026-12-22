@@ -827,7 +827,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
   <button class="mi" id="owBackBtn" type="button" hidden>🌀 もとの世界（井戸）へもどる</button>
   <div id="subMenu" hidden>
     <details class="sg" data-g="nav" open><summary>🧭 操艦</summary>
-      <div class="mgrid"><button class="mi" type="button" data-sp="mScope"></button><button class="mi" type="button" data-sp="mLight"></button><button class="mi" type="button" data-sp="chgBtn"></button><button class="mi" type="button" data-sp="mapBtn"></button><button class="mi" type="button" data-sp="chatBtn"></button><button class="mi" type="button" data-sp="rescueBtn" data-lbl="救出（浅瀬から出す）"></button><button class="mi" type="button" data-sp="subExit" data-lbl="降りる"></button></div>
+      <div class="mgrid"><button class="mi" type="button" data-sp="mScope"></button><button class="mi" type="button" data-sp="mLight"></button><button class="mi" type="button" data-sp="chgBtn"></button><button class="mi" type="button" data-sp="mapBtn"></button><button class="mi" type="button" data-sp="chatBtn"></button><button class="mi" type="button" data-sp="rescueBtn" data-lbl="救出（浅瀬から出す）"></button><button class="mi" type="button" data-sp="subExit" data-lbl="降りる"></button><button class="mi" type="button" id="iceGo">🧊 氷山の海へ</button></div>
     </details>
     <details class="sg" data-g="battle"><summary>⚔ 対戦</summary>
     <div id="aiMenu" hidden>
@@ -856,7 +856,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
       <div class="mgrid"><button class="mi" type="button" id="mSubSfx">🔊 効果音：オン</button><button class="mi" type="button" data-sp="mVoice"></button><button class="mi" type="button" data-sp="dayBtn"></button><button class="mi" type="button" data-sp="mSpec"></button><button class="mi" type="button" data-sp="mpNewBtn"></button><button class="mi" type="button" data-sp="mpEditBtn"></button></div>
     </details>
     <details class="sg" data-g="help"><summary>📖 説明シート</summary>
-      <div class="mgrid"><button class="mi" type="button" data-help="nav">🧭 操艦のしかた</button><button class="mi" type="button" data-help="trim">↕ 深度とトリム</button><button class="mi" type="button" data-help="power">☢🔋 動力と電池</button><button class="mi" type="button" data-help="torp">🎯 魚雷の設定</button><button class="mi" type="button" data-help="sonar">🎧 ソナーと音</button><button class="mi" type="button" data-help="dmg">💥 ダメージの条件</button><button class="mi" type="button" data-help="design">🛠 設計</button><button class="mi" type="button" data-help="battle">⚔ 対戦</button></div>
+      <div class="mgrid"><button class="mi" type="button" data-help="nav">🧭 操艦のしかた</button><button class="mi" type="button" data-help="trim">↕ 深度とトリム</button><button class="mi" type="button" data-help="power">☢🔋 動力と電池</button><button class="mi" type="button" data-help="torp">🎯 魚雷の設定</button><button class="mi" type="button" data-help="sonar">🎧 ソナーと音</button><button class="mi" type="button" data-help="dmg">💥 ダメージの条件</button><button class="mi" type="button" data-help="design">🛠 設計</button><button class="mi" type="button" data-help="battle">⚔ 対戦</button><button class="mi" type="button" data-help="ice">🧊 氷山の海</button></div>
     </details>
   </div>
   <div class="mgrid">
@@ -4187,7 +4187,7 @@ function inPoly(x, z, poly) {
   }
   return ins;
 }
-const seaNameAt = (x, z) => cheb(x, z) > OUT_IN ? (z < -5000 ? '北の大洋' : z > 12000 ? 'みなみの海' : x < 0 ? '西の外海' : '東の外海')
+const seaNameAt = (x, z) => cheb(x, z) > OUT_IN ? (z < -5000 ? (Math.hypot(x - 1500, z + 12000) < 4300 ? '氷山の海' : '北の大洋') : z > 12000 ? 'みなみの海' : x < 0 ? '西の外海' : '東の外海')
   : z > -2500 ? 'なか海' : x < -2000 ? '西の外海' : x > 3700 ? '東の外海' : '北の外海';
 // その場所の地名：{ city, name }（海なら city は ''）
 function placeAt(x, z) {
@@ -12469,6 +12469,7 @@ function stepBattery(v, dt, o) {
   if (!isDiesel(v)) { v.chg = false; return; }
   const cap = batCap(v), motor = o.kt !== 0 ? Math.abs(v.vF) / KT : 0;
   if (v.chg && subDepth(v) > SNORKEL_DP + 0.5) { v.chg = false; if (v === ride) showMsg(`深さ ${SNORKEL_DP}m より深くなったので、充電（ディーゼル）を止めました`); }
+  if (v.chg && iceOver(v)) { v.chg = false; if (v === ride) showMsg('真上が氷なので シュノーケルが出せず、充電を止めました'); }   // 2026-12-22
   v.batE = THREE.MathUtils.clamp(batOf(v) - batUse(motor) * dt + (v.chg ? BAT_GEN / 60 * dt : 0), 0, cap);
   if (v.chg && v.batE >= cap - 1e-6) { v.chg = false; if (v === ride) showMsg('🔋 充電が終わりました（ディーゼルを止めたので、また静かです）'); }
   if (v === ride && !v.chg && v.batE <= 0 && !v._batWarn) { v._batWarn = true; showMsg(`🔋 電池が空です！ モーターが止まりました。深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」を押してください`); }
@@ -12477,7 +12478,7 @@ function stepBattery(v, dt, o) {
 // 音の大きさ（2026-12-21）：0 無音・1 静か（3km 以内でしか聞こえない）・2 ふつう（15km まで）
 function subNoiseLv(v, o, tb) {   // 2026-12-21：爆発の壁は 聞く側で決める（screened）
   const t = clock.elapsedTime;
-  if (v.chg || t < tb.floodEnd || t - tb.firedAt < 2) return 2;   // ディーゼル・注水・発射
+  if (v.chg || t < tb.floodEnd || t - tb.firedAt < 2 || t - (v.iceBrk || -99) < 5) return 2;   // ディーゼル・注水・発射・氷を割った（2026-12-22）
   if (!(Math.abs(v.vF) > 0.3 && o.kt !== 0)) return 0;   // 機関停止（惰性）は無音
   if (vtype(v) !== 'sub') return 2;   // イージス艦は動けば聞こえる
   const c = subScOf(v), pw = c && c.pw === 'd' ? 'd' : 'n', s = Math.abs(v.vF) / KT;
@@ -12490,6 +12491,7 @@ function toggleCharge() {
   if (!isDiesel(v)) { showMsg('原潜なので充電はいりません（☰ → 設定 → 潜水艦の設計 で 通常動力にできます）'); return; }
   if (v.chg) { v.chg = false; showMsg('充電（ディーゼル）を止めました。静かになります'); }
   else if (subDepth(v) > SNORKEL_DP) showMsg(`充電はシュノーケル深度（${SNORKEL_DP}m より浅い）でしかできません。いま ${Math.round(subDepth(v))}m`);
+  else if (iceOver(v)) showMsg('真上が氷なので シュノーケルが出せません。開いた海か、薄い氷を割った穴で充電してください');   // 2026-12-22
   else if (batOf(v) >= batCap(v) - 0.01) showMsg('電池は満タンです');
   else { v.chg = true; showMsg(`⚡ 充電を始めました（ディーゼルの音が相手に聞こえます）。満タンまで 約 ${Math.ceil((batCap(v) - batOf(v)) / BAT_GEN)} 分`); }
   helmShown = '';
@@ -12507,7 +12509,7 @@ function stepBoat(v, dt) {
     v.vF -= Math.sign(v.vF) * Math.min(Math.abs(v.vF), 1.5 * dt / mk);
   } else v.vF += (Math.min(target, subMax(v)) - v.vF) * Math.min(1, dt * (k.thr ? (ordered ? 0.35 : 0.7) : 0.4) / mk);   // 潜水艦・イージス艦はゆっくり加速
   const yawRate = k.turn * V.turn * (ordered ? 1 / 3 : 1) / mk * (0.35 + Math.min(1, Math.abs(v.vF) / 4) * 0.65) * (v.vF < -0.2 ? -1 : 1);   // 潜水艦・イージス艦はゆっくり回頭
-  const old = { x: v.pos.x, z: v.pos.y, h: v.h }, oldG = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
+  const old = { x: v.pos.x, z: v.pos.y, h: v.h }, oldG = hullGround(v.pos.x, v.pos.y, visYaw(v), V), oldI = iceCeil(v.pos.x, v.pos.y, visYaw(v), V);
   v.h += yawRate * dt;
   v.pos.x += Math.sin(v.h) * v.vF * dt; v.pos.y += Math.cos(v.h) * v.vF * dt;
   const surf = SEA + Math.sin(clock.elapsedTime * 1.3 + v.pos.x * 0.1) * 0.06;
@@ -12523,6 +12525,15 @@ function stepBoat(v, dt) {
     v.vF *= -0.2;
     g = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
     if (mine) showMsg(g > SEA - 0.3 ? 'ここから先は陸です。船では進めません' : '浅くてこれ以上進めません。動けないときは「救出」（R キー）');
+  } else {   // 2026-12-22：氷山・氷原。いまの深さでは船体の上が氷にかかる所へは進めない（前よりかかる動きだけ止める）
+    const iceNow = iceCeil(v.pos.x, v.pos.y, visYaw(v), V), dv = sub && v.dive > 0.05 ? v.dive : 0;
+    if (iceNow > dv + 0.05 && iceNow > oldI + 0.01) {
+      const berg = ICEC.o && ICEC.o.k === 'berg', bot = ICEC.bot;
+      v.pos.x = old.x; v.pos.y = old.z; v.h = old.h;
+      if (sub && ordered && Math.abs(v.vF) > 0.8) { ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, Math.abs(v.vF) / 6)); subCrashDmg(v, Math.abs(v.vF) / KT, berg ? '氷山にぶつかった！' : '氷にぶつかった！'); }
+      v.vF *= -0.2;
+      if (mine) showMsg(!sub || dv < 0.5 ? (berg ? '氷山です。船では進めません' : '氷にはばまれて進めません（潜水艦なら もぐって氷の下を進めます）') : berg ? `氷山の水の中の部分（深さ ${Math.round(bot)}m まで）にぶつかりました。もっと深くもぐってください` : `氷の下に出ています（深さ ${bot.toFixed(1)}m まで）。もっと深くもぐってください`);
+    }
   }
   if (sub && ordered) {   // 2026-12-21：バラスト（注排水・ゆっくり）＋ トリム（艦首を上げ下げして、進む力で上下する）
     stepTrim(v, dt, v.ai ? v.ai.ord : ord, k, mk);
@@ -12531,7 +12542,19 @@ function stepBoat(v, dt) {
   if (sub) {   // うく・もぐる。海の底より下へは行かない
     const maxDive = Math.max(0, SEA - g - 0.2 - V.draft);
     if (ordered && (v.vy || 0) < -0.6 && (v.dive || 0) - v.vy * dt > maxDive + 0.05 && maxDive > 1) { ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, -v.vy / 4)); subCrashDmg(v, Math.hypot(v.vy, v.vF * 0.5) / KT, '海底にぶつかった！'); }   // 海底にぶつかった音とダメージ
-    v.dive = THREE.MathUtils.clamp((v.dive || 0) - v.vy * dt, 0, maxDive);
+    let nd = THREE.MathUtils.clamp((v.dive || 0) - v.vy * dt, 0, maxDive);
+    const minD = Math.min(maxDive, iceCeil(v.pos.x, v.pos.y, visYaw(v), V));   // 2026-12-22：真上の氷より浅くはなれない
+    if (minD > 0 && nd < minD) {
+      const vy = v.vy || 0, was = (v.dive || 0) >= minD - 0.6;
+      if (ICEC.brk && was && vy >= ICE_BREAK_VY) {   // 薄い氷：勢いよく浮上すると突き破る
+        if (iceBreak(v.pos.x, v.pos.y, Math.hypot(V.halfWidth, V.halfLength) + 3, mine)) { v.iceBrk = clock.elapsedTime; if (mine) showMsg(`🧊 薄い氷（${ICEC.o.t}m）を突き破って浮上しました！ 穴は ${ICE_REFREEZE / 60} 分で凍りなおします`); }
+      } else {
+        if (ordered && was && vy > 0.6) { ssfxCrash(v, v.pos.x, v.pos.y, Math.min(1, vy / 3)); subCrashDmg(v, Math.hypot(vy * 2, v.vF * 0.3) / KT, '氷に艦橋をぶつけた！'); }
+        if (mine && ICEC.brk && was && vy > 0.05 && vy < ICE_BREAK_VY && clock.elapsedTime - (v._iceHint || -9) > 6 && (v.ai ? v.ai.ord : ord).dp < minD - 1) { v._iceHint = clock.elapsedTime; showMsg(`上の薄い氷を割るには、もっと勢いよく浮上してください（上向き ${ICE_BREAK_VY}m/秒 以上。いま ${vy.toFixed(2)}m/秒。少し深くしてから 深度 0 で）`); }
+        nd = minD;
+      }
+    }
+    v.dive = nd;
   }
   const wantY = sub && v.dive > 0.05 ? SEA - v.dive : surf;
   v.y += (wantY - v.y) * Math.min(1, dt * 4);
@@ -14467,7 +14490,7 @@ function updateUi() {
   const share = nv && nv.remote && canShareRide(nv);
   const locked = nv && !nv.remote && !canDrive(nv);   // 持ち主だけの乗り物
   const sv2 = vt === 'sub' ? ride : aboard && vtype(aboard.v) === 'sub' ? aboard.v : null;
-  const navTxt = sv2 ? `方位 ${String(Math.round(bearingOf(sv2.h)) % 360).padStart(3, '0')}°（${compassName(bearingOf(sv2.h))}）　海底 ${seabedAt(sv2.pos.x, sv2.pos.y).toFixed(1)}m${layerAt(sv2.pos.x, sv2.pos.y) ? '　' + layerTxt(sv2) : ''}` : '';   // 2026-12-21：変温層
+  const navTxt = sv2 ? `方位 ${String(Math.round(bearingOf(sv2.h)) % 360).padStart(3, '0')}°（${compassName(bearingOf(sv2.h))}）　海底 ${seabedAt(sv2.pos.x, sv2.pos.y).toFixed(1)}m${layerAt(sv2.pos.x, sv2.pos.y) ? '　' + layerTxt(sv2) : ''}${iceNavTxt(sv2)}` : '';   // 2026-12-21：変温層・2026-12-22：真上の氷
   const shipV = !sv2 && ride && vt === 'ship' ? ride : null, ag = shipV && shipV.item.def.vehicle.aegis ? shipV : null;
   // 2026-11-16：総重量（航空機はいつも、ほかは荷物があるとき）とギア。小さく 1 行で
   const wv = !sv2 && !shipV && driving && ride && ride.item.spec ? ride : null, ld = wv ? Math.max(0, (wv.loadKg || 0) - 70) : 0;
@@ -14631,6 +14654,7 @@ function updateMap(dt) {
   mapCx.translate(C, C); mapCx.rotate(-Hr); mapCx.scale(k, k); mapCx.translate(-v.pos.x, -v.pos.y);
   mapCx.imageSmoothingEnabled = true;
   if (mapImg) mapCx.drawImage(mapImg.c, mapImg.x0, mapImg.z0, mapImg.span, mapImg.span);
+  if (!ag) { mapCx.globalAlpha = 1; drawIceRadar(v, k, RANGE); mapCx.globalAlpha = 0.5; }   // 2026-12-22：氷山・氷原
   mapCx.globalAlpha = 0.7; mapCx.strokeStyle = '#fff'; mapCx.lineWidth = 2 / k; mapCx.strokeRect(X0, Z0, XW, ZW);
   mapCx.restore();
   // 距離の円と、45° ごとの線
@@ -14716,6 +14740,7 @@ function updateMap(dt) {
   const lines = [];
   if (deaf()) lines.push(`<span class="deaf">すぐ近くの爆発でソナーが聞こえない（あと ${Math.ceil(deafUntil - clock.elapsedTime)} 秒）</span>`);
   lines.push(...screenLines(v));   // 2026-12-21：爆発の音の壁
+  lines.push(...iceLines(v));   // 2026-12-22：真上の氷・前方の氷山
   if (sysBroken(v, 'sonar')) lines.push(`<span class="deaf">ソナー故障（修理 あと ${Math.ceil(sysUntil(v, 'sonar') - clock.elapsedTime)} 秒）</span>`);
   if (clock.elapsedTime < myPingUntil) lines.push(`ピンガー中（あと ${Math.ceil(myPingUntil - clock.elapsedTime)} 秒）`);
   for (const [peer, o] of net.others) {
@@ -15008,7 +15033,10 @@ function orderInput(v, dt, o = ord) {   // o：指示（プレイヤーは ord�
   if (V.type !== 'sub') { o.dp = 0; v.dpLimit = null; }
   const g = hullGround(v.pos.x, v.pos.y, visYaw(v), V);
   const maxDive = Math.max(0, SEA - g - 0.2 - V.draft);
-  const target = Math.min(o.dp, maxDive);
+  let target = Math.min(o.dp, maxDive);
+  const ic = V.type === 'sub' ? iceCeil(v.pos.x, v.pos.y, visYaw(v), V) : 0;   // 2026-12-22：真上が氷山・厚い氷なら、その下で止まる（薄い氷はそのまま上がって突き破れる）
+  v.iceLimit = ic && !ICEC.brk && o.dp < ic ? Math.min(maxDive, ic) : null;
+  if (v.iceLimit != null) target = Math.max(target, v.iceLimit + 0.5);
   o._dpT = target;
   v.dpLimit = o.dp > maxDive + 0.5 ? maxDive : null;
   const up = THREE.MathUtils.clamp(((v.dive || 0) - target) * 0.6, -1, 1);
@@ -15048,7 +15076,7 @@ function updateHelm() {
   const wn = isSub ? wiredTorps(v) : [];   // 2026-12-21：有線誘導中の魚雷
   const wireTxt = wn.length ? `🧵 有線誘導中 ${wn.length} 本（いちばん遠い魚雷まで ${fmtDist(Math.max(...wn.map((t) => Math.hypot(t.x - v.pos.x, t.z - v.pos.y))))}／${WIRE_LEN / 1000}km）：${WIRE_OWN_KT} ノット以下・ゆっくり曲がる` : '';
   const flTxt = isSub && sysBroken(v, 'flood') ? `💧 浸水中！ 艦が沈んでいく（修理 あと ${Math.ceil(sysUntil(v, 'flood') - clock.elapsedTime)} 秒）。速力とトリムで深さを保つ` : '';
-  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
+  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : v.iceLimit != null ? `真上が${iceAt(v.pos.x, v.pos.y) && ICEQ.o && ICEQ.o.k === 'berg' ? '氷山' : '厚い氷'}なので ${Math.ceil(v.iceLimit)}m より浅くできません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
   const sp = tube.prog[tube.sel], progTxt = gSel ? progText(v, sp) : '';
   const tubeKey = tube.st.join(',') + tube.k.join(',') + tube.sel + Math.ceil(left) + Math.ceil(flL) + tube.st.map((x, i) => (x === 'f' ? Math.ceil(tube.fl[i] - nowT) : '')).join('') + progTxt + wpEditTube;
   const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
@@ -15280,6 +15308,7 @@ function placeTorp(t) {
 function removeTorp(t) { scene.remove(t.mesh); const i = torps.indexOf(t); if (i >= 0) torps.splice(i, 1); }
 function torpHit(t) {   // 当たったもの：'ground'／乗り物／置物。何もなければ null
   if (outsideBox(t.x, t.z, 0.5) || t.y < heightAt(t.x, t.z) + 0.15) return { kind: 'ground' };
+  if (iceAt(t.x, t.z) > SEA - t.y - 0.3) return { kind: 'ground' };   // 2026-12-22：氷山・氷にぶつかる
   for (const v of vehicles) {
     if (v.sunk || v.id === t.src && t.age < 3 || v === ride && t.age < 3) continue;
     const V = v.item.def.vehicle, h = visYaw(v), dx = t.x - v.pos.x, dz = t.z - v.pos.y;
@@ -15454,6 +15483,7 @@ function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（
     if (meB && Math.hypot(meB.pos.x - x, meB.pos.y - z) < S.r) deafUntil = Math.max(deafUntil, clock.elapsedTime + Math.min(S.until - S.t0, deafTOf(meB)));
   }
   if (!decoy) ssfxBoom(x, z, pw);   // 2026-12-21：大爆発1.mp3（距離で音量）
+  if (!decoy) iceBlast(x, y, z, pw);   // 2026-12-22：薄い氷の下の浅い所で爆発すると穴があく
   const flash = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: decoy ? 0xfff1c8 : 0xffd08a, transparent: true, opacity: decoy ? 0.6 : 0.9, depthWrite: false, fog: false }));
   flash.position.set(x, y, z); scene.add(flash);
   const b = { flash, col: null, t: 0 };
@@ -15816,14 +15846,14 @@ const SCREEN_R = 600, SCREEN_LIFE = 60, SCREEN_NEAR = 40;
 function nearWall(x, y, z) {
   if (y - heightAt(x, z) < SCREEN_NEAR) return true;
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (heightAt(x + Math.sin(a) * SCREEN_NEAR, z + Math.cos(a) * SCREEN_NEAR) > y - 10) return true; }
-  return false;
+  return iceNearBlast(x, y, z);   // 2026-12-22：氷山・氷の近くでも（泡と氷のかけら）
 }
 function addScreen(x, y, z, pw = 1) {   // 壁ができたら true
   if (!nearWall(x, y, z)) return false;
   let r = SCREEN_R, life = SCREEN_LIFE;
   if (pw < 0.9) { r *= 0.6; life *= 0.6; }
   const t = clock.elapsedTime;
-  SCREENS.push({ x, z, r, t0: t, until: t + life, bed: true });
+  SCREENS.push({ x, z, r, t0: t, until: t + life, bed: true, ice: iceNearBlast(x, y, z) });
   if (SCREENS.length > 30) SCREENS.shift();
   return true;
 }
@@ -15851,9 +15881,9 @@ function screenLines(v) {
     if (s.until <= t) continue;
     const d = Math.hypot(s.x - v.pos.x, s.z - v.pos.y);
     if (d > SONAR_MAX + s.r) continue;
-    if (d < s.r) { out.push(`<span class="deaf">${s.bed ? '砂煙' : '爆発の泡'}の中：どの向きも聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`); continue; }
+    if (d < s.r) { out.push(`<span class="deaf">${s.ice ? '氷のかけらと泡' : s.bed ? '砂煙' : '爆発の泡'}の中：どの向きも聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`); continue; }
     const w = Math.round(Math.asin(Math.min(1, s.r / d)) * 180 / Math.PI);
-    out.push(`<span class="deaf">${s.bed ? '砂煙' : '泡'}の壁：方位 ${fmtB(bearingOf(Math.atan2(s.x - v.pos.x, s.z - v.pos.y)))}°±${w}°・${fmtDist(d)}より向こうは聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`);
+    out.push(`<span class="deaf">${s.ice ? '氷のかけらと泡' : s.bed ? '砂煙' : '泡'}の壁：方位 ${fmtB(bearingOf(Math.atan2(s.x - v.pos.x, s.z - v.pos.y)))}°±${w}°・${fmtDist(d)}より向こうは聞こえない（あと ${Math.ceil(s.until - t)} 秒）</span>`);
   }
   return out;
 }
@@ -15899,11 +15929,373 @@ function layerSplit(ax, ay, az, bx, by, bz) {
   if (!(seabedAt(ax, az) > L + LAYER_GAP || seabedAt(bx, bz) > L + LAYER_GAP)) return false;
   return (SEA - ay < L) !== (SEA - by < L);
 }
-const layerK = (ax, ay, az, bx, by, bz, k = LAYER_K) => (layerSplit(ax, ay, az, bx, by, bz) ? k : 1);
+const layerK = (ax, ay, az, bx, by, bz, k = LAYER_K) => (layerSplit(ax, ay, az, bx, by, bz) ? k : 1) * iceK(ax, ay, az, bx, by, bz);   // 2026-12-22：氷山の陰・氷の下（iceK）
 function layerTxt(v) {
   const L = layerAt(v.pos.x, v.pos.y);
   return L ? `変温層 ${L}m（${subDepth(v) < L ? '上' : '下'}）` : '';
 }
+/* ================= 2026-12-22：氷山の海（わんみゃさんの案） =================
+   北の大洋のまん中（いちばん近い陸から 5km 以上・深さ約 1000m）に、浮かぶ氷山と氷原を置く。形と場所は毎回同じ（乱数の種が決まっている）ので、みんな同じ。
+   氷山：水の上 15〜70m、水の中（喫水）40〜180m。まん中ほど深く、ふちほど浅い。喫水より深くもぐれば下をくぐれる。
+     ぶつかると岸壁と同じ（音とダメージ）。船は近づけない。
+   氷原：薄い氷（厚さ 0.8〜1.6m）と 厚い氷（4〜6m）。氷は 9 割が水の中。
+     薄い氷は、下から 上向き 0.3m/秒 以上で浮上すると突き破れる（穴があく）。厚い氷・氷山の下からは浮上できない。
+     割った穴は 15 分で凍りなおす（穴に艦がいるあいだは待つ）。魚雷が薄い氷の下 30m より浅い所で爆発しても穴があく。
+   ソナー（変温層と同じ所 layerK で効く：ソナー・ピンガーの反響・ピンガーの音・魚雷の耳・ワイヤー・注水音）：
+     ・氷山の陰：音の通り道が 氷山の水の中の部分を通ると ×0.05（ほとんど聞こえない）
+     ・氷の下：氷がきしむ・割れる音と、でこぼこの氷の裏で音が散るので、聞く艦・音を出す艦が氷の下にいると それぞれ ×0.7
+   氷山ならでは：
+     ・崩落：ときどき氷山がくずれる（時刻はみんな同じ）。大きな音と、泡と氷のかけらの音の壁（350m・25 秒）
+     ・通常動力は 氷の下ではシュノーケル（充電）できない。開いた海か、薄い氷を割った穴で
+     ・真上ソナー：真上の氷の種類と厚さ・前方の氷山の喫水を表示し、「前方に氷山」と知らせる
+     ・レーダーと地図に 氷山・氷原の形。レーダーは いまの深度でぶつかる所を赤い線で囲む
+     ・氷の下では ギシギシときしむ音（効果音 ON のとき） */
+const ICE_FIELD = { x: 1500, z: -12000, R: 4300 };
+const ICE_BREAK_T = 2, ICE_BREAK_VY = 0.3, ICE_REFREEZE = 15 * 60, ICE_UNDER_K = 0.7, ICE_SHADOW_K = 0.05, ICE_CALVE_R = 350, ICE_CALVE_LIFE = 25;
+const ICE = { bergs: [], sheets: [], grp: null, slot: -1, creakAt: 0, warned: new Map(), built: false };
+const ICEQ = { o: null };   // iceAt が最後に見つけた氷（氷山か氷原）
+(function genIce() {
+  let s = 20261222 >>> 0;
+  const R = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const lobes = (o) => { o.a1 = 0.1 + R() * 0.1; o.a2 = 0.05 + R() * 0.08; o.a3 = 0.02 + R() * 0.05; o.p1 = R() * 6.28; o.p2 = R() * 6.28; o.p3 = R() * 6.28; o.rm = o.r * (1 + o.a1 + o.a2 + o.a3); o.rm2 = o.rm * o.rm; return o; };
+  const free = (x, z, r) => ICE.bergs.every((b) => Math.hypot(x - b.x, z - b.z) > b.rm + r + 120) && ICE.sheets.every((q) => Math.hypot(x - q.x, z - q.z) > q.rm + r + 40);
+  for (let i = 0, n = 0; i < 3000 && n < 24; i++) {
+    const a = R() * 6.28, d = Math.sqrt(R()) * (ICE_FIELD.R - 300), x = ICE_FIELD.x + Math.sin(a) * d, z = ICE_FIELD.z + Math.cos(a) * d;
+    const r = 45 + 165 * Math.pow(R(), 1.6);
+    if (!free(x, z, r * 1.3)) continue;
+    const b = lobes({ k: 'berg', i: n++, x, z, r, hA: THREE.MathUtils.clamp(r * 0.3 + R() * 12, 15, 70), D: Math.round(THREE.MathUtils.clamp(r * 0.8 + R() * 25, 40, 180)) });
+    ICE.bergs.push(b);
+  }
+  for (let i = 0, n = 0; i < 4000 && n < 30; i++) {
+    const a = R() * 6.28, d = Math.sqrt(R()) * (ICE_FIELD.R - 200), x = ICE_FIELD.x + Math.sin(a) * d, z = ICE_FIELD.z + Math.cos(a) * d;
+    const r = 90 + 240 * R(), thin = R() < 0.62;
+    if (!free(x, z, r * 1.3)) continue;
+    const t = thin ? +(0.8 + R() * 0.8).toFixed(1) : +(4 + R() * 2).toFixed(1);
+    ICE.sheets.push(lobes({ k: thin ? 'thin' : 'thick', i: n++, x, z, r, t, bot: t * 0.88, holes: [] }));
+  }
+})();
+const iceR = (o, a) => o.r * (1 + o.a1 * Math.sin(2 * a + o.p1) + o.a2 * Math.sin(3 * a + o.p2) + o.a3 * Math.sin(5 * a + o.p3));
+const ICE_RR = (ICE_FIELD.R + 400) ** 2;
+const iceField = (x, z, m = 0) => (x - ICE_FIELD.x) ** 2 + (z - ICE_FIELD.z) ** 2 < (ICE_FIELD.R + 400 + m) ** 2;
+// 氷山の底の深さ（まん中ほど深い）。q：ふちを 1 とした距離
+const bergDp = (b, q) => (q >= 1 ? 0 : b.D * Math.pow(1 - q * q, 0.7));
+function iceInSheet(q, x, z) {
+  const dx = x - q.x, dz = z - q.z, d2 = dx * dx + dz * dz;
+  if (d2 > q.rm2 || Math.sqrt(d2) >= iceR(q, Math.atan2(dz, dx))) return false;
+  for (const h of q.holes) if (Math.hypot(dx - h.x, dz - h.z) < h.r) return false;
+  return true;
+}
+// (x, z) の真上にある氷の、いちばん下の深さ（m）。氷がなければ 0。ICEQ.o にその氷
+function iceAt(x, z) {
+  ICEQ.o = null;
+  if ((x - ICE_FIELD.x) ** 2 + (z - ICE_FIELD.z) ** 2 > ICE_RR) return 0;
+  let best = 0;
+  for (const b of ICE.bergs) {
+    const dx = x - b.x, dz = z - b.z, d2 = dx * dx + dz * dz;
+    if (d2 > b.rm2) continue;
+    const dp = bergDp(b, Math.sqrt(d2) / iceR(b, Math.atan2(dz, dx)));
+    if (dp > best) { best = dp; ICEQ.o = b; }
+  }
+  if (best) return best;
+  for (const q of ICE.sheets) if (iceInSheet(q, x, z)) { ICEQ.o = q; return q.bot; }
+  return 0;
+}
+// 船体の上にある氷：もぐらないといけない深さ（v.dive の最小）。ICEC.brk：ぜんぶ薄い氷なら true（下から割れる）
+const ICEC = { brk: false, o: null, bot: 0 };
+function iceCeil(x, z, h, V) {
+  ICEC.brk = true; ICEC.o = null; ICEC.bot = 0;
+  if (!iceField(x, z, (V.halfLength || 0) + 50)) return 0;
+  const s = Math.sin(h), c = Math.cos(h), top = V.hullTop != null ? V.hullTop : (V.height || 1) - (V.draft || 0);
+  let m = 0;
+  for (const [ax, az] of HULL_PTS) {
+    const lx = ax * V.halfWidth * 0.9, lz = az * V.halfLength * 0.9 + (V.centerZ || 0);
+    const d = iceAt(x + lx * c + lz * s, z - lx * s + lz * c);
+    if (!d) continue;
+    if (ICEQ.o.k !== 'thin') ICEC.brk = false;
+    if (d > m) { m = d; ICEC.o = ICEQ.o; }
+  }
+  if (!m) { ICEC.brk = false; return 0; }
+  ICEC.bot = m;
+  return m + Math.max(0.5, top) + 0.3;
+}
+const iceOver = (v) => iceCeil(v.pos.x, v.pos.y, visYaw(v), v.item.def.vehicle) > 0;
+// 2 点のあいだの音の通りやすさ（変温層の layerK に掛ける）
+function iceK(ax, ay, az, bx, by, bz) {
+  if (segDist(ax, az, bx, bz, ICE_FIELD.x, ICE_FIELD.z) > ICE_FIELD.R + 400) return 1;
+  let k = 1;
+  if (iceAt(ax, az) > 0) k *= ICE_UNDER_K;
+  if (iceAt(bx, bz) > 0) k *= ICE_UNDER_K;
+  const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+  for (const b of ICE.bergs) {
+    if (segDist(ax, az, bx, bz, b.x, b.z) > b.rm) continue;
+    const u = L2 ? THREE.MathUtils.clamp(((b.x - ax) * dx + (b.z - az) * dz) / L2, 0, 1) : 0, px = ax + dx * u, pz = az + dz * u;
+    const keel = bergDp(b, Math.hypot(px - b.x, pz - b.z) / iceR(b, Math.atan2(pz - b.z, px - b.x)));
+    if (keel > 0 && SEA - (ay + (by - ay) * u) < keel) return k * ICE_SHADOW_K;   // 氷山の陰
+  }
+  return k;
+}
+// 爆発の音の壁の「海底か岸壁の近く」に氷も入れる
+function iceNearBlast(x, y, z) {
+  if (!iceField(x, z, 60)) return false;
+  const dp = SEA - y;
+  if (iceAt(x, z) > dp - SCREEN_NEAR) return true;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (iceAt(x + Math.sin(a) * SCREEN_NEAR, z + Math.cos(a) * SCREEN_NEAR) > dp - 10) return true; }
+  return false;
+}
+/* ---- 見た目 ---- */
+const ICE_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.45, metalness: 0, flatShading: true, emissive: 0x7fa6bf, emissiveIntensity: 0.45 });   // 影の面も青白く（地面の緑の照り返しを消す）
+const ICE_THIN_MAT = new THREE.MeshStandardMaterial({ color: 0xcfeaf7, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.8 });
+const ICE_THICK_MAT = new THREE.MeshStandardMaterial({ color: 0xeef6fa, roughness: 0.6, metalness: 0, flatShading: true, emissive: 0x7fa6bf, emissiveIntensity: 0.3 });
+function iceBergGeo(b) {
+  const N = 36, pos = [], col = [], idx = [], cTop = new THREE.Color(0xf6fbff), cLow = new THREE.Color(0x8cc4de), cc = new THREE.Color();
+  const ring = (y, f) => {   // f：ふちの何倍か
+    const i0 = pos.length / 3;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2, jag = y < 0 ? 1 - 0.04 * (0.5 + 0.5 * Math.sin(i * 2.7 + y * 0.13 + b.i)) : 1 + 0.08 * Math.sin(i * 3.1 + y * 0.21 + b.i * 1.7);
+      const r = iceR(b, a) * f * jag;
+      pos.push(b.x + Math.cos(a) * r, y, b.z + Math.sin(a) * r);
+      cc.copy(cLow).lerp(cTop, THREE.MathUtils.clamp((y + b.D * 0.3) / (b.D * 0.3 + 2), 0, 1)); col.push(cc.r, cc.g, cc.b);
+    }
+    return i0;
+  };
+  const rings = [];
+  const up = [1, 0.92, 0.78, 0.55, 0.3, 0.1], fw = [0.38, 0.62, 0.8, 0.88, 0.94, 0.98];   // 水の上：切り立った崖で、上は丸い
+  for (let j = 0; j < up.length; j++) rings.push(ring(b.hA * up[j], fw[j]));   // 上から順に
+  rings.push(ring(0, 1));
+  for (let j = 1; j <= 7; j++) { const d = b.D * j / 8; rings.push(ring(-d, Math.sqrt(Math.max(0, 1 - Math.pow(d / b.D, 1 / 0.7))) * 0.97)); }
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < N; i++) {
+    const a = rings[r] + i, bq = rings[r] + (i + 1) % N, c2 = rings[r + 1] + i, d2 = rings[r + 1] + (i + 1) % N;
+    idx.push(a, bq, c2, bq, d2, c2);   // 外向き
+  }
+  const top = pos.length / 3; pos.push(b.x, b.hA * 1.04, b.z); col.push(cTop.r, cTop.g, cTop.b);
+  const bot = pos.length / 3; pos.push(b.x, -b.D, b.z); col.push(cLow.r, cLow.g, cLow.b);
+  const rL = rings[rings.length - 1];
+  for (let i = 0; i < N; i++) { idx.push(top, rings[0] + (i + 1) % N, rings[0] + i); idx.push(bot, rL + i, rL + (i + 1) % N); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+  return g;
+}
+// 氷原の形（穴もあける）。ふちにかかる穴は、ふちをへこませる
+function iceSheetGeo(q) {
+  const N = 72, pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2; let x = Math.cos(a) * iceR(q, a), z = Math.sin(a) * iceR(q, a);
+    for (const h of q.holes) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz); if (d < h.r) { if (d < 1e-3) { x = h.x + h.r; } else { x = h.x + dx / d * h.r; z = h.z + dz / d * h.r; } } }
+    pts.push(new THREE.Vector2(x, -z));
+  }
+  const sh = new THREE.Shape(pts);
+  for (const h of q.holes) {
+    const ins = Math.hypot(h.x, h.z) + h.r < iceR(q, Math.atan2(h.z, h.x)) * 0.97 - 2;
+    if (!ins) continue;
+    const p = new THREE.Path(); p.absarc(h.x, -h.z, h.r, 0, Math.PI * 2, true); sh.holes.push(p);
+  }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: q.t, bevelEnabled: false, curveSegments: 20 });
+  g.rotateX(-Math.PI / 2); g.translate(q.x, -q.bot, q.z);
+  return g;
+}
+function iceBuild() {
+  if (ICE.built) return;
+  ICE.built = true;
+  ICE.grp = new THREE.Group(); ICE.grp.name = 'ice';
+  for (const b of ICE.bergs) { b.mesh = new THREE.Mesh(iceBergGeo(b), ICE_MAT); b.mesh.castShadow = false; b.mesh.receiveShadow = true; ICE.grp.add(b.mesh); }
+  for (const q of ICE.sheets) { q.mesh = new THREE.Mesh(iceSheetGeo(q), q.k === 'thin' ? ICE_THIN_MAT : ICE_THICK_MAT); q.mesh.receiveShadow = true; ICE.grp.add(q.mesh); }
+  scene.add(ICE.grp);
+}
+function iceRebuild(q) { if (!q.mesh) return; q.mesh.geometry.dispose(); q.mesh.geometry = iceSheetGeo(q); }
+// 割れた氷のかけら（穴の中にうかぶ）
+const ICE_CHUNK_GEO = new THREE.BoxGeometry(1, 0.5, 1);
+function iceChunks(q, h) {
+  h.ch = [];
+  const n = Math.min(14, 5 + Math.round(h.r / 4));
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(ICE_CHUNK_GEO, q.k === 'thin' ? ICE_THIN_MAT : ICE_THICK_MAT), a = Math.random() * 6.28, rr = h.r * (0.75 + Math.random() * 0.2), s = 1 + Math.random() * h.r * 0.12;
+    m.scale.set(s, q.t * 0.8, s * (0.6 + Math.random() * 0.6)); m.rotation.set(rnd(0.3), Math.random() * 6.28, rnd(0.3));
+    m.position.set(q.x + h.x + Math.cos(a) * rr, 0.05, q.z + h.z + Math.sin(a) * rr); m.userData.ph = Math.random() * 6.28;
+    ICE.grp.add(m); h.ch.push(m);
+  }
+}
+// 薄い氷を割る（下から浮上・魚雷）。mine：自分の艦が割った → みんなに知らせる
+function iceBreak(x, z, r, mine, quiet) {
+  let hit = false;
+  for (const q of ICE.sheets) {
+    if (q.k !== 'thin' || Math.hypot(x - q.x, z - q.z) > q.rm + r) continue;
+    let lx = x - q.x, lz = z - q.z;
+    if (Math.hypot(lx, lz) - r > iceR(q, Math.atan2(lz, lx))) continue;
+    // 重なる穴は 1 つにまとめる（両方を囲む円）
+    for (let i = q.holes.length - 1; i >= 0; i--) {
+      const h = q.holes[i], d = Math.hypot(lx - h.x, lz - h.z);
+      if (d >= h.r + r - 2) continue;
+      if (d + r <= h.r) { r = 0; break; }   // もう穴があいている
+      const R2 = (d + r + h.r) / 2, f = d > 1e-3 ? (R2 - h.r) / d : 0;
+      const nx = h.x + (lx - h.x) * f, nz = h.z + (lz - h.z) * f;
+      if (h.ch) for (const m of h.ch) ICE.grp.remove(m);
+      q.holes.splice(i, 1); lx = nx; lz = nz; r = R2;
+    }
+    if (!r) continue;
+    const h = { x: lx, z: lz, r, t: clock.elapsedTime };
+    q.holes.push(h); if (q.holes.length > 12) { const o = q.holes.shift(); if (o.ch) for (const m of o.ch) ICE.grp.remove(m); }
+    iceBuild(); iceRebuild(q); iceChunks(q, h);
+    hit = true;
+  }
+  if (!hit) return false;
+  if (!quiet) {
+    for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, rr = Math.random() * r; fxEmit(false, x + Math.cos(a) * rr, 0.3, z + Math.sin(a) * rr, rnd(3), 2 + Math.random() * 5, rnd(3), 0.9, 0.96, 1, 0.5 + Math.random() * 0.8, 0, 1.4, 1, 9.8, 0.3); }
+    for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28; addWake(x + Math.cos(a) * r * 0.7, z + Math.sin(a) * r * 0.7); }
+    ssfxPlay('crash', mine ? 0.9 : inSubNow() ? ssfxVol(x, z, 6000) * 0.8 : ssfxVol(x, z, 600) * 0.6, 0, 1.25);
+  }
+  if (mine && net.room) net.room.emit('sfx', { k: 'ice', x: Math.round(x), z: Math.round(z), r: Math.round(r) }).catch(() => {});
+  return true;
+}
+// 魚雷の爆発：薄い氷の下 30m より浅ければ穴があく（どの画面でも同じに起きるので知らせない）
+function iceBlast(x, y, z, pw = 1) {
+  const dp = SEA - y;
+  if (dp > 30 || !iceField(x, z, 50)) return;
+  iceBreak(x, z, (8 + 14 * (1 - dp / 30)) * (pw < 0.9 ? 0.6 : 1), false, true);
+}
+// 崩落：20 秒ごとに、氷山ごとに決まった確率（みんな同じ時刻）
+function iceHash(a, b) { let h = Math.imul(a ^ 0x9e3779b9, 2654435761) ^ Math.imul(b + 0x7f4a7c15, 2246822519); h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+function iceCalve(b) {
+  const t = clock.elapsedTime;
+  SCREENS.push({ x: b.x, z: b.z, r: ICE_CALVE_R, t0: t, until: t + ICE_CALVE_LIFE, ice: true });
+  if (SCREENS.length > 30) SCREENS.shift();
+  const me = ride || (aboard && aboard.v), d = me ? Math.hypot(b.x - me.pos.x, b.z - me.pos.y) : Math.hypot(b.x - camera.position.x, b.z - camera.position.z);
+  if (inSubNow() && d < SONAR_MAX) {
+    ssfxPlay('boom', ssfxVol(b.x, b.z, SONAR_MAX) * 0.8, 0, 0.55);
+    showMsg(`🧊 方位 ${fmtB(bearingOf(Math.atan2(b.x - me.pos.x, b.z - me.pos.y)))}°・${fmtDist(d)}で 氷山が崩れる音！ その向きは ${ICE_CALVE_LIFE} 秒ほど聞こえにくい`);
+    if (d < 8000) say('氷山の崩落音');
+  } else if (d < 2500) ssfxPlay('boom', Math.pow(1 - d / 2500, 2) * 0.7, 0, 0.55);
+  if (d < 2500) {   // 見える所：かけらが落ちて水しぶき
+    const a = Math.random() * 6.28, r = iceR(b, a) * 0.8, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r;
+    for (let i = 0; i < 60; i++) fxEmit(false, x + rnd(b.r * 0.15), b.hA * (0.3 + Math.random() * 0.6), z + rnd(b.r * 0.15), rnd(3), -Math.random() * 3, rnd(3), 0.95, 0.98, 1, 1.5 + Math.random() * 3, 0, 2.5, 1, 9.8, 0.1);
+    for (let i = 0; i < 40; i++) fxEmit(false, x + rnd(10), 0.5, z + rnd(10), rnd(6), 6 + Math.random() * 10, rnd(6), 1, 1, 1, 2 + Math.random() * 3, 2, 1.8, 0.8, 9.8, 0.4);
+    for (let i = 0; i < 20; i++) { const q = Math.random() * 6.28; addWake(x + Math.cos(q) * 15, z + Math.sin(q) * 15); }
+  }
+}
+// 氷の下のきしむ音（Web Audio で作る）
+function iceCreak(vol) {
+  const c = actx, out = ssfxOut(); if (!subSfxOn || !c || !out || c.state !== 'running') return;
+  const t = c.currentTime, dur = 0.6 + Math.random() * 1.2, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; const f0 = 60 + Math.random() * 90;
+  o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (0.5 + Math.random() * 0.4), t + dur);
+  f.type = 'bandpass'; f.frequency.value = 300 + Math.random() * 500; f.Q.value = 3;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * 0.35, t + 0.08);
+  for (let i = 1; i < 6; i++) g.gain.setValueAtTime(vol * (0.1 + Math.random() * 0.35), t + dur * i / 6);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+}
+function stepIce(dt) {
+  const t = clock.elapsedTime, cx = camera.position.x, cz = camera.position.z;
+  const nearCam = iceField(cx, cz, 2500);
+  if (nearCam) iceBuild();
+  if (ICE.grp) ICE.grp.visible = nearCam;
+  if (ICE.grp && nearCam) for (const q of ICE.sheets) for (const h of q.holes) if (h.ch) for (const m of h.ch) m.position.y = 0.05 + Math.sin(t * 0.8 + m.userData.ph) * 0.06;
+  // 凍りなおす（穴に艦がいれば待つ）
+  for (const q of ICE.sheets) for (let i = q.holes.length - 1; i >= 0; i--) {
+    const h = q.holes[i];
+    if (t - h.t < ICE_REFREEZE) continue;
+    const hx = q.x + h.x, hz = q.z + h.z;
+    if (vehicles.some((v) => isBoat(v) && !v.sunk && Math.hypot(v.pos.x - hx, v.pos.y - hz) < h.r + v.item.def.vehicle.halfLength + 2)) { h.t = t - ICE_REFREEZE + 30; continue; }
+    if (h.ch) for (const m of h.ch) ICE.grp.remove(m);
+    q.holes.splice(i, 1); iceRebuild(q);
+  }
+  // 崩落
+  const slot = Math.floor(Date.now() / 20000);
+  if (slot !== ICE.slot) {
+    const first = ICE.slot < 0; ICE.slot = slot;
+    if (!first) for (const b of ICE.bergs) if (iceHash(slot, b.i) < 0.004 * (b.r / 120)) iceCalve(b);
+  }
+  // きしむ音・前方の氷山の知らせ（自分の潜水艦）
+  const v = helmSub();
+  if (!v || v.sunk || !iceField(v.pos.x, v.pos.y, 300)) return;
+  const V = v.item.def.vehicle, under = iceOver(v);
+  let near = under;
+  if (!near) for (const b of ICE.bergs) if (Math.hypot(b.x - v.pos.x, b.z - v.pos.y) < b.rm + 300) { near = true; break; }
+  if (near && t > ICE.creakAt) { ICE.creakAt = t + 3 + Math.random() * (under ? 6 : 12); iceCreak(under ? 0.9 : 0.5); }
+  const ah = iceAhead(v);
+  if (ah && !ICE.warned.has(ah.o)) { ICE.warned.set(ah.o, t); say(`前方に${ah.o.k === 'berg' ? '氷山' : '氷'}、深度${sayNum(Math.ceil(ah.need / 10) * 10)}より深く`); }
+  for (const [o, at] of ICE.warned) if (t - at > 60) ICE.warned.delete(o);
+  void V;
+}
+// 前方 400m までに、いまの深さではぶつかる氷：{ o, d（距離）, need（もぐる深さ） }
+function iceAhead(v) {
+  const V = v.item.def.vehicle, top = V.hullTop != null ? V.hullTop : (V.height || 1) - (V.draft || 0), dp = subDepth(v);
+  iceAt(v.pos.x, v.pos.y); const above = ICEQ.o;   // いま真上にある氷は「前方」に数えない
+  for (let d = 40; d <= 400; d += 40) {
+    const x = v.pos.x + Math.sin(v.h) * (d + V.halfLength), z = v.pos.y + Math.cos(v.h) * (d + V.halfLength), b = iceAt(x, z);
+    if (b && b + top + 0.3 > dp && ICEQ.o !== above) {
+      let need = b; const o = ICEQ.o;
+      if (o.k === 'berg') need = o.D;   // 氷山はいちばん深い所までもぐる
+      return { o, d, need: need + top + 5 };
+    }
+  }
+  return null;
+}
+function iceLines(v) {
+  if (!iceField(v.pos.x, v.pos.y, 200)) return [];
+  const out = [], over = iceAt(v.pos.x, v.pos.y), o = ICEQ.o;
+  if (over) {
+    out.push(o.k === 'berg' ? `🧊 真上：氷山（底は深さ ${Math.round(over)}m）。浮上できない` : o.k === 'thin' ? `🧊 真上：薄い氷 ${o.t}m（浮上すれば突き破れる）` : `🧊 真上：厚い氷 ${o.t}m（浮上できない）`);
+    out.push(`<span class="deaf">氷の下：氷のきしむ音で聞こえにくい（×${ICE_UNDER_K}）。氷の下の相手も聞こえにくい${isDiesel(v) ? '・充電できない' : ''}</span>`);
+  } else out.push('🧊 真上：開いた海面');
+  const ah = iceAhead(v);
+  if (ah) out.push(`<span class="deaf">⚠ 前方 ${fmtDist(ah.d)}に${ah.o.k === 'berg' ? `氷山（喫水 ${ah.o.D}m）` : `${ah.o.k === 'thin' ? '薄い' : '厚い'}氷`}：深度 ${Math.ceil(ah.need)}m より深く</span>`);
+  return out;
+}
+function iceNavTxt(v) {
+  const over = iceAt(v.pos.x, v.pos.y), o = ICEQ.o;
+  return over ? (o.k === 'berg' ? `　真上 氷山（底 ${Math.round(over)}m）` : `　真上 ${o.k === 'thin' ? '薄い' : '厚い'}氷 ${o.t}m`) : '';
+}
+// レーダー（艦首が上に回した座標の中で、世界の座標のまま描く）
+function drawIceRadar(v, k, range) {
+  if (!iceField(v.pos.x, v.pos.y, range)) return;
+  const g = mapCx, dp = subDepth(v), V = v.item.def.vehicle, top = V.hullTop != null ? V.hullTop : (V.height || 1) - (V.draft || 0);
+  const shape = (o, f) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, r = iceR(o, a) * f; i ? g.lineTo(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r) : g.moveTo(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r); } g.closePath(); };
+  g.lineWidth = 1.5 / k;
+  for (const q of ICE.sheets) {
+    if (Math.hypot(q.x - v.pos.x, q.z - v.pos.y) > range * 1.5 + q.rm) continue;
+    shape(q, 1); g.fillStyle = q.k === 'thin' ? 'rgba(150, 210, 255, 0.35)' : 'rgba(220, 238, 250, 0.6)'; g.fill();
+    g.setLineDash(q.k === 'thin' ? [4 / k, 4 / k] : []); g.strokeStyle = q.k === 'thin' ? 'rgba(170, 225, 255, 0.9)' : 'rgba(240, 250, 255, 0.9)'; g.stroke(); g.setLineDash([]);
+    for (const h of q.holes) { g.fillStyle = '#06202f'; g.beginPath(); g.arc(q.x + h.x, q.z + h.z, h.r, 0, 7); g.fill(); }
+  }
+  for (const b of ICE.bergs) {
+    if (Math.hypot(b.x - v.pos.x, b.z - v.pos.y) > range * 1.5 + b.rm) continue;
+    shape(b, 1); g.fillStyle = 'rgba(240, 250, 255, 0.5)'; g.fill(); g.strokeStyle = '#f4fbff'; g.stroke();
+    const need = dp - top - 0.3;   // この深さより深い所まで氷がある所はぶつかる
+    if (need < b.D) {
+      const f = need <= 0 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow(need / b.D, 1 / 0.7)));
+      shape(b, f); g.fillStyle = 'rgba(255, 70, 60, 0.25)'; g.fill(); g.strokeStyle = '#ff5a4a'; g.lineWidth = 2 / k; g.stroke(); g.lineWidth = 1.5 / k;
+    }
+  }
+}
+// 地図（☰ 地図）：P(x, z) → 画面、sc：1m の大きさ
+function drawIceMap(g, P, sc) {
+  const shape = (o) => { g.beginPath(); for (let i = 0; i <= 28; i++) { const a = (i / 28) * Math.PI * 2, r = iceR(o, a), [X, Y] = P(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); };
+  g.lineWidth = 1;
+  for (const q of ICE.sheets) { shape(q); g.fillStyle = q.k === 'thin' ? 'rgba(200, 232, 250, 0.75)' : 'rgba(240, 248, 252, 0.9)'; g.fill(); }
+  for (const b of ICE.bergs) { shape(b); g.fillStyle = '#fbfeff'; g.fill(); g.strokeStyle = 'rgba(90, 150, 190, 0.9)'; g.stroke(); }
+  const [X, Y] = P(ICE_FIELD.x, ICE_FIELD.z + ICE_FIELD.R + 400);
+  g.font = '800 12px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(15,40,60,.8)'; g.strokeText('🧊 氷山の海', X, Y); g.fillStyle = '#eaf7ff'; g.fillText('🧊 氷山の海', X, Y);
+  void sc;
+}
+// ☰ →「🧊 氷山の海へ」：自分の潜水艦を 氷山の海のふち（開いた海）へ移す
+function iceGoto() {
+  const v = helmSub();
+  if (!v) { showMsg('潜水艦に乗ってから選んでください'); return; }
+  if (aiBattle || (SPVP && SPVP.ph !== 'invited')) { showMsg('対戦中は移れません'); return; }
+  const V = v.item.def.vehicle;
+  for (let i = 0; i < 200; i++) {
+    const a = rnd(0.8), d = ICE_FIELD.R - 700 + Math.random() * 300, x = ICE_FIELD.x + Math.sin(a) * d, z = ICE_FIELD.z + Math.cos(a) * d;
+    const h = Math.atan2(ICE_FIELD.x - x, ICE_FIELD.z - z);
+    if (iceCeil(x, z, h, V) || ICE.bergs.some((b) => Math.hypot(b.x - x, b.z - z) < b.rm + 250)) continue;
+    v.pos.set(x, z); v.h = h; v.vF = 0; v.vy = 0; v.dive = 0; v.y = SEA; initOrders(v); mapImg = null; mapBuild = null;
+    showMsg('🧊 氷山の海のふちへ移りました。氷山は 喫水より深くもぐれば下をくぐれます（☰ → 説明シート → 🧊 氷山の海）');
+    return;
+  }
+  showMsg('氷山の海に 開いた海が見つかりませんでした');
+}
+window.__ice = { ICE, ICE_FIELD, iceAt, iceCeil, iceK, iceGoto, iceBreak, iceCalve, iceAhead, iceLines, ICEC, stepBoat, stepIce, updateMap, openWmap };   // テスト用
 /* ---- 損傷個所 ---- */
 const SYS = { sonar: { n: 'ソナー', t: 90, say: 'ソナー損傷' }, tube: { n: '発射管', t: 120, say: '発射管損傷' }, flood: { n: '浸水', t: 150, say: '浸水発生' } };
 const FLOOD_SINK = { 1: 0.8, 2: 1.8 };   // 浸水の強さ 1（近くの爆発・水圧）・2（直撃）→ 沈む速さ m/秒
@@ -16413,7 +16805,7 @@ async function startAiBattle(patKey) {
   const plan = aiPlan(pat, base, me.item.size), n = plan.length;
   // 5km 離れた深い海をさがす（敵が何隻でも、それぞれ 5km 先に 20° ずつずらして並べる）。ランダムなら、自分も海のどこかへ移ってから
   let spots = null, mine = null;
-  const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45;
+  const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45 && !iceAt(x, z) && !ICE.bergs.some((b) => Math.hypot(b.x - x, b.z - z) < b.rm + 200);   // 2026-12-22：氷の下・氷山のそばには出さない
   for (let i = 0; i < 800 && !spots; i++) {
     let mx = me.pos.x, mz = me.pos.y;
     if (aiRandomStart) { mx = (Math.random() * 2 - 1) * 4600; mz = (Math.random() * 2 - 1) * 4600; if (!deep(mx, mz)) continue; }
@@ -16522,7 +16914,7 @@ function deepSpotNear(x, z, minDepth) {   // いちばん近い深い海（ら�
   return null;
 }
 function spvpStartSpots() {   // 5〜7km はなれた深い海を 2 か所
-  const deep = (x, z) => !outsideBox(x, z, 300) && heightAt(x, z) < -80;
+  const deep = (x, z) => !outsideBox(x, z, 300) && heightAt(x, z) < -80 && !iceField(x, z, 300);   // 2026-12-22：氷山の海には出さない
   for (let i = 0; i < 3000; i++) {
     const ax = (Math.random() * 2 - 1) * 22000, az = (Math.random() * 2 - 1) * 22000;
     if (!deep(ax, az)) continue;
@@ -16870,6 +17262,13 @@ function stepAiSub(v, dt, me, t, B) {
   }
   a.ord.dp = Math.min(a.ord.dp, maxDp);
   a.ord.kt = Math.min(a.ord.kt, topKt);
+  if (iceField(v.pos.x, v.pos.y, 600)) {   // 2026-12-22：前方の氷山・氷の下をくぐる深さへ。くぐれなければ向きを変える
+    const V = v.item.def.vehicle, top = V.hullTop != null ? V.hullTop : (V.height || 1) - (V.draft || 0);
+    let need = 0;
+    for (let d = 0; d <= 450; d += 50) { const b = iceAt(v.pos.x + Math.sin(hr) * (d + V.halfLength), v.pos.y + Math.cos(hr) * (d + V.halfLength)); if (b) need = Math.max(need, (ICEQ.o.k === 'berg' ? ICEQ.o.D : b) + top + 8); }
+    if (need > maxDp - 5) a.ord.hdg = (a.ord.hdg + 90) % 360;
+    else if (need) a.ord.dp = Math.max(a.ord.dp, need);
+  }
   // 2026-12-21：通常動力の敵は、電池が 25% を切ったら（魚雷に追われていなければ）浅くして充電する。90% で潜る
   if (isDiesel(v)) {
     const pct = batPct(v);
@@ -16877,7 +17276,8 @@ function stepAiSub(v, dt, me, t, B) {
     if (a.snork && (pct >= 90 || threat)) { a.snork = false; v.chg = false; }
     if (a.snork) {
       a.ord.dp = Math.min(a.ord.dp, SNORKEL_DP - 5); a.ord.kt = Math.min(a.ord.kt, 5);
-      if (!v.chg && subDepth(v) <= SNORKEL_DP && batOf(v) < batCap(v) - 0.5) v.chg = true;
+      if (iceField(v.pos.x, v.pos.y, 300) && iceOver(v)) { a.ord.hdg = bearingOf(Math.atan2(v.pos.x - ICE_FIELD.x, v.pos.y - ICE_FIELD.z)); a.ord.kt = Math.max(a.ord.kt, SILENT_KT.d); }   // 2026-12-22：氷の下では充電できないので、氷の外へ
+      else if (!v.chg && subDepth(v) <= SNORKEL_DP && batOf(v) < batCap(v) - 0.5) v.chg = true;
     } else if (pct < 60 && P !== 'bold') a.ord.kt = Math.min(a.ord.kt, SILENT_KT.d);   // 電池が少ないうちは静かに（大胆は気にしない）
   }
 }
@@ -17226,7 +17626,9 @@ function ssfxCrash(v, x, z, hard) {
   if (mine && net.room) net.room.emit('sfx', { k: 'crash', x: Math.round(x), z: Math.round(z), h: Math.round(hard * 10) / 10 }).catch(() => {});
 }
 function onSubSfx(p) {
-  const d = p && p.data; if (!d || d.k !== 'crash') return;
+  const d = p && p.data; if (!d) return;
+  if (d.k === 'ice') { iceBreak(num(d.x, X0, X1), num(d.z, Z0, Z1), num(d.r, 2, 80, 10), false); return; }   // 2026-12-22：ほかの人が薄い氷を割った
+  if (d.k !== 'crash') return;
   const x = num(d.x, X0, X1), z = num(d.z, Z0, Z1);
   if (inSubNow()) ssfxPlay('crash', ssfxVol(x, z, 5000) * (0.5 + 0.5 * num(d.h, 0, 1, 0.5)));
 }
@@ -17419,6 +17821,7 @@ function renderSubMenu() {
   });
   el('mSubSfx').addEventListener('click', () => { subSfxOn = !subSfxOn; try { localStorage.setItem('world.subSfx', subSfxOn ? 'on' : 'off'); } catch (e) {} audioCtx(); renderSubMenu(); showMsg(subSfxOn ? '🔊 潜水艦の効果音を出します' : '🔇 潜水艦の効果音を消しました'); });
   for (const b of el('subMenu').querySelectorAll('[data-help]')) b.addEventListener('click', () => { setMenu(false); openSubHelp(b.dataset.help); });
+  el('iceGo').addEventListener('click', () => { setMenu(false); iceGoto(); });   // 2026-12-22
 })();
 
 // 説明シート：いまのルールの数字から作る（数字を変えたら、ここも自動で変わる）
@@ -17573,6 +17976,27 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <li>敵もあなたと同じルールで装填・注水・発射し、音だけを頼りに探します。</li>
 <li>海底や岸壁にぶつかるとダメージ（${CRASH_FREE_KT} ノットまでは無傷。速いほど大きく、30 ノットで魚雷の直撃の 3 割まで）。</li>
 <li>全部沈めるか自分が沈むと、5 秒後に元の場所へもどり、HP・魚雷・電池は元どおりになります。</li></ul>` },
+    ice: { t: '🧊 氷山の海', h: `${me}
+<h4>どこにある？</h4>
+<ul><li>北の大洋のまん中（はじめの浜から北へ約 12km、いちばん近い陸から 5km 以上はなれた 深さ約 1000m の海）。地図に「🧊 氷山の海」と出ます。</li>
+<li>☰ → 🧭 操艦 →「🧊 氷山の海へ」で、自分の潜水艦を氷山の海のふち（開いた海）へ移せます（対戦中はできません）。</li></ul>
+<h4>氷山と氷</h4>
+<ul><li><b>氷山</b>：水の上は 15〜70m、水の中（喫水）は 40〜180m。まん中ほど深く、ふちほど浅い形です。喫水より深くもぐれば下をくぐれます。</li>
+<li>いまの深さで船体の上が氷にかかる所へは進めません。ぶつかると岸壁と同じく音とダメージ（${CRASH_FREE_KT} ノットまでは無傷）。船は氷山・氷に近づけません。</li>
+<li><b>薄い氷</b>（厚さ 0.8〜1.6m・青っぽい・レーダーでは点線）：下から 上向き ${ICE_BREAK_VY}m/秒 以上で浮上すると <b>突き破って浮上</b>できます。少し深く（10m くらい）から深度 0 を指示すると勢いがつきます。割るときの音は 5 秒間 相手にも聞こえます。</li>
+<li><b>厚い氷</b>（4〜6m・白）と氷山の下からは浮上できません。その下で止まります。</li>
+<li>割った穴は ${ICE_REFREEZE / 60} 分で凍りなおします（穴に艦がいるあいだは待ちます）。魚雷が薄い氷の下の浅い所（30m まで）で爆発しても穴があきます。</li></ul>
+<h4>氷の下のソナー</h4>
+<ul><li><b>氷山の陰</b>：音の通り道が氷山の水の中の部分を通ると、聞こえる距離が ×${ICE_SHADOW_K}（ほとんど聞こえない）。喫水より深い所どうしなら、氷山の下を通って聞こえます。</li>
+<li><b>氷の下</b>：氷がきしむ・割れる音と、でこぼこの氷の裏で音が散るので、聞く艦が氷の下にいると ×${ICE_UNDER_K}、音を出す艦が氷の下にいても ×${ICE_UNDER_K}（両方なら約 ×0.5）。氷の下にかくれると見つかりにくく、こちらも聞きにくくなります。</li>
+<li>ソナー・ピンガーの反響・ピンガーの音・魚雷の耳・ワイヤーの雑音・注水音のすべてに効きます（変温層と重なると掛け算）。</li>
+<li>氷山や氷の近くで魚雷が爆発すると、泡と氷のかけらの音の壁ができます（海底の近くと同じ）。</li></ul>
+<h4>氷山ならでは</h4>
+<ul><li><b>崩落</b>：ときどき氷山がくずれます（時刻はみんな同じ）。大きな音がして、そのまわり ${ICE_CALVE_R}m に ${ICE_CALVE_LIFE} 秒ほど音の壁ができます。その陰を使って近づく・逃げるチャンス。</li>
+<li><b>真上ソナー</b>：ソナーの欄に 真上の氷の種類と厚さ、前方 400m の氷山の喫水が出ます。「前方に氷山」と声でも知らせます。</li>
+<li><b>レーダー</b>：氷山（白）・厚い氷（白）・薄い氷（水色の点線）・割った穴が映ります。<span style="color:#ff5a4a">赤い線の内側</span>は、いまの深さではぶつかる所です。</li>
+<li><b>通常動力</b>は氷の下ではシュノーケルが出せず、充電できません。開いた海か、薄い氷を割った穴で充電します。</li>
+<li>効果音がオンなら、氷の近くでは ギシギシと氷のきしむ音がします。</li></ul>` },
   };
 }
 let subHelpTab = 'nav';
@@ -32063,7 +32487,7 @@ function frame() {
   stepWeaponBlast(dt);
   stepAegis(dt);
   stepCrush(dt);
-  stepAi(dt); stepSpvp(); stepSubSfx(dt);
+  stepAi(dt); stepSpvp(); stepSubSfx(dt); stepIce(dt);
   if (ride) stepSysRepair(ride); for (const u of aiSubs) stepSysRepair(u);   // 2026-12-21：損傷個所の修理
   stepVoice(dt);
   stepWmap(dt);
@@ -32939,6 +33363,7 @@ function drawWmap() {
   }
   drawAtcMap(g, P, sc);
   drawMslMap(g, P, sc);
+  drawIceMap(g, P, sc);   // 2026-12-22：氷山の海
   // 信号のある交差点
   for (const n of roadNet.nodes) if (n.signal) { const [x, y] = P(n.x, n.z); g.fillStyle = '#333'; g.beginPath(); g.arc(x, y, Math.max(2.5, n.jr * sc), 0, 7); g.fill(); }
   const NEAR_SKIP = new Set(['はじめの浜', 'はじめの浜バスターミナル', 'はじめの入り江']);   // バス停などと重なるので出さない
