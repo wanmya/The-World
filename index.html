@@ -220,6 +220,9 @@ body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--
 #monList .row span { flex-basis: 100%; }
 #msg { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: max(110px, 22vh); max-width: min(400px, calc(100vw - 32px)); font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel); border-radius: 8px; padding: 6px 10px; text-align: center; pointer-events: none; }
 body.mapOn #msg { top: max(145px, 30vh); }
+/* 2026-12-22：敵の潜水艦を沈めたら、どの表示よりも前に 2 秒だけ出す */
+#sinkBan { position: fixed; z-index: 2147483647; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 14px 28px; border-radius: 12px; background: rgba(150, 10, 10, 0.92); color: #fff; font-size: clamp(26px, 7vw, 44px); font-weight: 900; letter-spacing: 0.12em; white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,0.6); box-shadow: 0 0 0 3px #ffd24a, 0 6px 24px rgba(0,0,0,0.5); pointer-events: none; }
+#sinkBan.go { animation: sinkIn 0.25s ease-out; } @keyframes sinkIn { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 /* 2026-12-14：区画に入ったときの 名前 */
 #znBan { position: fixed; z-index: 4; left: 50%; top: max(200px, 31vh); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 22px 7px; max-width: calc(100vw - 24px); box-sizing: border-box; border-radius: 12px; background: linear-gradient(90deg, rgba(20,14,40,0), rgba(20,14,40,.62) 18%, rgba(20,14,40,.62) 82%, rgba(20,14,40,0)); color: #fff; text-align: center; pointer-events: none; font-family: var(--font-ui); text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 #znBan[hidden] { display: none; }
@@ -15507,6 +15510,14 @@ function boom(x, y, z, hitV, near, decoy, pw = 1) {   // pw：爆発の威力（
   for (const v of near || []) { const dm0 = nearDmg(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z), v), dm = dm0 ? Math.max(1, Math.round(dm0 * pw)) : 0; if (!v.sunk && dm) { damageSub(v, dm, `近くで魚雷が爆発！（${Math.round(Math.hypot(v.pos.x - x, v.y - y, v.pos.y - z))}m）`); rollSysDmg(v, dm, 'near'); } }
 }
 const SINK_LIFE = 180;   // 沈んでから 3 分で消える
+let sinkBanTimer = 0;
+function showSinkBan() {
+  const el = document.getElementById('sinkBan');
+  document.body.appendChild(el);   // いちばん後ろに置き直して、ほかの表示より必ず前へ
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  clearTimeout(sinkBanTimer);
+  sinkBanTimer = setTimeout(() => { el.hidden = true; }, 2000);
+}
 function damageSub(v, dmg, what) {
   v.hp = Math.max(0, subHp(v) - dmg);
   const mine = isMine(v);
@@ -15516,6 +15527,8 @@ function damageSub(v, dmg, what) {
     return;
   }
   v.sunk = clock.elapsedTime; v.remote = null; v.vF = 0;
+  // 敵の潜水艦（コンピュータ、または自分が潜水艦・船に乗っている時のほかの人の艦）が沈んだら「敵艦撃沈」
+  if (!mine && vtype(v) === 'sub' && (aiSubs.includes(v) || (ride && isBoat(ride)))) showSinkBan();
   if (ride === v) { if (vtype(v) === 'sub') lastSubSunk = true; leaveRide(true); player.vy = 2; }
   if (aboard && aboard.v === v) getOff();
   if (mine) showMsg(`${what} HP が 0 になり ${v.name} は沈没しました。脱出！`);
@@ -17054,6 +17067,7 @@ function spvpBegin(s) {
 function spvpOver(res) {
   if (!SPVP || SPVP.ph !== 'battle') return;
   SPVP.ph = 'over'; SPVP.endAt = clock.elapsedTime + SPVP_WAIT;
+  if (res === 'win' && document.getElementById('sinkBan').hidden) showSinkBan();
   showMsg(res === 'win' ? `🏆 ${SPVP.name}さんの潜水艦を撃沈！ あなたの勝ちです（${SPVP_WAIT} 秒後に元の場所へもどります）` : `💥 あなたの潜水艦が沈みました。${SPVP.name}さんの勝ちです…（${SPVP_WAIT} 秒後に元の場所へもどります）`);
 }
 function spvpQuit(tell) {
@@ -35221,5 +35235,6 @@ frame();
 startNet();
 el('loading').hidden = true;
 </script>
+<div id="sinkBan" hidden>敵艦撃沈</div>
 </body>
 </html>
