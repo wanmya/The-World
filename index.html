@@ -3390,7 +3390,7 @@ function rigBoat(item, root, model, gltf, def) {
   V0.maxDepth = dUser != null && dUser > 0 ? Math.round(THREE.MathUtils.clamp(dUser, 10, 1000)) : 500;
   const vol = Math.max(1, size.x * size.y * size.z);
   item.shapeVol = shapeVolume(root, model, size);   // 2026-12-22：重さは箱ではなく形そのものの体積から（横舵・セイルの張り出しで重くならない）
-  V0.kg = Math.round(item.shapeVol * SUB_KG_M3 * (0.5 + 0.5 * V0.maxDepth / 500));
+  V0.kg = Math.round(item.shapeVol * SUB_KG_M3 * subDepF(V0.maxDepth));
   V0.massK = THREE.MathUtils.clamp(Math.cbrt(V0.kg / BOAT_KG_REF), 0.5, 3);
   V0.hpMax = boatHpMax(vol, 500);   // 潜水艦は設計の最大深度でも変わる（applySubCfg）
   item.size = size;
@@ -3401,8 +3401,11 @@ const BOAT_KG_REF = 60 * 8 * 8 * 0.5 * 1000;   // 60×8×8m・最大深度 500m 
    むかしは「全長×全幅×全高の箱 × 0.5t」で、全幅に横舵・昇降舵の張り出し、全高にセイル・潜望鏡まで入っていた。
    いまは上から見た細かいマス目ごとに、形のいちばん下からいちばん上までの厚みを足す（shapeVolume）。横に飛び出た舵は舵そのものの薄い体積だけになる。
    700 kg/㎥ は、ふつうの設計（原潜・最大深度 500m・魚雷 32 本・ソナー 2 個）で 1 ㎥ ≒ 1t（水中の潜水艦の重さ＝押しのけた水の重さ）になる値。
-   全長 105m・太さ 10m くらいの艦で 7,000t 前後（現実のロサンゼルス級は約 6,900t） */
-const SUB_KG_M3 = 700;
+   全長 105m・太さ 10m くらいの艦で 7,000t 前後（現実のロサンゼルス級は約 6,900t）
+   2026-12-23（わんみゃさんの指摘：105m の原潜でまだ 15,000t。シーウルフ級は約 9,000t）：深い艦・無反響タイル・魚雷をたくさん積むと 1.5 倍以上になっていた。
+   水中の潜水艦の重さは押しのけた水の重さとほぼ同じなので、設計による上乗せは小さくする：艦体 ＝ 体積 × 0.92t ×（0.9＋0.1×最大深度/500）、
+   原子炉 5%・無反響タイル 5%・魚雷 1 本 0.2%・ソナー 1 個 0.5%・電池 1 個 0.5%（艦体に対して）。ふつうの設計で 1㎥ ≒ 1.03t、いちばん重い設計でも 1.3t くらい */
+const SUB_KG_M3 = 920, subDepF = (dep) => 0.9 + 0.1 * dep / 500;
 function shapeVolume(root, model, size) {
   root.updateMatrixWorld(true);
   const rootInv = root.matrixWorld.clone().invert(), box = modelBox(root, model);
@@ -3439,14 +3442,14 @@ function shapeVolume(root, model, size) {
 /* ================= 2026-12-19：潜水艦の設計（わんみゃさんの案）=================
    置くときに、ゲームの中で 艦体（最高速度・最大深度・無反響タイル）・武装（魚雷の種類と本数）・ソナー（個数）を決める。props.snd に {"sc":{…}} で保存
    ・スペース：艦の大きさで決まる（60×8×8m で 40）。魚雷 1 本 = 1、ソナー 1 個 = 4。ソナーを積みすぎると魚雷が減る
-   ・重さ：艦体（形の体積 × 0.7t ×（0.5＋0.5×最大深度/500）。2026-12-22 から箱ではなく形の体積：shapeVolume）＋ 魚雷 1 本 1%・ソナー 1 個 3%（500m の艦体の重さに対して）＋ 無反響タイル 艦体の 15%。重いほど回頭・加速・減速がにぶい
+   ・重さ：艦体（形の体積 × 0.92t ×（0.9＋0.1×最大深度/500）。2026-12-22 から箱ではなく形の体積：shapeVolume）＋ 魚雷 1 本 0.2%・ソナー 1 個 0.5%・電池 1 個 0.5%・原子炉 5%・無反響タイル 5%（艦体に対して。2026-12-23 に小さくした）。重いほど回頭・加速・減速がにぶい
    ・最高速度：5 ノット〜（最大深度 50m で 50 ノット、1000m で 30 ノットまで）。速いほどスクリューと機関の音が大きく、相手に位置を正確に知られやすい
    ・無反響タイル：相手に映る位置のずれが大きくなる（無傷で 2.5 倍）。HP が減るとこわれて効き目も減る
    ・ソナー：多いほど遠くの相手の位置が正確（2 個でふつう）、爆発のあと聞こえない時間が短い（2 個で 30 秒、1 個ふえるごとに −5 秒、6 秒まで） */
 /* 2026-12-21（わんみゃさんの案）：動力 pw ＝ 'n' 原子力（原潜）／'d' 通常動力（ディーゼル・エレクトリック）
-   ・原潜：電池の心配がなく、最高速度の上限が高い（下の subKtCap）。原子炉は重い（艦体の 10%）。5 ノットまで無音
+   ・原潜：電池の心配がなく、最高速度の上限が高い（下の subKtCap）。原子炉は重い（艦体の 5%）。5 ノットまで無音
    ・通常動力：潜っているあいだはモーターで動き、とても静か（8 ノットまで無音）。最高速度の上限は原潜の 7 割。
-     電池 bat 個（1 個 = スペース 2・重さ 3%）。大きいほど長く潜れるが、スペースを使い（魚雷が減る）重くなる（動きがにぶい）。
+     電池 bat 個（1 個 = スペース 2・重さ 0.5%）。大きいほど長く潜れるが、スペースを使い（魚雷が減る）重くなる（動きがにぶい）。
      電池が減ったらシュノーケル深度（15m より浅い）で「充電」：ディーゼルを回すので音が出る */
 const SUBCFG_DEF = { kt: 30, dep: 500, tile: 0, war: 20, guide: 6, decoy: 6, sonar: 2, pw: 'n', bat: 6 }, SONAR_COST = 4, BAT_COST = 2, BAT_MIN = 2;
 const subSpace = (size) => Math.max(8, Math.round(40 * Math.cbrt(Math.max(1, size.x * size.y * size.z) / 3840)));
@@ -3472,10 +3475,10 @@ const SILENT_KT = { n: 5, d: 8 }, QUIET_KT = { n: 10, d: 14 };   // これ以下
 const batUse = (kt) => (BAT_HOTEL + Math.pow(Math.max(0, kt) / 10, 2.5)) / 60;   // 1 秒あたり
 const batMinutes = (c, kt) => (c.bat * BAT_UNIT) / (batUse(kt) * 60);
 function subCfgStats(item, c) {   // 設計から決まる数（画面の説明にも使う）
-  const sz = item.size, vol = item.shapeVol || Math.max(1, sz.x * sz.y * sz.z) * 0.45, base = vol * SUB_KG_M3, hull = base * (0.5 + 0.5 * c.dep / 500);
+  const sz = item.size, vol = item.shapeVol || Math.max(1, sz.x * sz.y * sz.z) * 0.45, hull = vol * SUB_KG_M3 * subDepF(c.dep);
   const dsl = c.pw === 'd';
-  const kg = Math.round(hull + base * (0.01 * (c.war + c.guide + c.decoy) + 0.03 * c.sonar + (dsl ? 0.03 * c.bat : 0)) + (c.tile ? hull * 0.15 : 0) + (dsl ? 0 : hull * 0.1));
-  return { S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST + (dsl ? c.bat * BAT_COST : 0), kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: subHpMax(item, c),
+  const kg = Math.round(hull * (1 + 0.002 * (c.war + c.guide + c.decoy) + 0.005 * c.sonar + (dsl ? 0.005 * c.bat : 0.05) + (c.tile ? 0.05 : 0)));
+  return { vol: Math.round(vol), S: subSpace(sz), used: c.war + c.guide + c.decoy + c.sonar * SONAR_COST + (dsl ? c.bat * BAT_COST : 0), kg, massK: THREE.MathUtils.clamp(Math.cbrt(kg / BOAT_KG_REF), 0.5, 3), hpMax: subHpMax(item, c),
     safeR: Math.round(THREE.MathUtils.clamp(1500 - 1000 * (c.dep / 500 - 1), 500, 2000)), tgt: subTgtK(c, 1), obs: subObsK(c), deaf: subDeafT(c) };
 }
 /* 2026-12-19（わんみゃさんの案）：頑丈さ（HP）は 大きさ と 最大深度 に比例。魚雷の直撃はどの艦にも同じ TORP_DMG（100）。
@@ -3522,7 +3525,7 @@ function openSubDesign(item, c0, title) {
       el('sdPwNote').textContent = dsl ? `潜っているあいだは電池でモーターを回すので、とても静か（${SILENT_KT.d} ノットまで無音）。電池が減ったら深さ ${SNORKEL_DP}m より浅くして「充電」（ディーゼルの音が出る）。最高速度は ${subKtCap(c.dep, 'd')} ノットまで`
         : `電池の心配がなく、ずっと潜っていられる。最高速度は ${subKtCap(c.dep, 'n')} ノットまで（通常動力より速い）。${SILENT_KT.n} ノットまで無音。原子炉のぶん重い`;
       const st = subCfgStats(item, c), mm = (x) => (x >= 120 ? `${(x / 60).toFixed(1)} 時間` : `${Math.round(x)} 分`);
-      el('sdStats').innerHTML = `スペース ${st.used}／${st.S}・重さ ${Math.round(st.kg / 1000).toLocaleString()}t（回頭・加速・減速 ×${st.massK.toFixed(2)} の時間）<br>HP ${st.hpMax}（魚雷の直撃 ${hitsToSink(st.hpMax)} 発で沈む）・爆圧の安全距離 ${st.safeR}m（無傷）<br>相手に映る位置のずれ ×${st.tgt.toFixed(2)}・自分のソナーのずれ ×${st.obs.toFixed(2)}・爆発のあと聞こえない ${st.deaf} 秒`
+      el('sdStats').innerHTML = `スペース ${st.used}／${st.S}・重さ ${Math.round(st.kg / 1000).toLocaleString()}t（形の体積 ${st.vol.toLocaleString()}㎥・回頭・加速・減速 ×${st.massK.toFixed(2)} の時間）<br>HP ${st.hpMax}（魚雷の直撃 ${hitsToSink(st.hpMax)} 発で沈む）・爆圧の安全距離 ${st.safeR}m（無傷）<br>相手に映る位置のずれ ×${st.tgt.toFixed(2)}・自分のソナーのずれ ×${st.obs.toFixed(2)}・爆発のあと聞こえない ${st.deaf} 秒`
         + `<br>無音で進める速さ ${SILENT_KT[c.pw]} ノットまで（${QUIET_KT[c.pw]} ノットまでは 3km 以内でしか聞こえない）`
         + (dsl ? `<br>🔋 電池で潜れる時間：${SILENT_KT.d} ノットで ${mm(batMinutes(c, SILENT_KT.d))}・${c.kt} ノット（全速）で ${mm(batMinutes(c, c.kt))}・止まって ${mm(batMinutes(c, 0))}。満タンまでの充電 約 ${Math.ceil(c.bat * BAT_UNIT / BAT_GEN)} 分` : '');
     };
@@ -17882,12 +17885,12 @@ ${[5, 10, 20, 30].map((k) => `<tr><td>${k} ノット</td><td>毎秒 約 ${(BALLA
 <ul><li>電池の心配がなく、ずっと潜っていられます。</li>
 <li>最高速度の上限が高い（深く潜れる艦体ほど下がる：最大深度 50m で ${subKtCap(50, 'n')}・500m で ${subKtCap(500, 'n')}・1000m で ${subKtCap(1000, 'n')} ノット）。</li>
 <li><b>${SILENT_KT.n} ノットまで無音</b>、${QUIET_KT.n} ノットまでは静か（3km 以内でしか聞こえない）。それより速いと 15km 先まで聞こえることがあります。</li>
-<li>原子炉のぶん重い（艦体の重さ +10%）。</li></ul>
+<li>原子炉のぶん重い（艦体の重さ +5%）。</li></ul>
 <h4>通常動力（ディーゼル・エレクトリック）</h4>
 <ul><li>潜っているあいだは電池でモーターを回すので、とても静か：<b>${SILENT_KT.d} ノットまで無音</b>、${QUIET_KT.d} ノットまで静か。</li>
 <li>最高速度の上限は原潜の 7 割（500m の艦体で ${subKtCap(500, 'd')} ノット）。</li>
 <li>電池が空になるとモーターが止まります。深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」を押すと、ディーゼルを回して充電します（満タンで自動で止まる）。<b>充電中はディーゼルの音が相手に聞こえます</b>。深く潜ると止まります。</li>
-<li>電池 1 個 ＝ スペース ${BAT_COST}・重さ +3%。大きな電池ほど長く潜れますが、魚雷やソナーのスペースが減り、重くて動きがにぶくなります。</li></ul>
+<li>電池 1 個 ＝ スペース ${BAT_COST}・重さ +0.5%。大きな電池ほど長く潜れますが、魚雷やソナーのスペースが減り、重くて動きがにぶくなります。</li></ul>
 <table><tr><th>電池</th><th>止まって</th><th>${SILENT_KT.d} ノット（無音）</th><th>20 ノット</th><th>充電（満タンまで）</th></tr>
 ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個</td><td>${mm(batMinutes(cc, 0))}</td><td>${mm(batMinutes(cc, SILENT_KT.d))}</td><td>${mm(batMinutes(cc, 20))}</td><td>約 ${Math.ceil(b * BAT_UNIT / BAT_GEN)} 分</td></tr>`; }).join('')}</table>
 <div class="tip">動力と電池は ☰ → ⚙ 設定 →「🛠 潜水艦の設計を変える」で選べます（自分の艦・HP 満タンのとき）。</div>` },
@@ -17964,7 +17967,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <p>潜水艦を置くとき（と ☰ → ⚙ 設定 →「🛠 潜水艦の設計を変える」）で決めます。スペースは艦の大きさで決まります（60×8×8m で 40）。</p>
 <table><tr><th>項目</th><th>きまり</th></tr>
 <tr><td>動力</td><td>原潜／通常動力（「動力と電池」のシート）</td></tr>
-<tr><td>電池</td><td>通常動力だけ。1 個 = スペース ${BAT_COST}・重さ 3%</td></tr>
+<tr><td>電池</td><td>通常動力だけ。1 個 = スペース ${BAT_COST}・重さ 0.5%</td></tr>
 <tr><td>最高速度</td><td>速いほど音が大きく、相手に位置を正確に知られやすい</td></tr>
 <tr><td>最大深度</td><td>深いほど頑丈（HP・爆圧に強い）で重い</td></tr>
 <tr><td>無反響タイル</td><td>相手に映る位置がずれやすい。重く、HP が減るとこわれる</td></tr>
