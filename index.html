@@ -12507,7 +12507,8 @@ function startBlow(v) {
 }
 function stepTrim(v, dt, o, k, mk) {
   if (vtype(v) === 'sub') stepBlow(v, dt, o);
-  const tmax = THREE.MathUtils.clamp(o.trim == null ? 10 : o.trim, 0, TRIM_MAX) * Math.PI / 180;
+  const pk = vtype(v) === 'sub' ? planeK(v) : { r: 1, t: 1 };   // 2026-12-24：潜舵の故障
+  const tmax = THREE.MathUtils.clamp(o.trim == null ? 10 : o.trim, 0, TRIM_MAX) * Math.PI / 180 * pk.t;
   const err = (v.dive || 0) - (o._dpT != null ? o._dpT : o.dp);   // ＋なら浮く
   const PV = v.blow ? BLOW_V : pumpVOf(v), vr = v.blow ? BLOW_V : vrOf(o);   // 2026-12-24：ポンプの強さ（艦の性能）と 指令の上下の速さ
   const sp = v.vF, vmax = PV + Math.abs(sp) * Math.sin(tmax);
@@ -12517,7 +12518,7 @@ function stepTrim(v, dt, o, k, mk) {
   let tw = 0;
   if (Math.abs(sp) > 0.5) tw = Math.asin(THREE.MathUtils.clamp((want - bal) / sp, -Math.sin(tmax), Math.sin(tmax)));
   if ((v.dive || 0) < 1 && (tw > 0) === (sp > 0)) tw *= 0.3;   // 水面では 浮くほうへはほとんど傾けない
-  const rate = (4 * Math.PI / 180) / mk;   // 1 秒に 4°（重いほど ゆっくり）
+  const rate = (4 * Math.PI / 180) / mk * pk.r;   // 1 秒に 4°（重いほど ゆっくり）
   v.trim = (v.trim || 0) + THREE.MathUtils.clamp(tw - (v.trim || 0), -rate * dt, rate * dt);
   v.bal = (v.bal || 0) + (bal - (v.bal || 0)) * Math.min(1, dt * (v.blow ? 0.5 : 0.8));
   v.vyCmd = v.bal + sp * Math.sin(v.trim);   // 2026-12-24：上下の音はこの速さで決める（浸水で沈むぶんは入れない）
@@ -12563,8 +12564,8 @@ function subNoiseLv(v, o, tb) {   // 2026-12-21：爆発の壁は 聞く側で�
   const vl = vtype(v) === 'sub' ? vyNoiseLv(v) : 0;   // 2026-12-24：上下の速さの音
   if (!(Math.abs(v.vF) > 0.3 && o.kt !== 0)) return vl;   // 機関停止（惰性）は無音（上下の音だけ）
   if (vtype(v) !== 'sub') return 2;   // イージス艦は動けば聞こえる
-  const c = subScOf(v), pw = c && c.pw === 'd' ? 'd' : 'n', s = Math.abs(v.vF) / KT;
-  return Math.max(vl, s <= SILENT_KT[pw] + 0.05 ? 0 : s <= QUIET_KT[pw] + 0.05 ? 1 : 2);
+  const c = subScOf(v), pw = c && c.pw === 'd' ? 'd' : 'n', s = Math.abs(v.vF) / KT, pn = propNoise(v);   // 2026-12-24：推進の故障は同じ速さでも うるさい
+  return Math.max(vl, s <= SILENT_KT[pw] * pn.s + 0.05 && pn.s > 0 ? 0 : s <= QUIET_KT[pw] * pn.q + 0.05 ? 1 : 2);
 }
 let blowArm = 0;
 function vrNoiseOfOrder(v) {   // 指令の速さで上下したときの音（0 無音・1 静か・2 大きい）
@@ -12601,6 +12602,7 @@ function stepBoat(v, dt) {
   } else if (ordered && Math.abs(v.vF) > 0.2 && Math.sign(target) !== Math.sign(v.vF)) {   // 逆進：スクリューを逆に回して短い距離で止まる
     v.vF -= Math.sign(v.vF) * Math.min(Math.abs(v.vF), 1.5 * dt / mk);
   } else v.vF += (Math.min(target, subMax(v)) - v.vF) * Math.min(1, dt * (k.thr ? (ordered ? 0.35 : 0.7) : 0.4) / mk);   // 潜水艦・イージス艦はゆっくり加速
+  if (sub && ordered) { v._turnIn = k.turn; k.turn = rudderTurn(v, k.turn); }   // 2026-12-24：舵の故障
   const yawRate = k.turn * V.turn * (ordered ? 1 / 3 : 1) / mk * (0.35 + Math.min(1, Math.abs(v.vF) / 4) * 0.65) * (v.vF < -0.2 ? -1 : 1);   // 潜水艦・イージス艦はゆっくり回頭
   const old = { x: v.pos.x, z: v.pos.y, h: v.h }, oldG = hullGround(v.pos.x, v.pos.y, visYaw(v), V), oldI = iceCeil(v.pos.x, v.pos.y, visYaw(v), V);
   v.h += yawRate * dt;
@@ -14938,7 +14940,7 @@ function onHpSync(p) {
   if (dmg > 0) damageSub(v, dmg, '水圧で圧壊！');
 }
 const subHp = (v) => (v.hp == null ? hpMaxOf(v) : v.hp);
-function subMax(v) { const m = v.item.def.vehicle.maxSpeed; return vtype(v) === 'sub' ? m * Math.max(0, subHp(v)) / hpMaxOf(v) : m; }   // 潜水艦の最高速度は HP に比例（満タンで 30 ノット）
+function subMax(v) { const m = v.item.def.vehicle.maxSpeed; return vtype(v) === 'sub' ? m * (0.6 + 0.4 * Math.max(0, subHp(v)) / hpMaxOf(v)) * propK(v) : m; }   // 2026-12-24：HP では少しだけ下がる（半分で 8 割）。大きく下がるのは推進の故障のとき
 function maxKt(v) { return Math.round(subMax(v) / KT); }
 /* 魚雷発射管（2026-12-21 わんみゃさんのルール）：
    装填は 1 本 3 分、1 門ずつ順番に。装填するときに種類（弾頭・誘導・デコイ）を決める。装填の音は相手に聞こえない。
@@ -16097,7 +16099,7 @@ function drawScreens(v, polar, k, C, RP) {
    変温層：海の深さ 80〜160m あたりにある、水温が急に変わる層（場所でゆっくり変わる）。海底がそれより 30m 以上深い所だけにある。
      聞く側と音を出す側が層の上と下に分かれていると、音は層ではね返って届きにくい：ソナーの聞こえる距離 ×0.3、
      音を追う誘導魚雷の耳 ×0.5、ピンガーの反響 ×0.5、ピンガーそのものが聞こえる距離 ×0.6、ワイヤーの雑音 ×0.5。
-   損傷個所：魚雷の直撃・近くの爆発・水圧で、ソナー／発射管 1 門／浸水 のどれかがこわれることがある。乗組員が直すまで時間がかかる。
+   損傷個所：魚雷の直撃・近くの爆発・水圧で、ソナー／発射管 1 門／浸水（2026-12-24：舵／潜舵／推進 も）のどれかがこわれることがある。乗組員が直すまで時間がかかる。
      ソナー故障：音もピンガーの反響も聞こえない（魚雷は船体で聞こえるのでレーダーに映る）。ピンガーも打てない。
      発射管故障：その門は注水・発射・装填が止まる（入っている魚雷はそのまま。直ると使える）。
      浸水：艦が重くなって沈んでいく。止まっているとバラストだけでは深さを保てない。速力とトリムで押し上げる。
@@ -16584,7 +16586,18 @@ function iceGoto() {
 }
 window.__ice = { ICE, iceGen, iceAt, iceCeil, iceK, iceGoto, iceBreak, iceCalve, iceAhead, iceLines, ICEC, keelAt, iceNear, stepBoat, stepIce, updateMap, openWmap };   // テスト用
 /* ---- 損傷個所 ---- */
-const SYS = { sonar: { n: 'ソナー', t: 90, say: 'ソナー損傷' }, tube: { n: '発射管', t: 120, say: '発射管損傷' }, flood: { n: '浸水', t: 150, say: '浸水発生' } };
+const SYS = { sonar: { n: 'ソナー', t: 90, say: 'ソナー損傷' }, tube: { n: '発射管', t: 120, say: '発射管損傷' }, flood: { n: '浸水', t: 150, say: '浸水発生' },
+  rudder: { n: '舵', t: 120, say: '舵損傷' }, plane: { n: '潜舵', t: 120, say: '潜舵損傷' }, prop: { n: '推進軸', t: 150, say: '推進器損傷' } };   // 2026-12-24：舵・潜舵・推進を追加
+/* 2026-12-24：舵・潜舵・推進の故障（わんみゃさんの案）
+   舵：曲がる速さ ×0.4。直撃（重い）だと、こわれた瞬間の舵の角度で固まる（まっすぐなら曲がれない、切っていたら回り続ける）
+   潜舵：トリムが傾く速さと最大角が落ちる（軽い ×0.4・×0.5／重い ×0.2・×0.25）→ 深さを変えるのが遅い。バラストは使える
+   推進（軸・スクリュー）：最高速度 ×0.6（重い ×0.4）。同じ速さでも音が大きい（無音・静かで進める速さが下がる） */
+const RUDDER_K = 0.4, PLANE_K = { 1: { r: 0.4, t: 0.5 }, 2: { r: 0.2, t: 0.25 } }, PROP_K = { 1: 0.6, 2: 0.4 }, PROP_NOISE = { 1: { s: 0.5, q: 0.7 }, 2: { s: 0, q: 0.5 } };
+const sysSev = (v, k) => (sysBroken(v, k) ? v.dmg[k].sev || 1 : 0);
+function rudderTurn(v, turn) { const sv = sysSev(v, 'rudder'); return !sv ? turn : sv > 1 ? v.dmg.rudder.jam || 0 : turn * RUDDER_K; }
+const planeK = (v) => PLANE_K[sysSev(v, 'plane')] || { r: 1, t: 1 };
+const propK = (v) => PROP_K[sysSev(v, 'prop')] || 1;
+const propNoise = (v) => PROP_NOISE[sysSev(v, 'prop')] || { s: 1, q: 1 };
 const FLOOD_SINK = { 1: 0.8, 2: 1.8 };   // 浸水の強さ 1（近くの爆発・水圧）・2（直撃）→ 沈む速さ m/秒
 const sysUntil = (v, k) => (v && v.dmg && v.dmg[k] ? v.dmg[k].until : 0);
 const sysBroken = (v, k) => sysUntil(v, k) > clock.elapsedTime;
@@ -16596,13 +16609,14 @@ function rollSysDmg(v, dmg, how) {
   if (!v || v.sunk || subHp(v) <= 0 || vtype(v) !== 'sub' || !(v === ride || v.ai)) return;
   const direct = how === 'hit', p = direct ? 0.85 : how === 'crush' ? 0.5 : THREE.MathUtils.clamp((dmg / hpMaxOf(v)) * 3, 0.1, 0.7);
   if (Math.random() > p) return;
-  const n = direct && Math.random() < 0.35 ? 2 : 1, pool = how === 'crush' ? ['flood'] : ['sonar', 'tube', 'flood'];
+  const n = direct && Math.random() < 0.35 ? 2 : 1, pool = how === 'crush' ? ['flood'] : ['sonar', 'tube', 'flood', 'rudder', 'plane', 'prop'];
   for (let i = 0; i < n && pool.length; i++) breakSys(v, pool.splice(Math.floor(Math.random() * pool.length), 1)[0], direct ? 2 : 1);
 }
 function breakSys(v, k, sev) {
   const t = clock.elapsedTime, D = v.dmg || (v.dmg = {}), S = SYS[k], cur = D[k] && D[k].until > t ? D[k] : null;
   D[k] = { until: Math.max(cur ? cur.until : 0, t + S.t * (sev > 1 ? 1 : 0.7)), sev: Math.max(sev, cur ? cur.sev || 1 : 1) };
   let extra = '';
+  if (k === 'rudder' && D[k].sev > 1) D[k].jam = cur && cur.jam != null ? cur.jam : THREE.MathUtils.clamp(v._turnIn || 0, -1, 1);   // 舵がその角度で固まる
   if (k === 'tube') {
     const tb = tubesOfV(v);
     if (tb) {
@@ -16614,7 +16628,10 @@ function breakSys(v, k, sev) {
     }
   }
   if (v === ride) {
-    showMsg(`💥 ${S.n}が損傷${extra}！ 修理に ${Math.ceil(D[k].until - t)} 秒${k === 'sonar' ? '（音が聞こえない・ピンガーも打てない）' : k === 'flood' ? '（艦が沈んでいく。速力とトリムで深さを保つ）' : '（その門は使えない）'}`);
+    const why = { sonar: '（音が聞こえない・ピンガーも打てない）', flood: '（艦が沈んでいく。速力とトリムで深さを保つ）', tube: '（その門は使えない）',
+      rudder: D[k].jam != null ? (Math.abs(D[k].jam) < 0.05 ? '（舵がまっすぐで固まった。曲がれない）' : `（舵が${D[k].jam > 0 ? '右' : '左'}に切れたまま固まった。回り続ける）`) : '（曲がるのが遅い）',
+      plane: '（トリムが効きにくい。深さを変えるのが遅い）', prop: `（最高 ${maxKt(v)} ノット。同じ速さでも音が大きい）` }[k] || '';
+    showMsg(`💥 ${S.n}が損傷${extra}！ 修理に ${Math.ceil(D[k].until - t)} 秒${why}`);
     try { say(S.say, true); } catch (e) {}
     helmShown = '';
   }
@@ -17754,7 +17771,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
 window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
-window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxPlayed() { return { ...SSFX.n }; }, safeDepth, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
+window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, subMax, maxKt, subNoiseLv, rudderTurn, planeK, propNoise, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxPlayed() { return { ...SSFX.n }; }, safeDepth, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
 
 /* ================= 自動音声：ソナー員の報告 =================
    聞こえている音だけを読み上げる。魚雷の接近（方位・距離）と、敵の装填の注水音（方位・距離）。 */
@@ -18333,13 +18350,16 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <ul><li>魚雷は深さの差が ±5m 以内で当たります。</li>
 <li>近くで爆発があると、${CHAIN_R}m 以内の魚雷は誘爆します。</li>
 <li>🎯 <b>迎撃</b>：レーダーの魚雷は 自分の魚雷が<b style="color:#3cff6e">緑</b>、敵の魚雷が<b style="color:#ff5a5a">赤</b>。赤い魚雷をタップして選ぶと、<b>弾頭魚雷</b>の方位・深度・爆発する距離が「敵魚雷と自艦の中間点」に入ります（黄色の ✕）。発射の瞬間の中間点に入れ直します（距離を手で変えたらその値）。爆発から ${CHAIN_R}m 以内なら敵の魚雷は誘爆します。誘導魚雷では敵の魚雷はねらえません。</li>
-<li>HP が減ると：最高速度が下がる・安全な深さが浅くなる・爆圧の安全距離が長くなる・無反響タイルの効き目が落ちる。</li>
+<li>HP が減ると：最高速度が少し下がる（HP 半分で 8 割。大きく下がるのは推進の故障）・安全な深さが浅くなる・爆圧の安全距離が長くなる・無反響タイルの効き目が落ちる。</li>
 <li>HP 0 で沈没。HP の修理はありません（ページを読みこみなおすと HP は元どおり）。対戦が終わると元どおりになります。</li></ul>
 <h4>損傷個所（乗組員が直す）</h4>
 <p>魚雷の直撃は 85%（3 回に 1 回は 2 か所）、近くの爆発はダメージが大きいほど、水圧は 50% で、どこかがこわれます。HP の横に 🔧 と修理の残り時間が出ます。</p>
 <table><tr><th>こわれる所</th><th>どうなる</th><th>修理</th></tr>
 <tr><td>ソナー</td><td>ほかの艦・デコイの音も、ピンガーの反響も聞こえない。ピンガーも打てない（魚雷は船体で聞こえるのでレーダーに映る）</td><td>${SYS.sonar.t} 秒（爆発・水圧は 7 割）</td></tr>
 <tr><td>発射管 1 門</td><td>その門は装填・注水・発射ができない（入っている魚雷はそのまま。直れば撃てる）</td><td>${SYS.tube.t} 秒</td></tr>
+<tr><td>舵</td><td>曲がる速さが ${RUDDER_K * 10} 割になる。直撃だと、こわれた瞬間の舵の角度で固まる（まっすぐなら曲がれない、切っていたら回り続ける）</td><td>${SYS.rudder.t} 秒</td></tr>
+<tr><td>潜舵</td><td>トリム（艦首の上げ下げ）が ゆっくりで浅くしか傾かない（直撃はもっと）。深さを変えるのが遅い。バラストは使える</td><td>${SYS.plane.t} 秒</td></tr>
+<tr><td>推進（軸・スクリュー）</td><td>最高速度が ${PROP_K[1] * 10} 割（直撃は ${PROP_K[2] * 10} 割）。同じ速さでも音が大きい（無音・静かで進める速さが下がる。直撃は無音で進めない）</td><td>${SYS.prop.t} 秒</td></tr>
 <tr><td>浸水</td><td>艦が重くなり、毎秒 ${FLOOD_SINK[1]}m（直撃は ${FLOOD_SINK[2]}m）ずつ沈もうとする。ポンプ（毎秒 ${PUMP_V.slice(1).join('〜')}m）では押し返しきれないことがあるので、止まっていると沈んでいく。速力とトリムで押し上げて深さを保つ（そのぶん音が出る）。水圧でも起きる</td><td>${SYS.flood.t} 秒</td></tr></table>
 <ul><li>同じ所がまたこわれると、修理の時間がのびます。対戦が終わると元どおりになります。</li></ul>` },
     design: { t: '🛠 設計', h: `${me}
