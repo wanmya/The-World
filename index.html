@@ -567,6 +567,9 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #helm #chgBtn[aria-pressed="true"] { background: #f5a623; color: #fff; border-color: #f5a623; }
 #helm .hq button.fire { background: #c8402a; color: #fff; border-color: transparent; font-size: 14px; }
 #helm .hq button:disabled { opacity: 0.55; cursor: default; }
+#helm .loadpick { align-items: center; padding: 4px; border: 2px solid #e0a800; border-radius: 10px; background: rgba(255, 210, 74, 0.18); }
+#helm .loadpick span { font: 800 12px var(--font-ui); white-space: nowrap; padding: 0 2px; }
+#helm .loadpick button.lpx { flex: 0 0 34px; }
 #helm .hmsg { margin-top: 6px; font-size: 11px; color: var(--ink-dim); }
 #helm .pinfo { margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--ink); }
 #helm.mini .pinfo { display: none; }
@@ -1089,13 +1092,13 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="hq"><button type="button" data-turn="left" class="tl">取舵</button><button type="button" data-turn="course">針路</button><button type="button" data-turn="right" class="tr">面舵</button></div>
     <div class="hq trimrow" id="rowTrim"><button type="button" data-n="trim:-5" aria-label="トリム 5 度へらす">−5</button><button type="button" data-n="trim:-1" aria-label="トリム 1 度へらす">−1</button><span id="trimTxt">トリム 10°</span><button type="button" data-n="trim:1" aria-label="トリム 1 度ふやす">＋1</button><button type="button" data-n="trim:5" aria-label="トリム 5 度ふやす">＋5</button></div>
     <div class="hq trimrow" id="rowRate"><button type="button" data-vr="-0.5" aria-label="上下の速さ 毎秒 0.5m へらす">−</button><span id="rateTxt">↕ 毎秒 1m</span><button type="button" data-vr="0.5" aria-label="上下の速さ 毎秒 0.5m ふやす">＋</button><button type="button" data-q="blow" id="blowBtn" class="blow">🚨 緊急浮上</button></div>
-    <div class="hq" id="rowNavQ"><button type="button" data-q="rev" id="revBtn">逆進</button><button type="button" data-q="stop">機関停止</button><button type="button" data-q="chg" id="chgBtn" hidden>⚡ 充電</button><button type="button" id="pingBtn" hidden>ピンガー</button></div>
+    <div class="hq" id="rowNavQ"><button type="button" data-q="stop">機関停止</button><button type="button" data-q="chg" id="chgBtn" hidden>⚡ 充電</button><button type="button" id="pingBtn" hidden>ピンガー</button></div>
   </div>
   <div id="helmTorp" hidden>
-    <div class="hq"><button type="button" data-tt="war" aria-pressed="true">弾頭</button><button type="button" data-tt="guide" aria-pressed="false">誘導</button><button type="button" data-tt="decoy" aria-pressed="false">デコイ</button></div>
     <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:100" aria-label="魚雷の深度 100 増やす">▲</button><b id="vTdpH">0</b><button type="button" data-n="tdp:-100" aria-label="魚雷の深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
     <div class="tubes" id="tubeRow"></div>
     <div id="progRow" hidden><div class="hq"><button type="button" data-q="pSnd">🎧 音を追う</button><button type="button" data-q="pWp">📍 通過点</button><button type="button" data-q="pWire">🧵 有線</button><button type="button" data-q="pPut" id="pPutBtn">レーダーに置く</button><button type="button" data-q="pClr" id="pClrBtn">1 つ消す</button></div><div class="pinfo" id="progInfo"></div></div>
+    <div class="hq loadpick" id="loadPick" hidden><span>何を装填？</span><button type="button" data-ld="war">弾頭</button><button type="button" data-ld="guide">誘導</button><button type="button" data-ld="decoy">デコイ</button><button type="button" data-q="loadNo" class="lpx" aria-label="やめる">✕</button></div>
     <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" data-q="flood" id="floodBtn">注水</button><button type="button" data-q="floodAll" id="floodAllBtn">全門注水</button><button type="button" class="fire" id="fireBtn">発射</button></div>
     <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
   </div>
@@ -8818,7 +8821,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyV') toggleBusView();
   if (e.code === 'KeyQ' && !e.repeat) toggleRearView();   // 視点：前方 ⇄ 後方（好きな角度のときは前方へ）
   if (e.code === 'KeyG') { if (driving && ride && ride.item.gear) gearToggle(ride); else fireTorpedo(); }   // 航空機のギア
-  if (e.code === 'KeyB') loadTubes();
+  if (e.code === 'KeyB' && helmSub()) loadPickOpen(!loadPickOn);   // 2026-12-24：装填は種類を選ぶ画面から
   if (e.code === 'KeyH' && !e.repeat && helmSub()) floodTubes(e.shiftKey);   // 2026-12-21：注水（Shift で全門）
   if (e.code === 'KeyN') sendPing();
   if (e.code === 'KeyX' && ride && vtype(ride) === 'robot') ejectRobot();
@@ -14840,10 +14843,14 @@ function updateMap(dt) {
   // ふちと方位の数字（回る）
   mapCx.strokeStyle = 'rgba(140, 255, 170, 0.9)'; mapCx.lineWidth = 2; mapCx.beginPath(); mapCx.arc(C, C, RP, 0, 7); mapCx.stroke();
   mapCx.font = '800 12px sans-serif'; mapCx.textAlign = 'center'; mapCx.textBaseline = 'middle';
-  for (const b of [0, 90, 180, 270]) {
-    const a = ((b - H) * Math.PI) / 180, x = C + Math.sin(a) * (RP + 8), y = C - Math.cos(a) * (RP + 8);
+  // 2026-12-24：方位の数字を 30° ごと（画面に小さく映るとき＝スマホの小さいレーダーは 45° ごと）。0/90/180/270 は大きく
+  const bStep = (mapCv.clientWidth || 296) >= 140 ? 30 : 45;
+  for (let b = 0; b < 360; b += bStep) {
+    const main = b % 90 === 0, a = ((b - H) * Math.PI) / 180, sa = Math.sin(a), ca = Math.cos(a), x = C + sa * (RP + 8), y = C - ca * (RP + 8);
+    if (!main) { mapCx.strokeStyle = 'rgba(140, 255, 170, 0.9)'; mapCx.lineWidth = 1.5; mapCx.beginPath(); mapCx.moveTo(C + sa * (RP - 5), C - ca * (RP - 5)); mapCx.lineTo(C + sa * RP, C - ca * RP); mapCx.stroke(); }
+    mapCx.font = main ? '800 12px sans-serif' : '700 10px sans-serif';
     mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.6)'; mapCx.strokeText(String(b), x, y);
-    mapCx.fillStyle = b === 0 ? '#ffd24a' : '#fff'; mapCx.fillText(String(b), x, y);
+    mapCx.fillStyle = b === 0 ? '#ffd24a' : main ? '#fff' : '#d6f5df'; mapCx.fillText(String(b), x, y);
   }
   mapCx.textBaseline = 'alphabetic';
   // 自分の潜水艦：中央で上向きの三角（動かない）
@@ -14884,7 +14891,7 @@ const COMPASS = ['北', '北東', '東', '南東', '南', '南西', '西', '北�
 const compassName = (b) => COMPASS[Math.round(b / 45) % 8];
 // 指示（操艦）と、次に装填する魚雷の設定
 // ttype：次に装填する種類。gdist：誘導魚雷が自爆する距離（30km ＝ 自爆しない）
-const ord = { hdg: 0, kt: 0, dp: 0, ang: 0, spd: 0, rev: false, trim: 10, vr: 1, ttype: 'war', tdp: 10, tdist: 400, gdist: 30000, ttime: 20 };   // trim：深度を変えるときの最大トリム角（0〜20°）
+const ord = { hdg: 0, kt: 0, dp: 0, ang: 0, spd: 0, trim: 10, vr: 1, ttype: 'war', tdp: 10, tdist: 400, gdist: 30000, ttime: 20 };   // trim：深度を変えるときの最大トリム角（0〜20°）
 // 旋回中の指示：null か {mode:'left'|'right'|'course', remain（残りの角度）, prevB（前の方位）}
 let helmTurn = null;
 const TURN_NAME = { left: '取舵', right: '面舵', course: '針路' };
@@ -14991,15 +14998,24 @@ const subDepth = (v) => Math.max(0, SEA - v.y);
 const seabedAt = (x, z) => Math.max(0, SEA - heightAt(x, z));
 function initOrders(v) {
   ord.hdg = Math.round(bearingOf(v.h)); ord.kt = 0; ord.dp = Math.round(subDepth(v));
-  ord.ang = 0; ord.spd = 0; ord.rev = false; helmTurn = null;
+  ord.ang = 0; ord.spd = 0; helmTurn = null;
   ord.tdp = Math.max(2, Math.round(subDepth(v)) || 10);
   helmShown = '';
   Object.assign(tube, newTubes(tubesOf(v))); wpEditTube = -1; subTarget = null; lastHeard.clear(); ghosts.clear();
 }
-function loadTubes() {
+// 2026-12-24：「装填」を押すと、弾頭・誘導・デコイのどれを入れるか選ぶ（番号の小さい空き門へ）
+let loadPickOn = false;
+function loadPickOpen(on) {
+  loadPickOn = !!on;
+  if (on) { helmTab = 'torp'; helmEl.classList.remove('mini'); }
+  helmShown = '';
+}
+function loadTubes(type) {
   const v = helmSub();
   if (!v) return;
-  const am = ammoOf(v), type = ord.ttype;
+  const am = ammoOf(v);
+  type = type || ord.ttype;
+  ord.ttype = type;
   if (!am[type]) { showMsg(`${TNAME[type]}の残弾がありません。ほかの種類を選んでから「装填」を押してください`); return; }
   if (!tube.st.includes('')) { showMsg(`発射管 ${tube.st.length} 門とも、使っています`); return; }
   const k = tubeQueue(tube, type);
@@ -15103,8 +15119,8 @@ function clampOrders(v) {
   ord.hdg = ((ord.hdg % 360) + 360) % 360;
   const maxRev = Math.max(1, Math.round(maxKt(v) * 0.4));
   ord.ang = THREE.MathUtils.clamp(ord.ang, 0, 360);
-  ord.spd = THREE.MathUtils.clamp(ord.spd, 0, ord.rev ? maxRev : maxKt(v));
-  ord.kt = ord.rev ? -ord.spd : ord.spd;   // 逆進中はスクリューを逆に回す
+  ord.spd = THREE.MathUtils.clamp(ord.spd, -maxRev, maxKt(v));   // 2026-12-24：速力をマイナスにすると逆進（最高速度の 4 割まで）
+  ord.kt = ord.spd;
   ord.dp = THREE.MathUtils.clamp(ord.dp, 0, 1000);
   ord.trim = THREE.MathUtils.clamp(Math.round(ord.trim), 0, TRIM_MAX);
   ord.vr = THREE.MathUtils.clamp(Math.round((+ord.vr || 1) * 2) / 2, VR_MIN, VR_MAX);   // 2026-12-24：上下の速さ（毎秒 m・0.5 刻み）
@@ -15175,7 +15191,7 @@ function updateHelm() {
   if (!v) { el('subBtns').style.bottom = ''; return; }
   el('subBtns').style.bottom = window.innerWidth < 760 ? helmEl.offsetHeight + 24 + 'px' : '';
   const b = bearingOf(v.h);
-  const dig = { vAngT: Math.floor(Math.round(ord.ang) / 10), vAngO: Math.round(ord.ang) % 10, vSpdT: Math.floor(Math.round(ord.spd) / 10), vSpdO: Math.round(ord.spd) % 10, vDpH: Math.floor(Math.round(ord.dp) / 100) % 10, vDpT: Math.floor(Math.round(ord.dp) / 10) % 10, vDpO: Math.round(ord.dp) % 10 };
+  const dig = { vAngT: Math.floor(Math.round(ord.ang) / 10), vAngO: Math.round(ord.ang) % 10, vSpdT: ((r, t) => (r < 0 ? (t ? '−' + t : '−') : String(t)))(Math.round(ord.spd), Math.floor(Math.abs(Math.round(ord.spd)) / 10)), vSpdO: Math.abs(Math.round(ord.spd)) % 10, vDpH: Math.floor(Math.round(ord.dp) / 100) % 10, vDpT: Math.floor(Math.round(ord.dp) / 10) % 10, vDpO: Math.round(ord.dp) % 10 };
   const tn = helmTurn ? (helmTurn.mode === 'course' ? `針路 ${fmtB(helmTurn.target)}° へ旋回中（もう一度押すと止まる）` : `${TURN_NAME[helmTurn.mode]} 旋回中… あと ${Math.max(0, Math.round(helmTurn.remain))}°（もう一度押すと止まる）`) : '';
   if (isSub) stepTubes();
   const selK = tube.k[tube.sel] || '', selType = selK || ord.ttype, gSel = selK === 'guide';   // 2026-12-21：選んだ門の種類で設定が変わる
@@ -15191,13 +15207,13 @@ function updateHelm() {
   const aimTxt = fk === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : fprog && fprog.m === 'wp' ? `1 番の通過点へ・深度 ${Math.round(ord.tdp)}m` : sa && sa.torp ? (fk === 'guide' ? '⚠ 敵の魚雷は弾頭魚雷でしかねらえません' : `🎯 敵の魚雷を迎撃 方位 ${fmtB(bearingOf(sa.h))}°・中間点 ${Math.round(sa.d)}m・深度 ${Math.round(ord.tdp)}m`) : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
   const am = ammoOf(v), stock = `残弾 弾頭${am.war}・誘導${am.guide}・デコイ${am.decoy}`;
   const flL = Math.max(0, tube.floodEnd - nowT);
-  const tst = (nReady ? `${fi + 1} 番を発射：${what}・${aimTxt}` : flL > 0 ? `注水中… あと ${Math.ceil(flL)} 秒（注水音が出ています）` : nDry ? `${nDry} 門装填ずみ。撃つ前に「注水」（10 秒・音が出る）` : li >= 0 ? '' : `空です。種類を選んで「装填」（1 本 3 分・相手には聞こえない）。次に装填：${TNAME[ord.ttype]}`)
+  const tst = (nReady ? `${fi + 1} 番を発射：${what}・${aimTxt}` : flL > 0 ? `注水中… あと ${Math.ceil(flL)} 秒（注水音が出ています）` : nDry ? `${nDry} 門装填ずみ。撃つ前に「注水」（10 秒・音が出る）` : li >= 0 ? '' : `空です。「装填」を押して種類を選ぶ（1 本 3 分・相手には聞こえない）`)
     + (li >= 0 ? `${nReady || nDry || flL > 0 ? '／' : ''}${li + 1} 番に${TNAME[tube.k[li]]}を装填中 あと ${mmss(left)}` : '');
   const cd = isSub ? crushDmg(v) : 0;
   const wn = isSub ? wiredTorps(v) : [];   // 2026-12-21：有線誘導中の魚雷
   const wireTxt = wn.length ? `🧵 有線誘導中 ${wn.length} 本（いちばん遠い魚雷まで ${fmtDist(Math.max(...wn.map((t) => Math.hypot(t.x - v.pos.x, t.z - v.pos.y))))}／${WIRE_LEN / 1000}km）：${WIRE_OWN_KT} ノット以下・ゆっくり曲がる` : '';
   const flTxt = isSub && sysBroken(v, 'flood') ? `💧 浸水中！ 艦が沈んでいく（修理 あと ${Math.ceil(sysUntil(v, 'flood') - clock.elapsedTime)} 秒）。速力とトリムで深さを保つ` : '';
-  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : v.iceLimit != null ? `真上が${iceAt(v.pos.x, v.pos.y) && ICEQ.o && ICEQ.o.k === 'berg' ? '氷山' : '厚い氷'}なので ${Math.ceil(v.iceLimit)}m より浅くできません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${isSub && engWait(v) ? `（機関応答まで あと ${engWait(v)} 秒）` : !ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
+  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : v.iceLimit != null ? `真上が${iceAt(v.pos.x, v.pos.y) && ICEQ.o && ICEQ.o.k === 'berg' ? '氷山' : '厚い氷'}なので ${Math.ceil(v.iceLimit)}m より浅くできません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.kt < 0 ? '（逆進）' : ''}${isSub && engWait(v) ? `（機関応答まで あと ${engWait(v)} 秒）` : !ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
   const sp = tube.prog[tube.sel], progTxt = gSel ? progText(v, sp) : '';
   const tubeKey = tube.st.join(',') + tube.k.join(',') + tube.sel + Math.ceil(left) + Math.ceil(flL) + tube.st.map((x, i) => (x === 'f' ? Math.ceil(tube.fl[i] - nowT) : '')).join('') + progTxt + wpEditTube;
   const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
@@ -15206,7 +15222,7 @@ function updateHelm() {
   const vrLv = isSub ? vrNoiseOfOrder(v) : 0;
   const rateTxt = isSub ? (v.blow ? `🚨 緊急浮上中 ▲${Math.abs(v.vy || 0).toFixed(1)}m/s` : `↕ 毎秒 ${ord.vr}m${['', '・静か', '・音大'][vrLv]}${ord.vr > pumpVOf(v) ? `（止まると ${pumpVOf(v)}m）` : ''}`) + `|${blowLeft(v)}|${vrLv}` : '';
   const chgTxt = dsl ? (v.chg ? (dieselGen(v) ? `⚡ 充電中 ${batPct(v)}%` : `⚡ 始動中 あと${dieselWait(v)}秒`) : `⚡ 充電 ${batPct(v)}%`) : '';
-  const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, mslKey, ord.ttype, ord.rev, helmTurn && helmTurn.mode, st, trimTxt, chgTxt, rateTxt].join('|');
+  const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, mslKey, ord.ttype, loadPickOn, helmTurn && helmTurn.mode, st, trimTxt, chgTxt, rateTxt].join('|');
   if (key === helmShown) return;
   helmShown = key;
   el('helmNav').hidden = helmTab !== 'nav'; el('helmTorp').hidden = helmTab !== 'torp';
@@ -15222,9 +15238,11 @@ function updateHelm() {
   el('chgBtn').hidden = !dsl; el('chgBtn').textContent = chgTxt; el('chgBtn').setAttribute('aria-pressed', String(!!(dsl && v.chg)));
   for (const id in dig) el(id).textContent = dig[id];
   for (const b2 of helmEl.querySelectorAll('[data-turn]')) b2.setAttribute('aria-pressed', String(!!helmTurn && helmTurn.mode === b2.dataset.turn));
-  el('revBtn').setAttribute('aria-pressed', String(ord.rev)); helmEl.querySelector('[data-tab="torp"]').hidden = !isSub;
+  helmEl.querySelector('[data-tab="torp"]').hidden = !isSub;
   for (const b2 of helmEl.querySelectorAll('[data-tab]')) b2.setAttribute('aria-pressed', String(b2.dataset.tab === helmTab));
-  for (const b2 of helmEl.querySelectorAll('[data-tt]')) { b2.setAttribute('aria-pressed', String(b2.dataset.tt === ord.ttype)); b2.textContent = `${{ war: '弾頭', guide: '誘導', decoy: 'デコイ' }[b2.dataset.tt]} ${am[b2.dataset.tt]}`; }
+  if (loadPickOn && (!tube.st.includes('') || !(am.war + am.guide + am.decoy))) loadPickOn = false;   // 空き門・残弾がなくなったら閉じる
+  el('loadPick').hidden = !loadPickOn;
+  for (const b2 of helmEl.querySelectorAll('[data-ld]')) { const n = am[b2.dataset.ld]; b2.textContent = `${TNAME[b2.dataset.ld].replace('魚雷', '')} ${n}`; b2.disabled = !n; }
   el('rowDist').classList.toggle('off', selType === 'decoy');
   el('rowDist').querySelector('.dl').textContent = gSel ? '自爆する距離（30000＝しない）' : '爆発する距離';
   el('tupdBtn').disabled = !sa || selType === 'decoy';
@@ -15259,8 +15277,8 @@ function updateHelm() {
   const KS = { war: '弾', guide: '誘', decoy: 'デ' };
   const tubeHtml = tube.st.map((x, i) => `<button type="button" data-tube="${i}" class="t${x || 'e'}${i === tube.sel ? ' sel' : ''}" aria-label="${i + 1} 番発射管を選ぶ">${i + 1}<small>${tubeBad(tube, i) ? '🔧故障' : ''}${x ? KS[tube.k[i]] || '' : ''}${x === 'w' ? '発射可' : x === 'f' ? '注水' + Math.ceil(tube.fl[i] - nowT) + '秒' : x === 'r' ? '済' : x === 'l' ? mmss(left) : x === 'q' ? '待ち' : '空'}</small></button>`).join('');
   if (el('tubeRow').dataset.h !== tubeHtml) { el('tubeRow').innerHTML = tubeHtml; el('tubeRow').dataset.h = tubeHtml; }   // 変わったときだけ作り直す（押している最中に消えないように）
-  el('loadBtn').disabled = !tube.st.includes('') || !am[ord.ttype];
-  el('loadBtn').textContent = `装填（${{ war: '弾頭', guide: '誘導', decoy: 'デコイ' }[ord.ttype]}）`;
+  el('loadBtn').disabled = !tube.st.includes('') || !(am.war + am.guide + am.decoy);
+  el('loadBtn').setAttribute('aria-pressed', String(loadPickOn));
   el('floodBtn').disabled = el('floodAllBtn').disabled = !nDry;
   const ms = isSub && v.item.subMsls;   // 2026-12-19：ミサイル_N の部品があるときだけ
   el('mslRow').hidden = !ms;
@@ -15273,7 +15291,8 @@ helmEl.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!v || !t) return;
   if (t.dataset.tab) { if (t.dataset.tab === 'torp' && helmTab !== 'torp') fillFromTarget(v); helmTab = t.dataset.tab; helmEl.classList.remove('mini'); }
-  if (t.dataset.tt && TNAME[t.dataset.tt]) { if (t.dataset.tt === 'war' && ord.ttype !== 'war') fillFromTarget(v); ord.ttype = t.dataset.tt; }
+  if (t.dataset.ld && TNAME[t.dataset.ld]) { if (t.dataset.ld === 'war') fillFromTarget(v); loadTubes(t.dataset.ld); loadPickOpen(false); }
+  if (t.dataset.q === 'loadNo') loadPickOpen(false);
   if (t.dataset.q === 'tupd') {
     if (fillFromTarget(v)) showMsg(`更新：目標は 方位 ${fmtB(ord.tbrg)}°・距離 ${Math.round(ord.tdist)}m・深度 ${Math.round(ord.tdp)}m`);
     else showMsg(subTarget ? '目標が聞こえていないので更新できません' : 'レーダーで目標を選ぶと更新できます');
@@ -15292,13 +15311,12 @@ helmEl.addEventListener('click', (e) => {
     if (t.dataset.q === 'pClr') { pr.wp.pop(); mapTick = 1; }
   }   // 角度は押すだけ、速力・深度はすぐ効く
   if (t.dataset.turn) startHelmTurn(v, t.dataset.turn);
-  if (t.dataset.q === 'rev') { ord.rev = !ord.rev; if (ord.rev && !Math.round(ord.spd)) ord.spd = Math.max(1, Math.round(maxKt(v) * 0.4)); }
-  if (t.dataset.q === 'stop') { ord.spd = 0; ord.rev = false; }
+  if (t.dataset.q === 'stop') ord.spd = 0;
   if (t.dataset.q === 'opt') { if (!helmEl.classList.contains('showOpt')) fillFromTarget(v); helmEl.classList.toggle('showOpt'); }
   if (t.dataset.q === 'mini') helmEl.classList.toggle('mini');
   if (t.id === 'fireBtn') fireTorpedo();
   if (t.id === 'mslBtn') mslOpenMap();
-  if (t.dataset.q === 'load') loadTubes();
+  if (t.dataset.q === 'load') loadPickOpen(!loadPickOn);
   if (t.dataset.q === 'chg') toggleCharge();
   if (t.dataset.vr) ord.vr = (+ord.vr || 1) + Number(t.dataset.vr);
   if (t.dataset.q === 'blow') {   // 押しまちがい防止：3 秒以内に もう一度押すと緊急浮上
@@ -18150,7 +18168,7 @@ function subHelpPages() {
 <h4>指示で動かす</h4>
 <ul><li>下の操艦パネルの数字（▲▼）で <b>角度・速力・深度</b> を決めます。速力と深度はすぐ効きます。</li>
 <li><b>取舵</b>（左）／<b>面舵</b>（右）：決めた角度だけ回ります（もう一度押すと止まる）。<b>針路</b>：角度の数字を方位（0〜360°、北＝0°＝地図の上）として、その向きへ近いほうから回ります。</li>
-<li><b>逆進</b>：スクリューを逆に回して後ろへ（最高速度の 4 割まで）。進んでいるときに押すと短い距離で止まるブレーキにもなります。</li>
+<li><b>逆進</b>：速力を 0 より下（マイナス）にすると、スクリューを逆に回して後ろへ進みます（最高速度の 4 割まで）。進んでいるときにマイナスにすると、短い距離で止まるブレーキにもなります。</li>
 <li><b>機関停止</b>：速力 0。惰性ですべり、水の抵抗でゆっくり止まります（このあいだは無音。音を追う誘導魚雷からも聞こえません）。</li>
 <li>重い艦ほど回頭・加速・減速に時間がかかります。HP が減ると最高速度が下がります。</li></ul>
 <h4>パソコンのキー</h4>
@@ -18210,7 +18228,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <div class="tip">動力と電池は ☰ → ⚙ 設定 →「🛠 潜水艦の設計を変える」で選べます（自分の艦・HP 満タンのとき）。</div>` },
     torp: { t: '🎯 魚雷の設定', h: `${me}
 <h4>撃つまでの流れ</h4>
-<ol><li>操艦パネルの「魚雷」タブで種類（弾頭・誘導・デコイ）を選び <b>装填</b>（1 本 3 分・1 門ずつ・音は出ない）。装填した時点で種類が決まり、残弾が減ります。</li>
+<ol><li>操艦パネルの「魚雷」タブで <b>装填</b> を押し、出てきた画面で種類（弾頭・誘導・デコイ）を選ぶ（番号の小さい空いた門へ。1 本 3 分・1 門ずつ・音は出ない／PC は B キー）。装填した時点で種類が決まり、残弾が減ります。</li>
 <li><b>注水</b>（1 門でも全門でも 10 秒）。この 10 秒は <b>注水音が相手に聞こえます</b>。</li>
 <li><b>発射</b>：注水ずみの門から撃てます。発射から 2 秒は音が出ます。艦首の前 ±90° にしか撃てません。</li></ol>
 <h4>種類</h4>
