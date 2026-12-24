@@ -14716,12 +14716,34 @@ function updateMap(dt) {
   }   // 音（動いている・装填中・撃った直後）とピンガー、デコイ
   if (!ag && v === helmSub()) drawWpRoute(v, polar, big);
   if (!ag) drawScreens(v, polar, k, C, RP);   // 2026-12-21：爆発の音の壁
+  // 2026-12-24：自分の魚雷は緑、敵の魚雷は赤。敵の魚雷はタップで選べる（弾頭魚雷で迎撃：中間点で爆発）
+  let eSeen = false;
   if (!ag) for (const t of torps) if (!t.decoy) {
     if (!torpOnRadar(t, v)) continue;   // 2026-12-20：近づいてから 1500m 以上はなれた魚雷は映さない
-    const p = polar(t.x, t.z);
-    mapCx.fillStyle = t.mine ? '#ff5a3c' : '#ff2a2a'; mapCx.strokeStyle = '#fff'; mapCx.lineWidth = 1;
-    mapCx.beginPath(); mapCx.arc(p.x, p.y, 3.5, 0, 7); mapCx.fill(); mapCx.stroke();
+    const p = polar(t.x, t.z), own = ownTorp(t), key = 'e:' + t.id;
+    if (!own) {
+      if (!p.out) radarMarks.push({ px: p.x, py: p.y, t: { key, name: key } });
+      if (subTarget === key) {
+        eSeen = true;
+        const mx = (t.x + v.pos.x) / 2, mz = (t.z + v.pos.y) / 2, q = polar(mx, mz);   // 中間点：黄色の ✕ と点線
+        mapCx.strokeStyle = '#ffd24a'; mapCx.lineWidth = 1.5; mapCx.setLineDash([4, 3]);
+        mapCx.beginPath(); mapCx.moveTo(C, C); mapCx.lineTo(p.x, p.y); mapCx.stroke(); mapCx.setLineDash([]);
+        mapCx.lineWidth = 2.5; mapCx.beginPath(); mapCx.moveTo(q.x - 5, q.y - 5); mapCx.lineTo(q.x + 5, q.y + 5); mapCx.moveTo(q.x + 5, q.y - 5); mapCx.lineTo(q.x - 5, q.y + 5); mapCx.stroke();
+        mapCx.strokeStyle = '#ff3b30'; mapCx.lineWidth = 2;
+        mapCx.beginPath(); mapCx.arc(p.x, p.y, 9, 0, 7); mapCx.moveTo(p.x - 13, p.y); mapCx.lineTo(p.x + 13, p.y); mapCx.moveTo(p.x, p.y - 13); mapCx.lineTo(p.x, p.y + 13); mapCx.stroke();
+      }
+    }
+    mapCx.fillStyle = own ? '#3cff6e' : '#ff2a2a'; mapCx.strokeStyle = own ? '#0a3d18' : '#fff'; mapCx.lineWidth = 1;
+    mapCx.beginPath(); mapCx.arc(p.x, p.y, own ? 3.5 : 4, 0, 7); mapCx.fill(); mapCx.stroke();
+    if (big) {
+      const tx = `${own ? '自' : '敵'} ${Math.round(p.d)}m 深${Math.max(0, SEA - t.y).toFixed(0)}m`;
+      mapCx.font = '700 9px sans-serif'; mapCx.textAlign = p.x > C ? 'right' : 'left';
+      const sx = p.x + (p.x > C ? -8 : 8);
+      mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.75)'; mapCx.strokeText(tx, sx, p.y + 12);
+      mapCx.fillStyle = own ? '#9dffb5' : '#ff9a8a'; mapCx.fillText(tx, sx, p.y + 12);
+    }
   }
+  if (!ag && subTarget && subTarget.startsWith('e:') && !eSeen) { subTarget = null; helmShown = ''; showMsg('選んでいた敵の魚雷がレーダーから消えました（目標を解除）'); }
   mapCx.restore();
   // ふちと方位の数字（回る）
   mapCx.strokeStyle = 'rgba(140, 255, 170, 0.9)'; mapCx.lineWidth = 2; mapCx.beginPath(); mapCx.arc(C, C, RP, 0, 7); mapCx.stroke();
@@ -15073,7 +15095,7 @@ function updateHelm() {
   const fi = tubePick(tube), fk = fi >= 0 ? tube.k[fi] : '', fprog = fk === 'guide' ? tube.prog[fi] : null;
   const what = fk === 'decoy' ? `デコイ（${DECOY_RANGE / 1000}km 進むと消える）` : fk === 'guide' ? `誘導魚雷（${fprog.m === 'wp' ? `通過点 ${fprog.wp.length} つ` : fprog.m === 'wire' ? '有線' : 'エンジン音を追う'}${ord.gdist < GUIDE_RANGE ? `・${Math.round(ord.gdist)}m で自爆` : ''}）` : `弾頭魚雷（${Math.round(ord.tdist)}m で爆発）`;
   const sa = subAim(v);
-  const aimTxt = fk === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : fprog && fprog.m === 'wp' ? `1 番の通過点へ・深度 ${Math.round(ord.tdp)}m` : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
+  const aimTxt = fk === 'decoy' ? `艦首の向き・深度 ${Math.round(ord.tdp)}m` : fprog && fprog.m === 'wp' ? `1 番の通過点へ・深度 ${Math.round(ord.tdp)}m` : sa && sa.torp ? (fk === 'guide' ? '⚠ 敵の魚雷は弾頭魚雷でしかねらえません' : `🎯 敵の魚雷を迎撃 方位 ${fmtB(bearingOf(sa.h))}°・中間点 ${Math.round(sa.d)}m・深度 ${Math.round(ord.tdp)}m`) : sa ? `${sa.ghost ? 'さっきまで居た点へ' : '目標へ'} 方位 ${fmtB(bearingOf(sa.h))}°・深度 ${Math.round(ord.tdp)}m` : `${subTarget ? '目標が聞こえない → ' : ''}艦首の向き・深度 ${Math.round(ord.tdp)}m`;
   const am = ammoOf(v), stock = `残弾 弾頭${am.war}・誘導${am.guide}・デコイ${am.decoy}`;
   const flL = Math.max(0, tube.floodEnd - nowT);
   const tst = (nReady ? `${fi + 1} 番を発射：${what}・${aimTxt}` : flL > 0 ? `注水中… あと ${Math.ceil(flL)} 秒（注水音が出ています）` : nDry ? `${nDry} 門装填ずみ。撃つ前に「注水」（10 秒・音が出る）` : li >= 0 ? '' : `空です。種類を選んで「装填」（1 本 3 分・相手には聞こえない）。次に装填：${TNAME[ord.ttype]}`)
@@ -15142,7 +15164,7 @@ helmEl.addEventListener('click', (e) => {
     else showMsg(subTarget ? '目標が聞こえていないので更新できません' : 'レーダーで目標を選ぶと更新できます');
   }
   if (t.dataset.d) { const [k, d] = t.dataset.d.split(':'); ord[k] = Math.round(ord[k]) + Number(d); }
-  if (t.dataset.n) { let [k, d] = t.dataset.n.split(':'); if (k === 'tdist' && tube.k[tube.sel] === 'guide') k = 'gdist'; ord[k] = Math.round(ord[k]) + Number(d); }   // 誘導魚雷の門では「自爆する距離」
+  if (t.dataset.n) { let [k, d] = t.dataset.n.split(':'); if (k === 'tdist' && tube.k[tube.sel] === 'guide') k = 'gdist'; if (k === 'tdist') ord.tAuto = false; ord[k] = Math.round(ord[k]) + Number(d); }   // 誘導魚雷の門では「自爆する距離」
   if (t.dataset.tube) { tube.sel = Number(t.dataset.tube) || 0; if (wpEditTube >= 0 && wpEditTube !== tube.sel) wpEdit(false); }
   if (t.dataset.q === 'flood') floodTubes(false);
   if (t.dataset.q === 'floodAll') floodTubes(true);
@@ -15237,7 +15259,7 @@ function subTubeLaunch(v, i, hGoal) {
   const hz = Math.hypot(dw.x, dw.z), h0 = hz > 0.2 ? Math.atan2(dw.x, dw.z) : hGoal;
   return { x: P.x, y: P.y, z: P.z, h0, ti: i % L.length };
 }
-let fireConfirmUntil = 0;
+let fireConfirmUntil = 0; let eConfirmUntil = 0;   // 2026-12-24：迎撃の爆発が近いときの確認
 // 魚雷の通り道を先に調べる：まっすぐ進み、深度は 1 秒に 3m ずつ合わせる。当たる所 { d, what } か null
 function torpPathHit(x, y, z, h, dp, speed, reach) {
   const step = 4, sx = Math.sin(h) * step, sz = Math.cos(h) * step, dyMax = 3 * step / speed;
@@ -15263,6 +15285,9 @@ function fireTorpedo() {
   const wire = !!(prog && prog.m === 'wire');   // 2026-12-21：有線誘導
   if (wire && Math.abs(v.vF) / KT > WIRE_OWN_KT + 0.5) { showMsg(`🧵 有線誘導は 自艦が ${WIRE_OWN_KT} ノット以下でないと撃てません（撃ったあとも ${WIRE_OWN_KT} ノット以下・ゆっくり曲がる）`); return; }
   if (wire && !subTarget) { showMsg('🧵 有線誘導は、先にレーダーで目標を選んでください（あとで目標を変えると、魚雷もそちらへ向かいます）'); return; }
+  const eT = subTarget && subTarget.startsWith('e:');   // 2026-12-24：敵の魚雷をねらえるのは弾頭魚雷だけ
+  if (eT && type === 'guide') { showMsg('敵の魚雷をねらえるのは弾頭魚雷だけです。誘導魚雷を撃つなら、敵の魚雷の選択をはずしてください（もう一度タップ）'); return; }
+  if (eT && type === 'war' && ord.tAuto) fillFromTarget(v);   // 発射の瞬間の中間点
   const aim = type === 'decoy' ? null : wps ? { h: Math.atan2(wps[0].x - v.pos.x, wps[0].z - v.pos.y), d: Math.hypot(wps[0].x - v.pos.x, wps[0].z - v.pos.y), wp: true } : subAim(v);   // 目標が映っていれば、その方位へ（深度は設定の値）。いなければ艦首の向き。デコイはいつも艦首の向き
   if (type !== 'decoy' && !wps && subTarget && !aim) showMsg('目標がレーダーから消えたので、艦首の向きに撃ちます');
   else if (aim && aim.ghost) showMsg('目標がさっきまで居た点へ撃ちます');
@@ -15271,13 +15296,17 @@ function fireTorpedo() {
   const off = Math.round(Math.abs(wrapA(h - v.h)) * 180 / Math.PI);
   if (off > 90) { showMsg(`⚠ ${wps ? '最初の通過点' : '目標'}が艦首から ${off}° の向きにあります。魚雷は艦首の前 ±90° にしか撃てません。艦首を${wps ? '通過点' : '目標'}へ向けてください`); return; }
   if (type !== 'decoy' && !wps) {   // 安全距離：目標（選んでいなければ、撃つ向き ±45° にいる近くの相手）が 150m 以内なら撃たない
-    let near = aim && !aim.ghost ? aim.d : Infinity;
+    let near = aim && aim.torp ? ord.tdist : aim && !aim.ghost ? aim.d : Infinity;   // 敵の魚雷をねらうときは、自分の魚雷が爆発する距離
     if (!aim) for (const c of subContacts()) {
       if (c.key.startsWith('t:')) continue;
       const dx = c.x - v.pos.x, dz = c.z - v.pos.y, d = Math.hypot(dx, dz);
       if (d < near && Math.abs(wrapA(Math.atan2(dx, dz) - h)) < Math.PI / 4) near = d;
     }
-    const SR = blastSafeR(v); if (near < SR) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。この艦の安全距離 ${SR}m 以上離れないと撃てません（爆圧に巻き込まれます）。デコイは撃てます`); return; }
+    const SR = blastSafeR(v);
+    if (aim && aim.torp && near < SR) {   // 2026-12-24：迎撃は近くても撃てる（もう一度押す）。爆圧で少し HP が減る
+      if (clock.elapsedTime > eConfirmUntil) { eConfirmUntil = clock.elapsedTime + 6; showMsg(`⚠ ${Math.round(near)}m 先で爆発すると、自分の艦も爆圧を受けます（HP 約 -${nearDmg(near, v)}。安全距離 ${SR}m）。迎撃するなら 6 秒以内にもう一度「発射」`); return; }
+      eConfirmUntil = 0;
+    } else if (near < SR) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。この艦の安全距離 ${SR}m 以上離れないと撃てません（爆圧に巻き込まれます）。デコイは撃てます`); return; }
   }
   const TL = subTubeLaunch(v, ti, h);
   const x = TL ? TL.x : v.pos.x + Math.sin(h) * (V.halfLength + 1.8), z = TL ? TL.z : v.pos.y + Math.cos(h) * (V.halfLength + 1.8);
@@ -15339,6 +15368,7 @@ function explode(t, hit) {
     hit: !t.decoy && hv && hv.shared ? hv.id : null, near: near.filter((v) => v.shared && v.id).map((v) => v.id) };
   const pw = t.crushed ? 1 / 3 : 1;
   if (t.crushed) data.pw = 0.333;
+  if (t.chained) data.ch = 1;   // 2026-12-24：誘爆（受けた人には「迎撃成功」）
   boom(t.x, t.y, t.z, t.decoy ? null : hv, near, t.decoy, pw);
   if (t.ai) { /* コンピュータの魚雷：被害は damageSub が知らせる */ }
   else if (t.decoy) showMsg(hv ? `デコイが ${hv.name} に当たりました（被害なし）` : 'デコイが爆発しました（被害なし）');
@@ -15453,7 +15483,7 @@ function stepTorps(dt) {
     }
     if (t.mine && t.chainAt && clock.elapsedTime >= t.chainAt) {   // 爆発に巻き込まれた
       if (t.decoy) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
-      else { t.chained = true; explode(t, null); }
+      else { t.chained = true; explode(t, null); if (t.ai && helmSub()) showMsg('🎯 敵の魚雷が爆発に巻き込まれて誘爆しました（迎撃成功）'); }
       continue;
     }
     if (t.mine) {
@@ -15577,6 +15607,7 @@ function onBoom(p) {
   if (!d || typeof d.id !== 'string') return;
   const t = torps.find((t) => t.id === d.id);
   if (t) removeTorp(t);
+  if (t && d.ch === 1 && !t.decoy && helmSub()) showMsg('🎯 敵の魚雷が爆発に巻き込まれて誘爆しました（迎撃成功）');   // 2026-12-24
   const x = num(d.x, X0, X1), y = num(d.y, Y_BOTTOM, SEA), z = num(d.z, Z0, Z1), decoy = d.dc === 1, pw = num(d.pw, 0.1, 1, 1);
   const hv = !decoy && typeof d.hit === 'string' ? vehicles.find((v) => v.id === d.hit) : null;
   const ids = Array.isArray(d.near) ? d.near.filter((s) => typeof s === 'string' && OK_ID.test(s)).slice(0, 20) : [];
@@ -16552,7 +16583,10 @@ function subContacts() {
   }
   return list;
 }
-let subTarget = null;   // 魚雷を向ける目標（レーダーの印の key）
+let subTarget = null;   // 魚雷を向ける目標（レーダーの印の key）。'e:<id>' は敵の魚雷（2026-12-24）
+// 2026-12-24：自分が撃った魚雷か（コンピュータの魚雷・ほかの人の魚雷は敵）
+const ownTorp = (t) => t.mine && !t.ai;
+const enemyTorpOf = (key) => key && key.startsWith('e:') ? torps.find((t) => !t.decoy && !ownTorp(t) && 'e:' + t.id === key) : null;
 // 音が消えた相手の「さっきまで居た点」。また聞こえたら消す
 const lastHeard = new Map(), ghosts = new Map(), GHOST_LIFE = 90;   // 点は 90 秒で消える
 function trackGhosts() {
@@ -16576,18 +16610,25 @@ function fillFromTarget(v) {
   const a = v && vtype(v) === 'sub' ? subAim(v) : null;
   if (!a) return false;
   ord.tdp = a.dp; ord.tdist = THREE.MathUtils.clamp(Math.round(a.d), 20, WAR_RANGE); ord.tbrg = bearingOf(a.h);
+  ord.tAuto = true;   // 2026-12-24：手で距離を変えるまでは、発射の瞬間に入れ直す（敵の魚雷は速いので）
   helmShown = '';
   return true;
 }
 function selectSubTarget(key) {
   subTarget = subTarget === key ? null : key;
   if (subTarget) fillFromTarget(helmSub());
-  showMsg(subTarget ? `目標を選びました。魚雷の深度 ${Math.round(ord.tdp)}m・爆発する距離 ${Math.round(ord.tdist)}m を入れました（あとで変えられます。「更新」でいまの目標に合わせ直す）` : '目標を解除しました（艦首の向きに撃ちます）');
+  if (subTarget && subTarget.startsWith('e:')) showMsg(`敵の魚雷を選びました。弾頭魚雷で迎撃：敵魚雷と自艦の中間点（${Math.round(ord.tdist)}m 先・深度 ${Math.round(ord.tdp)}m）で爆発します。発射の瞬間の中間点に入れ直します（距離を手で変えたらその値）。爆発から ${CHAIN_R}m 以内の魚雷は誘爆します`);
+  else showMsg(subTarget ? `目標を選びました。魚雷の深度 ${Math.round(ord.tdp)}m・爆発する距離 ${Math.round(ord.tdist)}m を入れました（あとで変えられます。「更新」でいまの目標に合わせ直す）` : '目標を解除しました（艦首の向きに撃ちます）');
   helmShown = ''; mapTick = 1;
 }
 // 目標がいまレーダーに映っていれば、その方位（h）と深度
 function subAim(v) {
   if (!subTarget) return null;
+  if (subTarget.startsWith('e:')) {   // 2026-12-24：敵の魚雷 → その方位へ、敵魚雷と自艦の中間点で爆発
+    const t = enemyTorpOf(subTarget);
+    if (!t) return null;
+    return { torp: true, h: Math.atan2(t.x - v.pos.x, t.z - v.pos.y), dp: THREE.MathUtils.clamp(Math.round(SEA - t.y), 1, 1000), d: Math.hypot(t.x - v.pos.x, t.z - v.pos.y) / 2 };
+  }
   const c = subContacts().find((c) => c.key === subTarget) || (ghosts.has(subTarget) ? Object.assign({ ghost: true }, ghosts.get(subTarget)) : null);
   if (!c) return null;
   return { ghost: !!c.ghost, h: Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dp: THREE.MathUtils.clamp(Math.round(SEA - c.y), 1, 1000), d: Math.hypot(c.x - v.pos.x, c.z - v.pos.y) };
@@ -18054,6 +18095,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <tr><td>イージス艦の主砲・CIWS</td><td>水面近くにいると当たることがある。</td></tr></table>
 <ul><li>魚雷は深さの差が ±5m 以内で当たります。</li>
 <li>近くで爆発があると、${CHAIN_R}m 以内の魚雷は誘爆します。</li>
+<li>🎯 <b>迎撃</b>：レーダーの魚雷は 自分の魚雷が<b style="color:#3cff6e">緑</b>、敵の魚雷が<b style="color:#ff5a5a">赤</b>。赤い魚雷をタップして選ぶと、<b>弾頭魚雷</b>の方位・深度・爆発する距離が「敵魚雷と自艦の中間点」に入ります（黄色の ✕）。発射の瞬間の中間点に入れ直します（距離を手で変えたらその値）。爆発から ${CHAIN_R}m 以内なら敵の魚雷は誘爆します。誘導魚雷では敵の魚雷はねらえません。</li>
 <li>HP が減ると：最高速度が下がる・安全な深さが浅くなる・爆圧の安全距離が長くなる・無反響タイルの効き目が落ちる。</li>
 <li>HP 0 で沈没。HP の修理はありません（ページを読みこみなおすと HP は元どおり）。対戦が終わると元どおりになります。</li></ul>
 <h4>損傷個所（乗組員が直す）</h4>
