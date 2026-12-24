@@ -598,6 +598,8 @@ body.helmOn .subbtns { flex-wrap: wrap; justify-content: flex-end; max-width: ca
 #map.big { z-index: 7; top: 50% !important; left: 50%; right: auto; transform: translate(-50%, -50%); width: min(92vw, calc(100vh - 150px), 640px); }
 #map.big .small { display: none; }
 #map.big .bigonly { display: inline-flex; }
+#map:not(.subR) .subonly { display: none !important; }
+#map .bigonly button:disabled { opacity: 0.45; cursor: default; }
 #map.big .mapcap { align-items: center; font-size: 13px; flex-wrap: wrap; row-gap: 4px; }
 #map.big #sonar { font-size: 13px; }
 @media (pointer: coarse) { body.helmOn .subbtns { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } #helm .hmsg { display: none; } #helm .hrow button, #helm .hq button { height: 30px; } #helm .hrow { margin-top: 3px; } }
@@ -817,7 +819,8 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 <div id="map" hidden role="button" aria-label="レーダー（押すと拡大）">
   <canvas id="mapCv" width="296" height="296"></canvas>
   <div class="mapcap"><span id="mapMode">艦首 000°</span><span class="small">タップで拡大</span>
-    <span class="bigonly"><button type="button" data-range="in">近く</button><button type="button" data-range="out">遠く</button><button type="button" data-range="close">閉じる</button></span></div>
+    <span class="bigonly"><button type="button" data-range="in">近く</button><button type="button" data-range="out">遠く</button><button type="button" data-range="close">閉じる</button></span>
+    <span class="bigonly subonly"><button type="button" data-hide="sel" id="hideSelBtn">選んだ艦影を非表示</button><button type="button" data-hide="all" id="unhideBtn">非表示解除</button></span></div>
   <div id="sonar" aria-live="polite"></div>
 </div>
 
@@ -14618,6 +14621,8 @@ mapEl.addEventListener('click', (e) => {   // 小さいときはタップで拡�
     if (best) { if (helmAegis()) selectTarget(best.t); else selectSubTarget(best.t.key); }
     return;
   }
+  const hb = e.target.closest('[data-hide]');   // 2026-12-24：艦影を非表示／非表示解除
+  if (hb) { if (hb.dataset.hide === 'sel') hideSubContact(); else unhideSubContacts(); mapTick = 1; return; }
   const r = e.target.closest('[data-range]');
   if (r) {
     const k = helmAegis() ? 'aegis' : 'sub', i = RADAR_STEPS.indexOf(radarR[k]);
@@ -14636,6 +14641,7 @@ function updateMap(dt) {
   mapTick += dt;
   if (mapTick < 0.15) return;
   mapTick = 0;
+  mapEl.classList.toggle('subR', !ag);
   stepMapImage(v.pos.x, v.pos.y);
   if (!mapEl.classList.contains('big')) mapEl.style.top = Math.round(el('menuBtn').getBoundingClientRect().bottom + 8) + 'px';
   const want = mapEl.classList.contains('big') ? 640 : 296;
@@ -14682,7 +14688,7 @@ function updateMap(dt) {
     mapCx.beginPath(); mapCx.arc(p.x, p.y, 4, 0, 7); mapCx.fill(); mapCx.stroke();
   }
   // 音で見つけた潜水艦（デコイも同じ印）：方位・距離・深度
-  const contact = (wx, wz, wy, key, parked, ghost) => {
+  const contact = (wx, wz, wy, key, parked, ghost, own) => {
     const p = polar(wx, wz), pulse = 6 + ((clock.elapsedTime * 1.5) % 1) * 8;
     if (key && !p.out) radarMarks.push({ px: p.x, py: p.y, t: { key, name: key } });
     if (key && subTarget === key) {   // 選んだ目標：赤い照準
@@ -14697,22 +14703,27 @@ function updateMap(dt) {
       mapCx.fillStyle = '#b8c2c8'; mapCx.strokeStyle = '#000'; mapCx.lineWidth = 1;
       mapCx.fillRect(p.x - 4, p.y - 4, 8, 8); mapCx.strokeRect(p.x - 4, p.y - 4, 8, 8);
     } else {
-      mapCx.strokeStyle = '#ffb347'; mapCx.lineWidth = 2;
+      const col = own ? '#3cff6e' : '#ffb347';   // 2026-12-24：自分が撃ったデコイは緑
+      mapCx.strokeStyle = col; mapCx.lineWidth = 2;
       mapCx.beginPath(); mapCx.arc(p.x, p.y, pulse, 0, 7); mapCx.stroke();
-      mapCx.fillStyle = '#ffb347'; mapCx.beginPath(); mapCx.moveTo(p.x, p.y - 6); mapCx.lineTo(p.x + 6, p.y); mapCx.lineTo(p.x, p.y + 6); mapCx.lineTo(p.x - 6, p.y); mapCx.closePath(); mapCx.fill();
+      mapCx.fillStyle = col; mapCx.beginPath(); mapCx.moveTo(p.x, p.y - 6); mapCx.lineTo(p.x + 6, p.y); mapCx.lineTo(p.x, p.y + 6); mapCx.lineTo(p.x - 6, p.y); mapCx.closePath(); mapCx.fill();
     }
     if (big) {
-      const t = `${fmtB(p.b)}° ${Math.round(p.d)}m 深${Math.max(0, SEA - wy).toFixed(0)}m`;
+      const t = `${own ? '自デコイ ' : ''}${fmtB(p.b)}° ${Math.round(p.d)}m 深${Math.max(0, SEA - wy).toFixed(0)}m`;
       mapCx.font = '700 9px sans-serif'; mapCx.textAlign = p.x > C ? 'right' : 'left';
       const tx = p.x + (p.x > C ? -10 : 10);
       mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.75)'; mapCx.strokeText(t, tx, p.y - 8);
-      mapCx.fillStyle = ghost ? '#bfe6ff' : parked ? '#dfe6ea' : '#ffd9a0'; mapCx.fillText(t, tx, p.y - 8);
+      mapCx.fillStyle = ghost ? '#bfe6ff' : parked ? '#dfe6ea' : own ? '#9dffb5' : '#ffd9a0'; mapCx.fillText(t, tx, p.y - 8);
     }
   };
   if (!ag) {
     radarMarks = []; trackGhosts();
-    for (const [k, g] of ghosts) contact(g.x, g.z, g.y, k, false, true);   // さっきまで居た点（水色の輪）
-    for (const c of subContacts()) contact(c.x, c.z, c.y, c.key, c.parked);
+    // 2026-12-24：非表示にした艦影は描かない（選べない）
+    for (const [k, g] of ghosts) { if (radarHidden.has(k)) continue; contact(g.x, g.z, g.y, k, false, true); }   // さっきまで居た点（水色の輪）
+    for (const c of subContacts()) { if (radarHidden.has(c.key)) continue; contact(c.x, c.z, c.y, c.key, c.parked, false, c.own); }
+    el('unhideBtn').textContent = radarHidden.size ? `非表示解除（${radarHidden.size}）` : '非表示解除';
+    el('unhideBtn').disabled = !radarHidden.size;
+    el('hideSelBtn').disabled = !subTarget || subTarget.startsWith('e:');
   }   // 音（動いている・装填中・撃った直後）とピンガー、デコイ
   if (!ag && v === helmSub()) drawWpRoute(v, polar, big);
   if (!ag) drawScreens(v, polar, k, C, RP);   // 2026-12-21：爆発の音の壁
@@ -14772,11 +14783,11 @@ function updateMap(dt) {
   if (sysBroken(v, 'sonar')) lines.push(`<span class="deaf">ソナー故障（修理 あと ${Math.ceil(sysUntil(v, 'sonar') - clock.elapsedTime)} 秒）</span>`);
   if (clock.elapsedTime < myPingUntil) lines.push(`ピンガー中（あと ${Math.ceil(myPingUntil - clock.elapsedTime)} 秒）`);
   for (const [peer, o] of net.others) {
-    if (!heardSub(peer, o)) continue;
+    if (!heardSub(peer, o) || radarHidden.has('p:' + peer)) continue;   // 2026-12-24：非表示にした艦影は書かない
     lines.push(`${(pingers.get(peer) || 0) > clock.elapsedTime ? 'ピンガー' : clock.elapsedTime < myPingUntil && !(o.t.ns && !deaf()) ? '反響' : !(o.t.ns && !deaf()) && wireHeardFrom(o.t.v, v) ? 'ワイヤー' : '音'}：方位 ${fmtB(bearingOf(Math.atan2(o.t.x - v.pos.x, o.t.z - v.pos.y)))}°・${Math.round(Math.hypot(o.t.x - v.pos.x, o.t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - o.t.y).toFixed(0)}m`);
   }
-  for (const u of vehicles) if (u.ai && !u.sunk && aiHeardByMe(u)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y)))}°・${Math.round(Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y))}m・深度 ${Math.max(0, SEA - u.y).toFixed(0)}m`);
-  if (!sonarOut()) for (const t of torps) if (t.decoy && !t.mine) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
+  for (const u of vehicles) if (u.ai && !u.sunk && aiHeardByMe(u) && !radarHidden.has('a:' + u.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y)))}°・${Math.round(Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y))}m・深度 ${Math.max(0, SEA - u.y).toFixed(0)}m`);
+  if (!sonarOut()) for (const t of torps) if (t.decoy && !ownTorp(t) && !radarHidden.has('t:' + t.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
   if (!lines.length) lines.push('音は聞こえません');
   const sh = lines.join('<br>');
   if (el('sonar').innerHTML !== sh) el('sonar').innerHTML = sh;
@@ -16573,7 +16584,7 @@ function subContacts() {
   const list = [];
   const me0 = ride || (aboard && aboard.v);
   for (const [peer, o] of net.others) if (heardSub(peer, o)) list.push(sonarBlur({ key: 'p:' + peer, x: o.t.x, y: o.t.y, z: o.t.z, k: o.t.sk || 1 }, me0));
-  if (!sonarOut()) for (const t of torps) if (t.decoy && !screenedV(me0, t.x, t.z) && (!me0 || sonarHears(Math.hypot(t.x - me0.pos.x, t.z - me0.pos.y) / layerK(me0.pos.x, me0.y, me0.pos.y, t.x, t.y, t.z), false, 't:' + t.id))) list.push(sonarBlur({ key: 't:' + t.id, x: t.x, y: t.y, z: t.z }, me0));
+  if (!sonarOut()) for (const t of torps) if (t.decoy && !screenedV(me0, t.x, t.z) && (!me0 || sonarHears(Math.hypot(t.x - me0.pos.x, t.z - me0.pos.y) / layerK(me0.pos.x, me0.y, me0.pos.y, t.x, t.y, t.z), false, 't:' + t.id))) list.push(ownTorp(t) ? { key: 't:' + t.id, x: t.x, y: t.y, z: t.z, own: true } : sonarBlur({ key: 't:' + t.id, x: t.x, y: t.y, z: t.z }, me0));
   // 誰も乗っていない停泊中の船・潜水艦（イージス艦も）。灰色の印
   for (const u of vehicles) {
     if (u.ai) { if (!u.sunk && aiHeardByMe(u)) list.push(sonarBlur({ key: 'a:' + u.id, x: u.pos.x, y: u.y, z: u.pos.y, k: tgtKOf(u) }, me0)); continue; }   // コンピュータの潜水艦（音が聞こえたときだけ）
@@ -16617,6 +16628,18 @@ function fillFromTarget(v) {
   ord.tAuto = true;   // 2026-12-24：手で距離を変えるまでは、発射の瞬間に入れ直す（敵の魚雷は速いので）
   helmShown = '';
   return true;
+}
+// 2026-12-24（わんみゃさんの案）：デコイと思った艦影を選んで「非表示」。「非表示解除」でぜんぶもどる。自分の画面だけ
+const radarHidden = new Set();
+function hideSubContact() {
+  if (!subTarget || subTarget.startsWith('e:')) { showMsg('先にレーダーで非表示にしたい艦影をタップして選んでください'); return; }
+  radarHidden.add(subTarget);
+  showMsg(`艦影を非表示にしました（目標も解除）。「非表示解除」でまた表示されます（いま ${radarHidden.size} つ非表示）`);
+  subTarget = null; helmShown = ''; mapTick = 1;
+}
+function unhideSubContacts() {
+  const n = radarHidden.size; radarHidden.clear(); mapTick = 1;
+  showMsg(n ? `非表示にしていた艦影 ${n} つを、また表示します` : '非表示にしている艦影はありません');
 }
 function selectSubTarget(key) {
   subTarget = subTarget === key ? null : key;
@@ -17040,6 +17063,7 @@ function preloadTubes(tb, am) {   // 弾頭・誘導・デコイを 1 本ずつ�
 }
 function battleReady(v) {   // 対戦の始まり：自分の艦を満タンにして、1 本ずつ装填ずみ
   v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.sunk = 0; v.dmg = null;
+  radarHidden.clear();   // 2026-12-24：対戦が始まったら非表示はリセット
   if (helmSub() === v) { Object.assign(tube, newTubes(tubesOf(v))); preloadTubes(tube, ammoOf(v)); helmShown = ''; }
 }
 const mySubs = () => vehicles.filter((v) => v.mine && vtype(v) === 'sub' && !v.sunk && !v.ai);
@@ -17601,7 +17625,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
 window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
-window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; } };   // テスト用
+window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
 
 /* ================= 自動音声：ソナー員の報告 =================
    聞こえている音だけを読み上げる。魚雷の接近（方位・距離）と、敵の装填の注水音（方位・距離）。 */
@@ -17800,14 +17824,16 @@ function ssfxVoice(key, kind, vol) {
   let V = SSFX.voices.get(key);
   if (V && V.kind !== kind) { ssfxStop(key, V); V = null; }
   if (!V) {
-    const L = ssfxLoopBuf(kind); if (!L) return;
+    const tor = kind === 'tor';   // 2026-12-24：魚雷の航走音 ＝ 通常動力のモーターのループ部分を高く（速く）鳴らす
+    const L = ssfxLoopBuf(tor ? 'mot' : kind); if (!L) return;
     const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime;
     s.buffer = L.buf; s.loop = true; s.loopStart = L.ls; s.loopEnd = L.le;
+    if (tor) s.playbackRate.value = TORP_SND_RATE;
     g.gain.setValueAtTime(0.0001, t);
-    const fadeIn = kind === 'nuc' ? 2 : kind === 'mot' ? 0.05 : 0.6;   // モーターは始動音そのものがはじまり
+    const fadeIn = kind === 'nuc' ? 2 : kind === 'mot' ? 0.05 : tor ? 0.3 : 0.6;   // モーターは始動音そのものがはじまり
     g.gain.linearRampToValueAtTime(Math.max(0.0001, vol), t + fadeIn);
     s.connect(g); g.connect(out);
-    s.start(t, kind === 'nuc' ? L.ls : 0);
+    s.start(t, kind === 'nuc' || tor ? L.ls : 0);
     V = { kind, s, g, vol }; SSFX.voices.set(key, V);
     return;
   }
@@ -17816,8 +17842,21 @@ function ssfxVoice(key, kind, vol) {
 function ssfxStop(key, V) {
   const c = actx; SSFX.voices.delete(key);
   if (!c || !V) return;
-  const t = c.currentTime, fo = V.kind === 'nuc' ? 2 : 1.5;
+  const t = c.currentTime, fo = V.kind === 'nuc' ? 2 : V.kind === 'tor' ? 0.5 : 1.5;
   try { V.g.gain.cancelScheduledValues(t); V.g.gain.setValueAtTime(Math.max(0.0001, V.g.gain.value), t); V.g.gain.linearRampToValueAtTime(0.0001, t + fo); V.s.stop(t + fo + 0.05); } catch (e) { /* もう止まっている */ }
+}
+/* 2026-12-24（わんみゃさんの案）：魚雷とデコイの音
+   ・魚雷（弾頭・誘導）：通常動力のモーターのループ音を 1.35 倍の高さで。遠くでは潜水艦の 1/5 の音量、近づくと（1.5km より近い）ぐっと大きくなる
+   ・デコイ：撃った潜水艦と同じ機関の音（通常動力ならモーター、原子力なら原子力の音）を、潜水艦と同じ音量で。遠ざかれば小さくなる
+   ・ほかの艦の魚雷・デコイは、ソナーが使えないとき（爆発の直後・音の壁の向こう）は聞こえない。近い 8 本まで */
+const TORP_SND_RATE = 1.35, TORP_SND_NEAR = 1500, TORP_SND_MAX = 8;
+function torpSndVol(t) {
+  if (t.decoy) return 0.6 * ssfxVol(t.x, t.z, SONAR_MAX);   // 潜水艦と同じ
+  return 0.6 * (0.2 * ssfxVol(t.x, t.z, SONAR_MAX) + 0.5 * ssfxVol(t.x, t.z, TORP_SND_NEAR));   // 遠くは 1/5、近いと大きく
+}
+function decoySndKind(t) {   // 撃った艦が通常動力ならモーター、原子力なら原子力の音
+  const v = t.src ? vehicles.find((u) => u.id === t.src) : null;
+  return v && isDiesel(v) ? 'mot' : 'nuc';
 }
 function stepSubSfx(dt) {
   if ((SSFX.t -= dt) > 0) return;
@@ -17847,6 +17886,10 @@ function stepSubSfx(dt) {
         if (v.ai.ord.kt !== 0 && !batEmpty(v)) add('a:' + v.id + ':e', isDiesel(v) ? 'mot' : 'nuc', 0.6 * k);
         if (v.chg) add('a:' + v.id + ':c', 'chg', 0.7 * ssfxVol(v.pos.x, v.pos.y, SONAR_MAX));
       }
+      const lis = ride || (aboard && aboard.v), lx = lis ? lis.pos.x : camera.position.x, lz = lis ? lis.pos.y : camera.position.z;
+      const tl = torps.filter((t) => ownTorp(t) || !(deaf() || screenedV(lis, t.x, t.z)))
+        .map((t) => [t, Math.hypot(t.x - lx, t.z - lz)]).sort((a, b) => a[1] - b[1]).slice(0, TORP_SND_MAX);
+      for (const [t] of tl) add('t:' + t.id, t.decoy ? (t.sndK ||= decoySndKind(t)) : 'tor', torpSndVol(t));
     }
     for (const [key, [kind, vol]] of want) ssfxVoice(key, kind, vol);
   }
@@ -18010,6 +18053,8 @@ function subHelpPages() {
 <h4>画面</h4>
 <ul><li>右上のレーダー：自分の艦が真ん中で上が艦首。押すと大きくなり、音の点を選ぶと目標になります。</li>
 <li>レーダーの下に、聞こえた音の方位・距離・深度が出ます。</li>
+<li>自分が撃ったデコイは<b style="color:#3cff6e">緑</b>の印。デコイと思った艦影は、タップして選んでから「選んだ艦影を非表示」で消せます（自分の画面だけ）。「非表示解除」でぜんぶまた表示されます。</li>
+<li>音：魚雷は高めのモーター音（遠くは潜水艦の 1/5 の大きさ、近づくと大きい）。デコイは撃った艦と同じ機関の音・同じ大きさ。どちらも遠ざかると小さくなります。</li>
 <li>☰ の「🧭 操艦」に 潜望鏡・ライト・充電・地図・降りる などがあります。</li></ul>` },
     trim: { t: '↕ 深度とトリム', h: `${me}
 <h4>深度を変えるしくみ</h4>
