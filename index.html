@@ -3474,6 +3474,8 @@ function subCfgFix(c0, size) {
 /* 電池（通常動力）：1 個 = 4 単位。使う量（1 分あたり）＝ 0.1（艦内の電気）＋（速さ/10 ノット）^2.5（モーターを回しているとき）
    電池 6 個（24 単位）なら 8 ノット（無音）で約 36 分・20 ノットで約 4 分・止まって約 4 時間。充電は 1 分に 4 単位（6 個で約 6 分） */
 const BAT_UNIT = 4, BAT_HOTEL = 0.1, BAT_GEN = 4, SNORKEL_DP = 15;
+// 2026-12-24：機関の応答（増速・発進・逆進の指令から、実際に加速が始まるまでの秒数）。通常動力はモーターなので速い。ディーゼル発電機は始動から発電まで 15 秒
+const ENG_LAG = { n: 10, d: 2 }, DIESEL_START = 15;
 const SILENT_KT = { n: 5, d: 8 }, QUIET_KT = { n: 10, d: 14 };   // これ以下の速さなら 無音／静か（3km まで近づかないと聞こえない）
 const batUse = (kt) => (BAT_HOTEL + Math.pow(Math.max(0, kt) / 10, 2.5)) / 60;   // 1 秒あたり
 const batMinutes = (c, kt) => (c.bat * BAT_UNIT) / (batUse(kt) * 60);
@@ -3525,8 +3527,8 @@ function openSubDesign(item, c0, title) {
       for (const r of box.querySelectorAll('input[name="sd_pw"]')) r.checked = r.value === c.pw;
       const dsl = c.pw === 'd';
       el('sdBatRow').hidden = !dsl;
-      el('sdPwNote').textContent = dsl ? `潜っているあいだは電池でモーターを回すので、とても静か（${SILENT_KT.d} ノットまで無音）。電池が減ったら深さ ${SNORKEL_DP}m より浅くして「充電」（ディーゼルの音が出る）。最高速度は ${subKtCap(c.dep, 'd')} ノットまで`
-        : `電池の心配がなく、ずっと潜っていられる。最高速度は ${subKtCap(c.dep, 'n')} ノットまで（通常動力より速い）。${SILENT_KT.n} ノットまで無音。原子炉のぶん重い`;
+      el('sdPwNote').textContent = dsl ? `潜っているあいだは電池でモーターを回すので、とても静か（${SILENT_KT.d} ノットまで無音）。電池が減ったら深さ ${SNORKEL_DP}m より浅くして「充電」（ディーゼルの音が出る）。最高速度は ${subKtCap(c.dep, 'd')} ノットまで。モーターなので応答が速い（指令から ${ENG_LAG.d} 秒で加速）。ディーゼルは始動から発電まで ${DIESEL_START} 秒`
+        : `電池の心配がなく、ずっと潜っていられる。最高速度は ${subKtCap(c.dep, 'n')} ノットまで（通常動力より速い）。${SILENT_KT.n} ノットまで無音。原子炉のぶん重い。応答がおそく、指令から加速が始まるまで ${ENG_LAG.n} 秒`;
       const st = subCfgStats(item, c), mm = (x) => (x >= 120 ? `${(x / 60).toFixed(1)} 時間` : `${Math.round(x)} 分`);
       el('sdStats').innerHTML = `スペース ${st.used}／${st.S}・重さ ${Math.round(st.kg / 1000).toLocaleString()}t（形の体積 ${st.vol.toLocaleString()}㎥・回頭・加速・減速 ×${st.massK.toFixed(2)} の時間）<br>HP ${st.hpMax}（魚雷の直撃 ${hitsToSink(st.hpMax)} 発で沈む）・爆圧の安全距離 ${st.safeR}m（無傷）<br>相手に映る位置のずれ ×${st.tgt.toFixed(2)}・自分のソナーのずれ ×${st.obs.toFixed(2)}・爆発のあと聞こえない ${st.deaf} 秒`
         + `<br>無音で進める速さ ${SILENT_KT[c.pw]} ノットまで（${QUIET_KT[c.pw]} ノットまでは 3km 以内でしか聞こえない）`
@@ -12473,13 +12475,29 @@ const isDiesel = (v) => { const c = subScOf(v); return !!c && c.pw === 'd'; };
 const batCap = (v) => { const c = subScOf(v); return c && c.pw === 'd' ? c.bat * BAT_UNIT : 0; };
 const batOf = (v) => { const cap = batCap(v); if (v.batE == null || v.batE > cap) v.batE = cap; return v.batE; };
 const batPct = (v) => { const cap = batCap(v); return cap ? Math.round(100 * batOf(v) / cap) : 100; };
-const batEmpty = (v) => isDiesel(v) && batOf(v) <= 0 && !v.chg;
+const dieselGen = (v) => clock.elapsedTime - (v.chgAt == null ? -99 : v.chgAt) >= DIESEL_START;
+const dieselWait = (v) => Math.max(0, Math.ceil(DIESEL_START - (clock.elapsedTime - (v.chgAt == null ? -99 : v.chgAt))));
+const startDiesel = (v) => { v.chg = true; v.chgAt = clock.elapsedTime; };
+const batEmpty = (v) => isDiesel(v) && batOf(v) <= 0 && !(v.chg && dieselGen(v));
+/* 2026-12-24：機関の応答遅れ。増速・発進・逆進の指令は ENG_LAG 秒（原潜 10・通常動力 2）たってから効く。
+   減速・機関停止はすぐ効く。前進中に逆進を命じると、すぐ機関停止（惰性）になり、遅れのあと逆に回る。v.engThr＝いま効いている出力、v.engPend＝待っている指令 */
+function engLag(v, thr) {
+  const t = clock.elapsedTime, c = subScOf(v), lag = ENG_LAG[c && c.pw === 'd' ? 'd' : 'n'];
+  if (v.engThr == null) v.engThr = 0;
+  if (thr && v.engThr && Math.sign(thr) !== Math.sign(v.engThr)) v.engThr = 0;
+  if (!(Math.abs(thr) > Math.abs(v.engThr) + 1e-6)) { v.engThr = thr; v.engPend = null; return thr; }
+  if (!v.engPend) v.engPend = { at: t + lag };
+  if (t >= v.engPend.at) { v.engThr = thr; v.engPend = null; }
+  return v.engThr;
+}
+const engWait = (v) => (v && v.engPend ? Math.max(0, Math.ceil(v.engPend.at - clock.elapsedTime)) : 0);
 function stepBattery(v, dt, o) {
   if (!isDiesel(v)) { v.chg = false; return; }
   const cap = batCap(v), motor = o.kt !== 0 ? Math.abs(v.vF) / KT : 0;
   if (v.chg && subDepth(v) > SNORKEL_DP + 0.5) { v.chg = false; if (v === ride) showMsg(`深さ ${SNORKEL_DP}m より深くなったので、充電（ディーゼル）を止めました`); }
   if (v.chg && iceOver(v)) { v.chg = false; if (v === ride) showMsg('真上が氷なので シュノーケルが出せず、充電を止めました'); }   // 2026-12-22
-  v.batE = THREE.MathUtils.clamp(batOf(v) - batUse(motor) * dt + (v.chg ? BAT_GEN / 60 * dt : 0), 0, cap);
+  const gen = v.chg && dieselGen(v);   // 2026-12-24：ディーゼルは始動から 15 秒たってから発電する
+  v.batE = THREE.MathUtils.clamp(batOf(v) - batUse(motor) * dt + (gen ? BAT_GEN / 60 * dt : 0), 0, cap);
   if (v.chg && v.batE >= cap - 1e-6) { v.chg = false; if (v === ride) showMsg('🔋 充電が終わりました（ディーゼルを止めたので、また静かです）'); }
   if (v === ride && !v.chg && v.batE <= 0 && !v._batWarn) { v._batWarn = true; showMsg(`🔋 電池が空です！ モーターが止まりました。深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」を押してください`); }
   if (v.batE > 0) v._batWarn = false;
@@ -12502,13 +12520,14 @@ function toggleCharge() {
   else if (subDepth(v) > SNORKEL_DP) showMsg(`充電はシュノーケル深度（${SNORKEL_DP}m より浅い）でしかできません。いま ${Math.round(subDepth(v))}m`);
   else if (iceOver(v)) showMsg('真上が氷なので シュノーケルが出せません。開いた海か、薄い氷を割った穴で充電してください');   // 2026-12-22
   else if (batOf(v) >= batCap(v) - 0.01) showMsg('電池は満タンです');
-  else { v.chg = true; showMsg(`⚡ 充電を始めました（ディーゼルの音が相手に聞こえます）。満タンまで 約 ${Math.ceil((batCap(v) - batOf(v)) / BAT_GEN)} 分`); }
+  else { startDiesel(v); showMsg(`⚡ ディーゼルを始動しました（音が相手に聞こえます）。発電が始まるまで ${DIESEL_START} 秒、満タンまで 約 ${Math.ceil((batCap(v) - batOf(v)) / BAT_GEN)} 分`); }
   helmShown = '';
 }
 function stepBoat(v, dt) {
   const V = v.item.def.vehicle, mine = v === ride, sub = V.type === 'sub';
   const ordered = (mine && (sub || V.aegis)) || !!v.ai;   // 潜水艦・イージス艦（とコンピュータの潜水艦）は指示で走る
   const k = v.ai ? orderInput(v, dt, v.ai.ord) : ordered ? orderInput(v, dt) : driveInput(mine);
+  if (sub && ordered) k.thr = engLag(v, k.thr);   // 2026-12-24：機関の応答遅れ（原潜 10 秒・通常動力 2 秒）
   const target = k.thr >= 0 ? k.thr * V.maxSpeed : k.thr * V.maxSpeed * 0.6;
   const mk = sub ? V.massK || 1 : 1;   // 2026-12-19：潜水艦は重いほど回頭・加速・減速に時間がかかる
   if (ordered && !k.thr) {   // 機関停止：惰性で進む（速いほど遠くまで。水の抵抗で少しずつ遅くなる）
@@ -15115,13 +15134,13 @@ function updateHelm() {
   const wn = isSub ? wiredTorps(v) : [];   // 2026-12-21：有線誘導中の魚雷
   const wireTxt = wn.length ? `🧵 有線誘導中 ${wn.length} 本（いちばん遠い魚雷まで ${fmtDist(Math.max(...wn.map((t) => Math.hypot(t.x - v.pos.x, t.z - v.pos.y))))}／${WIRE_LEN / 1000}km）：${WIRE_OWN_KT} ノット以下・ゆっくり曲がる` : '';
   const flTxt = isSub && sysBroken(v, 'flood') ? `💧 浸水中！ 艦が沈んでいく（修理 あと ${Math.ceil(sysUntil(v, 'flood') - clock.elapsedTime)} 秒）。速力とトリムで深さを保つ` : '';
-  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : v.iceLimit != null ? `真上が${iceAt(v.pos.x, v.pos.y) && ICEQ.o && ICEQ.o.k === 'berg' ? '氷山' : '厚い氷'}なので ${Math.ceil(v.iceLimit)}m より浅くできません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${!ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
+  const st = cd && helmTab === 'nav' ? `⚠ 圧壊深度！ 安全な深さは ${safeDepth(v)}m まで。あと ${Math.ceil(CRUSH_EVERY - crushT)} 秒で HP -${cd}` : helmTab === 'torp' ? `${tst}（${stock}）` : wireTxt && helmTab === 'nav' ? wireTxt : flTxt && helmTab === 'nav' ? flTxt : tn ? tn : v.dpLimit != null ? `海底が近いので ${v.dpLimit.toFixed(0)}m までしかもぐれません` : v.iceLimit != null ? `真上が${iceAt(v.pos.x, v.pos.y) && ICEQ.o && ICEQ.o.k === 'berg' ? '氷山' : '厚い氷'}なので ${Math.ceil(v.iceLimit)}m より浅くできません` : isSub && batEmpty(v) ? `🔋 電池が空！ 深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」` : `いま ${compassName(b)}へ ${Math.abs(v.vF / KT).toFixed(1)}kt${ord.rev ? '（逆進）' : ''}${isSub && engWait(v) ? `（機関応答まで あと ${engWait(v)} 秒）` : !ord.kt && Math.abs(v.vF) > 0.3 ? '（機関停止・惰性で無音）' : isSub ? noiseTxt(v) : ''}`;
   const sp = tube.prog[tube.sel], progTxt = gSel ? progText(v, sp) : '';
   const tubeKey = tube.st.join(',') + tube.k.join(',') + tube.sel + Math.ceil(left) + Math.ceil(flL) + tube.st.map((x, i) => (x === 'f' ? Math.ceil(tube.fl[i] - nowT) : '')).join('') + progTxt + wpEditTube;
   const mslKey = v.item.subMsls ? v.item.subMsls.map((T) => (T.ready ? 1 : 0)).join('') : '';
   const trimNow = Math.round((v.trim || 0) * 180 / Math.PI), dsl = isSub && isDiesel(v);
   const trimTxt = `トリム ${ord.trim}°・いま ${trimNow > 0 ? '▲' : trimNow < 0 ? '▼' : ''}${Math.abs(trimNow)}°`;
-  const chgTxt = dsl ? (v.chg ? `⚡ 充電中 ${batPct(v)}%` : `⚡ 充電 ${batPct(v)}%`) : '';
+  const chgTxt = dsl ? (v.chg ? (dieselGen(v) ? `⚡ 充電中 ${batPct(v)}%` : `⚡ 始動中 あと${dieselWait(v)}秒`) : `⚡ 充電 ${batPct(v)}%`) : '';
   const key = [helmTab, JSON.stringify(vals), JSON.stringify(dig), JSON.stringify(now), tubeKey, mslKey, ord.ttype, ord.rev, helmTurn && helmTurn.mode, st, trimTxt, chgTxt].join('|');
   if (key === helmShown) return;
   helmShown = key;
@@ -16683,11 +16702,11 @@ async function redesignMySub() {
   if (!c || helmSub() !== v) return;
   if (!v.mine) {
     if (!v.scOwner) v.scOwner = subScOf(v);
-    applySubCfg(v.item, c); v.ammo = null; v.hp = null; v.batE = null; v.chg = false; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
+    applySubCfg(v.item, c); v.ammo = null; v.hp = null; v.batE = null; v.chg = false; v.engThr = null; v.engPend = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
     showMsg('自分が乗っている間だけ、この設計で動かします（降りると持ち主の設計にもどります）');
     return;
   }
-  applySubCfg(v.item, c); v.ammo = null; v.hp = null; v.batE = null; v.chg = false; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
+  applySubCfg(v.item, c); v.ammo = null; v.hp = null; v.batE = null; v.chg = false; v.engThr = null; v.engPend = null; Object.assign(tube, newTubes(tubesOf(v))); ord.spd = Math.min(ord.spd, maxKt(v)); helmShown = '';
   if (v.shared && v.id && net.db && net.db.sndSet) net.db.sndSet(v.id, JSON.stringify({ sc: c })).then(() => showMsg('設計を変えて保存しました（魚雷は新しい本数に入れかえました）')).catch(() => showMsg('設計を変えました（保存はできませんでした）'));
   else showMsg('設計を変えました（魚雷は新しい本数に入れかえました）');
 }
@@ -17062,7 +17081,7 @@ function preloadTubes(tb, am) {   // 弾頭・誘導・デコイを 1 本ずつ�
   }
 }
 function battleReady(v) {   // 対戦の始まり：自分の艦を満タンにして、1 本ずつ装填ずみ
-  v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.sunk = 0; v.dmg = null;
+  v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.engThr = null; v.engPend = null; v.sunk = 0; v.dmg = null;
   radarHidden.clear();   // 2026-12-24：対戦が始まったら非表示はリセット
   if (helmSub() === v) { Object.assign(tube, newTubes(tubesOf(v))); preloadTubes(tube, ammoOf(v)); helmShown = ''; }
 }
@@ -17277,7 +17296,7 @@ function stopAiBattle(quiet, goHome) {
 function aiReturnHome(H) {
   const v = H.v;
   if (!v || !vehicles.includes(v) || (ride && ride !== v) || aboard || busRide) { showMsg('対戦が終わりました（撃った魚雷とデコイは消しました）'); return; }
-  v.sunk = 0; v.hp = null; v.ammo = null; v.remote = null; v.batE = null; v.chg = false; v.trim = 0; v.dmg = null;
+  v.sunk = 0; v.hp = null; v.ammo = null; v.remote = null; v.batE = null; v.chg = false; v.engThr = null; v.engPend = null; v.trim = 0; v.dmg = null;
   v.pos.set(H.x, H.z); v.h = H.h; v.y = H.y; v.vF = 0; v.vL = 0; v.pitch = 0; v.roll = 0; v.yawOff = 0;
   if (ride === v) initOrders(v); else takeWheel(v);
   showCar(v);
@@ -17463,7 +17482,7 @@ function stepAiSub(v, dt, me, t, B) {
     if (a.snork) {
       a.ord.dp = Math.min(a.ord.dp, SNORKEL_DP - 5); a.ord.kt = Math.min(a.ord.kt, 5);
       if (v.pos.y < ICE_ZMAX + 300 && iceOver(v)) { for (let b = 0; b < 360; b += 45) { const r2 = hOfBearing((a.ord.hdg + b) % 360); if (!iceAt(v.pos.x + Math.sin(r2) * 500, v.pos.y + Math.cos(r2) * 500)) { a.ord.hdg = (a.ord.hdg + b) % 360; break; } } a.ord.kt = Math.max(a.ord.kt, SILENT_KT.d); }   // 2026-12-22：氷の下では充電できないので、氷の外へ
-      else if (!v.chg && subDepth(v) <= SNORKEL_DP && batOf(v) < batCap(v) - 0.5) v.chg = true;
+      else if (!v.chg && subDepth(v) <= SNORKEL_DP && batOf(v) < batCap(v) - 0.5) startDiesel(v);
     } else if (pct < 60 && P !== 'bold') a.ord.kt = Math.min(a.ord.kt, SILENT_KT.d);   // 電池が少ないうちは静かに（大胆は気にしない）
   }
 }
@@ -18075,11 +18094,13 @@ ${[5, 10, 20, 30].map((k) => `<tr><td>${k} ノット</td><td>毎秒 約 ${(BALLA
 <ul><li>電池の心配がなく、ずっと潜っていられます。</li>
 <li>最高速度の上限が高い（深く潜れる艦体ほど下がる：最大深度 50m で ${subKtCap(50, 'n')}・500m で ${subKtCap(500, 'n')}・1000m で ${subKtCap(1000, 'n')} ノット）。</li>
 <li><b>${SILENT_KT.n} ノットまで無音</b>、${QUIET_KT.n} ノットまでは静か（3km 以内でしか聞こえない）。それより速いと 15km 先まで聞こえることがあります。</li>
-<li>原子炉のぶん重い（艦体の重さ +5%）。</li></ul>
+<li>原子炉のぶん重い（艦体の重さ +5%）。</li>
+<li><b>機関の応答がおそい</b>：増速・発進・逆進を命じてから、加速が始まるまで ${ENG_LAG.n} 秒かかります（減速・機関停止はすぐ）。</li></ul>
 <h4>通常動力（ディーゼル・エレクトリック）</h4>
 <ul><li>潜っているあいだは電池でモーターを回すので、とても静か：<b>${SILENT_KT.d} ノットまで無音</b>、${QUIET_KT.d} ノットまで静か。</li>
 <li>最高速度の上限は原潜の 7 割（500m の艦体で ${subKtCap(500, 'd')} ノット）。</li>
-<li>電池が空になるとモーターが止まります。深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」を押すと、ディーゼルを回して充電します（満タンで自動で止まる）。<b>充電中はディーゼルの音が相手に聞こえます</b>。深く潜ると止まります。</li>
+<li><b>モーター推進なので応答が速い</b>：増速・発進・逆進を命じてから ${ENG_LAG.d} 秒で加速が始まります。</li>
+<li>電池が空になるとモーターが止まります。深さ ${SNORKEL_DP}m より浅くして「⚡ 充電」を押すと、ディーゼルを始動して充電します（<b>始動から発電が始まるまで ${DIESEL_START} 秒</b>。満タンで自動で止まる）。<b>充電中はディーゼルの音が相手に聞こえます</b>。深く潜ると止まります。</li>
 <li>電池 1 個 ＝ スペース ${BAT_COST}・重さ +0.5%。大きな電池ほど長く潜れますが、魚雷やソナーのスペースが減り、重くて動きがにぶくなります。</li></ul>
 <table><tr><th>電池</th><th>止まって</th><th>${SILENT_KT.d} ノット（無音）</th><th>20 ノット</th><th>充電（満タンまで）</th></tr>
 ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個</td><td>${mm(batMinutes(cc, 0))}</td><td>${mm(batMinutes(cc, SILENT_KT.d))}</td><td>${mm(batMinutes(cc, 20))}</td><td>約 ${Math.ceil(b * BAT_UNIT / BAT_GEN)} 分</td></tr>`; }).join('')}</table>
