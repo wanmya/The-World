@@ -567,6 +567,17 @@ body.apMinOn #prompt, body.apMinOn #hint { display: none !important; }
 #helm .pinfo { margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--ink); }
 #helm.mini .pinfo { display: none; }
 #helm .htabs .minibtn { flex: 0 0 36px; }
+/* 2026-12-24：いまの深度を大きく（タブの横＝たたんでも魚雷タブでも見える。高さは増やさない） */
+#helm .dpb { flex: 0 0 auto; min-width: 74px; height: 32px; box-sizing: border-box; padding: 0 8px; border-radius: 10px; background: #0d2a44; color: #fff; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 5px; line-height: 1; }
+#helm .dpb[hidden] { display: none; }
+#helm .dpb b { font: 800 20px var(--font-mono); letter-spacing: -0.5px; }
+#helm .dpb b::after { content: 'm'; font: 700 11px var(--font-ui); margin-left: 1px; opacity: 0.8; }
+#helm .dpb small { font: 700 10px var(--font-mono); color: #bfe3ff; line-height: 1.15; white-space: pre; text-align: left; }
+#helm .dpb.warn { background: #c77a00; }
+#helm .dpb.warn small { color: #fff3d6; }
+#helm .dpb.crush { background: #c8402a; animation: dpbBlink 0.8s steps(2) infinite; }
+#helm .dpb.crush small { color: #ffe1db; }
+@keyframes dpbBlink { 50% { background: #7d1d10; } }
 #helm.mini #helmNav, #helm.mini #helmTorp, #helm.mini .hmsg { display: none !important; }
 #helm .hq button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: transparent; }
 #helm .hrow.off, #helm .dial.off { display: none !important; }
@@ -1064,7 +1075,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 <div class="hint" id="hint">下半分をなぞって移動、上半分をなぞって視点、2 本指でズーム</div>
 <div id="scope" hidden></div><div id="scopeDir" hidden></div>
 <div id="helm" hidden>
-  <div class="htabs"><button type="button" data-tab="nav" aria-pressed="true">操艦</button><button type="button" data-tab="torp" aria-pressed="false">魚雷</button><button type="button" data-q="mini" class="minibtn" aria-label="たたむ／ひろげる">－</button></div>
+  <div class="htabs"><button type="button" data-tab="nav" aria-pressed="true">操艦</button><button type="button" data-tab="torp" aria-pressed="false">魚雷</button><span id="dpBadge" class="dpb" hidden aria-live="off"><b id="dpNow">0</b><small id="dpSub"></small></span><button type="button" data-q="mini" class="minibtn" aria-label="たたむ／ひろげる">－</button></div>
   <div id="helmNav">
     <div class="dials">
       <div class="dial" id="dAng"><span class="dl">角度</span><div class="dgs"><div class="dg"><button type="button" data-n="ang:10" aria-label="角度 10 増やす">▲</button><b id="vAngT">0</b><button type="button" data-n="ang:-10" aria-label="角度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="ang:1" aria-label="角度 1 増やす">▲</button><b id="vAngO">0</b><button type="button" data-n="ang:-1" aria-label="角度 1 減らす">▼</button></div><small>°</small></div><em id="cHdg"></em></div>
@@ -15167,6 +15178,19 @@ function updateHelm() {
     el('progInfo').innerHTML = progTxt;
   }
   for (const id in now) el(id).textContent = now[id];
+  // 2026-12-24：深度バッジ（いまの深度・上下の速さ・指令の深度。安全深度に近いと橙、圧壊深度で赤）
+  const dpb = el('dpBadge');
+  if (dpb.hidden !== !isSub) dpb.hidden = !isSub;
+  if (isSub) {
+    const dNow = subDepth(v), vy = v.vy || 0, goal = Math.round(ord._dpT != null ? ord._dpT : ord.dp), safe = safeDepth(v);
+    const arrow = Math.abs(vy) < 0.05 ? '' : `${vy > 0 ? '▲' : '▼'}${Math.abs(vy).toFixed(1)}/s`;
+    const goTxt = Math.abs(goal - dNow) >= 1 ? `→${goal}` : '';
+    el('dpNow').textContent = String(Math.round(dNow));
+    el('dpSub').textContent = [arrow, goTxt].filter(Boolean).join('\n');
+    dpb.classList.toggle('crush', !!cd);
+    dpb.classList.toggle('warn', !cd && dNow > safe * 0.9);
+    dpb.title = `いまの深度 ${dNow.toFixed(1)}m・指令 ${goal}m・安全な深さ ${safe}m まで`;
+  }
   el('helmMsg').textContent = st;
   const fire = el('fireBtn');
   fire.disabled = !nReady;
