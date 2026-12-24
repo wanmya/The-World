@@ -1092,7 +1092,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div class="hq"><button type="button" data-turn="left" class="tl">取舵</button><button type="button" data-turn="course">針路</button><button type="button" data-turn="right" class="tr">面舵</button></div>
     <div class="hq trimrow" id="rowTrim"><button type="button" data-n="trim:-5" aria-label="トリム 5 度へらす">−5</button><button type="button" data-n="trim:-1" aria-label="トリム 1 度へらす">−1</button><span id="trimTxt">トリム 10°</span><button type="button" data-n="trim:1" aria-label="トリム 1 度ふやす">＋1</button><button type="button" data-n="trim:5" aria-label="トリム 5 度ふやす">＋5</button></div>
     <div class="hq trimrow" id="rowRate"><button type="button" data-vr="-0.5" aria-label="上下の速さ 毎秒 0.5m へらす">−</button><span id="rateTxt">↕ 毎秒 1m</span><button type="button" data-vr="0.5" aria-label="上下の速さ 毎秒 0.5m ふやす">＋</button><button type="button" data-q="blow" id="blowBtn" class="blow">🚨 緊急浮上</button></div>
-    <div class="hq" id="rowNavQ"><button type="button" data-q="stop">機関停止</button><button type="button" data-q="chg" id="chgBtn" hidden>⚡ 充電</button><button type="button" id="pingBtn" hidden>ピンガー</button></div>
+    <div class="hq" id="rowNavQ"><button type="button" data-q="stop">機関停止</button><button type="button" data-q="chg" id="chgBtn" hidden>⚡ 充電</button></div>
   </div>
   <div id="helmTorp" hidden>
     <div class="dials two opt" id="torpDials"><div class="dial" id="rowDp"><span class="dl">魚雷の深度</span><div class="dgs"><div class="dg"><button type="button" data-n="tdp:100" aria-label="魚雷の深度 100 増やす">▲</button><b id="vTdpH">0</b><button type="button" data-n="tdp:-100" aria-label="魚雷の深度 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:10" aria-label="魚雷の深度 10 増やす">▲</button><b id="vTdpT">0</b><button type="button" data-n="tdp:-10" aria-label="魚雷の深度 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdp:1" aria-label="魚雷の深度 1 増やす">▲</button><b id="vTdpO">0</b><button type="button" data-n="tdp:-1" aria-label="魚雷の深度 1 減らす">▼</button></div><small>m</small></div></div><div class="dial" id="rowDist"><span class="dl">爆発する距離</span><div class="dgs"><div class="dg"><button type="button" data-n="tdist:10000" aria-label="爆発する距離 10000 増やす">▲</button><b id="vTdM">0</b><button type="button" data-n="tdist:-10000" aria-label="爆発する距離 10000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1000" aria-label="爆発する距離 1000 増やす">▲</button><b id="vTdK">0</b><button type="button" data-n="tdist:-1000" aria-label="爆発する距離 1000 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:100" aria-label="爆発する距離 100 増やす">▲</button><b id="vTdH">0</b><button type="button" data-n="tdist:-100" aria-label="爆発する距離 100 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:10" aria-label="爆発する距離 10 増やす">▲</button><b id="vTdT">0</b><button type="button" data-n="tdist:-10" aria-label="爆発する距離 10 減らす">▼</button></div><div class="dg"><button type="button" data-n="tdist:1" aria-label="爆発する距離 1 増やす">▲</button><b id="vTdO">0</b><button type="button" data-n="tdist:-1" aria-label="爆発する距離 1 減らす">▼</button></div><small>m</small></div></div><button type="button" class="upd" data-q="tupd" id="tupdBtn">更新（いまの目標の深度・距離を入れる）</button></div>
@@ -1100,7 +1100,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div id="progRow" hidden><div class="hq"><button type="button" data-q="pSnd">🎧 音を追う</button><button type="button" data-q="pWp">📍 通過点</button><button type="button" data-q="pWire">🧵 有線</button><button type="button" data-q="pPut" id="pPutBtn">レーダーに置く</button><button type="button" data-q="pClr" id="pClrBtn">1 つ消す</button></div><div class="pinfo" id="progInfo"></div></div>
     <div class="hq loadpick" id="loadPick" hidden><span>何を装填？</span><button type="button" data-ld="war">弾頭</button><button type="button" data-ld="guide">誘導</button><button type="button" data-ld="decoy">デコイ</button><button type="button" data-q="loadNo" class="lpx" aria-label="やめる">✕</button></div>
     <div class="hq"><button type="button" data-q="opt" class="optbtn">設定</button><button type="button" data-q="load" id="loadBtn">装填</button><button type="button" data-q="flood" id="floodBtn">注水</button><button type="button" data-q="floodAll" id="floodAllBtn">全門注水</button><button type="button" class="fire" id="fireBtn">発射</button></div>
-    <div class="hq" id="mslRow" hidden><button type="button" class="fire" id="mslBtn">🚀 ミサイル</button></div>
+    <div class="hq" id="mslRow"><button type="button" id="pingBtn" hidden>ピンガー</button><button type="button" class="fire" id="mslBtn" hidden>🚀 ミサイル</button></div>
   </div>
   <div class="hmsg" id="helmMsg"></div>
 </div>
@@ -15281,7 +15281,7 @@ function updateHelm() {
   el('loadBtn').setAttribute('aria-pressed', String(loadPickOn));
   el('floodBtn').disabled = el('floodAllBtn').disabled = !nDry;
   const ms = isSub && v.item.subMsls;   // 2026-12-19：ミサイル_N の部品があるときだけ
-  el('mslRow').hidden = !ms;
+  el('mslBtn').hidden = !ms;   // 2026-12-24：ピンガーも魚雷タブのこの行に
   if (ms) { const n = ms.filter((T) => T.ready).length; el('mslBtn').textContent = `🚀 ミサイル（${n}／${ms.length}）地図でねらう`; el('mslBtn').disabled = !n; }
 }
 el('subChat').addEventListener('click', openChat);
