@@ -15304,7 +15304,7 @@ function fireTorpedo() {
     }
     const SR = blastSafeR(v);
     if (aim && aim.torp && near < SR) {   // 2026-12-24：迎撃は近くても撃てる（もう一度押す）。爆圧で少し HP が減る
-      if (clock.elapsedTime > eConfirmUntil) { eConfirmUntil = clock.elapsedTime + 6; showMsg(`⚠ ${Math.round(near)}m 先で爆発すると、自分の艦も爆圧を受けます（HP 約 -${nearDmg(near, v)}。安全距離 ${SR}m）。迎撃するなら 6 秒以内にもう一度「発射」`); return; }
+      if (clock.elapsedTime > eConfirmUntil) { eConfirmUntil = clock.elapsedTime + 6; showMsg(`⚠ ${Math.round(near)}m 先で爆発すると、自分の艦も爆圧を受けます（この爆発で HP 約 -${nearDmg(near, v)}、敵の魚雷が誘爆するとその爆圧でさらに減ります。安全距離 ${SR}m）。迎撃するなら 6 秒以内にもう一度「発射」`); return; }
       eConfirmUntil = 0;
     } else if (near < SR) { showMsg(`⚠ 敵が近すぎます（${Math.round(near)}m）。この艦の安全距離 ${SR}m 以上離れないと撃てません（爆圧に巻き込まれます）。デコイは撃てます`); return; }
   }
@@ -15483,7 +15483,7 @@ function stepTorps(dt) {
     }
     if (t.mine && t.chainAt && clock.elapsedTime >= t.chainAt) {   // 爆発に巻き込まれた
       if (t.decoy) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
-      else { t.chained = true; explode(t, null); if (t.ai && helmSub()) showMsg('🎯 敵の魚雷が爆発に巻き込まれて誘爆しました（迎撃成功）'); }
+      else { t.chained = true; explode(t, null); if (t.ai && helmSub()) torpIntercepted(t); }
       continue;
     }
     if (t.mine) {
@@ -15607,7 +15607,7 @@ function onBoom(p) {
   if (!d || typeof d.id !== 'string') return;
   const t = torps.find((t) => t.id === d.id);
   if (t) removeTorp(t);
-  if (t && d.ch === 1 && !t.decoy && helmSub()) showMsg('🎯 敵の魚雷が爆発に巻き込まれて誘爆しました（迎撃成功）');   // 2026-12-24
+  if (t && d.ch === 1 && !t.decoy && helmSub()) torpIntercepted(t);   // 2026-12-24
   const x = num(d.x, X0, X1), y = num(d.y, Y_BOTTOM, SEA), z = num(d.z, Z0, Z1), decoy = d.dc === 1, pw = num(d.pw, 0.1, 1, 1);
   const hv = !decoy && typeof d.hit === 'string' ? vehicles.find((v) => v.id === d.hit) : null;
   const ids = Array.isArray(d.near) ? d.near.filter((s) => typeof s === 'string' && OK_ID.test(s)).slice(0, 20) : [];
@@ -16586,6 +16586,10 @@ function subContacts() {
 let subTarget = null;   // 魚雷を向ける目標（レーダーの印の key）。'e:<id>' は敵の魚雷（2026-12-24）
 // 2026-12-24：自分が撃った魚雷か（コンピュータの魚雷・ほかの人の魚雷は敵）
 const ownTorp = (t) => t.mine && !t.ai;
+function torpIntercepted(t) {   // 敵の魚雷が誘爆した（選んでいたら目標も解除）
+  if (subTarget === 'e:' + t.id) { subTarget = null; helmShown = ''; }
+  setTimeout(() => showMsg('🎯 敵の魚雷が爆発に巻き込まれて誘爆しました（迎撃成功）'), 400);   // ほかの誘爆の知らせより後に出す
+}
 const enemyTorpOf = (key) => key && key.startsWith('e:') ? torps.find((t) => !t.decoy && !ownTorp(t) && 'e:' + t.id === key) : null;
 // 音が消えた相手の「さっきまで居た点」。また聞こえたら消す
 const lastHeard = new Map(), ghosts = new Map(), GHOST_LIFE = 90;   // 点は 90 秒で消える
