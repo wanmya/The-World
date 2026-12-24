@@ -17754,7 +17754,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
 window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
-window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
+window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxPlayed() { return { ...SSFX.n }; }, safeDepth, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
 
 /* ================= 自動音声：ソナー員の報告 =================
    聞こえている音だけを読み上げる。魚雷の接近（方位・距離）と、敵の装填の注水音（方位・距離）。 */
@@ -17853,8 +17853,9 @@ function audioCtx() {
    ・通常動力のモーター：sub-motor.mp3。始動で 1 回ぜんぶ鳴らし、そのあとは最後の 4 秒をくり返す。停止はフェードアウト
    ・海底や岸壁にぶつかった：sub-crash.mp3　・魚雷の爆発：torp-boom.mp3　・注水：flood-water.mp3 のあと flood-door.mp3
    ほかの人の機関の音は、ソナーに聞こえる音だけ（無音の速さなら聞こえない・静かなら 3km まで・ふつうは 15km まで） */
-const SSFX_FILES = { fire: 'sounds/torp-fire.mp3', chg: 'sounds/sub-charge.mp3', nuc: 'sounds/sub-nuclear.mp3', mot: 'sounds/sub-motor.mp3', crash: 'sounds/sub-crash.mp3', boom: 'sounds/torp-boom.mp3', fw: 'sounds/flood-water.mp3', fd: 'sounds/flood-door.mp3' };
-const SSFX = { buf: {}, loop: {}, p: {}, bad: {}, out: null, voices: new Map(), t: 0, cool: new Map() };
+const SSFX_FILES = { fire: 'sounds/torp-fire.mp3', chg: 'sounds/sub-charge.mp3', nuc: 'sounds/sub-nuclear.mp3', mot: 'sounds/sub-motor.mp3', crash: 'sounds/sub-crash.mp3', boom: 'sounds/torp-boom.mp3', fw: 'sounds/flood-water.mp3', fd: 'sounds/flood-door.mp3',
+  ds: 'sounds/dive-start.mp3', dv1: 'sounds/dive-slow.mp3', dv2: 'sounds/dive-mid.mp3', dv3: 'sounds/dive-fast.mp3', blow: 'sounds/sub-blow.mp3', surf: 'sounds/sub-surface.mp3', cr1: 'sounds/hull-creak1.mp3', cr2: 'sounds/hull-creak2.mp3' };
+const SSFX = { buf: {}, loop: {}, p: {}, bad: {}, out: null, voices: new Map(), t: 0, cool: new Map(), n: {} };
 let subSfxOn = true;
 try { subSfxOn = localStorage.getItem('world.subSfx') !== 'off'; } catch (e) {}
 function ssfxOut() {
@@ -17874,7 +17875,7 @@ function ssfxLoopBuf(k) {
   if (SSFX.loop[k]) return SSFX.loop[k];
   const B = ssfxBuf(k); if (!B) return null;
   const sr = B.sampleRate, dur = B.duration;
-  const R = k === 'nuc' ? [5, dur - 5, 1.5] : k === 'mot' ? [dur - 4, dur, 0.6] : [1, dur - 1, 1];   // [ループの始め, 終わり, クロスフェード秒]
+  const R = k === 'nuc' ? [5, dur - 5, 1.5] : k === 'mot' ? [dur - 4, dur, 0.6] : DIVE_LOOP[k] ? [2, dur - 2, 2] : [1, dur - 1, 1];   // 上下の音：前後 2 秒を切り（MP3 の頭と終わりのすき間・泡の切れ目も落とす）、2 秒かけて終わり→始めへ   // [ループの始め, 終わり, クロスフェード秒]
   const ls = Math.floor(Math.max(0, R[0]) * sr), le = Math.floor(Math.min(dur, R[1]) * sr), X = Math.min(Math.floor(R[2] * sr), ls, Math.floor((le - ls) / 2));
   const c = actx, out = c.createBuffer(B.numberOfChannels, B.length, sr);
   for (let ch = 0; ch < B.numberOfChannels; ch++) {
@@ -17892,6 +17893,7 @@ function ssfxPlay(k, vol, delay = 0, rate = 1) {
   const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + delay;
   s.buffer = B; s.playbackRate.value = rate; g.gain.value = Math.min(1.5, vol);
   s.connect(g); g.connect(out); s.start(t);
+  SSFX.n[k] = (SSFX.n[k] || 0) + 1;   // テスト用の回数
   return B.duration / rate;
 }
 // 距離で音量：1 −（距離/届く距離）の 2 乗。listen：聞く人の位置
@@ -17959,10 +17961,10 @@ function ssfxVoice(key, kind, vol) {
     s.buffer = L.buf; s.loop = true; s.loopStart = L.ls; s.loopEnd = L.le;
     if (tor) s.playbackRate.value = TORP_SND_RATE;
     g.gain.setValueAtTime(0.0001, t);
-    const fadeIn = kind === 'nuc' ? 2 : kind === 'mot' ? 0.05 : tor ? 0.3 : 0.6;   // モーターは始動音そのものがはじまり
+    const fadeIn = kind === 'nuc' ? 2 : kind === 'mot' ? 0.05 : tor ? 0.3 : DIVE_LOOP[kind] ? 1 : 0.6;   // モーターは始動音そのものがはじまり
     g.gain.linearRampToValueAtTime(Math.max(0.0001, vol), t + fadeIn);
     s.connect(g); g.connect(out);
-    s.start(t, kind === 'nuc' || tor ? L.ls : 0);
+    s.start(t, kind === 'nuc' || tor ? L.ls : DIVE_LOOP[kind] ? L.ls + Math.random() * (L.le - L.ls) * 0.5 : 0);   // 上下の音は切ったあとの部分の、毎回ちがう所から
     V = { kind, s, g, vol }; SSFX.voices.set(key, V);
     return;
   }
@@ -17971,7 +17973,7 @@ function ssfxVoice(key, kind, vol) {
 function ssfxStop(key, V) {
   const c = actx; SSFX.voices.delete(key);
   if (!c || !V) return;
-  const t = c.currentTime, fo = V.kind === 'nuc' ? 2 : V.kind === 'tor' ? 0.5 : 1.5;
+  const t = c.currentTime, fo = V.kind === 'nuc' ? 2 : V.kind === 'tor' ? 0.5 : DIVE_LOOP[V.kind] ? 1.2 : 1.5;
   try { V.g.gain.cancelScheduledValues(t); V.g.gain.setValueAtTime(Math.max(0.0001, V.g.gain.value), t); V.g.gain.linearRampToValueAtTime(0.0001, t + fo); V.s.stop(t + fo + 0.05); } catch (e) { /* もう止まっている */ }
 }
 /* 2026-12-24（わんみゃさんの案）：魚雷とデコイの音
@@ -17987,6 +17989,49 @@ function decoySndKind(t) {   // 撃った艦が通常動力ならモーター、
   const v = t.src ? vehicles.find((u) => u.id === t.src) : null;
   return v && isDiesel(v) ? 'mot' : 'nuc';
 }
+/* 2026-12-24（わんみゃさんが試聴して OK）：潜航・浮上の音。泡はわんみゃさんの「水中.mp3」、空気・ポンプ・水しぶき・きしみは合成
+   ・上下の速さ（v.vyCmd、緊急浮上中は v.vy）で 3 段階のループ：毎秒 1m まで dv1（水の流れ）、3m まで dv2（＋ポンプ）、それより速い dv3（ゴーッ＋ギギッ）
+     段の切りかえは 1 秒のクロスフェード。境目でパタパタしないよう 0.2m/s のゆとり
+   ・潜り始め（下がり始めた瞬間、8 秒に 1 回まで）：dive-start（プシューッ → ゴボゴボ）
+   ・緊急浮上を始めた：sub-blow（バシューッ＋大量の泡）　・水面に出た瞬間：sub-surface（ザバーン。速く上がるほど大きい）
+   ・船体のきしみ：安全な深さ（safeDepth）の 55% より深いと、ときどき「ギッ」。深いほど多く大きく、85% より深いと重い「ギギギ…ゴン」も。圧壊深度ではひんぱんに
+   ・聞こえるのは自分の艦の音だけ。☰ の潜水艦「効果音」オフで消える */
+const DIVE_LOOP = { dv1: 1, dv2: 1, dv3: 1 }, DIVE_V = [0.25, 1, 3], DIVE_HYS = 0.2, DIVE_START_GAP = 8, CREAK_FROM = 0.55, CREAK_HEAVY = 0.85;
+function diveLoopKind(v, a) {   // a：上下の速さ（m/s）。いまの段から 0.2m/s こえたら段を変える
+  const cur = v._dvK ? +v._dvK.slice(2) : 0;
+  let lv = a < DIVE_V[0] ? 0 : a <= DIVE_V[1] ? 1 : a <= DIVE_V[2] ? 2 : 3;
+  if (lv !== cur && cur) {
+    const lo = cur === 1 ? DIVE_V[0] : DIVE_V[cur - 1], hi = cur === 3 ? Infinity : DIVE_V[cur];
+    if (a >= lo - DIVE_HYS && a <= hi + DIVE_HYS) lv = cur;
+  }
+  return (v._dvK = lv ? 'dv' + lv : null);
+}
+function diveSfx(me, add) {
+  const now = clock.elapsedTime, dive = me.dive || 0, vy = me.vy || 0, cmd = me.blow ? vy : me.vyCmd || 0;
+  // 上下の音（ループ）
+  const a = Math.abs(cmd), k = dive > 0.5 || cmd < -DIVE_V[0] ? diveLoopKind(me, a) : (me._dvK = null);
+  if (k) add('me:dv', k, k === 'dv1' ? 0.35 + 0.3 * Math.min(1, a) : k === 'dv2' ? 0.55 + 0.08 * (a - 1) : Math.min(0.85, 0.65 + 0.07 * (a - 3)));
+  // 潜り始め
+  const desc = cmd < -0.3;
+  if (desc && !me._dvDesc && now - (me._dsAt || -99) > DIVE_START_GAP) { me._dsAt = now; ssfxPlay('ds', 0.8); }
+  me._dvDesc = desc;
+  // 緊急浮上を始めた
+  if (me.blow && !me._blowSnd) ssfxPlay('blow', 1);
+  me._blowSnd = !!me.blow;
+  // 水面に出た瞬間
+  if (dive >= 2) me._dvSub = true;   // いちど 2m より深くもぐった
+  if (me._dvSub && dive < 1) { me._dvSub = false; const up = Math.max(vy, me._dvVy || 0); if (up > 0.2) ssfxPlay('surf', Math.min(1, 0.35 + 0.12 * up)); }
+  me._dvVy = vy;
+  // 船体のきしみ
+  const r = subDepth(me) / Math.max(1, safeDepth(me));
+  if (r < CREAK_FROM || subDepth(me) < 30) { me._crAt = null; return; }
+  const f = Math.min(1, (r - CREAK_FROM) / (1 - CREAK_FROM)), crush = crushDmg(me) > 0;
+  if (me._crAt == null) me._crAt = now + 2 + Math.random() * 6;
+  if (now < me._crAt) return;
+  const heavy = crush ? Math.random() < 0.6 : r > CREAK_HEAVY && Math.random() < 0.45;
+  ssfxPlay(heavy ? 'cr2' : 'cr1', crush ? 1 : 0.3 + 0.5 * f, 0, 0.92 + Math.random() * 0.16);
+  me._crAt = now + (crush ? 2 + Math.random() * 2 : (14 - 10 * f) * (0.6 + Math.random() * 0.8));
+}
 function stepSubSfx(dt) {
   if ((SSFX.t -= dt) > 0) return;
   SSFX.t = 0.15;
@@ -18000,6 +18045,7 @@ function stepSubSfx(dt) {
       const dsl = isDiesel(me);
       if (ord.kt !== 0 && !batEmpty(me)) add('me:e', dsl ? 'mot' : 'nuc', engineVol(me));
       if (me.chg) add('me:c', 'chg', 0.7);
+      diveSfx(me, add);
     }
     if (inSubNow()) {
       for (const [tab, o] of net.others) {   // ほかの人の艦（ソナーに聞こえる音だけ）
