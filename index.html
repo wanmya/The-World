@@ -617,6 +617,18 @@ body.helmOn .subbtns { flex-wrap: wrap; justify-content: flex-end; max-width: ca
 #map.big .small { display: none; }
 #map.big .bigonly { display: inline-flex; }
 #map:not(.subR) .subonly { display: none !important; }
+#map #wfCv { display: none; aspect-ratio: 296 / 150; border-radius: 6px; margin-bottom: 4px; }
+#map.wf #wfCv { display: block; }
+#map.wf:not(.big) #mapCv { display: none; }
+#map:not(.wf) .wfonly { display: none !important; }
+#map.big.wf { width: min(92vw, calc((100vh - 280px) / 1.51), 640px); }
+@media (min-aspect-ratio: 1/1) {   /* 横長の画面：ウォーターフォールと推定図を横にならべる */
+  #map.big.wf { width: min(96vw, calc((100vh - 230px) * 2.97 + 18px)); }
+  #map.big.wf .cvs { display: flex; gap: 6px; align-items: flex-start; justify-content: center; }
+  #map.big.wf #wfCv { flex: 1.97 1 0; min-width: 0; width: auto; margin: 0; }
+  #map.big.wf #mapCv { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) { #map.big.wf { width: min(96vw, calc((100vh - 200px) * 2.97 + 18px)); } #map.big.wf #sonar { max-height: 48px; overflow: auto; } }
 #map .bigonly button:disabled { opacity: 0.45; cursor: default; }
 #map.big .mapcap { align-items: center; font-size: 13px; flex-wrap: wrap; row-gap: 4px; }
 #map.big #sonar { font-size: 13px; }
@@ -835,10 +847,11 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 </div>
 
 <div id="map" hidden role="button" aria-label="レーダー（押すと拡大）">
-  <canvas id="mapCv" width="296" height="296"></canvas>
+  <div class="cvs"><canvas id="wfCv" width="296" height="150" aria-label="ウォーターフォール（横＝方位・縦＝時間）"></canvas><canvas id="mapCv" width="296" height="296"></canvas></div>
   <div class="mapcap"><span id="mapMode">艦首 000°</span><span class="small">タップで拡大</span>
     <span class="bigonly"><button type="button" data-range="in">近く</button><button type="button" data-range="out">遠く</button><button type="button" data-range="close">閉じる</button></span>
-    <span class="bigonly subonly"><button type="button" data-hide="sel" id="hideSelBtn">選んだ艦影を非表示</button><button type="button" data-hide="all" id="unhideBtn">非表示解除</button></span></div>
+    <span class="bigonly subonly"><button type="button" data-hide="sel" id="hideSelBtn">選んだ艦影を非表示</button><button type="button" data-hide="all" id="unhideBtn">非表示解除</button></span>
+    <span class="bigonly subonly"><button type="button" data-wf="toggle" id="wfBtn">🎚 ウォーターフォール表示へ</button><button type="button" data-wf="stop" id="wfStopBtn" class="wfonly">追尾をやめる</button></span></div>
   <div id="sonar" aria-live="polite"></div>
 </div>
 
@@ -877,7 +890,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     </details>
     <details class="sg" data-g="set"><summary>⚙ 設定</summary>
       <button class="mi" type="button" id="subRedesign" hidden>🛠 潜水艦の設計を変える（動力・電池・武装）</button>
-      <div class="mgrid"><button class="mi" type="button" id="mSubSfx">🔊 効果音：オン</button><button class="mi" type="button" data-sp="mVoice"></button><button class="mi" type="button" data-sp="dayBtn"></button><button class="mi" type="button" data-sp="mSpec"></button><button class="mi" type="button" data-sp="mpNewBtn"></button><button class="mi" type="button" data-sp="mpEditBtn"></button></div>
+      <div class="mgrid"><button class="mi" type="button" id="mSubSfx">🔊 効果音：オン</button><button class="mi" type="button" id="mSonarWf">⭕ ソナー表示：レーダー</button><button class="mi" type="button" data-sp="mVoice"></button><button class="mi" type="button" data-sp="dayBtn"></button><button class="mi" type="button" data-sp="mSpec"></button><button class="mi" type="button" data-sp="mpNewBtn"></button><button class="mi" type="button" data-sp="mpEditBtn"></button></div>
     </details>
     <details class="sg" data-g="help"><summary>📖 説明シート</summary>
       <div class="mgrid"><button class="mi" type="button" data-help="nav">🧭 操艦のしかた</button><button class="mi" type="button" data-help="trim">↕ 深度とトリム</button><button class="mi" type="button" data-help="power">☢🔋 動力と電池</button><button class="mi" type="button" data-help="torp">🎯 魚雷の設定</button><button class="mi" type="button" data-help="sonar">🎧 ソナーと音</button><button class="mi" type="button" data-help="dmg">💥 ダメージの条件</button><button class="mi" type="button" data-help="design">🛠 設計</button><button class="mi" type="button" data-help="battle">⚔ 対戦</button><button class="mi" type="button" data-help="ice">🧊 氷山の海</button></div>
@@ -14725,6 +14738,9 @@ function stepMapImage(px, pz) {
   if (B.row >= MAP_PX) { B.g.putImageData(B.im, 0, 0); mapImg = { c: B.c, cx: B.cx, cz: B.cz, x0: B.x0, z0: B.z0, span: B.span }; mapBuild = null; }
 }
 mapEl.addEventListener('click', (e) => {   // 小さいときはタップで拡大。大きいときは「近く／全体」と「閉じる」
+  if (helmSub() && mapEl.classList.contains('big') && e.target === wfCv) { wfTap(e); mapTick = 1; return; }   // 2026-12-24：ウォーターフォールの線をタップで追尾
+  const wb = e.target.closest('[data-wf]');
+  if (wb) { if (wb.dataset.wf === 'stop') wfStopTrack(); else setSonarWf(!sonarWf); mapTick = 1; return; }
   if ((helmAegis() || helmSub()) && mapEl.classList.contains('big') && e.target === mapCv) {   // イージス艦・潜水艦：印をタップして目標にする
     const r0 = mapCv.getBoundingClientRect(), s = 296 / r0.width, px = (e.clientX - r0.left) * s, py = (e.clientY - r0.top) * s;
     if (helmSub() && wpEditTube >= 0) { wpAddAt(px, py); return; }   // 2026-12-21：誘導魚雷の通過点を置く
@@ -14754,6 +14770,9 @@ function updateMap(dt) {
   if (mapTick < 0.15) return;
   mapTick = 0;
   mapEl.classList.toggle('subR', !ag);
+  const wf = !ag && wfOn();   // 2026-12-24：ウォーターフォール表示
+  mapEl.classList.toggle('wf', wf);
+  if (wf) wfStep(v);
   stepMapImage(v.pos.x, v.pos.y);
   if (!mapEl.classList.contains('big')) mapEl.style.top = Math.round(el('menuBtn').getBoundingClientRect().bottom + 8) + 'px';
   const want = mapEl.classList.contains('big') ? 640 : 296;
@@ -14831,8 +14850,14 @@ function updateMap(dt) {
   if (!ag) {
     radarMarks = []; trackGhosts();
     // 2026-12-24：非表示にした艦影は描かない（選べない）
+    if (wf) {   // ウォーターフォール：正確な点は出さない（方位の線と推定の円）。停泊中の船と自分のデコイだけ点
+      for (const c of subContacts()) { if ((!c.parked && !c.own) || radarHidden.has(c.key)) continue; contact(c.x, c.z, c.y, c.key, c.parked, false, c.own); }
+      drawWfPlot(v, polar, k, C, RP, big);
+    } else {
     for (const [k, g] of ghosts) { if (radarHidden.has(k)) continue; contact(g.x, g.z, g.y, k, false, true); }   // さっきまで居た点（水色の輪）
     for (const c of subContacts()) { if (radarHidden.has(c.key)) continue; contact(c.x, c.z, c.y, c.key, c.parked, false, c.own); }
+    }
+    el('wfStopBtn').disabled = !subTarget || !wfTracks.has(subTarget);
     el('unhideBtn').textContent = radarHidden.size ? `非表示解除（${radarHidden.size}）` : '非表示解除';
     el('unhideBtn').disabled = !radarHidden.size;
     el('hideSelBtn').disabled = !subTarget || subTarget.startsWith('e:');
@@ -14842,6 +14867,7 @@ function updateMap(dt) {
   // 2026-12-24：自分の魚雷は緑、敵の魚雷は赤。敵の魚雷はタップで選べる（弾頭魚雷で迎撃：中間点で爆発）
   let eSeen = false;
   if (!ag) for (const t of torps) if (!t.decoy) {
+    if (wf && !ownTorp(t)) continue;   // ウォーターフォール：敵の魚雷は方位の線だけ
     if (!torpOnRadar(t, v)) continue;   // 2026-12-20：近づいてから 1500m 以上はなれた魚雷は映さない
     const p = polar(t.x, t.z), own = ownTorp(t), key = 'e:' + t.id;
     if (!own) {
@@ -14866,7 +14892,7 @@ function updateMap(dt) {
       mapCx.fillStyle = own ? '#9dffb5' : '#ff9a8a'; mapCx.fillText(tx, sx, p.y + 12);
     }
   }
-  if (!ag && subTarget && subTarget.startsWith('e:') && !eSeen) { subTarget = null; helmShown = ''; showMsg('選んでいた敵の魚雷がレーダーから消えました（目標を解除）'); }
+  if (!ag && !wf && subTarget && subTarget.startsWith('e:') && !eSeen) { subTarget = null; helmShown = ''; showMsg('選んでいた敵の魚雷がレーダーから消えました（目標を解除）'); }
   mapCx.restore();
   // ふちと方位の数字（回る）
   mapCx.strokeStyle = 'rgba(140, 255, 170, 0.9)'; mapCx.lineWidth = 2; mapCx.beginPath(); mapCx.arc(C, C, RP, 0, 7); mapCx.stroke();
@@ -14884,7 +14910,9 @@ function updateMap(dt) {
   // 自分の潜水艦：中央で上向きの三角（動かない）
   mapCx.fillStyle = '#ff7a3d'; mapCx.strokeStyle = '#fff'; mapCx.lineWidth = 2;
   mapCx.beginPath(); mapCx.moveTo(C, C - 11); mapCx.lineTo(C + 7, C + 8); mapCx.lineTo(C - 7, C + 8); mapCx.closePath(); mapCx.fill(); mapCx.stroke();
-  el('mapMode').textContent = `艦首 ${fmtB(H)}°・半径 ${fmtDist(RANGE)}・円は ${fmtDist(RING)} ごと`;
+  if (wf) drawWaterfall(v, big);
+  el('wfBtn').textContent = wf ? '⭕ レーダー表示へ' : '🎚 ウォーターフォール表示へ';
+  el('mapMode').textContent = wf ? (big ? `🎚 横＝方位・縦＝時間（上がいま）／円は推定図 半径 ${fmtDist(RANGE)}` : `艦首 ${fmtB(H)}°`) : `艦首 ${fmtB(H)}°・半径 ${fmtDist(RANGE)}・円は ${fmtDist(RING)} ごと`;
   if (ag) {   // イージス艦：目標の一覧（大きく映して、印をタップで選ぶ）
     const t = targetNow(ag);
     const sh = t ? `目標：${t.name}（${ag.gunState || '照準中'}）` : big ? '印をタップして目標を選ぶ' : 'タップで拡大して目標を選ぶ';
@@ -14898,15 +14926,268 @@ function updateMap(dt) {
   lines.push(...iceLines(v));   // 2026-12-22：真上の氷・前方の氷山
   if (sysBroken(v, 'sonar')) lines.push(`<span class="deaf">ソナー故障（修理 あと ${Math.ceil(sysUntil(v, 'sonar') - clock.elapsedTime)} 秒）</span>`);
   if (clock.elapsedTime < myPingUntil) lines.push(`ピンガー中（あと ${Math.ceil(myPingUntil - clock.elapsedTime)} 秒）`);
-  for (const [peer, o] of net.others) {
+  if (wf) lines.push(...wfLines(v));   // ウォーターフォール：方位と推定だけ
+  else for (const [peer, o] of net.others) {
     if (!heardSub(peer, o) || radarHidden.has('p:' + peer)) continue;   // 2026-12-24：非表示にした艦影は書かない
     lines.push(`${(pingers.get(peer) || 0) > clock.elapsedTime ? 'ピンガー' : clock.elapsedTime < myPingUntil && !(o.t.ns && !deaf()) ? '反響' : !(o.t.ns && !deaf()) && wireHeardFrom(o.t.v, v) ? 'ワイヤー' : '音'}：方位 ${fmtB(bearingOf(Math.atan2(o.t.x - v.pos.x, o.t.z - v.pos.y)))}°・${Math.round(Math.hypot(o.t.x - v.pos.x, o.t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - o.t.y).toFixed(0)}m`);
   }
-  for (const u of vehicles) if (u.ai && !u.sunk && aiHeardByMe(u) && !radarHidden.has('a:' + u.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y)))}°・${Math.round(Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y))}m・深度 ${Math.max(0, SEA - u.y).toFixed(0)}m`);
-  if (!sonarOut()) for (const t of torps) if (t.decoy && !ownTorp(t) && !radarHidden.has('t:' + t.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
+  if (!wf) for (const u of vehicles) if (u.ai && !u.sunk && aiHeardByMe(u) && !radarHidden.has('a:' + u.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(u.pos.x - v.pos.x, u.pos.y - v.pos.y)))}°・${Math.round(Math.hypot(u.pos.x - v.pos.x, u.pos.y - v.pos.y))}m・深度 ${Math.max(0, SEA - u.y).toFixed(0)}m`);
+  if (!wf && !sonarOut()) for (const t of torps) if (t.decoy && !ownTorp(t) && !radarHidden.has('t:' + t.id)) lines.push(`音：方位 ${fmtB(bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)))}°・${Math.round(Math.hypot(t.x - v.pos.x, t.z - v.pos.y))}m・深度 ${Math.max(0, SEA - t.y).toFixed(0)}m`);   // デコイも潜水艦の音に聞こえる
   if (!lines.length) lines.push('音は聞こえません');
   const sh = lines.join('<br>');
   if (el('sonar').innerHTML !== sh) el('sonar').innerHTML = sh;
+}
+
+/* ================= 2026-12-24：ウォーターフォール表示（わんみゃさんの依頼） =================
+   本物の潜水艦のソナー画面のように、横 ＝ 方位（真方位 0〜360°）、縦 ＝ 時間（上が いま、下へ流れる）で、聞こえた音を線にして出す。
+   ・聞こえるかどうかのルールは レーダー表示と同じ（表示だけが変わる）。わかるのは「方位」と「音の強さ」だけで、距離は出ない
+   ・線をタップすると「追尾」（T1, T2…）。ソナー員が方位の変化から 位置を推定し、推定の円がだんだん小さくなる。
+     自艦が相手の方向と直角に動く（方位が変わる）ほど早く小さくなる。まっすぐ近づくだけだと ゆっくり
+   ・ピンガーの反響・相手のピンガーで位置がわかった相手は、自動で追尾して 円がほぼ点になる
+   ・聞こえなくなった相手の円は、相手が動けるぶん（10 ノット）大きくなり、2 分で消える
+   ・魚雷の目標・有線誘導・魚雷の設定（距離・深度）は 推定の位置を使う。正確な位置は 文字・声・レーダーのどこにも出さない
+   ・レーダー表示とは ☰ ⚙ 設定 か、拡大したレーダーのボタンで切り替え（自分の画面だけ）。プレイヤーどうしの対戦では、誘った人の表示に 2 人ともそろえる
+   ・コンピュータの艦は、いまはこれまでどおり（次の段階で 人と同じ「方位だけ」から推定させる予定） */
+const WF_BINS = 180, WF_ROWS = 150, WF_DT = 1;   // 2° ごと・150 行（1 秒ごと ＝ 2 分 30 秒ぶん）
+const WF_TRACK_LOST = 120, WF_LOST_V = 10 * 1852 / 3600;   // 聞こえなくなってから消えるまで・円が広がる速さ（10 ノット）
+let sonarWf = false;
+try { sonarWf = localStorage.getItem('world.sonarWf') === 'on'; } catch (e) {}
+const wfOn = () => (typeof SPVP !== 'undefined' && SPVP && SPVP.wf != null) ? SPVP.wf : sonarWf;
+const wfCv = el('wfCv'), wfCx = wfCv.getContext('2d');
+const wfRows = [];   // 新しい行が先頭。{ s: Float32Array（艦の音）, t: Float32Array（魚雷の音） }
+let wfAt = -1, wfLast = [], wfImg = null, wfImgDirty = true;
+const wfTracks = new Map();   // key → 追尾 { n, age, B, f, ux, uz, uy, ex, ey, ez, r, d, lost, lastB, lastX, lastZ, cls }
+let wfTrackNo = 0;
+function wfReset() { wfRows.length = 0; wfTracks.clear(); wfTrackNo = 0; wfLast = []; wfImgDirty = true; }
+function setSonarWf(on) {
+  if (typeof SPVP !== 'undefined' && SPVP && SPVP.wf != null) { showMsg(`この対戦は 2 人とも${SPVP.wf ? 'ウォーターフォール' : 'レーダー'}表示です（対戦が終わると切り替えられます）`); return; }
+  if (aiBattle && !aiBattle.over) { showMsg('コンピュータとの対戦中は切り替えられません（コンピュータの耳も いまの表示に合わせています）'); return; }
+  sonarWf = !!on;
+  try { localStorage.setItem('world.sonarWf', sonarWf ? 'on' : 'off'); } catch (e) {}
+  if (subTarget && sonarWf && !wfTracks.has(subTarget)) { subTarget = null; helmShown = ''; }
+  mapTick = 1; renderSubMenu();
+  showMsg(sonarWf ? '🎚 ウォーターフォール表示：横が方位、縦が時間（上が いま）。わかるのは方位と音の強さだけです。拡大して線をタップすると追尾し、推定の円がだんだん小さくなります（相手と直角の向きに動くと早い）' : '⭕ レーダー表示にもどしました');
+}
+// 追尾している相手の、ほんとうの位置（推定の円の計算にだけ使う。画面には出さない）
+function wfTruePos(key) {
+  if (key.startsWith('p:')) { const o = net.others.get(key.slice(2)); return o && o.t && isSubDriver(o) ? { x: o.t.x, y: o.t.y, z: o.t.z } : null; }
+  if (key.startsWith('a:')) { const u = vehicles.find((x) => x.ai && !x.sunk && 'a:' + x.id === key); return u ? { x: u.pos.x, y: u.y, z: u.pos.y } : null; }
+  if (key.startsWith('t:') || key.startsWith('e:')) { const t = torps.find((x) => x.id === key.slice(2)); return t ? { x: t.x, y: t.y, z: t.z } : null; }
+  return null;
+}
+// ピンガーで位置がはっきりわかった相手（反響・相手が打ったピンガー）
+function wfExact(key, me) {
+  const now = clock.elapsedTime;
+  if (key.startsWith('p:')) {
+    const o = net.others.get(key.slice(2)); if (!o || !o.t) return false;
+    return ((pingers.get(key.slice(2)) || 0) > now && pingHeard(me, o.t.x, o.t.y, o.t.z)) || (now < myPingUntil && pingEcho(me, o.t.x, o.t.y, o.t.z, key));
+  }
+  if (key.startsWith('a:')) {
+    const u = vehicles.find((x) => x.ai && 'a:' + x.id === key); if (!u) return false;
+    return (now_() < (u.ai.pingSeen || 0) && pingHeard(me, u.pos.x, u.y, u.pos.y)) || (now_() < myPingUntil && pingEcho(me, u.pos.x, u.y, u.pos.y, key));
+  }
+  return false;
+}
+// いま聞こえている音：方位（度）と強さ。魚雷はいつも聞こえる（レーダーと同じ）
+function wfSources(v) {
+  const out = [];
+  for (const c of subContacts()) {
+    if (c.parked || c.own) continue;
+    const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y);
+    let q = false;
+    if (c.key.startsWith('p:')) { const o = net.others.get(c.key.slice(2)); q = !!(o && o.t && (o.t.nq != null ? o.t.nq : o.t.sp <= 5)); }
+    else if (c.key.startsWith('a:')) { const u = vehicles.find((x) => 'a:' + x.id === c.key); q = !!(u && u.ai && subNoiseLv(u, u.ai.ord, u.ai.tube) === 1); }
+    const lv = (0.25 + 0.75 * Math.max(0, 1 - d / SONAR_MAX) ** 1.5) * (q ? 0.6 : 1);
+    out.push({ key: c.key, b: bearingOf(Math.atan2(c.x - v.pos.x, c.z - v.pos.y)), lv, d, torp: false });
+  }
+  for (const t of torps) {
+    if (t.decoy || ownTorp(t) || !torpOnRadar(t, v)) continue;
+    const d = Math.hypot(t.x - v.pos.x, t.z - v.pos.y);
+    out.push({ key: 'e:' + t.id, b: bearingOf(Math.atan2(t.x - v.pos.x, t.z - v.pos.y)), lv: 0.55 + 0.45 * Math.max(0, 1 - d / 8000), d, torp: true });
+  }
+  return out;
+}
+function wfGauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
+// 1 秒ごとに 1 行ふやす。自艦が速いほど 自分の雑音が増えて 見にくい
+function wfStep(v) {
+  const now = clock.elapsedTime;
+  if (wfAt >= 0 && now - wfAt < WF_DT && now >= wfAt) return;
+  wfAt = now;
+  const src = wfSources(v);
+  wfLast = src;
+  const s = new Float32Array(WF_BINS), tq = new Float32Array(WF_BINS);
+  const kt = Math.abs(v.vF) / KT, amp = 0.08 + 0.22 * Math.min(1, kt / 25) + (deaf() ? 0.3 : 0);
+  for (let i = 0; i < WF_BINS; i++) s[i] = Math.random() * amp;
+  if (!sysBroken(v, 'sonar')) for (const c of src) {
+    const b = c.b + wfGauss() * (0.4 + 2 * c.d / SONAR_MAX), w = Math.max(0.8, Math.min(6, Math.atan2(40, c.d) * 180 / Math.PI / 2));   // 近いほど太い線
+    const ctr = b / 2, arr = c.torp ? tq : s;
+    for (let o = -Math.ceil(w * 2.5); o <= Math.ceil(w * 2.5); o++) {
+      const i = ((Math.round(ctr) + o) % WF_BINS + WF_BINS) % WF_BINS, dx = Math.round(ctr) + o - ctr;
+      arr[i] += c.lv * Math.exp(-(dx * dx) / (2 * w * w)) * (0.85 + Math.random() * 0.3);
+    }
+  }
+  wfRows.unshift({ s, t: tq });
+  if (wfRows.length > WF_ROWS) wfRows.length = WF_ROWS;
+  wfImgDirty = true;
+  wfStepTracks(v, src);
+}
+// 推定の円：情報 B（自艦の横方向の動き ＋ 方位の変化 × 距離）と 時間で だんだん小さくなる
+function wfStepTracks(v, src) {
+  const heard = new Map(src.map((c) => [c.key, c]));
+  for (const c of src) if (!wfTracks.has(c.key) && wfExact(c.key, v)) wfAddTrack(c.key, true);   // ピンガーで位置がわかった相手は自動で追尾
+  for (const [k, T] of wfTracks) wfUpdTrack(k, T, v, heard.get(k));
+}
+function wfUpdTrack(k, T, v, c) {
+    const tp = wfTruePos(k);
+    if (!tp) { wfDropTrack(k); return; }
+    if (c) {
+      const d = Math.max(50, Math.hypot(tp.x - v.pos.x, tp.z - v.pos.y)), b = Math.atan2(tp.x - v.pos.x, tp.z - v.pos.y);
+      if (T.lastX != null) {
+        const mx = v.pos.x - T.lastX, mz = v.pos.y - T.lastZ;
+        const perp = Math.abs(mx * Math.cos(b) - mz * Math.sin(b));   // 視線と直角の向きに 自艦が動いた距離
+        T.B += perp + Math.abs(wrapA(b - T.lastB)) * d;
+      }
+      T.lastX = v.pos.x; T.lastZ = v.pos.y; T.lastB = b; T.age += WF_DT; T.lost = 0;
+      const f = wfExact(k, v) ? 0.02 : 0.04 + 0.56 * Math.exp(-(T.B / (0.08 * d) + T.age / 150));
+      T.f = Math.min(T.f, f);
+      T.r = T.f * d; T.d = d;
+      T.ex = tp.x + T.ux * T.r * 0.6; T.ez = tp.z + T.uz * T.r * 0.6;
+      T.ey = Math.min(SEA - 1, tp.y + T.uy * Math.min(80, T.r * 0.06));
+    } else {
+      if (!T.lost) T.lost = clock.elapsedTime;
+      T.r += WF_LOST_V * WF_DT; T.lastX = null;
+      if (clock.elapsedTime - T.lost > WF_TRACK_LOST) wfDropTrack(k);
+    }
+}
+function wfAddTrack(key, exact) {
+  if (wfTracks.has(key)) return wfTracks.get(key);
+  const a = Math.random() * Math.PI * 2;
+  const T = { n: ++wfTrackNo, age: 0, B: exact ? 1e9 : 0, f: exact ? 0.02 : 0.6, ux: Math.sin(a), uz: Math.cos(a), uy: Math.random() * 2 - 1, r: 0, d: 0, lost: 0, lastX: null, lastZ: null, lastB: 0, cls: key.startsWith('e:') ? '魚雷' : '艦影' };
+  wfTracks.set(key, T);
+  const me = helmSub();
+  if (me) wfUpdTrack(key, T, me, wfLast.find((c) => c.key === key));   // 最初の推定をすぐ出す
+  return T;
+}
+function wfDropTrack(key) {
+  wfTracks.delete(key);
+  if (subTarget === key) { subTarget = null; helmShown = ''; }
+}
+// 推定の位置（目標・魚雷の設定に使う）
+function wfEst(key) {
+  const T = wfTracks.get(key);
+  if (!T || T.ex == null) return null;
+  return { x: T.ex, y: T.ey, z: T.ez, r: T.r, ghost: !!T.lost, est: true };
+}
+const wfDepthTxt = (T) => T.f < 0.25 ? `${Math.max(0, SEA - T.ey).toFixed(0)}m` : '?';
+const wfRangeTxt = (T, v) => `推定 ${fmtDist(Math.hypot(T.ex - v.pos.x, T.ez - v.pos.y))}（±${fmtDist(T.r)}）`;
+// 線をタップ：いちばん近い線を追尾して、魚雷の目標にする（追尾中の線を もう一度タップで目標を解除）
+function wfTap(e) {
+  const r0 = wfCv.getBoundingClientRect(), x = (e.clientX - r0.left) / r0.width;
+  const b = ((x * 360) % 360 + 360) % 360;
+  let best = null, bd = 8;
+  for (const c of wfLast) { const d = Math.abs(((c.b - b) % 360 + 540) % 360 - 180); if (d < bd) { bd = d; best = c; } }
+  if (!best) for (const [k, T] of wfTracks) if (T.lost && T.lastB != null) { const d = Math.abs(((bearingOf(T.lastB) - b) % 360 + 540) % 360 - 180); if (d < bd) { bd = d; best = { key: k }; } }
+  if (!best) { showMsg('その方位には 音の線がありません（明るい線の上をタップ）'); return; }
+  const isNew = !wfTracks.has(best.key);
+  const T = wfAddTrack(best.key, false);
+  if (isNew) { subTarget = null; showMsg(`T${T.n} を追尾します。ソナー員が方位の変化から位置を推定します（相手と直角の向きに動くと早く絞れる。ピンガーなら一瞬）`); }
+  selectSubTarget(best.key);
+}
+function wfStopTrack() {
+  if (!subTarget || !wfTracks.has(subTarget)) { showMsg('先に追尾している線か推定の円をタップして選んでください'); return; }
+  const n = wfTracks.get(subTarget).n; wfDropTrack(subTarget); mapTick = 1;
+  showMsg(`T${n} の追尾をやめました`);
+}
+// 画面に描く：上に方位の目盛り、その下に音の線（上が いま）
+function drawWaterfall(v, big) {
+  const W = 296, H = 150, TOP = 16, U = big ? 2 : 1;
+  if (wfCv.width !== W * U) { wfCv.width = W * U; wfCv.height = H * U; }
+  wfCx.setTransform(U, 0, 0, U, 0, 0);
+  wfCx.fillStyle = '#021208'; wfCx.fillRect(0, 0, W, H);
+  if (wfImgDirty) {
+    if (!wfImg) { wfImg = document.createElement('canvas'); wfImg.width = WF_BINS; wfImg.height = WF_ROWS; }
+    const g = wfImg.getContext('2d'), im = g.createImageData(WF_BINS, WF_ROWS), D = im.data;
+    for (let y = 0; y < WF_ROWS; y++) {
+      const row = wfRows[y];
+      for (let i = 0; i < WF_BINS; i++) {
+        const k = (y * WF_BINS + i) * 4;
+        if (!row) { D[k] = 2; D[k + 1] = 14; D[k + 2] = 6; D[k + 3] = 255; continue; }
+        const a = Math.min(1, row.s[i]) ** 0.8, t = Math.min(1, row.t[i]);
+        D[k] = Math.min(255, 10 + 40 * a + 255 * t); D[k + 1] = Math.min(255, 18 + 235 * a + 90 * t); D[k + 2] = Math.min(255, 8 + 70 * a + 20 * t); D[k + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0); wfImgDirty = false;
+  }
+  wfCx.imageSmoothingEnabled = true;
+  wfCx.drawImage(wfImg, 0, TOP, W, H - TOP);
+  // 方位の目盛り（真方位）
+  wfCx.fillStyle = '#04241a'; wfCx.fillRect(0, 0, W, TOP);
+  wfCx.font = '700 9px sans-serif'; wfCx.textAlign = 'center'; wfCx.textBaseline = 'middle';
+  for (let b = 0; b < 360; b += 30) {
+    const x = (b / 360) * W, main = b % 90 === 0;
+    wfCx.strokeStyle = main ? 'rgba(160,255,190,0.45)' : 'rgba(160,255,190,0.18)'; wfCx.lineWidth = 1;
+    wfCx.beginPath(); wfCx.moveTo(x + 0.5, TOP); wfCx.lineTo(x + 0.5, H); wfCx.stroke();
+    if (b % (big ? 30 : 90) === 0) { wfCx.fillStyle = b === 0 ? '#ffd24a' : main ? '#e8fff0' : '#9fdcb4'; wfCx.fillText(String(b).padStart(3, '0'), Math.max(9, x), TOP / 2); }
+  }
+  // 自艦の艦首（オレンジの ▼）
+  const hx = (bearingOf(v.h) / 360) * W;
+  wfCx.fillStyle = '#ff7a3d'; wfCx.beginPath(); wfCx.moveTo(hx - 5, TOP - 6); wfCx.lineTo(hx + 5, TOP - 6); wfCx.lineTo(hx, TOP); wfCx.closePath(); wfCx.fill();
+  // 時間の目盛り（右端）
+  if (big) {
+    wfCx.textAlign = 'right'; wfCx.fillStyle = 'rgba(200,255,215,0.7)'; wfCx.font = '700 8px sans-serif';
+    for (let s = 30; s < WF_ROWS; s += 30) { const y = TOP + (s / WF_ROWS) * (H - TOP); wfCx.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W - 2, y); }
+  }
+  // 追尾の印：線のいちばん上に T1 など（目標は赤）
+  for (const [k, T] of wfTracks) {
+    if (radarHidden.has(k)) continue;
+    const c = wfLast.find((x) => x.key === k), b = c ? c.b : T.lastB != null ? bearingOf(T.lastB) : null;
+    if (b == null) continue;
+    const x = (b / 360) * W, sel = subTarget === k;
+    wfCx.strokeStyle = sel ? '#ff3b30' : T.cls === '魚雷' ? '#ff9a8a' : '#ffd24a'; wfCx.lineWidth = sel ? 2 : 1.2;
+    if (T.lost) wfCx.setLineDash([3, 3]);
+    wfCx.beginPath(); wfCx.moveTo(x, TOP + 1); wfCx.lineTo(x, TOP + 18); wfCx.stroke(); wfCx.setLineDash([]);
+    wfCx.font = '800 9px sans-serif'; wfCx.textAlign = x > W - 20 ? 'right' : 'left'; wfCx.textBaseline = 'middle';
+    wfCx.lineWidth = 3; wfCx.strokeStyle = 'rgba(0,0,0,0.8)'; wfCx.strokeText(`T${T.n}`, x + (x > W - 20 ? -3 : 3), TOP + 10);
+    wfCx.fillStyle = sel ? '#ff6b60' : T.cls === '魚雷' ? '#ffb4a8' : '#ffe27a'; wfCx.fillText(`T${T.n}`, x + (x > W - 20 ? -3 : 3), TOP + 10);
+  }
+  if (sysBroken(v, 'sonar')) { wfCx.fillStyle = 'rgba(0,0,0,0.55)'; wfCx.fillRect(0, TOP, W, H - TOP); wfCx.fillStyle = '#ff8a7a'; wfCx.font = '800 12px sans-serif'; wfCx.textAlign = 'center'; wfCx.fillText('ソナー故障', W / 2, H / 2); }
+  wfCx.textBaseline = 'alphabetic';
+}
+// レーダーの円（推定図）に描く：追尾していない音は方位の線、追尾は推定の円
+function drawWfPlot(v, polar, k, C, RP, big) {
+  for (const c of wfLast) {
+    if (wfTracks.has(c.key) || radarHidden.has(c.key)) continue;
+    const a = ((c.b - bearingOf(v.h)) * Math.PI) / 180;
+    mapCx.strokeStyle = c.torp ? 'rgba(255,90,80,0.8)' : 'rgba(255,179,71,0.65)'; mapCx.lineWidth = c.torp ? 2 : 1.5; mapCx.setLineDash(c.torp ? [] : [6, 4]);
+    mapCx.beginPath(); mapCx.moveTo(C + Math.sin(a) * 14, C - Math.cos(a) * 14); mapCx.lineTo(C + Math.sin(a) * RP, C - Math.cos(a) * RP); mapCx.stroke(); mapCx.setLineDash([]);
+  }
+  for (const [key, T] of wfTracks) {
+    if (radarHidden.has(key) || T.ex == null) continue;
+    const p = polar(T.ex, T.ez), rr = Math.max(5, Math.min(RP, T.r * k)), sel = subTarget === key, tq = T.cls === '魚雷';
+    if (!p.out) radarMarks.push({ px: p.x, py: p.y, t: { key, name: key } });
+    mapCx.strokeStyle = sel ? '#ff3b30' : tq ? '#ff7a6a' : '#ffb347'; mapCx.lineWidth = sel ? 2.2 : 1.6;
+    if (T.lost) mapCx.setLineDash([4, 3]);
+    mapCx.beginPath(); mapCx.arc(p.x, p.y, rr, 0, 7); mapCx.stroke(); mapCx.setLineDash([]);
+    mapCx.fillStyle = sel ? 'rgba(255,59,48,0.12)' : tq ? 'rgba(255,90,80,0.10)' : 'rgba(255,179,71,0.10)'; mapCx.beginPath(); mapCx.arc(p.x, p.y, rr, 0, 7); mapCx.fill();
+    mapCx.fillStyle = sel ? '#ff3b30' : tq ? '#ff7a6a' : '#ffb347'; mapCx.beginPath(); mapCx.arc(p.x, p.y, 2.5, 0, 7); mapCx.fill();
+    const t = big ? `T${T.n}${tq ? ' 魚雷' : ''} ${fmtB(p.b)}° ${fmtDist(p.d)}±${fmtDist(T.r)}` : `T${T.n}`;
+    mapCx.font = '800 9px sans-serif'; mapCx.textAlign = p.x > C ? 'right' : 'left';
+    const tx = p.x + (p.x > C ? -8 : 8);
+    mapCx.lineWidth = 3; mapCx.strokeStyle = 'rgba(0,0,0,0.75)'; mapCx.strokeText(t, tx, p.y - 7);
+    mapCx.fillStyle = sel ? '#ff9a90' : tq ? '#ffb4a8' : '#ffd9a0'; mapCx.fillText(t, tx, p.y - 7);
+  }
+}
+// ソナーの文字（ウォーターフォールのとき）：方位と推定だけ
+function wfLines(v) {
+  const L = [];
+  for (const [k, T] of wfTracks) {
+    if (radarHidden.has(k) || T.ex == null) continue;
+    const b = fmtB(bearingOf(Math.atan2(T.ex - v.pos.x, T.ez - v.pos.y)));
+    L.push(`T${T.n} ${T.cls}${T.lost ? '（聞こえない）' : ''}：方位 ${b}°・${wfRangeTxt(T, v)}・深度 ${wfDepthTxt(T)}`);
+  }
+  const un = wfLast.filter((c) => !wfTracks.has(c.key) && !radarHidden.has(c.key));
+  for (const c of un) L.push(`${c.torp ? '魚雷音' : '音'}：方位 ${fmtB(c.b)}°（線をタップで追尾）`);
+  return L;
 }
 
 /* ================= 潜水艦：進路・速力・深度を指示して走る ================= */
@@ -15029,7 +15310,7 @@ function initOrders(v) {
   ord.ang = 0; ord.spd = 0; helmTurn = null;
   ord.tdp = Math.max(2, Math.round(subDepth(v)) || 10);
   helmShown = '';
-  Object.assign(tube, newTubes(tubesOf(v))); wpEditTube = -1; subTarget = null; lastHeard.clear(); ghosts.clear();
+  Object.assign(tube, newTubes(tubesOf(v))); wpEditTube = -1; subTarget = null; lastHeard.clear(); ghosts.clear(); wfReset();
 }
 // 2026-12-24：「装填」を押すと、弾頭・誘導・デコイのどれを入れるか選ぶ（番号の小さい空き門へ）
 let loadPickOn = false;
@@ -15468,7 +15749,7 @@ function fireTorpedo() {
   if (off > 90) { showMsg(`⚠ ${wps ? '最初の通過点' : '目標'}が艦首から ${off}° の向きにあります。魚雷は艦首の前 ±90° にしか撃てません。艦首を${wps ? '通過点' : '目標'}へ向けてください`); return; }
   if (type !== 'decoy' && !wps) {   // 安全距離：目標（選んでいなければ、撃つ向き ±45° にいる近くの相手）が 150m 以内なら撃たない
     let near = aim && aim.torp ? ord.tdist : aim && !aim.ghost ? aim.d : Infinity;   // 敵の魚雷をねらうときは、自分の魚雷が爆発する距離
-    if (!aim) for (const c of subContacts()) {
+    if (!aim && !wfOn()) for (const c of subContacts()) {   // ウォーターフォールのときは距離がわからないので見ない
       if (c.key.startsWith('t:')) continue;
       const dx = c.x - v.pos.x, dz = c.z - v.pos.y, d = Math.hypot(dx, dz);
       if (d < near && Math.abs(wrapA(Math.atan2(dx, dz) - h)) < Math.PI / 4) near = d;
@@ -16689,6 +16970,7 @@ const wiredTorps = (v) => torps.filter((t) => t.mine && !t.ai && t.wire && t.wir
 // いま選んでいる目標の点（ソナーで聞こえている点か、最後にいた点）
 function subAimPt() {
   if (!subTarget) return null;
+  if (wfOn()) return wfEst(subTarget);   // 2026-12-24：ウォーターフォール：推定の位置
   return subContacts().find((c) => c.key === subTarget) || (ghosts.has(subTarget) ? ghosts.get(subTarget) : null);
 }
 function wireCut(t, why) {
@@ -16826,6 +17108,12 @@ function selectSubTarget(key) {
 // 目標がいまレーダーに映っていれば、その方位（h）と深度
 function subAim(v) {
   if (!subTarget) return null;
+  if (wfOn()) {   // 2026-12-24：ウォーターフォール：追尾の推定位置へ（敵の魚雷なら 推定位置との中間点）
+    const c = wfEst(subTarget);
+    if (!c) return null;
+    const d = Math.hypot(c.x - v.pos.x, c.z - v.pos.y);
+    return { ghost: c.ghost, torp: subTarget.startsWith('e:'), h: Math.atan2(c.x - v.pos.x, c.z - v.pos.y), dp: THREE.MathUtils.clamp(Math.round(SEA - c.y), 1, 1000), d: subTarget.startsWith('e:') ? d / 2 : d, est: true };
+  }
   if (subTarget.startsWith('e:')) {   // 2026-12-24：敵の魚雷 → その方位へ、敵魚雷と自艦の中間点で爆発
     const t = enemyTorpOf(subTarget);
     if (!t) return null;
@@ -17224,7 +17512,7 @@ async function startAiBattle(patKey) {
 function clearBattleTorps() {
   for (const t of [...torps]) if (t.ai || t.mine) { if (net.room && !t.ai) net.room.emit('tg', { id: t.id, gone: 1 }).catch(() => {}); removeTorp(t); }
   torpCalls.clear(); nearTorp = Infinity;
-  subTarget = null; lastHeard.clear(); ghosts.clear(); helmShown = '';
+  subTarget = null; lastHeard.clear(); ghosts.clear(); helmShown = ''; wfReset();
 }
 /* ================= 2026-12-21：プレイヤーどうしの潜水艦の対戦（わんみゃさんの案） =================
    1. 潜水艦に乗っている人が ☰ → ⚔ 対戦 →「プレイヤーと対戦」で相手を選ぶ → 相手に案内が届く
@@ -17248,6 +17536,7 @@ function preloadTubes(tb, am) {   // 弾頭・誘導・デコイを 1 本ずつ�
 function battleReady(v) {   // 対戦の始まり：自分の艦を満タンにして、1 本ずつ装填ずみ
   v.hp = null; v.ammo = null; v.batE = null; v.chg = false; v.aip = false; v.lox = null; v.blow = null; v.blowN = null; v.blowRe = 0; v.engThr = null; v.engPend = null; v.sunk = 0; v.dmg = null;
   radarHidden.clear();   // 2026-12-24：対戦が始まったら非表示はリセット
+  wfReset();
   if (helmSub() === v) { Object.assign(tube, newTubes(tubesOf(v))); preloadTubes(tube, ammoOf(v)); helmShown = ''; }
 }
 const mySubs = () => vehicles.filter((v) => v.mine && vtype(v) === 'sub' && !v.sunk && !v.ai);
@@ -17343,7 +17632,7 @@ function onSpvpNet(p) {
   if (d.t === 'no') { showMsg(`⚔ ${SPVP.name}さんは参加しませんでした${typeof d.why === 'string' ? `（${d.why.slice(0, 30)}）` : ''}`); SPVP = null; return; }
   if (d.t === 'yes') { SPVP.ph = 'pick'; showMsg(`⚔ ${SPVP.name}さんが参加します。潜水艦を選んで「準備完了」を押してください`); openSpvpDlg(); return; }
   if (d.t === 'rdy') { SPVP.them.rdy = d.on === 1; SPVP.them.v = typeof d.v === 'string' ? d.v.slice(0, 40) : null; SPVP.them.vn = typeof d.vn === 'string' ? d.vn.slice(0, 40) : ''; renderSpvpDlg(); spvpTryGo(); return; }
-  if (d.t === 'go' && !SPVP.host && SPVP.ph === 'pick') { const s = Array.isArray(d.b) && d.b.length === 3 ? d.b.map(Number) : null; if (s && s.every(Number.isFinite)) spvpBegin(s); return; }
+  if (d.t === 'go' && !SPVP.host && SPVP.ph === 'pick') { const s = Array.isArray(d.b) && d.b.length === 3 ? d.b.map(Number) : null; if (s && s.every(Number.isFinite)) { if (d.wf != null) SPVP.wf = !!d.wf; spvpBegin(s); } return; }
   if (d.t === 'sunk' && SPVP.ph === 'battle') { spvpOver('win'); return; }
   if (d.t === 'end') { showMsg(`⚔ ${SPVP.name}さんが対戦をやめました${SPVP.ph === 'battle' ? '（引き分け）' : ''}`); spvpQuit(false); }
 }
@@ -17413,7 +17702,8 @@ function spvpTryGo() {   // 誘った人が、ふたりの準備完了を見て�
   if (!SPVP || !SPVP.host || SPVP.ph !== 'pick' || !SPVP.me.rdy || !SPVP.them.rdy) return;
   const sp = spvpStartSpots();
   if (!sp) { showMsg('対戦できる深い海が見つかりませんでした'); return; }
-  spvpEmit({ t: 'go', id: SPVP.id, to: SPVP.peer, a: sp[0], b: sp[1] });
+  SPVP.wf = sonarWf;   // 2026-12-24：誘った人の表示（レーダー／ウォーターフォール）に 2 人ともそろえる
+  spvpEmit({ t: 'go', id: SPVP.id, to: SPVP.peer, a: sp[0], b: sp[1], wf: sonarWf ? 1 : 0 });
   spvpBegin(sp[0]);
 }
 function spvpBegin(s) {
@@ -17425,7 +17715,7 @@ function spvpBegin(s) {
   v.pos.set(s[0], s[1]); v.h = s[2]; v.vF = 0; v.y = SEA; v.dive = 0; v.trim = 0;
   initOrders(v); battleReady(v); mapImg = null; mapBuild = null; mapTick = 1;
   lastSubSunk = false;
-  showMsg(`⚔ ${SPVP.name}さんとの対戦開始！ 5km 以上はなれたどこかにいます。弾頭・誘導・デコイが 1 本ずつ装填ずみです（撃つ前に注水）`);
+  showMsg(`⚔ ${SPVP.name}さんとの対戦開始！ 5km 以上はなれたどこかにいます。弾頭・誘導・デコイが 1 本ずつ装填ずみです（撃つ前に注水）${SPVP.wf != null ? `。ソナーは 2 人とも${SPVP.wf ? 'ウォーターフォール' : 'レーダー'}表示です` : ''}`);
 }
 function spvpOver(res) {
   if (!SPVP || SPVP.ph !== 'battle') return;
@@ -17532,9 +17822,11 @@ function stepAiSub(v, dt, me, t, B) {
   if (me && !me.sunk && sonarOk && !screenedV(v, me.pos.x, me.pos.y)) {   // 2026-12-21：爆発の音の壁の向こうは聞こえない
     const d = Math.hypot(me.pos.x - v.pos.x, me.pos.y - v.pos.y), nl = subNoiseLv(me, ord, tube);
     const lk = (k) => layerK(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, k);   // 2026-12-21：変温層の向こうは聞こえにくい
-    if ((nl > 0 && sonarHears(d / lv.hear / lk(LAYER_K), nl === 1, 'me')) || (t < myPingSeen && d <= PING_HEAR_R * lk(LAYER_PINGHEAR_K)) || (t < a.pingUntil && d <= PING_ECHO_R * lk(LAYER_PING_K) && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me')) || wireHeardFrom(me.id || 'local', v)) heard.push({ k: 'me', x: me.pos.x, y: me.y, z: me.pos.y, d });
+    const ex = (t < myPingSeen && d <= PING_HEAR_R * lk(LAYER_PINGHEAR_K)) || (t < a.pingUntil && d <= PING_ECHO_R * lk(LAYER_PING_K) && pingLos(v.pos.x, v.y, v.pos.y, me.pos.x, me.y, me.pos.y, 'ai>me'));   // ピンガーで位置がはっきりわかる
+    if (ex || (nl > 0 && sonarHears(d / lv.hear / lk(LAYER_K), nl === 1, 'me')) || wireHeardFrom(me.id || 'local', v)) heard.push({ k: 'me', x: me.pos.x, y: me.y, z: me.pos.y, d, ex, q: nl === 1 });
   }
   if (sonarOk) for (const o of torps) if (o.decoy && !o.ai && !screenedV(v, o.x, o.z)) { const d = Math.hypot(o.x - v.pos.x, o.z - v.pos.y); if (sonarHears(d / lv.hear / layerK(v.pos.x, v.y, v.pos.y, o.x, o.y, o.z), false, 't:' + o.id)) heard.push({ k: 't:' + o.id, x: o.x, y: o.y, z: o.z, d }); }
+  if (wfOn()) aiWfSense(v, a, heard, t);   // 2026-12-24：プレイヤーがウォーターフォールのときは、コンピュータも方位と音の強さだけから推定する
   aiSubTrack(a, heard, t, v);
   const c = aiPickTarget(a, t);
   a.contact = c;
@@ -17702,8 +17994,75 @@ function aiJudge(a, tr, t) {
       else if (s2 < 0.8) tr.real = 'stop';   // 止まっているのに音がする（注水・充電など）
     }
   }
-  if (tr.real) return 'sub';
-  return t - tr.first >= a.judgeJ ? 'decoy' : '?';
+  if (tr.real) return aiWfMistake(a, tr, t, 'sub');
+  return t - tr.first >= a.judgeJ ? aiWfMistake(a, tr, t, 'decoy') : '?';
+}
+
+/* ================= 2026-12-24：ウォーターフォールのときのコンピュータの耳（わんみゃさんの依頼） =================
+   プレイヤーがウォーターフォール表示のとき（コンピュータとの対戦はプレイヤーの表示で決まる）、コンピュータの艦にも 正しい位置を渡さない。
+   聞こえた音から「方位」と「距離の推定」を作り、その推定の点を これまでの航跡（aiSubTrack）に入れる。人間らしい限界：
+   ・見落とし：聞こえはじめてから 気づくまで時間がかかる（遠い・静かな音ほど長い）。3 秒とぎれたら 気づきなおし
+   ・誤差：方位がゆっくりずれる（遠いほど大きい）
+   ・時間：距離の推定は 自艦が横へ動く（方位が変わる）ほど、時間がたつほど 小さくなる。相手が針路や速力を変えると やり直し
+   ・思いこみ：本物とデコイの見分けを ときどき取りちがえる（30 秒ごとに決め直し）
+   ・ピンガーの反響・プレイヤーのピンガーで聞こえたときは 正確（人と同じ）
+   強さ（やさしい・ふつう・つよい）と性格で ちがう。レーダー表示のときは これまでどおり */
+const AI_WF = {
+  easy: { err: 4, det: 20, tc: 300, bk: 0.15, conf: 0.25, reset: 0.5 },
+  normal: { err: 2, det: 10, tc: 200, bk: 0.1, conf: 0.12, reset: 0.4 },
+  hard: { err: 0.8, det: 5, tc: 140, bk: 0.07, conf: 0.05, reset: 0.3 },
+};
+const AI_WF_PERS = { calm: { err: 0.7, det: 1.2, tc: 0.8, conf: 0.6 }, bold: { err: 1.4, det: 0.7, tc: 1.2, conf: 1.5 }, sly: { err: 1, det: 1, tc: 1, conf: 0.8 } };
+function aiWfParams(a) {
+  if (a.wfP) return a.wfP;
+  const B = AI_WF[a.lvKey] || AI_WF.normal, P = AI_WF_PERS[a.pers] || { err: 1, det: 1, tc: 1, conf: 1 };
+  return (a.wfP = { err: B.err * P.err, det: B.det * P.det, tc: B.tc * P.tc, bk: B.bk, conf: B.conf * P.conf, reset: B.reset });
+}
+function aiWfSense(v, a, heard, t) {
+  const W = aiWfParams(a), M = a.wfm || (a.wfm = new Map());
+  for (let i = heard.length - 1; i >= 0; i--) {
+    const h = heard[i];
+    let e = M.get(h.k);
+    if (e && t - e.lastT > 40) { M.delete(h.k); e = null; }
+    if (!e) { e = { seen: t, lastT: t, B: 0, age: 0, f: 0.6, sgn: Math.random() * 2 - 1, uy: Math.random() * 2 - 1, bias: wfGauss() * W.err, lx: null, lz: null, lb: 0, tx: h.x, tz: h.z, tt: t, thd: null, tsp: null }; M.set(h.k, e); }
+    const dtT = Math.min(5, t - e.lastT);
+    if (t - e.lastT > 3) { e.seen = t; e.lx = null; }   // とぎれたら 気づきなおし
+    e.lastT = t;
+    const d = Math.max(50, h.d), tb = Math.atan2(h.x - v.pos.x, h.z - v.pos.y);
+    // 相手の動き（針路・速力の変化 → 推定のやり直し）
+    if (t - e.tt >= 4) {
+      const vx = (h.x - e.tx) / (t - e.tt), vz = (h.z - e.tz) / (t - e.tt), sp = Math.hypot(vx, vz), hd = Math.atan2(vx, vz);
+      if (e.tsp != null && !h.ex && ((sp > 1 && e.tsp > 1 && Math.abs(wrapA(hd - e.thd)) > 0.45) || Math.abs(sp - e.tsp) > 1.5)) { e.f = Math.max(e.f, W.reset); e.B = 0; e.age = 0; e.sgn = Math.random() * 2 - 1; }
+      e.thd = hd; e.tsp = sp; e.tx = h.x; e.tz = h.z; e.tt = t;
+    }
+    if (e.lx != null) {
+      const mx = v.pos.x - e.lx, mz = v.pos.y - e.lz;
+      e.B += Math.abs(mx * Math.cos(tb) - mz * Math.sin(tb)) + Math.abs(wrapA(tb - e.lb)) * d;
+    }
+    e.lx = v.pos.x; e.lz = v.pos.y; e.lb = tb; e.age += dtT;
+    e.f = h.ex ? 0.02 : Math.min(e.f, 0.04 + 0.56 * Math.exp(-(e.B / (W.bk * d) + e.age / W.tc)));
+    // 見落とし：気づくまで（遠い・静かな音ほど長い）。ピンガーで分かったら すぐ
+    const need = W.det * THREE.MathUtils.clamp(d / 8000, 0.5, 2) * (h.q ? 2 : 1);
+    if (!h.ex && t - e.seen < need) { heard.splice(i, 1); continue; }
+    // 方位の誤差（ゆっくりずれる）と、距離の推定
+    const err = W.err * (1 + 2 * d / SONAR_MAX);
+    e.bias = e.bias * 0.95 + wfGauss() * err * 0.3;
+    const bm = tb + (h.ex ? 0 : e.bias * Math.PI / 180), re = d * (1 + e.sgn * e.f);
+    h.x = v.pos.x + Math.sin(bm) * re; h.z = v.pos.y + Math.cos(bm) * re;
+    h.y = Math.min(SEA - 1, h.y + e.uy * Math.min(80, e.f * d * 0.06)); h.d = re;
+  }
+  for (const [k, e] of M) if (t - e.lastT > 40) M.delete(k);
+}
+// 思いこみ：見分けの結果を ときどき取りちがえる（ウォーターフォールのときだけ）
+function aiWfMistake(a, tr, t, r) {
+  if (!wfOn() || !a.lv) return r;
+  return sonarHashT(tr.k + (a.lvKey || ''), Math.floor(t / 30)) < aiWfParams(a).conf ? (r === 'sub' ? 'decoy' : 'sub') : r;
+}
+function sonarHashT(key, n) {
+  let h = (n * 2654435761 + 97) >>> 0;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
 }
 // ねらう相手：本物 → わからない → デコイらしい の順。同じなら近くて新しい音
 function aiPickTarget(a, t) {
@@ -17867,7 +18226,7 @@ function floodHeard(x, z, y) {
   if (!me || sonarOut()) return;
   const d = Math.hypot(x - me.pos.x, z - me.pos.y);
   if (screenedV(me, x, z) || !sonarHears(d / (y != null ? layerK(me.pos.x, me.y, me.pos.y, x, y, z) : 1), false, 'flood')) return;   // 2026-12-21：変温層の向こうは聞こえにくい
-  say(`注水音、方位${sayNum(bearingTo(me, x, z))}、距離${sayNum(Math.round(d / 10) * 10)}`, false);
+  say(wfOn() ? `注水音、方位${sayNum(bearingTo(me, x, z))}` : `注水音、方位${sayNum(bearingTo(me, x, z))}、距離${sayNum(Math.round(d / 10) * 10)}`, false);   // 2026-12-24：ウォーターフォールは距離を言わない
 }
 function onLoadSound(p) {
   const o = net.others.get(p.tab);
@@ -17896,6 +18255,13 @@ function stepVoice(dt) {
     const band = Math.ceil(d / 100), last = torpCalls.get(t.id);
     if (last != null && band >= last) continue;
     torpCalls.set(t.id, band);
+    if (wfOn()) {   // 2026-12-24：ウォーターフォール：距離は言わない。見つけたときと 方位が 15° 以上変わったとき
+      const b = bearingTo(me, t.x, t.z), lb = torpCalls.get(t.id);
+      if (lb != null && lb !== true && Math.abs(((b - lb) % 360 + 540) % 360 - 180) < 15) continue;
+      torpCalls.set(t.id, b);
+      say(`魚雷音、${sideName(me, t.x, t.z)}、方位${sayNum(b)}`, true);
+      continue;
+    }
     say(`魚雷接近、${sideName(me, t.x, t.z)}、方位${sayNum(bearingTo(me, t.x, t.z))}、距離${sayNum(Math.max(10, Math.round(d / 10) * 10))}`, true);
   }
   for (const id of torpCalls.keys()) if (!alive.has(id)) torpCalls.delete(id);
@@ -18233,6 +18599,7 @@ function subMenuMode() {
 function renderSubMenu() {
   const on = subMenuMode();
   el('mSubSfx').textContent = `${subSfxOn ? '🔊' : '🔇'} 効果音：${subSfxOn ? 'オン' : 'オフ'}`;
+  el('mSonarWf').textContent = wfOn() ? '🎚 ソナー表示：ウォーターフォール（押すとレーダー）' : '⭕ ソナー表示：レーダー（押すとウォーターフォール）';
   menuEl.classList.toggle('subMode', on);
   el('subMenu').hidden = !on;
   if (!on) return;
@@ -18263,6 +18630,7 @@ function renderSubMenu() {
     t.click();
     if (!menuEl.hidden) { if (/^(mVoice|dayBtn)$/.test(b.dataset.sp)) renderSubMenu(); else setMenu(false); }
   });
+  el('mSonarWf').addEventListener('click', () => setSonarWf(!sonarWf));
   el('mSubSfx').addEventListener('click', () => { subSfxOn = !subSfxOn; try { localStorage.setItem('world.subSfx', subSfxOn ? 'on' : 'off'); } catch (e) {} audioCtx(); renderSubMenu(); showMsg(subSfxOn ? '🔊 潜水艦の効果音を出します' : '🔇 潜水艦の効果音を消しました'); });
   for (const b of el('subMenu').querySelectorAll('[data-help]')) b.addEventListener('click', () => { setMenu(false); openSubHelp(b.dataset.help); });
   el('iceGo').addEventListener('click', () => { setMenu(false); iceGoto(); });   // 2026-12-22
@@ -18366,6 +18734,13 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <ul><li>音を出している艦は ${SONAR_SURE / 1000}km まで必ず聞こえ、そこから 1km ごとに 10% ずつ聞こえにくくなり、${SONAR_MAX / 1000}km までです（10 秒ごとに決め直し）。</li>
 <li>「静か」な艦は ${SONAR_QUIET_R / 1000}km 以内でしか聞こえません。「無音」の艦は聞こえません。</li>
 <li>遠いほど位置があいまいです（距離の約 ${Math.round(SONAR_ERR * 100)}%、10 秒ごとにずれが変わる）。ソナー装置が多いほど正確、相手の無反響タイルや速さで変わります。</li></ul>
+<h4>🎚 ウォーターフォール表示（☰ ⚙ 設定 か 拡大したレーダーのボタンで切り替え）</h4>
+<ul><li>横が方位（真方位 0〜360°、オレンジの ▼ が自艦の艦首）、縦が時間（上が いま、下へ 2 分 30 秒ぶん流れる）。聞こえる音が 明るい線になります。赤っぽい線は魚雷。近いほど太く明るい線です。自艦が速いほど 雑音で見にくくなります。</li>
+<li>わかるのは方位と音の強さだけで、距離は出ません。拡大して線をタップすると「追尾」（T1, T2…）して魚雷の目標になり、ソナー員が位置を推定します。下の推定図の円がだんだん小さくなります。</li>
+<li>円を早く小さくするには、相手の方向と直角に動く（方位を変化させる）。まっすぐ近づくだけだと ゆっくりです。ピンガーの反響・相手のピンガーでは すぐ点になります。聞こえなくなった相手の円は広がり、2 分で消えます。</li>
+<li>魚雷の向き・距離・深度（深度は円が小さくなるまで「?」）、有線誘導は 推定の位置を使います。</li>
+<li>コンピュータとの対戦では、コンピュータも方位と音の強さだけから推定します（気づくまでの時間・方位のずれ・相手が針路や速力を変えるとやり直し・デコイとの取りちがえ。強さと性格でちがう）。対戦中は切り替えられません。</li>
+<li>プレイヤーどうしの対戦では、誘った人の表示に 2 人ともそろいます。</li></ul>
 <h4>音が出るとき</h4>
 <table><tr><th></th><th>原潜</th><th>通常動力</th></tr>
 <tr><td>無音</td><td>${SILENT_KT.n} ノットまで・機関停止</td><td>${SILENT_KT.d} ノットまで・機関停止</td></tr>
