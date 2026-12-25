@@ -15380,8 +15380,8 @@ function progPath(v, wp, sdDist) {
 }
 const fmtM = (m) => `${Math.round(m).toLocaleString('ja-JP')}m`;
 function progText(v, pr) {
-  if (pr.m === 'wire') return `🧵 有線誘導：${WIRE_KT} ノット・ワイヤー ${WIRE_LEN / 1000}km。選んでいる目標へ向かい続け、${WIRE_HOME}m まで近づくと自分で音を追う。<b>誘導中は自艦 ${WIRE_OWN_KT} ノット以下・ゆっくり曲がる</b>（こえるとワイヤーが切れて直進）。ワイヤーの雑音で相手に位置が知られる${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : ''}`;
-  if (pr.m !== 'wp') return `🎧 エンジン音を探知して追う${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : '（当たるまで・自爆なし）'}`;
+  if (pr.m === 'wire') return `🧵 有線誘導：${WIRE_KT} ノット・ワイヤー ${WIRE_LEN / 1000}km。選んでいる目標へ向かい続け、${WIRE_HOME}m まで近づくと自分で音を追い、${TPING_R}m でピンを打つ。<b>誘導中は自艦 ${WIRE_OWN_KT} ノット以下・ゆっくり曲がる</b>（こえるとワイヤーが切れて直進）。ワイヤーの雑音で相手に位置が知られる${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : ''}`;
+  if (pr.m !== 'wp') return `🎧 エンジン音を探知して追う（${TPING_R}m まで近づくとピンを打ち、止まった艦も見つける）${ord.gdist < GUIDE_RANGE ? `・${fmtM(ord.gdist)} 進んだら自爆` : '（当たるまで・自爆なし）'}`;
   if (!pr.wp.length) return '📍 通過点がまだありません。「レーダーに置く」を押して、大きいレーダーをタップ';
   const P = progPath(v, pr.wp, ord.gdist);
   return P.pts.map((q, i) => `P${i + 1}：航程 <b>${fmtM(q.cum)}</b>（艦から ${fmtM(q.me)}）`).join('<br>') + `<br>${ord.gdist < GUIDE_RANGE ? `自爆：${fmtM(ord.gdist)}${ord.gdist < P.pts[P.pts.length - 1].cum ? '（最後の点より手前！）' : `（最後の点のあと ${fmtM(ord.gdist - P.pts[P.pts.length - 1].cum)} まっすぐ）`}` : '自爆なし（最後の点のあとはまっすぐ）'}`;
@@ -15861,20 +15861,88 @@ function torpSounds(t) {
   for (const o of torps) if (o.decoy && !(t.ai && o.ai)) add(o.x, o.y, o.z, true);
   return out;
 }
+/* 2026-12-25（わんみゃさんの案）：誘導魚雷のアクティブピン
+   ・「音を追う」と「有線」（目標の近くで自分で追うとき）の誘導魚雷は、前 ±80°・約 300m に潜水艦が入ると、自分でピンを打つ（1.2 秒ごと）。
+     反響で見つけるので、機関停止していても見つかる。通過点の魚雷はピンを打たない
+   ・弱点：ピンの音は相手に聞こえる（3km まで・気づかれる）。デコイの反響にもだまされる（両方あると蛇行）。
+     海底の近く（海底から 25m 以内）の艦は 見つける距離 0.6 倍・ねらいが少しずれ、ときどき海底の反響を追う。変温層の向こうは半分
+   ・砂煙（音の壁）ごし・砂煙の中：見つける距離が 300m → 100m に縮み、相手の位置を最大 40m まちがえ（近づくほど小さく）、ときどき泥の反響を追って見失う。
+     砂煙が薄れる（時間がたつ）につれて、少しずつ元にもどる。コンピュータの魚雷も同じ */
+const TPING_R = 300, TPING_MUD_R = 100, TPING_BED = 25, TPING_INT = 1.2, TPING_HEAR_R = 3000, TPING_MUD_ERR = 40, TPING_BED_ERR = 25;
+// 線 L→S が砂煙を通る（または L・S が中にいる）とき、その濃さ 0〜1（できたとき 1、消えるとき 0）
+function mudK(lx, lz, sx, sz) {
+  const t = clock.elapsedTime; let k = 0;
+  for (const s of SCREENS) {
+    if (s.until <= t) continue;
+    if (segDist(lx, lz, sx, sz, s.x, s.z) < s.r) k = Math.max(k, THREE.MathUtils.clamp((s.until - t) / Math.max(1, s.until - s.t0), 0, 1));
+  }
+  return k;
+}
+// ピンの相手になる物（機関を止めていても）：潜水艦とデコイ
+function torpPingTargets(t) {
+  const out = [];
+  for (const [, o] of net.others) if (isSubDriver(o)) out.push({ x: o.t.x, y: o.t.y, z: o.t.z, decoy: false });
+  for (const v of vehicles) if (vtype(v) === 'sub' && v !== ride && !v.remote && !v.sunk && v.id !== t.src && !(t.ai && v.ai)) out.push({ x: v.pos.x, y: v.y, z: v.pos.y, decoy: false });
+  if (t.ai && ride && vtype(ride) === 'sub' && !ride.sunk) out.push({ x: ride.pos.x, y: ride.y, z: ride.pos.y, decoy: false });
+  for (const o of torps) if (o.decoy && !(t.ai && o.ai)) out.push({ x: o.x, y: o.y, z: o.z, decoy: true });
+  return out;
+}
+const inCone = (t, x, z) => Math.abs(wrapA(Math.atan2(x - t.x, z - t.z) - t.h)) < SEEK_CONE;
+// ピンの反響で見つかった物（砂煙・海底・変温層で弱くなる。位置は少しずれる）
+function torpEchoes(t) {
+  const out = []; let ping = false;
+  if (!t.pe) t.pe = { x: 0, z: 0 };
+  for (const g of torpPingTargets(t)) {
+    const d = Math.hypot(g.x - t.x, g.z - t.z);
+    if (d < 0.5 || !inCone(t, g.x, g.z)) continue;
+    if (!g.decoy && d <= TPING_R) ping = true;   // 潜水艦が 300m に入ったらピンを打つ
+    const m = mudK(t.x, t.z, g.x, g.z), bed = !g.decoy && g.y - heightAt(g.x, g.z) < TPING_BED;
+    let R = TPING_R - (TPING_R - TPING_MUD_R) * m;
+    if (bed) R *= 0.6;
+    R *= layerK(t.x, t.y, t.z, g.x, g.y, g.z, LAYER_PING_K);
+    if (d > R) continue;
+    const err = (TPING_MUD_ERR * m + (bed ? TPING_BED_ERR : 0)) * THREE.MathUtils.clamp(d / TPING_MUD_R, 0.03, 1), x =   // 近いほどずれは小さい
+      g.x + t.pe.x * err, z = g.z + t.pe.z * err;
+    let a = wrapA(Math.atan2(x - t.x, z - t.z) - t.h);
+    out.push({ x, y: g.y, z, d, a, decoy: g.decoy, echo: true, m, bed, tx: g.x, tz: g.z });
+  }
+  return { out, ping };
+}
 function steerGuide(t, dt) {
-  const s = torpSounds(t), subs = s.filter((o) => !o.decoy), decs = s.filter((o) => o.decoy);
+  const now = clock.elapsedTime, E = torpEchoes(t);
+  t.pinging = E.ping;
+  if (E.ping && now >= (t.pingAt || 0)) {   // 1 回ピンを打つ：ねらいのずれを選び直し、砂煙・海底のときは泥の反響を追うことがある
+    t.pingAt = now + TPING_INT;
+    const r = Math.random(), ang = Math.random() * Math.PI * 2; t.pe = { x: Math.sin(ang) * r, z: Math.cos(ang) * r };
+    const g = E.out.filter((o) => !o.decoy).reduce((a, b) => (!a || b.d < a.d ? b : a), null);
+    if (g && !(t.mudUntil > now)) {
+      const pLose = (0.3 * g.m + (g.bed ? 0.15 : 0)) * THREE.MathUtils.clamp(g.d / TPING_MUD_R, 0.2, 1);   // すぐ近くでは見失いにくい
+      if (Math.random() < pLose) {
+        const off = (60 + Math.random() * 80) * (Math.random() < 0.5 ? 1 : -1), hh = Math.atan2(g.tx - t.x, g.tz - t.z) + Math.PI / 2;
+        t.mudPt = { x: g.tx + Math.sin(hh) * off, z: g.tz + Math.cos(hh) * off, y: g.bed ? heightAt(g.tx, g.tz) + 3 : g.y };
+        t.mudUntil = now + 2 + Math.random() * 2;
+      }
+    }
+  }
+  if (t.mudUntil > now && t.mudPt) {   // 泥・海底の反響を追っている（見失い）
+    const a = wrapA(Math.atan2(t.mudPt.x - t.x, t.mudPt.z - t.z) - t.h);
+    t.h += THREE.MathUtils.clamp(a, -SEEK_TURN * dt, SEEK_TURN * dt);
+    t.dp = THREE.MathUtils.clamp(SEA - t.mudPt.y, 1, 1000); t.seek = 'mud';
+    syncGuide(t, dt); return;
+  }
+  const s = torpSounds(t).concat(E.out), subs = s.filter((o) => !o.decoy), decs = s.filter((o) => o.decoy);
   if (subs.length && decs.length) {   // 潜水艦とデコイの両方の音：見失って蛇行
     t.h += Math.cos(t.age * 1.6) * 0.6 * dt; t.seek = 'lost';
   } else if (s.length) {
     const g = s.reduce((a, b) => (b.d < a.d ? b : a));
     t.h += THREE.MathUtils.clamp(g.a, -SEEK_TURN * dt, SEEK_TURN * dt);
-    t.dp = THREE.MathUtils.clamp(SEA - g.y, 1, 1000); t.seek = 'lock';
+    t.dp = THREE.MathUtils.clamp(SEA - g.y, 1, 1000); t.seek = g.echo ? 'ping' : 'lock';
   } else t.seek = '';   // 音がなければそのまま直進
   syncGuide(t, dt);
 }
 function syncGuide(t, dt) {   // みんなの画面の誘導魚雷の位置・向きをそろえる
   t.syncT += dt;
-  if (t.syncT > 0.5 && net.room && !t.ai) { t.syncT = 0; net.room.emit('tg', { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), h: +t.h.toFixed(3), dp: +t.dp.toFixed(1) }).catch(() => {}); }
+  if (t.syncT > 0.5 && net.room && !t.ai) { t.syncT = 0; net.room.emit('tg', { id: t.id, x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), h: +t.h.toFixed(3), dp: +t.dp.toFixed(1), pg: t.pinging ? 1 : 0 }).catch(() => {}); }
 }
 /* 2026-12-21：通過点で動く誘導魚雷。音は追わず、1 番の通過点から順に向かう（1 秒に 20° まで曲がる）。
    点の 40m 以内に入るか、曲がりきれずに追い越したら次の点へ。最後の点を通ったらまっすぐ進む */
@@ -15886,7 +15954,7 @@ function steerWp(t, dt) {
     if (d < WP_REACH || (d < 300 && Math.abs(a) > Math.PI / 2)) { t.wpi++; if (t.mine && !t.ai && t.wpi >= t.wp.length) showMsg('誘導魚雷が最後の通過点を通りました（このあとはまっすぐ）'); }
     else t.h += THREE.MathUtils.clamp(a, -SEEK_TURN * dt, SEEK_TURN * dt);
   }
-  t.seek = '';
+  t.seek = ''; t.pinging = false;
   syncGuide(t, dt);
 }
 function onTorpGuide(p) {   // ほかの人の誘導魚雷の向きを合わせる
@@ -15895,6 +15963,7 @@ function onTorpGuide(p) {   // ほかの人の誘導魚雷の向きを合わせ�
   if (d.gone) { removeTorp(t); return; }
   t.x = num(d.x, X0, X1, t.x); t.y = num(d.y, Y_BOTTOM, SEA, t.y); t.z = num(d.z, Z0, Z1, t.z); t.h = num(d.h, -100, 100, t.h); t.dp = num(d.dp, 1, 1000, t.dp);
   if (d.wc === 1 && t.wire) t.wire.on = false;   // 2026-12-21：ワイヤーが切れた
+  if (d.pg != null) t.pinging = d.pg === 1;   // 2026-12-25：魚雷がピンを打っている
 }
 /* 潜水艦の船体に 30° 以下の浅い角度で当たった魚雷は、爆発せず鏡のように跳ね返る（入った角度＝出る角度）。
    船体は箱とみなし、めり込みの浅いほうの面（横腹か、艦首・艦尾）に当たったことにする */
@@ -16985,6 +17054,7 @@ function wireCut(t, why) {
 }
 function steerWire(t, dt) {
   const w = t.wire;
+  t.pinging = false;
   if (!w.on) { syncGuide(t, dt); return; }   // 切れたらまっすぐ
   const v = helmSub();
   if (!v || v.sunk || (v.id || 'local') !== t.src) { wireCut(t, '艦を離れた'); return; }
@@ -16999,7 +17069,7 @@ function steerWire(t, dt) {
   const c = subAimPt();
   if (c && Math.hypot(c.x - t.x, c.z - t.z) < WIRE_HOME) {   // 目標の近く：自分で音を追う（聞こえなければ点へ）
     const s = torpSounds(t);
-    if (s.length) { steerGuide(t, dt); return; }
+    if (s.length || torpEchoes(t).ping) { steerGuide(t, dt); return; }   // 2026-12-25：近くでは自分でピンも打つ
   }
   if (c) {
     const a = wrapA(Math.atan2(c.x - t.x, c.z - t.z) - t.h);
@@ -17851,10 +17921,16 @@ function stepAiSub(v, dt, me, t, B) {
     // かわす：魚雷の進む向きに直角へ全速、深さも変える。デコイがあれば撃つ
     const side = Math.random() < 0.5 ? 1 : -1, homing = threat.o.guide && !threat.o.wp;
     a.ord.hdg = (bearingOf(threat.o.h) + 90 * side + 360) % 360;
-    a.ord.kt = homing && (lv.ping || P === 'calm' || P === 'sly') ? 0 : topKt;   // 2026-12-21：つよい・慎重・ずる賢いは、音を追う誘導魚雷には機関停止で逃げる
+    /* 2026-12-21：つよい・慎重・ずる賢いは、音を追う誘導魚雷には機関停止で逃げていた。
+       2026-12-25：誘導魚雷は近づくとピンを打つので、止まるのは 魚雷とのあいだに砂煙があって 100m より遠いときだけ。ほかは全速で横へ */
+    const smart = lv.ping || P === 'calm' || P === 'sly';
+    const mudHide = homing && smart && mudK(threat.o.x, threat.o.z, v.pos.x, v.pos.y) > 0.3 && threat.d > TPING_MUD_R + 40;
+    a.ord.kt = mudHide ? 0 : topKt;
     a.ord.dp = THREE.MathUtils.clamp(a.ord.dp + (Math.random() < 0.5 ? 20 : -15), 8, maxDp);
     const L = layerAt(v.pos.x, v.pos.y);   // 2026-12-21：変温層があれば、層の反対側へ（音を追う魚雷の耳がにぶる）
     if (L && lv.quiet) a.ord.dp = THREE.MathUtils.clamp(subDepth(v) < L ? L + 40 : L - 30, 8, maxDp);
+    const bedDp = SEA - heightAt(v.pos.x, v.pos.y);   // 2026-12-25：誘導魚雷には、とどくなら海底すれすれ（ピンの反響がまぎれる）
+    if (homing && smart && bedDp - 15 <= maxDp + 10 && bedDp - subDepth(v) < 120) a.ord.dp = THREE.MathUtils.clamp(bedDp - 15, 8, maxDp);
     if (lv.decoy) aiFire(v, 'decoy', v.h, v.y < SEA - 5 ? SEA - v.y : 10, 400);
     // 大胆：魚雷が来た方向へすぐ撃ち返す（距離は魚雷が走ってきた分）
     if (P === 'bold') {
@@ -18181,7 +18257,7 @@ function aiPinged() {   // コンピュータがピンガーを打った：プ�
 for (const b of document.querySelectorAll('[data-ai]')) b.addEventListener('click', () => { setMenu(false); if (b.dataset.ai === 'stop') stopAiBattle(); else startAiBattle(b.dataset.ai); });
 window.__ai = () => aiSubs[0] || null; window.__ais = () => aiSubs; window.__aiB = () => aiBattle;
 window.__selSub = (k) => selectSubTarget(k);
-window.__subx = { boom, SCREENS, screened, nearWall, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, subMax, maxKt, subNoiseLv, rudderTurn, planeK, propNoise, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxPlayed() { return { ...SSFX.n }; }, safeDepth, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
+window.__subx = { boom, SCREENS, screened, nearWall, torpEchoes, mudK, get SEA() { return SEA; }, heightAt, openSubHelp, spawnSub: async (x, z) => { const item = await loadItem({ name: 'テスト艦', kind: 'vehicle', rig: 'sub', source: { buffer: b64ToBuf(SEACAT_GLB_B64) } }); return makeVehicle(item, x, z, 0, { name: 'テスト艦', id: 'tst-' + Math.random().toString(36).slice(2, 8) }); }, summonSeacat, takeWheel, helmSub, get vehicles() { return vehicles; }, get ride() { return ride; }, layerAt, layerSplit, layerK, breakSys, sysBroken, sysTxt, rollSysDmg, subMax, maxKt, subNoiseLv, rudderTurn, planeK, propNoise, tube, ord, torps, wireCut, wiredTorps, startAiBattle, fireTorpedo, sendPing, aiHeardByMe, heardSub, get myPingSeen() { return myPingSeen; }, launchTorpedo, hideSubContact, unhideSubContacts, radarHidden, get sfxPlayed() { return { ...SSFX.n }; }, safeDepth, get sfxVoices() { return [...SSFX.voices].map(([k, V]) => [k, V.kind, +V.vol.toFixed(3)]); } };   // テスト用
 
 /* ================= 自動音声：ソナー員の報告 =================
    聞こえている音だけを読み上げる。魚雷の接近（方位・距離）と、敵の装填の注水音（方位・距離）。 */
@@ -18239,8 +18315,40 @@ function onLoadSound(p) {
 // 近づいてくる魚雷（自分の魚雷とデコイは除く）。見つけたときと、100m 近づくごとに知らせる
 const torpCalls = new Map();
 let voiceT = 0;
+// 2026-12-25：敵の誘導魚雷のアクティブピン（3km まで聞こえる。砂煙の向こうは聞こえない）。高く短い「ピッ」と、見つけたときに知らせる
+const tpingHeard = new Map();
+function torpPingSnd(vol) {
+  const c = actx;
+  if (!subSfxOn || !c || c.state !== 'running' || vol < 0.02) return;
+  const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(7200, t); o.frequency.exponentialRampToValueAtTime(6600, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.2);
+  setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 600);
+}
+function stepTorpPings(dt) {
+  const me = helmSub(), now = clock.elapsedTime;
+  if (!me || me.sunk) { tpingHeard.clear(); return; }
+  const myId = me.id || 'local';
+  for (const t of torps) {
+    if (!t.guide || !t.pinging || (t.mine && !t.ai) || t.src === myId) continue;
+    const d = Math.hypot(t.x - me.pos.x, t.z - me.pos.y);
+    if (d > TPING_HEAR_R || sonarOut() || screenedV(me, t.x, t.z)) continue;
+    const H = tpingHeard.get(t.id) || { next: 0, told: false };
+    if (now >= H.next) { H.next = now + TPING_INT; torpPingSnd(0.35 + 0.65 * Math.pow(1 - d / TPING_HEAR_R, 2)); }
+    if (!H.told) {
+      H.told = true;
+      const b = fmtB(bearingTo(me, t.x, t.z));
+      showMsg(`⚠ 魚雷のアクティブピン！ 方位 ${b}°。反響で探しているので、機関停止しても見つかります（約 ${TPING_R}m 以内）。デコイ・全速・深度変更・海底すれすれ・砂煙のかげで逃げてください`);
+      if (typeof say === 'function') say(`魚雷探信音、方位${sayNum(bearingTo(me, t.x, t.z))}`, true);
+    }
+    tpingHeard.set(t.id, H);
+  }
+  for (const id of tpingHeard.keys()) if (!torps.some((t) => t.id === id)) tpingHeard.delete(id);
+}
 function stepVoice(dt) {
   stepBeep(dt);
+  stepTorpPings(dt);
   voiceT -= dt;
   if (voiceT > 0) return;
   voiceT = 0.5;
@@ -18651,7 +18759,7 @@ function subHelpPages() {
 <ul><li>下の操艦パネルの数字（▲▼）で <b>角度・速力・深度</b> を決めます。速力と深度はすぐ効きます。</li>
 <li><b>取舵</b>（左）／<b>面舵</b>（右）：決めた角度だけ回ります（もう一度押すと止まる）。<b>針路</b>：角度の数字を方位（0〜360°、北＝0°＝地図の上）として、その向きへ近いほうから回ります。</li>
 <li><b>逆進</b>：速力を 0 より下（マイナス）にすると、スクリューを逆に回して後ろへ進みます（最高速度の 4 割まで）。進んでいるときにマイナスにすると、短い距離で止まるブレーキにもなります。</li>
-<li><b>機関停止</b>：速力 0。惰性ですべり、水の抵抗でゆっくり止まります（このあいだは無音。音を追う誘導魚雷からも聞こえません）。</li>
+<li><b>機関停止</b>：速力 0。惰性ですべり、水の抵抗でゆっくり止まります（このあいだは無音。音を追う誘導魚雷の耳にも聞こえません。ただし誘導魚雷が ${TPING_R}m まで近づくと、ピンの反響で見つかります）。</li>
 <li>重い艦ほど回頭・加速・減速に時間がかかります。HP が減ると最高速度が下がります。</li></ul>
 <h4>パソコンのキー</h4>
 <table><tr><th>キー</th><th>すること</th></tr>
@@ -18720,7 +18828,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <h4>種類</h4>
 <table><tr><th>種類</th><th>速さ</th><th>はたらき</th></tr>
 <tr><td>弾頭</td><td>最高 ${Math.round(TORP_SPEED / KT)} kt</td><td>決めた方位・深度へまっすぐ。「爆発する距離」（20m〜${WAR_RANGE / 1000}km）で爆発。当たっても爆発。</td></tr>
-<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう。<b>無音航行でも機関が動いている艦は追われる</b>。逃げるには機関停止するか、ほかの魚雷の爆発で誘爆させる）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）／<b>🧵 有線</b>（下の説明）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
+<tr><td>誘導</td><td>最高 ${Math.round(GUIDE_SPEED / KT)} kt</td><td>プログラムを選ぶ：<b>🎧 音を追う</b>（前 ±80°・${SEEK_R}m 以内の音へ向かう。<b>無音航行でも機関が動いている艦は追われる</b>。さらに ${TPING_R}m まで近づくと<b>自分でピンを打ち、機関停止した艦も見つける</b>。ピンは相手に聞こえ、デコイ・海底の反響・砂煙にだまされる）／<b>📍 通過点</b>（レーダーで最大 3 つ。最後の点からはまっすぐ、音は追わない）／<b>🧵 有線</b>（下の説明）。「自爆する距離」も決められる（30000＝しない）。</td></tr>
 <tr><td>デコイ</td><td>自分の艦の最高速度</td><td>爆発しない。ソナーでは潜水艦とまったく同じに聞こえ、撃つ音も泡も出ない。${DECOY_RANGE / 1000}km 進むと消える。</td></tr></table>
 <p>どれも発射管を 10 ノットで出て、約 ${TORP_ACC_T} 秒で最高速度になります。</p>
 <h4>🧵 有線誘導（誘導魚雷のプログラム）</h4>
@@ -18750,12 +18858,13 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <tr><td>無音</td><td>${SILENT_KT.n} ノットまで・機関停止</td><td>${SILENT_KT.d} ノットまで・機関停止</td></tr>
 <tr><td>静か（${SONAR_QUIET_R / 1000}km まで）</td><td>${QUIET_KT.n} ノットまで</td><td>${QUIET_KT.d} ノットまで</td></tr>
 <tr><td>ふつうに聞こえる</td><td>それより速い</td><td>それより速い・充電中（ディーゼル）</td></tr></table>
-<ul><li>どちらも 注水の 10 秒・発射から 2 秒 は音が出ます。装填は無音です。</li><li>「無音」はソナーの話です。音を追う誘導魚雷（${SEEK_R}m 以内）は、無音航行でも機関が動いていれば聞きつけます。聞こえないのは機関停止のときだけです。</li>
+<ul><li>どちらも 注水の 10 秒・発射から 2 秒 は音が出ます。装填は無音です。</li><li>「無音」はソナーの話です。音を追う誘導魚雷（${SEEK_R}m 以内）は、無音航行でも機関が動いていれば聞きつけます。聞こえないのは機関停止のときだけです。ただし誘導魚雷（音を追う・有線）は ${TPING_R}m まで近づくとピンを打つので、止まっていても見つかります。</li>
 <li>魚雷はいつもレーダーに映ります。近づいたあと離れていった魚雷は 1500m 先で消えます。</li>
 </ul>
 <h4>💥 砂煙の音の壁</h4>
 <ul><li>魚雷が <b>海底か岸壁（崖・岸・海底の山）の ${SCREEN_NEAR}m 以内</b>で爆発すると、砂や堆積物が舞い上がって <b>音の壁</b>（半径 ${SCREEN_R}m・${SCREEN_LIFE} 秒）になります。<b>あなたから見て壁の方向（壁の向こうと壁の中）だけ</b>ソナーが聞こえなくなり、ほかの方向はふつうに聞こえます。レーダーに茶色の円と灰色の影で出ます。</li>
 <li>海の中ほどでの爆発は壁を作りません。</li>
+<li><b>誘導魚雷のピン</b>：砂煙ごし・砂煙の中では、見つける距離が ${TPING_R}m → 約 ${TPING_MUD_R}m に縮み、相手の位置を最大 ${TPING_MUD_ERR}m まちがえ、ときどき泥の反響を追って見失います。砂煙が薄れるにつれて元にもどります。<b>海底に弾頭魚雷を撃って砂煙を作り、機関停止で隠れる</b>逃げ方ができます（${TPING_MUD_R}m 以内まで来られると見つかります）。</li>
 <li>使いかた：<b>敵とのあいだの海底へ弾頭魚雷を撃って爆発させる</b>（深度を海底に合わせ、爆発する距離を敵の手前に）と、その方向が おたがい聞こえなくなります。そのすきに逃げる・回りこむ・近づく。</li>
 <li>ソナー・ピンガーの反響・ピンガーの音・ワイヤーの雑音・注水音、音を追う誘導魚雷の耳にも効きます（魚雷そのものはいつもレーダーに映る）。</li>
 <li>壁の中（爆発のすぐ近く）にいると、どの向きも聞こえません（ソナー 2 個で 30 秒。1 個ごとに −5 秒）。</li>
