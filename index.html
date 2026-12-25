@@ -621,14 +621,18 @@ body.helmOn .subbtns { flex-wrap: wrap; justify-content: flex-end; max-width: ca
 #map.wf #wfCv { display: block; }
 #map.wf:not(.big) #mapCv { display: none; }
 #map:not(.wf) .wfonly { display: none !important; }
-#map.big.wf { width: min(92vw, calc((100vh - 280px) / 1.51), 640px); }
+#map.big.wf { width: min(92vw, calc((100vh - 300px) / 1.21), 640px); width: min(92vw, calc((100dvh - 300px) / 1.21), 640px);
+  max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; box-sizing: border-box; }   /* 2026-12-25：スマホのアドレスバーで上下が隠れないように（dvh ＝ 見えている高さ） */
+#map.big.wf #mapCv { width: 72%; margin: 0 auto; }
+#map.big.wf #mapMode { white-space: normal; }
+#map.big.wf #sonar { max-height: 5.6em; overflow-y: auto; }
 @media (min-aspect-ratio: 1/1) {   /* 横長の画面：ウォーターフォールと推定図を横にならべる */
-  #map.big.wf { width: min(96vw, calc((100vh - 230px) * 2.97 + 18px)); }
+  #map.big.wf { width: min(96vw, calc((100vh - 230px) * 2.97 + 18px)); width: min(96vw, calc((100dvh - 230px) * 2.97 + 18px)); }
   #map.big.wf .cvs { display: flex; gap: 6px; align-items: flex-start; justify-content: center; }
   #map.big.wf #wfCv { flex: 1.97 1 0; min-width: 0; width: auto; margin: 0; }
   #map.big.wf #mapCv { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
 }
-@media (min-aspect-ratio: 1/1) and (max-height: 500px) { #map.big.wf { width: min(96vw, calc((100vh - 200px) * 2.97 + 18px)); } #map.big.wf #sonar { max-height: 48px; overflow: auto; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) { #map.big.wf { width: min(96vw, calc((100vh - 200px) * 2.97 + 18px)); width: min(96vw, calc((100dvh - 200px) * 2.97 + 18px)); } #map.big.wf #sonar { max-height: 48px; overflow: auto; } }
 #map .bigonly button:disabled { opacity: 0.45; cursor: default; }
 #map.big .mapcap { align-items: center; font-size: 13px; flex-wrap: wrap; row-gap: 4px; }
 #map.big #sonar { font-size: 13px; }
@@ -14912,7 +14916,7 @@ function updateMap(dt) {
   mapCx.beginPath(); mapCx.moveTo(C, C - 11); mapCx.lineTo(C + 7, C + 8); mapCx.lineTo(C - 7, C + 8); mapCx.closePath(); mapCx.fill(); mapCx.stroke();
   if (wf) drawWaterfall(v, big);
   el('wfBtn').textContent = wf ? '⭕ レーダー表示へ' : '🎚 ウォーターフォール表示へ';
-  el('mapMode').textContent = wf ? (big ? `🎚 横＝方位・縦＝時間（上がいま）／円は推定図 半径 ${fmtDist(RANGE)}` : `艦首 ${fmtB(H)}°`) : `艦首 ${fmtB(H)}°・半径 ${fmtDist(RANGE)}・円は ${fmtDist(RING)} ごと`;
+  el('mapMode').textContent = wf ? (big ? `🎚 横＝方位・縦＝時間／円は推定図 半径 ${fmtDist(RANGE)}` : `艦首 ${fmtB(H)}°`) : `艦首 ${fmtB(H)}°・半径 ${fmtDist(RANGE)}・円は ${fmtDist(RING)} ごと`;
   if (ag) {   // イージス艦：目標の一覧（大きく映して、印をタップで選ぶ）
     const t = targetNow(ag);
     const sh = t ? `目標：${t.name}（${ag.gunState || '照準中'}）` : big ? '印をタップして目標を選ぶ' : 'タップで拡大して目標を選ぶ';
