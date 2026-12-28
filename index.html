@@ -5066,21 +5066,84 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.Shad
 sky.renderOrder = -2;
 scene.add(sky);
 
-const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, fog: false });
-const clouds = new THREE.Group();
-scene.add(clouds);
-for (let i = 0; i < 9; i++) {
-  const g = new THREE.Group();
-  const a = (i / 9) * Math.PI * 2 + 0.3, r = 190 + (i % 3) * 60;
-  for (let j = 0; j < 5; j++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(8 + hash(i, j) * 6, 10, 7), cloudMat);
-    s.position.set((j - 2) * 9 + hash(j, i) * 4, hash(i + 9, j) * 4, hash(j + 3, i) * 8);
-    s.scale.y = 0.6;
-    g.add(s);
+/* ---- 雲（2026-12-27 作り直し）：世界の決まった場所に浮かぶ、ふんわりした雲。
+   前は 9 個の白い球の団子を自分のまわり 200m・高さ 100m に輪にして、毎フレーム自分といっしょに動かしていたので、
+   速く動くとついてきて、上から見ると団子の輪が見えていた。
+   いまは 1.4km ごとのマスに、マスの番号から決まる雲を置く（だれの画面でも同じ場所）。高さ 600〜2,000m。
+   1 つの雲は、ぼかした雲の絵の板（いつもカメラの方を向く）を何枚も重ねたもの。風で西から東へゆっくり流れ、
+   天気がくもりに近いほど雲のあるマスが多くなる。近づくと薄くなるので、中を通り抜けても画面が白く埋まらない。
+   描くのは 1 回（InstancedBufferGeometry）。カメラの遠い面より先の雲も、遠い面に貼りつけて描く。 ---- */
+const cloudMat = { color: new THREE.Color(0xffffff) };   // 色は昼夜・天気の計算がここに入れる
+const CLD = { CELL: 1400, R: coarse ? 6000 : 8000, MAX: coarse ? 900 : 1600, PUFF: coarse ? 0.65 : 1, SPD: 4, DIR: new THREE.Vector3(0.8, 0, 0.6), t: -1, cov: -1, dBuild: 0 };
+const clouds = (() => {
+  // ぼかした雲の絵（白、ふちは透明）
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const cx = cv.getContext('2d');
+  for (let k = 0; k < 26; k++) {
+    const a = hash(k, 51) * Math.PI * 2, r = Math.sqrt(hash(k, 52)) * 30, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r * 0.8, rr = 18 + hash(k, 53) * 18;
+    const g = cx.createRadialGradient(x, y, 0, x, y, rr);
+    g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(0.6, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.fillStyle = g; cx.fillRect(0, 0, 128, 128);
   }
-  g.position.set(Math.cos(a) * r, 70 + (i % 4) * 12, Math.sin(a) * r);
-  g.lookAt(0, g.position.y, 0);
-  clouds.add(g);
+  const tex = new THREE.CanvasTexture(cv);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  CLD.pos = new Float32Array(CLD.MAX * 3); CLD.inf = new Float32Array(CLD.MAX * 3);   // inf = 大きさ・回転・明るさ（下 0〜上 1）
+  geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(CLD.pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('iInf', new THREE.InstancedBufferAttribute(CLD.inf, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.instanceCount = 0;
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uMap: { value: tex }, uCol: { value: cloudMat.color }, uFog: { value: new THREE.Color() }, uDrift: { value: new THREE.Vector3() }, uR: { value: CLD.R - CLD.CELL } },
+    vertexShader: `attribute vec3 iPos; attribute vec3 iInf; uniform vec3 uDrift; uniform float uR;
+      varying vec2 vUv; varying float vA, vSh, vF;
+      void main(){
+        vec3 wp = iPos + uDrift; float sz = iInf.x, c = cos(iInf.y), s = sin(iInf.y);
+        vec4 mv = viewMatrix * vec4(wp, 1.0);
+        mv.xy += vec2(c * position.x - s * position.y, s * position.x + c * position.y) * sz;
+        gl_Position = projectionMatrix * mv;
+        gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99995);   // 遠い面より先でも消さない
+        float d = distance(wp, cameraPosition), dh = length(wp.xz - cameraPosition.xz);
+        vA = (1.0 - smoothstep(uR * 0.75, uR, dh)) * smoothstep(sz * 0.25, sz * 0.9, d);   // 遠く・とても近くでは薄く
+        vF = smoothstep(0.0, uR, d) * 0.45; vSh = mix(0.74, 1.12, iInf.z) * mix(0.88, 1.06, position.y + 0.5); vUv = uv;
+      }`,
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uCol; uniform vec3 uFog; varying vec2 vUv; varying float vA, vSh, vF;
+      void main(){ float a = texture2D(uMap, vUv).a * vA; if (a < 0.005) discard; gl_FragColor = vec4(mix(min(uCol * vSh * 1.15, vec3(1.0)), uFog, vF), min(1.0, a * 1.5)); }`,
+  });
+  const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = 5;
+  return m;
+})();
+scene.add(clouds);
+// 雲の板を並べなおす（0.3 秒ごと。並べるときにカメラから遠い順に並べるので、重なりもきれい）
+function updateClouds() {
+  const D = Date.now() / 1000 * CLD.SPD, cp = camera.position, w = WX && WX.now, cov = 0.3 + 0.65 * (w ? w.cloud : 0.3);
+  const u = clouds.material.uniforms; u.uFog.value.copy(scene.fog.color);
+  if (CLD.t >= 0 && clock.elapsedTime - CLD.t < 0.3 && Math.abs(cov - CLD.cov) < 0.02) { u.uDrift.value.copy(CLD.DIR).multiplyScalar(D - CLD.dBuild); return; }
+  CLD.t = clock.elapsedTime; CLD.cov = cov; CLD.dBuild = D; u.uDrift.value.set(0, 0, 0);
+  const C = CLD.CELL, dx = CLD.DIR.x * D, dz = CLD.DIR.z * D, ox = Math.floor(dx / C), oz = Math.floor(dz / C), fx = dx - ox * C, fz = dz - oz * C;
+  const lx = cp.x - fx, lz = cp.z - fz, n0 = Math.ceil(CLD.R / C) + 1, ix0 = Math.floor(lx / C), iz0 = Math.floor(lz / C), list = [];
+  for (let i = -n0; i <= n0; i++) for (let j = -n0; j <= n0; j++) {
+    const ix = ix0 + i, iz = iz0 + j, gx = ix - ox, gz = iz - oz;   // gx,gz = 流れている雲のマスの番号（ずっと同じ）
+    if (hash(gx * 3 + 11, gz * 7 + 5) > cov) continue;
+    const x = (ix + 0.5 + (hash(gx, gz + 91) - 0.5) * 0.6) * C + fx, z = (iz + 0.5 + (hash(gx + 37, gz) - 0.5) * 0.6) * C + fz;
+    if (Math.hypot(x - cp.x, z - cp.z) > CLD.R) continue;
+    const W = 260 + hash(gx + 5, gz + 13) * 520, H = W * (0.3 + hash(gx + 2, gz + 29) * 0.3), y0 = 600 + hash(gx + 7, gz + 3) * 1000, ang = hash(gx + 9, gz + 41) * Math.PI;
+    const ca = Math.cos(ang), sa = Math.sin(ang), np = Math.max(3, Math.round((6 + hash(gx + 4, gz + 17) * 9) * CLD.PUFF));
+    for (let k = 0; k < np; k++) {
+      const r1 = hash(gx * 13 + k, gz * 5 + 1), r2 = hash(gx * 7 + 3, gz * 11 + k), r3 = hash(k * 17 + gx, gz + k * 3), r4 = hash(gx + k * 29, gz * 3 + 7);
+      const a = r1 * Math.PI * 2, rr = Math.sqrt(r2), px = Math.cos(a) * rr * W * 0.5, pz = Math.sin(a) * rr * W * 0.3;
+      const hp = (1 - rr * rr) * H * (0.25 + 0.75 * r3), sz = W * (0.45 + 0.35 * (1 - rr)) * (0.75 + 0.5 * r4);
+      list.push(x + px * ca - pz * sa, y0 + hp + sz * 0.2, z + px * sa + pz * ca, sz, r4 * 6.283, hp / Math.max(1, H));
+    }
+  }
+  const N = Math.min(CLD.MAX, list.length / 6), ord = new Array(list.length / 6);
+  for (let i = 0; i < ord.length; i++) { const b = i * 6, ex = list[b] - cp.x, ey = list[b + 1] - cp.y, ez = list[b + 2] - cp.z; ord[i] = [ex * ex + ey * ey + ez * ez, b]; }
+  ord.sort((p, q) => q[0] - p[0]);   // 遠い順
+  const st = ord.length - N;   // 多すぎたら遠いものからはぶく
+  for (let i = 0; i < N; i++) { const b = ord[st + i][1]; CLD.pos.set([list[b], list[b + 1], list[b + 2]], i * 3); CLD.inf.set([list[b + 3], list[b + 4], list[b + 5]], i * 3); }
+  const g = clouds.geometry; g.instanceCount = N; g.attributes.iPos.needsUpdate = true; g.attributes.iInf.needsUpdate = true;
 }
 
 /* ---- 昼と夜：ワールドの 1 日は実際の 40 分（2026-11-03 から。それまでは 1 時間）。時計を全員でそろえるので、だれの画面でも同じ時刻 ---- */
@@ -5154,7 +5217,7 @@ function updateAtmosphere() {
     scene.background = null;
   }
   sky.visible = clouds.visible = !underwater;
-  sky.position.set(camera.position.x, Math.max(0, camera.position.y - 200), camera.position.z); stars.position.copy(sky.position); clouds.position.set(camera.position.x, 0, camera.position.z);
+  sky.position.set(camera.position.x, Math.max(0, camera.position.y - 200), camera.position.z); stars.position.copy(sky.position); if (!underwater) updateClouds();
   water.position.set(Math.round(camera.position.x / 5) * 5, SEA, Math.round(camera.position.z / 5) * 5);
   { const ws = 1 + Math.max(0, camera.position.y - 100) / 120; water.scale.set(ws, ws, 1); }   // 高い所からは海を広く
   stars.visible = !underwater && starMat.opacity > 0.01;
