@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>潜水艦バトル</title>
+<title>我、敵艦発見せり</title>
 <script>
 // ===== つなぐ先（Supabase の Project Settings → API）=====
 // 空のままだと、ひとりで遊ぶだけになります。anon public キーはページに書いてよい公開用のキーです。
@@ -863,7 +863,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 #sgTitle .aibtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 #sgTitle .aibtns .mi { width: auto; }
 #sgTitle #aiStart { display: grid; gap: 4px; }
-#sgHome { position: fixed; z-index: 6; right: 12px; top: 58px; font: 800 13px var(--font-ui); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+#sgHome[hidden] { display: none; }
 /* World の機能のボタンは使わないので出さない */
 #menu > .mgrid, #moveList, #monList, #wildList, #plList, #seacatBtn, #autoBtn, #semiBtn, #lampMenu, #jetMenu, #myBtn, #myList, #subMenu [data-sp="subExit"], #subMenu [data-sp="mapBtn"], #vehMenu [data-proxy="subExit"], #prompt { display: none !important; }
 </style>
@@ -892,6 +892,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 </div>
 
 <div class="side">
+  <button class="pill" id="sgHome" type="button" hidden title="タイトルにもどる">🏠</button>
   <button class="pill" id="viewBtn" type="button" title="前方視点 ⇄ 後方視点（好きな角度のときは前方へ）・Q キー／ダブルクリックでも">視点</button>
   <button class="pill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">☰ <span id="whoN">ひとり</span></button>
 </div>
@@ -1295,7 +1296,6 @@ let busRide = null;
 const SOLID = { hit: false, nx: 0, nz: 0, dy: 0, k: null, o: null };
 const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)}km` : `${Math.round(m / 10) * 10}m`);
 const KB = { map: 'KeyM', swap: '', run: 'ShiftLeft', jump: 'Space', atk: '' };
-const BIZ_NET = {};
 const PL = { hp: 1, wear: [], job: null, ac: 0, acK: null };
 const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const keyName = (c) => !c ? '—' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) : c;
@@ -1309,7 +1309,6 @@ const plCanAct = () => false;
 const SEMI = { on: false };
 function nearBusDoor() { return null; }
 const WILD = { ms: new Map(), hid: new Set() };
-const WMAP = { open: false, msl: null };
 const TOWN = { occ: null, OCC: 1 };
 const JET_RE = { nose: /(?!)/, main: /(?!)/, flap: /(?!)/, slat: /(?!)/, spoiler: /(?!)/ };
 const PL_WP = {};
@@ -1331,15 +1330,10 @@ const solidFloor = () => -Infinity;
 const buses = [];
 function busLocalToWorld() { return null; }
 function monSnd() { return null; }
-function carSaleIn() { return null; }
-function bizTradeIn() { return null; }
-function bizNetEvent() { return null; }
-function wildKillsIn() { return null; }
 const pitE = new THREE.Euler(0, 0, 0, 'YXZ');
 const BIZ_G = null;
 const lineLabel = () => '';
 function openWmap() { showMsg('このゲームでは地図からの指定はまだ使えません'); }
-function drawWmap() { return null; }
 const _mc = new THREE.Vector3();
 function obsSmash() { return null; }
 function monEmit() { return null; }
@@ -1348,14 +1342,10 @@ const OBS = { list: [] };
 function monBoom() { return null; }
 const canAuto = () => false;
 function rigJet() { return null; }
-const JOBS = {};
-const plOnFoot = () => false;
 function regClimbs() { return null; }
 function openPachi() { return null; }
 function closePachi() { return null; }
 function addMonsterFromBuffer() { return null; }
-function loadSharedMonster() { return null; }
-function movedSharedMonster() { return null; }
 function pgTryQuit() { return null; }
 const TP = { open: false };
 const KB_V = { map: 'KeyM' };
@@ -1385,16 +1375,6 @@ const RUNS = [];
 const plW = () => ({ k: null });
 function jetBits() { return null; }
 const trafficReady = () => true;
-const msndFilesOf = () => [];
-function bizTradeFlush() { return null; }
-function memRowOk() { return null; }
-function memKey() { return null; }
-function bizMemSync() { return null; }
-function bizMemEvent() { return null; }
-function bizNetLoad() { return null; }
-function onPvpNet() { return null; }
-function onMonNet() { return null; }
-function onDigNet() { return null; }
 function jetEye() { return null; }
 const pitQ = new THREE.Quaternion();
 function cargoAction() { return null; }
@@ -1672,7 +1652,6 @@ function looksLikePair(root, obj) {
 }
 // ハンドルで曲がるのは、名前に「前」がつくタイヤだけ（6 輪・8 輪の中・後ろは曲がらない）
 const FRONT_W = new Set(['F', 'FR', 'FL', 'F2R', 'F2L']), REAR_W = new Set(['R', 'RR', 'RL', 'R2R', 'R2L']);
-const CAR_LIMITS = { length: 7, width: 3.5, height: 4, rMin: 0.1, rMax: 1.0 }, TRUCK_LIMITS = { length: 12.5, width: 3.5, height: 4.2 };
 const BED_RE = /^(荷台|cargo|truck[ _-]?bed|bed)/i;
 /* ---- 自動車の種類（「glTF を置く」→ 乗り物 → 自動車 で選ぶ。販売店の種類もこれ）
    .glb は部品の名前とカスタムプロパティだけ。種類ごとの動き（荷台を上げる・ドラムが回る…）はワールドが決める。
@@ -2088,35 +2067,6 @@ function mpApply(M) {
 // ぶら下がる部品：毎コマ、親（の箱）の向きのかたむきを打ち消して、真下を向ける。つった所（書き出した位置）を中心に振り子のようにゆれる
 const _hQ = new THREE.Quaternion(), _hT = new THREE.Quaternion(), _hS = new THREE.Quaternion(), _hQx = new THREE.Quaternion(), _hP = new THREE.Vector3(), _hW = new THREE.Vector3(), _hV = new THREE.Vector3(), _hSc = new THREE.Vector3(), _hU = new THREE.Vector3();
 const H_UP = new THREE.Vector3(0, 1, 0), H_X = new THREE.Vector3(1, 0, 0), H_Z = new THREE.Vector3(0, 0, 1);
-function mpHang(M, dt) {
-  for (const p of M.hang) {
-    const g = p.pv, host = g.parent;
-    if (!host) continue;
-    host.updateWorldMatrix(true, false);
-    host.matrixWorld.decompose(_hP, _hQ, _hSc);
-    _hT.setFromUnitVectors(_hU.copy(H_UP).applyQuaternion(_hQ), H_UP);   // 親のかたむきを打ち消す
-    const top = host.localToWorld(_hW.copy(p.p0));   // つった所（ワイヤーの上のはし）
-    // ゆれ：つった所の加速度で、振り子が動く
-    const S = p.sw, h = Math.min(Math.max(dt, 1e-3), 0.05);
-    if (S.pP) { const v = _hV.copy(top).sub(S.pP).divideScalar(h); S.acc.lerp(v.clone().sub(S.pV).divideScalar(h).clampLength(0, 6), 0.12); S.pV.copy(v); S.pP.copy(top); }
-    else S.pP = top.clone();
-    let down = 0;
-    for (const a of p.axes) if (p.type === 'move') down += Math.abs(a.val);
-    const L = Math.max(0.5, down + 0.3), n = Math.ceil(h / 0.01), k = h / n;
-    for (let i = 0; i < n; i++) {
-      S.vx += (-(9.8 / L) * Math.sin(S.x) - (S.acc.x / L) * Math.cos(S.x) - 4 * S.vx) * k; S.x = THREE.MathUtils.clamp(S.x + S.vx * k, -0.35, 0.35);
-      S.vz += (-(9.8 / L) * Math.sin(S.z) - (S.acc.z / L) * Math.cos(S.z) - 4 * S.vz) * k; S.z = THREE.MathUtils.clamp(S.z + S.vz * k, -0.35, 0.35);
-    }
-    if (CP.links.some((Lk) => Lk.k.o === p.o && Lk.hang)) { S.x *= 0.8; S.z *= 0.8; S.vx = S.vz = 0;   // 物をつっているフックは、物のほうがゆれる（2 つ重ねてゆらさない）
-    }
-    _hS.setFromAxisAngle(H_Z, S.x).multiply(_hQx.setFromAxisAngle(H_X, -S.z)).multiply(_hT).multiply(_hQ);   // 世界の向き（回転の前）
-    const pos = top;
-    for (const a of p.axes) if (p.type === 'move') pos.addScaledVector(_hV.copy(a.vec).applyQuaternion(_hS), a.val);
-    g.position.copy(host.worldToLocal(pos));
-    for (const a of p.axes) if (p.type === 'rot') _hS.multiply(_mpQ.setFromAxisAngle(a.vec, a.val * Math.PI / 180));
-    g.quaternion.copy(_hQ.invert().multiply(_hS));
-  }
-}
 /* ================= まとめ更新（2026-11-16）：エフェクト・発射／切り離し・中に入れる・航空機の種類・ローター・ギア・スペックと重さ =================
    .glb はデータだけ（部品の名前とカスタムプロパティ）。動き・見た目・計算はぜんぶワールドのほう。プレイヤーのコードは動かさない。
    どれも書かなければ自動。カスタムプロパティは「上書き」だけ。 */
@@ -2991,7 +2941,6 @@ function showSpec(v) {
   el('specDlg').hidden = false;
 }
 
-function stepHangParts(dt) { for (const v of vehicles) { const M = v.item.moves; if (M && M.hang && M.hang.length && !v.sunk) mpHang(M, dt); } }
 // ボタンの機能（ゲームに登録された機能）。あとで足せるように表にしておく
 //   toggle：押すたびに ON／OFF（ON で部品は 最大か最小 へ、ライトはつく。OFF ではじめの位置へ、ライトは消える）
 //   hold：押している間だけ、選んだ向きに動く（何度押しても同じ向き）  home：はじめの位置にもどす
@@ -3772,7 +3721,6 @@ function openSubDesign(item, c0, title) {
     show(); dlg.hidden = false;
   });
 }
-function subCfgParse(txt) { try { const o = typeof txt === 'string' && txt.length < 400 ? JSON.parse(txt) : null; return o && o.sc && typeof o.sc === 'object' ? o.sc : null; } catch (e) { return null; } }
 const subScOf = (v) => (v && v.item && v.item.def.vehicle.sc) || null;
 const subAmmoOf = (v) => { const c = subScOf(v); return c ? { war: c.war, guide: c.guide, decoy: c.decoy } : Object.assign({}, AMMO); };
 const tgtKOf = (v) => { const c = subScOf(v); return c ? subTgtK(c, subHp(v) / hpMaxOf(v)) : 1; };
@@ -4028,12 +3976,6 @@ function seaHeight(x, z) {
 const rawHeight = seaHeight, rawHeight0 = seaHeight;
 const T_DAY = 2400;   // 1 日＝40 分（空の明るさ用）
 const gameHM = (sec) => { const m = Math.floor(((((sec % T_DAY) + T_DAY) % T_DAY) / T_DAY) * 1440); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
-function seaNameAt(x, z) { return z < -9000 ? '氷山の海' : '外洋'; }
-function placeAt(x, z) {
-  let best = null, bd = Infinity;
-  for (const p of PLACES) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
-  return best && bd < 4000 ? `${best.name}の近く` : seaNameAt(x, z);
-}
 // 地面（橋・トンネルはない）
 const groundAt = (x, z) => heightAt(x, z);
 const camTunnel = () => false;
@@ -4042,25 +3984,7 @@ const camTunnel = () => false;
    みんなで同じ形：すぐに 'dig' で知らせ、digs 表（supabase-update-17.sql）にも書く。あとから来た人は表から読む */
 const DIG = { m: new Map(), ch: new Set(), MIN: -6, MAX: 4, STEP: 0.25 };
 const digKey = (gi, gj) => gi * 32768 + gj;
-function digChunksOf(gi, gj, f) {   // その点が入っている区画（ふちの点は となりの区画にも入っている）
-  const ci = Math.floor(gi / 64), cj = Math.floor(gj / 64);
-  for (const a of gi % 64 === 0 && ci > 0 ? [ci, ci - 1] : [ci]) for (const b of gj % 64 === 0 && cj > 0 ? [cj, cj - 1] : [cj]) f(a, b);
-}
 // 差を決める（どこから来た値でも、ここで範囲にする）。地形を作り直すのは、その区画だけ
-function digApply(key, d) {
-  if (!Number.isInteger(key) || key < 0 || !Number.isFinite(d)) return false;
-  const gi = Math.floor(key / 32768), gj = key % 32768;
-  if (gi > (X1 - X0) / CELL || gj > (Z1 - Z0) / CELL) return false;
-  d = Math.round(THREE.MathUtils.clamp(d, DIG.MIN, DIG.MAX) * 100) / 100;
-  if ((DIG.m.get(key) || 0) === d) return false;
-  if (Math.abs(d) < 0.005) DIG.m.delete(key); else DIG.m.set(key, d);
-  digChunksOf(gi, gj, (ci, cj) => {
-    const k = ci * 4096 + cj; DIG.ch.add(k); chunkCache.delete(k);
-    const t = tiles.get(k); if (t) t.lod = -1;
-  });
-  lastCK = null; lastCD = null;
-  return true;
-}
 /* 高さは 128m 四方の区画ごとに、使うときに作って覚えておく（2m 格子）。古い区画から忘れる */
 const CH = 64, CHM = CH * CELL, CHN = CH + 1;   // 区画 = 64 マス = 128m
 const chunkCache = new Map();
@@ -4330,7 +4254,6 @@ function calOf(n) {   // n 日目の日付
   const t = n + CAL_OFF, doy = t % CAL_YEAR, mi = calMonthOf(doy), m = mi + 1, d = doy - CAL_MSTART[mi] + 1, w = (n + 1) % 7;   // 1 日目は 1 年 11 月 1 日（月曜）
   return { n, year: Math.floor(t / CAL_YEAR) + 1, m, d, w, week: WEEK[w], season: m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬', holiday: w === 0 || w === 6 };
 }
-const calText = (c) => `${c.year}年${c.m}月${c.d}日（${c.week}）`;
 // 月の平均気温（1〜12 月）と、雨の降りやすさ。月のまん中から次の月のまん中へ直線でつなぐ
 const MONTH_T = [2, 3, 7, 13, 18, 22, 26, 27, 23, 17, 10, 4];
 const MONTH_WET = [-0.06, -0.04, 0, 0.02, 0.02, 0.16, 0.04, -0.02, 0.06, 0.0, -0.04, -0.06];
@@ -4362,24 +4285,6 @@ function weatherAt(T) {
 const gameHourT = () => gameDayF() * 24;
 // 1 日の天気のまとめ（経済・新聞・天気予報）：24 時間ぶんを 1 時間ごとに見る
 const wxDayCache = new Map();
-function wxDay(n) {
-  let s = wxDayCache.get(n); if (s) return s;
-  s = { n, sun: 0, rainH: 0, rainSum: 0, snowH: 0, stormH: 0, tMax: -99, tMin: 99, tAvg: 0, windMax: 0, kinds: {} };
-  for (let h = 0; h < 24; h++) {
-    const w = weatherAt(n * 24 + h + 0.5);
-    if (w.cloud < 0.4) s.sun++;
-    if (w.rain > 0.05) { s.rainH++; s.rainSum += w.rain; if (w.snow) s.snowH++; }
-    if (w.storm > 0.3) s.stormH++;
-    s.tMax = Math.max(s.tMax, w.temp); s.tMin = Math.min(s.tMin, w.temp); s.tAvg += w.temp / 24; s.windMax = Math.max(s.windMax, w.wind);
-    if (h >= 6 && h < 20) s.kinds[w.kind] = (s.kinds[w.kind] || 0) + 1;
-  }
-  // 昼の天気（いちばん長かったもの。雨・雪・台風は 3 時間以上でそれ）
-  const k = s.kinds, wet = s.stormH >= 3 ? 'storm' : (k.snow || 0) >= 3 ? 'snow' : (k.thunder || 0) >= 2 ? 'thunder' : (k.heavy || 0) >= 3 ? 'heavy' : ((k.rain || 0) + (k.heavy || 0)) >= 3 ? 'rain' : null;
-  s.kind = wet || Object.keys(k).sort((a, b) => k[b] - k[a])[0] || 'sun';
-  s.tMax = Math.round(s.tMax); s.tMin = Math.round(s.tMin);
-  wxDayCache.set(n, s); if (wxDayCache.size > 200) wxDayCache.delete(wxDayCache.keys().next().value);
-  return s;
-}
 // 積もった雪（0〜1）：この 30 時間の雪 − 気温でとける
 function snowCover(T) {
   let c = 0;
@@ -4780,8 +4685,6 @@ const WEAR = {
 const WEAR_SLOTS = [['top', '上'], ['bottom', '下'], ['feet', '足']];
 const wearOwned = (id) => !!WEAR[id] && (!WEAR[id].price || (PL.wear || []).includes(id));
 const wearOk = (id) => wearOwned(id) && (!WEAR[id].job || WEAR[id].job === PL.job) && lvOk(WEAR[id]);   // 2026-12-03：職業の服（2026-12-04：レベルも）
-const wearWhy = (id) => { const W = WEAR[id]; return !W ? '' : W.job && W.job !== PL.job ? `${JOBS[W.job].n}専用` : !lvOk(W) ? `Lv${W.lv}から` : ''; };
-function plDef() { let d = 0; for (const [sl] of WEAR_SLOTS) { const W = WEAR[myLook[sl][0]]; if (W && lvOk(W)) d += W.def || 0; } return d; }
 // 2026-12-03：生まれつきの見た目（目・肌・髪型・髪の色）は、一度決めたら変えられない。これから 散髪屋（髪型・髪の色）・整形外科（目・肌）で変えられるようにする
 const LOOK_BODY = [['eye', '目'], ['skin', '肌の色'], ['hair', '髪型'], ['hc', '髪の色']];
 function defaultLook(col) { return { eye: 0, skin: 1, hair: 0, hc: 0, top: ['tshirt', col || '#3d8bff'], bottom: ['shorts', '#3a4150'], feet: ['sandals', '#7a5236'] }; }
@@ -5006,27 +4909,11 @@ function avWpGeo(k) {
    ・ねらって撃つ・投げる・切るスキル：上半身と腕だけ 敵へ向ける。体の向きから 左右 90° まで（その外の敵には当たらない）→ AIM.rel
    ・まわり全部への技（回転斬り・剣の嵐・一斉射撃など）：見かけだけ 体ごと回す → AIM.off（player.face は そのまま） */
 var AIM = { rel: 0, relT: -1, off: 0, offT: -1, cur: 0, up: 0 };
-const AIM_ARC = Math.PI / 2;
-function plAngTo(p) { return wrapA(Math.atan2(p.x - player.pos.x, p.z - player.pos.z) - player.face); }
 // 前の左右 90° にいる？（体の大きい敵は はしが入っていればよい）
-function plInArc(t) { const d = Math.hypot(t.pos.x - player.pos.x, t.pos.z - player.pos.z), r = t.tw ? t.K.r : monRad(t); return d <= r || Math.abs(plAngTo(t.pos)) <= AIM_ARC + Math.atan2(r, d); }
 // 腕だけ p へ（±90° まで）。かえす値：ねらう向き（世界）
-function plAim(p, hold = 0.7) { AIM.rel = THREE.MathUtils.clamp(plAngTo(p), -AIM_ARC, AIM_ARC); AIM.relT = clock.elapsedTime + hold; return player.face + AIM.rel; }
 // 見かけだけ 体ごと p へ（全方位の技）
-function plLook(p, hold = 0.7) { AIM.off = plAngTo(p); AIM.offT = clock.elapsedTime + hold; AIM.relT = -1; return player.face + AIM.off; }
 // 見かけだけ くるっと回る（回転斬り）
-function plSpinVis(da, hold = 0.45) { AIM.cur += da; AIM.off = AIM.cur; AIM.offT = clock.elapsedTime + hold; AIM.relT = -1; }
 // 毎フレーム：見かけの向き（体の向きとの差）を返す。上半身のひねりは avatar の aimY へ
-function stepAim(dt) {
-  const now = clock.elapsedTime, k = 1 - Math.exp(-14 * dt);
-  if (!plOnFoot() || PL.hp <= 0) AIM.relT = AIM.offT = -1;
-  if (now >= AIM.offT) AIM.cur = wrapA(AIM.cur);
-  AIM.cur += wrapA((now < AIM.offT ? AIM.off : 0) - AIM.cur) * k;
-  if (Math.abs(AIM.cur) < 1e-3 && now >= AIM.offT) AIM.cur = 0;
-  AIM.up += ((now < AIM.relT ? AIM.rel : 0) - AIM.up) * k;
-  const a = avatar.userData.av; if (a) a.aimY = AIM.up;
-  return AIM.cur;
-}
 // 持たせる武器（null で持たない）。ふる・撃つ・掘る：avAct
 function avWeapon(g, k) { const a = g.userData.av; if (a) a.wp = AV_WP[k] || null; }
 function avAct(g, kind, dur) { const a = g.userData.av; if (a) a.act = { k: kind, t: 0, dur: dur || (kind === 'sw' ? 0.42 : kind === 'gun' ? 0.55 : 0.7) }; }
@@ -5373,7 +5260,6 @@ function surfTop(x, z, yMax, skip, skip2) {
 // その乗り物の面のうち、yMax より下でいちばん高いもの（なければ -Infinity）
 function surfUnder(v, x, z, yMax) { let best = -Infinity; for (const P of v.item.hf || []) { const y = hfAt(P, x, Math.min(yMax, v.y + 1), z, yMax); if (y <= yMax && y > best) best = y; } return best; }
 // その乗り物だけの、いちばん上の面（ぶつかる判定用）
-function surfOf(v, x, z) { let best = -Infinity; for (const P of v.item.hf || []) best = Math.max(best, hfAt(P, x, v.y + 1, z)); return best; }
 // 乗っている物（人・置物・止まった車）の「下の乗り物」をおぼえる／外す
 function setBase(o, s) {
   if (!s) { o.base = null; return; }
@@ -5509,7 +5395,6 @@ function cpSkipOf(host, k) {
 const CP_REACH = 0.7, CP_PAD = 0.25, CP_SLACK = 0.15, CP_G = 9.8;
 const _cpT = new THREE.Vector3(), _cpA = new THREE.Vector3(), _cpV = new THREE.Vector3(), _cpW = new THREE.Vector3(), _cpP = new THREE.Vector3();
 const _cpQ = new THREE.Quaternion(), _cpQx = new THREE.Quaternion(), _cpQy = new THREE.Quaternion(), _cpM = new THREE.Matrix4(), _cpE = new THREE.Euler(0, 0, 0, 'YXZ');
-const CP_AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 const cpWorld = (o, out) => { o.updateWorldMatrix(true, false); return out.setFromMatrixPosition(o.matrixWorld); };
 const cpCps = (o) => (o && o.item && o.item.moves && o.item.moves.cps) || [];
 // 乗り物・置物の形の箱（root から見た向きで。1 回だけ計算）
@@ -5638,107 +5523,7 @@ function cpEncode() {
   return out.length ? out : null;
 }
 // ほかの人の乗り物：届いた cp に合わせて、つなぐ・はずす
-function cpRemote() {
-  for (const v of vehicles) {
-    const cp = v.remote && v.remote.cp && cpCps(v).length ? v.remote.cp : null;
-    const key = cp ? JSON.stringify(cp) : '';
-    if ((v.cpKey || '') === key) continue;
-    v.cpKey = key;
-    for (const L of CP.links.filter((x) => !x.mine && x.own === v)) cpRelease(L);
-    if (!cp) continue;
-    const made = [];
-    for (const e of cp) {
-      const host = e[3] < 0 ? v : made[e[3]] && made[e[3]].tgt, k = host && cpCps(host)[e[2]];
-      const tgt = e[0] === 'v' ? vehicles.find((u) => u.id != null && String(u.id) === e[1]) : props.find((p) => p.id != null && String(p.id) === e[1]);
-      if (!k || !tgt || tgt.cpL || tgt === ride || (e[0] === 'p' && !tgt.loose)) { made.push(null); continue; }
-      made.push(cpMake(v, host, k, { tk: e[0], o: tgt, ta: null }, false, e.slice(4, 8)));
-    }
-  }
-}
 // 1 本のつなぎを 1 コマ動かす
-function cpStep(L, dt) {
-  const o = L.tgt, root = o.item.root, sc = root.scale, car = L.tk === 'v';
-  const T = cpWorld(L.k.o, _cpT); T.y -= L.slack;
-  const aS = _cpA.copy(L.a).multiply(sc);
-  // 引っぱる点の加速度（振り子をゆらす）
-  if (L.pT) {
-    const v = _cpV.copy(T).sub(L.pT).divideScalar(Math.max(dt, 1e-3));
-    L.acc.lerp(_cpW.copy(v).sub(L.pV).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 6), 0.12);   // ゆれは小さく（はげしく暴れないように）
-    L.pV.copy(v); L.pT.copy(T);
-  } else { L.pT = T.clone(); L.pV.set(0, 0, 0); }
-  const yaw0 = car ? o.h : L.yaw, px0 = car ? o.pos.x : root.position.x, pz0 = car ? o.pos.y : root.position.z, py0 = car ? o.y : root.position.y;
-  // 回る中心：車は つないだ側と反対の車軸（トレーラーのように）、置物は形のまん中
-  let pcx = 0, pcz = 0;
-  if (car) { const V = o.item.def.vehicle; pcz = V.centerZ - Math.sign(L.a.z - V.centerZ || 1) * (V.wheelbase || 2) / 2; }
-  else { const B = cpLocalBox(o.item); pcx = (B.min.x + B.max.x) / 2 * sc.x; pcz = (B.min.z + B.max.z) / 2 * sc.z; }
-  const dx = aS.x - pcx, dz = aS.z - pcz, lh = Math.hypot(dx, dz);
-  let yaw = yaw0;
-  if (lh > 0.3) {   // 自在につながっている：回る中心から引っぱる点へ向く
-    const s = Math.sin(yaw0), c = Math.cos(yaw0), wx = px0 + pcx * c + pcz * s, wz = pz0 - pcx * s + pcz * c, ex = T.x - wx, ez = T.z - wz;
-    if (Math.hypot(ex, ez) > 1e-3) yaw = Math.atan2(ex, ez) - Math.atan2(dx, dz);
-  }
-  const s = Math.sin(yaw), c = Math.cos(yaw);
-  let px = T.x - (aS.x * c + aS.z * s), pz = T.z - (-aS.x * s + aS.z * c);
-  // 持ち上がっているか：下の面より上
-  const yHang = T.y - aS.y;
-  const sup = car ? carGround(px, pz, py0 + 0.3, o) : (root.position.set(px, py0, pz), looseSupport(o, py0 + HF_STEP).y);
-  const hang = yHang > sup + 0.02;
-  const sw = L.sw;
-  if (hang) {
-    // 振り子：つないだ所が中心。重心の下までの長さ
-    const B = cpLocalBox(o.item), lc = Math.max(0.3, aS.y - (B.min.y + B.max.y) / 2 * sc.y);
-    const n = Math.max(1, Math.ceil(Math.min(dt, 0.05) / 0.01)), h = Math.min(dt, 0.05) / n;
-    for (let i = 0; i < n; i++) {
-      sw.vx += (-(CP_G / lc) * Math.sin(sw.x) - (L.acc.x / lc) * Math.cos(sw.x) - 4 * sw.vx) * h; sw.x = THREE.MathUtils.clamp(sw.x + sw.vx * h, -0.35, 0.35);
-      sw.vz += (-(CP_G / lc) * Math.sin(sw.z) - (L.acc.z / lc) * Math.cos(sw.z) - 4 * sw.vz) * h; sw.z = THREE.MathUtils.clamp(sw.z + sw.vz * h, -0.35, 0.35);
-    }
-    _cpQ.setFromAxisAngle(CP_AX.z, sw.x).multiply(_cpQx.setFromAxisAngle(CP_AX.x, -sw.z)).multiply(_cpQy.setFromAxisAngle(CP_AX.y, yaw));
-    _cpP.copy(aS).applyQuaternion(_cpQ); _cpP.subVectors(T, _cpP);
-    if (car) {
-      _cpE.setFromQuaternion(_cpQ, 'YXZ');
-      o.pos.x = _cpP.x; o.pos.y = _cpP.z; o.y = _cpP.y; o.h = _cpE.y - (o.yawOff || 0); o.pitch = -_cpE.x; o.roll = _cpE.z;
-      o.cpHang = true; showCar(o);
-    } else { root.position.copy(_cpP); root.quaternion.copy(_cpQ); }
-    L.vy = 0;
-  } else {
-    sw.x = sw.z = sw.vx = sw.vz = 0;
-    if (car) {
-      o.cpHang = false; o.pos.x = px; o.pos.y = pz; o.h = yaw; o.settled = false; o.base = null;
-      const V = o.item.def.vehicle, fwd = (px - px0) * Math.sin(yaw) + (pz - pz0) * Math.cos(yaw);   // 引かれた分だけタイヤが回る
-      for (const w of o.item.wheels || []) w.spin.rotation.x += fwd / (w.r || V.wheelRadius || 0.35);
-      showCar(o);
-    } else {
-      let y = py0;
-      if (sup >= y - 0.01) { y = sup; L.vy = 0; } else { L.vy -= CP_G * dt; y = Math.max(sup, y + L.vy * dt); }
-      root.position.set(px, y, pz); root.rotation.set(0, yaw, 0);
-    }
-  }
-  L.hang = hang; L.yaw = yaw;
-  if (!car) { o.base = null; root.updateMatrixWorld(true); o.box.setFromObject(root); if (o.loose) o.loose.rest = false; }
-}
-function stepCouple(dt) {
-  cpRemote();
-  let lost = false;
-  for (const L of [...CP.links]) {
-    if (!CP.links.includes(L)) continue;
-    const gone = !vehicles.includes(L.own) || (L.tk === 'v' ? !vehicles.includes(L.tgt) || L.tgt.remote : !props.includes(L.tgt)) || (L.host !== L.own && !L.host.cpL);
-    if (gone || (L.mine && (L.own !== ride || !driving))) { if (L.mine && !gone) lost = true; cpRelease(L); continue; }
-    cpStep(L, dt);
-    // 引っぱる点から大きくはなれた（ワープ・復活など）
-    const r = L.tgt.item.root, A = _cpW.copy(L.a); r.localToWorld(A);
-    if (A.distanceTo(cpWorld(L.k.o, _cpV)) > 20) cpRelease(L);
-  }
-  // はずした物：フックがはなれたら、また乗り物の面にのれる
-  CP.ign = CP.ign.filter((q) => {
-    const o = q.o, root = o.item.root;
-    let keep = performance.now() < q.until && !o.cpL && (vehicles.includes(o) || props.includes(o));
-    if (keep) { root.updateWorldMatrix(true, false); const lp = root.worldToLocal(cpWorld(q.k.o, _cpV)), B = cpLocalBox(o.item), pad = 0.5 / (Math.max(root.scale.x, root.scale.y, root.scale.z) || 1); keep = lp.x > B.min.x - pad && lp.x < B.max.x + pad && lp.y > B.min.y - pad && lp.y < B.max.y + pad && lp.z > B.min.z - pad && lp.z < B.max.z + pad; }
-    if (!keep && !o.cpL) o.cpIgn = null;
-    return keep;
-  });
-  if (lost && performance.now() > CP.msgAt) { CP.msgAt = performance.now() + 3000; showMsg('降りたので、連結をはずしました'); }
-  if ((CP.tick -= dt) <= 0) { CP.tick = 0.15; if (MPB.v && MPB.list.some((b) => b.t === 'couple')) cpButtons(); }
-}
 // 車の下の高さ：地面か、ほかの乗り物の面（いまの高さから HF_STEP までなら乗り上げられる。置いた直後は上にのせる）
 function carGround(x, z, cy, car) {
   const snap = car.snapUntil && performance.now() < car.snapUntil, yMax = snap ? cy + 50 : cy + HF_STEP;
@@ -5794,11 +5579,6 @@ const props = [];   // { item, box, id(共有なら), name, cat }
 const SHARE_MAX = 10 * 1024 * 1024, CHUNK = 180000, TRI_MAX = 450000;
 const CATS = { building: '建物', plant: '植物', prop: '置物', car: '自動車', ship: '船', sub: '潜水艦', plane: '航空機', robot: '人型ロボット' };
 const VEHICLE_CATS = new Set(['car', 'ship', 'sub', 'plane', 'robot']);
-function bufToB64(buf) {
-  const u = new Uint8Array(buf); let s = '';
-  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return btoa(s);
-}
 function countTris(root) {
   let n = 0;
   root.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
@@ -6076,21 +5856,7 @@ function setBldLights(b, on, send) {
   b.manual = on;
   if (send && net.room && b.pr.id) net.room.emit('bld', { id: b.pr.id, l: on ? 1 : 0 }).catch(() => {});
 }
-function onBldMsg(p) {
-  const m = p.data || p, b = blds.find((x) => x.pr.id === m.id);
-  if (!b) return;
-  if (Number.isInteger(m.d)) setDoor(b, m.d, !!m.o, m.s === -1 ? -1 : 1, false);
-  if (m.l === 0 || m.l === 1) b.manual = !!m.l;
-}
 // あとから来た人に、開いているドアと、スイッチで変えたライトを知らせる
-function sendBldStates() {
-  if (!net.room) return;
-  for (const b of blds) {
-    if (!b.pr.id) continue;
-    b.doors.forEach((d, k) => { if (d.want) net.room.emit('bld', { id: b.pr.id, d: k, o: 1, s: d.sign }).catch(() => {}); });
-    if (b.manual != null) net.room.emit('bld', { id: b.pr.id, l: b.manual ? 1 : 0 }).catch(() => {});
-  }
-}
 // 近くでできること（ドア・スイッチ・イス）
 let bldSeat = null;
 function nearBldAction() {
@@ -6156,61 +5922,8 @@ const bldLightsOn = (b) => (b.always || (b.manual != null ? b.manual : dayLight 
 // ライトの光り方と、近くのライトだけ本当に照らす（数を決めておくので、点け消しで重くならない）
 const LAMP_POOL = [];
 for (let i = 0; i < (coarse ? 2 : 4); i++) { const L = new THREE.PointLight(0xfff1d6, 0, 14, 1.6); scene.add(L); LAMP_POOL.push(L); }
-let lampT = 0;
-const VLAMP = { at: new THREE.Vector3(), col: new THREE.Color(0xfff1d6), pow: 0.8 };
 // 建物の中で流れる曲（ワールドに入っている曲だけ。.glb からは名前でえらぶ）
 const BGM_FILES = { 'パチンコ': 'sounds/pachinko.mp3' };
-const bgm = { el: null, name: null, vol: 0, want: null, t: 0, wait: 0 };
-function stepBgm(dt) {
-  bgm.t -= dt;
-  if (bgm.t <= 0) { bgm.t = 0.3; const b = blds.length ? insideBld() : null; bgm.want = b && b.bgm ? b.bgm : null; }
-  const want = bgm.want;
-  if (want && want !== bgm.name && performance.now() > bgm.wait) {
-    if (!bgm.el || bgm.vol <= 0.01) {   // 前の曲が消えてから切りかえる
-      if (bgm.el) bgm.el.pause();
-      bgm.el = new Audio(BGM_FILES[want]); bgm.el.loop = true; bgm.el.volume = 0; bgm.name = want; bgm.vol = 0;
-      const el = bgm.el;
-      el.play().catch(() => { if (bgm.el === el) { bgm.el = null; bgm.name = null; bgm.wait = performance.now() + 1500; } });   // まだ画面にさわっていないと鳴らせない。つぎのフレームでまたためす
-    }
-  }
-  if (!bgm.el) return;
-  const target = want && want === bgm.name ? 0.55 : 0;
-  bgm.vol += Math.sign(target - bgm.vol) * Math.min(Math.abs(target - bgm.vol), dt * 0.8);
-  bgm.el.volume = Math.max(0, Math.min(1, bgm.vol));
-  if (bgm.vol <= 0.001 && target === 0) { bgm.el.pause(); bgm.el = null; bgm.name = null; }
-}
-function stepBuildings(dt) {
-  stepBgm(dt);
-  for (const b of blds) for (const d of b.doors) if (d.t !== d.want) { d.t += Math.sign(d.want - d.t) * Math.min(Math.abs(d.want - d.t), dt * 1.8); poseDoor(d); }
-  for (const b of blds) b.doors.forEach((d, k) => {   // ひとりでに閉まるドア
-    if (!d.auto) return;
-    if (!d.want) {   // 自動ドア：自分が近づくと開く（となりのドアもいっしょに）
-      if (Math.hypot(player.pos.x - d.c0.x, player.pos.z - d.c0.z) < 1.6 && Math.abs(player.pos.y - d.c0.y) < 2.5 && !driving) doBldAction({ kind: 'door', b, k });
-      return;
-    }
-    let near = Math.hypot(player.pos.x - d.c0.x, player.pos.z - d.c0.z) < 1.8 && Math.abs(player.pos.y - d.c0.y) < 3;
-    if (!near) for (const o of net.others.values()) if (o.avatar && o.avatar.visible && Math.hypot(o.pos.x - d.c0.x, o.pos.z - d.c0.z) < 1.8) { near = true; break; }
-    const t = performance.now() / 1000;   // 画面が重くても本当の秒数で数える
-    if (near || !d.hold) d.hold = t;
-    else if (t - d.hold >= d.auto) { d.hold = 0; setDoor(b, k, false, null, true); }
-  });
-  const now = performance.now() / 1000, glow = dayLight < 0.35 ? 1.5 : 1.15;   // 夜はもっと明るく
-  for (const b of blds) for (const k of b.blinks) { const f = ((now + k.ph) / k.per) % 1; k.m.emissiveIntensity = (f < 0.55 ? k.base * glow : k.base * 0.08); }
-  lampT -= dt; if (lampT > 0) return; lampT = 0.25;
-  const cand = [], cx = camera.position.x, cz = camera.position.z;
-  for (const b of blds) {
-    const on = bldLightsOn(b);
-    for (const l of b.lights) {
-      if (l.on !== on) { l.on = on; for (const m of l.mats) { m.emissive.copy(on ? l.col : new THREE.Color(0)); m.emissiveIntensity = on ? 1.4 : 0; } }
-      if (on) { const d = Math.hypot(l.at.x - cx, l.at.z - cz); if (d < 70) cand.push([d, l]); }
-    }
-    if (!b.lights.length && on && insideBld() === b) {   // ライトのない建物：中にいる人の頭の上を照らす
-      VLAMP.at.set(player.pos.x, player.pos.y + 2.3, player.pos.z); cand.push([-1, VLAMP]);
-    }
-  }
-  cand.sort((a, b) => a[0] - b[0]);
-  LAMP_POOL.forEach((L, i) => { const c = cand[i]; if (c) { L.position.copy(c[1].at); L.position.y -= 0.15; L.color.copy(c[1].col); L.intensity = 6 * c[1].pow; } else L.intensity = 0; });
-}
 // カメラと自分のあいだに建物の壁や屋根があれば、その手前までカメラを寄せる
 const bldRay = new THREE.Raycaster();
 function bldCamClip(target, camP) {
@@ -6346,46 +6059,6 @@ async function addPropFromBuffer(buf, name, cat, wheels, sub, strict, steer) {
   place(null);
 }
 // 共有の物が増えた・動いた・消えたとき
-async function loadSharedProp(d) {
-  const id = d && d.id;
-  if (!isId(id) || net.loading.has(id)) return;
-  net.loading.add(id);
-  const name = String(d.name || '置物').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40);
-  const cat = CATS[d.cat] ? d.cat : 'prop';
-  try {
-    if (num(d.bytes, 0, 1e9) > SHARE_MAX) throw new Error('大きすぎます');
-    const buf = await net.db.file(id);
-    if (buf.byteLength > SHARE_MAX) throw new Error('大きすぎます');
-    if (/^(mon|mx)/.test(String(d.kind || ''))) { if (net.loading.has(id)) await loadSharedMonster(d, buf, name); return; }   // 2026-11-18：モンスター
-    let item, asCat = cat;
-    try { item = await buildThing(buf, name, cat, undefined, VKINDS[d.kind] || STEERS[d.kind] ? d.kind : undefined); }
-    catch (e) { if (!VEHICLE_CATS.has(cat)) throw e; asCat = 'prop'; item = await buildThing(buf, name, 'prop'); }
-    if (!net.loading.has(id)) return;   // 読み込み中に片付けられた
-    if (asCat === 'sub') { const c = subCfgParse(d.snd); if (c) applySubCfg(item, c); }   // 2026-12-19：潜水艦の設計
-    const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), rot = num(d.rot, -100, 100);
-    const o = VEHICLE_CATS.has(asCat) ? makeVehicle(item, x, z, rot, { id, shared: true, name }) : placeProp(item, name, asCat, x, z, rot, id);
-    o.mine = !!(d.by && d.by === net.myId);
-    if (o.item && VEHICLE_CATS.has(asCat)) { o.by = typeof d.by === 'string' ? d.by : null; o.share = !!d.share; }
-  } catch (e) { net.loading.delete(id); }
-}
-function movedSharedProp(d) {
-  if (movedSharedMonster(d)) return;
-  const v = vehicles.find((x) => x.id === d.id);
-  if (v && 'share' in d) v.share = !!d.share;   // 持ち主が「みんな使える」を切りかえた
-  if (v && 'snd' in d && vtype(v) === 'sub') { const c = subCfgParse(d.snd); if (c && v.scOwner) v.scOwner = c; else if (c && JSON.stringify(c) !== JSON.stringify(subScOf(v))) { applySubCfg(v.item, c); if (v.hp != null) v.hp = Math.min(v.hp, hpMaxOf(v)); if (!v.sunk) v.ammo = null; } }   // 持ち主が設計を変えた
-  const x = num(d.x, X0 + 1, X1 - 1), z = num(d.z, Z0 + 1, Z1 - 1), rot = num(d.rot, -100, 100), now = performance.now();
-  if (!v) {   // 置物：押された・運ばれた（自分の画面で動かしている間は、そちらを使う）
-    const pr = props.find((p) => p.id === d.id), L = pr && pr.loose;
-    if (!L || now - L.movedAt < 4000 || L.saveAt) return;
-    if (Math.abs(x - pr.pos.x) < 0.03 && Math.abs(z - pr.pos.z) < 0.03 && Math.abs(wrapA(rot - pr.item.root.rotation.y)) < 0.01) return;
-    pr.pos.x = x; pr.pos.z = z; pr.item.root.rotation.y = rot; pr.base = null; L.rest = false; L.snap = now + 3000;
-    pr.item.root.updateMatrixWorld(true); pr.box.setFromObject(pr.item.root);
-    return;
-  }
-  if (v === ride || v.remote || v.sunk || (v.movedAt && now - v.movedAt < 4000) || v.saveAt) return;
-  if (Math.abs(x - v.pos.x) < 0.03 && Math.abs(z - v.pos.y) < 0.03 && Math.abs(wrapA(rot - v.h)) < 0.01) return;   // 同じ場所（読み直し）
-  parkAt(v, x, z, rot);
-}
 function unloadSharedProp(id) {
   net.loading.delete(id);
   const pr = props.find((p) => p.id === id);
@@ -6531,15 +6204,10 @@ const WEAPONS = {
   spear: { n: '槍', re: /槍|やり|spear|ランス|lance|薙刀|なぎなた/i, cost: 2, cd: 1.3, range: 4, melee: true, note: '少しはなれて突く・たたく' },
   sword: { n: '剣', re: /剣|刀|ソード|sword|blade|ナイフ|knife/i, cost: 2, cd: 1, range: 1.2, melee: true, note: 'すぐ近く・いちばん強い' },
 };
-const WEAPON_ORDER = ['missile', 'beam', 'cannon', 'gun', 'spear', 'sword'];   // 2026-11-18：まずこの 6 種類
 for (const k in WEAPONS) WEAPONS[k].k = k;
 // 射程が短いほど強い（射程 25m で 1 倍。2 倍〜0.5 倍）。射程が長いほど、ねらいがずれる
 const rangeMult = (R) => THREE.MathUtils.clamp(Math.pow(25 / Math.max(0.5, R), 0.3), 0.5, 2);
 // 射程をゲームの中で変えられる幅（2026-11-19）：近接は 0.5 m きざみ 0.5〜15 m、ほかは 5 m きざみ 10〜300 m
-const rangeLim = (T) => (T.melee ? { lo: 0.5, hi: 15, st: 0.5 } : { lo: 10, hi: 300, st: 5 });
-function rangeFix(w, r) { const L = rangeLim(w.T), v = Number(r); return v > 0 ? THREE.MathUtils.clamp(Math.round(v / L.st) * L.st, L.lo, L.hi) : w.R0; }
-const rangeSpread = (R) => 0.004 + R * 0.0004;   // ずれ（ラジアン）
-const TACKLE = { n: '体当たり', cost: 0, cd: 1.5, range: 0.8, melee: true, note: '武器がないとき' };
 
 const HELP_MAIN = `<h4>種類のえらび方</h4><table><tr><th>種類</th><th>いる部品</th></tr>
 <tr><td>建物</td><td>なくてもよい。<code>ドア_1</code>（原点が蝶番）・<code>ライト_1</code>・<code>ガラス</code>・<code>スイッチ</code>・<code>イス_1</code> で使える建物に。壁は 10〜20cm の厚み、階段は 1 段 40cm まで、入口は 80cm×2m 以上。カスタムプロパティ <code>用途</code>=<code>店</code> で明かりがつけっぱなし、ドアの <code>開き方</code>=<code>横</code> で引き戸、<code>閉まる</code>=<code>3</code> で 3 秒で閉まる。部屋の床の面のマテリアルを <code>床</code> という名前にすると、その上だけが「中」（一人称の視点）になります。</td></tr>
@@ -7241,10 +6909,6 @@ function takeWheel(v) {   // 運転席に座る
 }
 
 /* ポイント（P）は World のもの。潜水艦バトルでは使わない（World の P を書きかえない） */
-const wallet = { p: 0 };
-const fmtP = (v) => `${v.toLocaleString('ja-JP')}P`;
-function showPoints() {}
-function addPoints() { return wallet.p; }
 /* ================= 歩く・泳ぐ ================= */
 const IN_WALK = 4 / 3.6, IN_TURN = Math.PI * 2 / 3, VEH_WALK = 5 / 3.6;   // 乗り物の中・上は時速 5km
 const GRAVITY = 24, JUMP = 8.5, SWIM = 3, FLOAT_Y = SEA - 1.35;   // 浮いているときは頭だけ水の上
@@ -7652,21 +7316,6 @@ function makePod(v, x, y, z, vx, vy, vz, mine) {
   pods.push(p);
   return p;
 }
-function makeChute(p) {
-  const g = new THREE.Group(), R = 5;
-  const can = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2.4),
-    new THREE.MeshLambertMaterial({ color: 0xff7a2f, side: THREE.DoubleSide }));
-  can.scale.y = 0.55; can.position.y = 8; g.add(can);
-  const stripe = new THREE.Mesh(new THREE.SphereGeometry(R * 1.01, 16, 2, 0, Math.PI * 2, 0, Math.PI / 6), new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-  stripe.scale.y = 0.55; stripe.position.y = 8; g.add(stripe);
-  const pts = [];
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; pts.push(0, p.top, 0, Math.cos(a) * R * 0.85, 8 + R * 0.55 * 0.35, Math.sin(a) * R * 0.85); }
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x333333 })));
-  g.scale.setScalar(0.2);
-  scene.add(g);
-  return g;
-}
 function ejectRobot() {
   const v = ride;
   if (!v || vtype(v) !== 'robot' || v.noPod || !v.item.cockpit) return;
@@ -7682,13 +7331,6 @@ function ejectRobot() {
   camDist = Math.max(camDist, 24);
   showMsg('脱出！ コックピットが飛び出しました');
   if (net.room && v.shared && v.id) net.room.emit('eject', { id: v.id, rx: +rs[0].toFixed(2), rz: +rs[1].toFixed(2), rh: +rs[2].toFixed(3), x: +cpw.x.toFixed(2), y: +cpw.y.toFixed(2), z: +cpw.z.toFixed(2), vx: +vel[0].toFixed(2), vy: +vel[1].toFixed(2), vz: +vel[2].toFixed(2) }).catch(() => {});
-}
-function onEject(p) {   // ほかの人が脱出した：同じように飛ばして見せる
-  const d = p.data || p;
-  const v = vehicles.find((x) => x.id === d.id && x.item.robot);
-  if (!v || v.noPod) return;
-  makePod(v, num(d.x, X0, X1), num(d.y, Y_BOTTOM, Y_TOP), num(d.z, Z0, Z1), num(d.vx, -60, 60), num(d.vy, -60, 60), num(d.vz, -60, 60), false);
-  doomRobot(v, [num(d.rx, X0 + 2, X1 - 2, v.pos.x), num(d.rz, Z0 + 2, Z1 - 2, v.pos.y), num(d.rh, -10, 10, v.h)], false);
 }
 // 脱出した 1.5 秒後に本体が爆発して木っ端みじんになり、小型車のとなり（出していなければはじめの場所）で復活する
 const ROBOT_BOOM_AT = 1.5, ROBOT_BACK_AT = 5;
@@ -7901,47 +7543,6 @@ function stepProps2(dt) {
       a.val = a.min + (ph < span ? ph : 2 * span - ph);
     }
     mpApply(M);
-  }
-}
-function followPod() {
-  player.pos.copy(pod.pos); player.pos.y -= pod.bottom; player.vy = 0; player.moving = false;
-}
-function stepPods(dt) {
-  for (const p of [...pods]) {
-    p.t += dt;
-    if (!p.landed) {
-      if (!p.chute && p.vel.y <= 0 && p.t > 0.5) { p.chute = makeChute(p); if (p.mine) showMsg('パラシュートが開きました'); }
-      if (p.chute) {
-        p.vel.y += (-5 - p.vel.y) * Math.min(1, dt * 1.5);   // ゆっくり降りる
-        const f = Math.exp(-0.9 * dt); p.vel.x *= f; p.vel.z *= f;
-        const s = p.chute.scale.x; p.chute.scale.setScalar(Math.min(1, s + dt * 1.6));
-        p.obj.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.obj.rotation.y, 0)), Math.min(1, dt * 2));
-      } else {
-        p.vel.y -= 9.8 * dt;
-        p.obj.rotation.x += p.spin.x * dt * 0.6; p.obj.rotation.z += p.spin.z * dt * 0.6;
-      }
-      p.pos.addScaledVector(p.vel, dt);
-      if (p.pos.x < X0 + 2 || p.pos.x > X1 - 2) { p.pos.x = clampX(p.pos.x, 2); p.vel.x = 0; }
-      if (p.pos.z < Z0 + 2 || p.pos.z > Z1 - 2) { p.pos.z = clampZ(p.pos.z, 2); p.vel.z = 0; }
-      const floor = floorAt(p.pos.x, p.pos.z);
-      if (p.pos.y - p.bottom <= floor && p.vel.y <= 0) {
-        p.pos.y = floor + p.bottom; p.landed = true; p.t = 0;
-        if (p.mine) {
-          const wet = heightAt(p.pos.x, p.pos.z) < SEA;
-          player.pos.set(clampX(p.pos.x + 2.5, P_R), wet ? FLOAT_Y : heightAt(p.pos.x + 2.5, p.pos.z), clampZ(p.pos.z, P_R)); player.vy = 0;
-          showMsg(wet ? '海に着水しました' : '着地しました');
-          pod = null;
-        }
-      }
-      p.obj.position.copy(p.pos);
-      if (p.chute) p.chute.position.copy(p.pos);
-    } else {
-      if (p.chute) { p.chute.position.y -= dt * 3; p.chute.scale.y = Math.max(0.05, p.chute.scale.y - dt * 0.8); }   // しぼむ
-      if (p.t > 12) {
-        scene.remove(p.obj); if (p.chute) scene.remove(p.chute);
-        pods.splice(pods.indexOf(p), 1);
-      }
-    }
   }
 }
 document.getElementById('ejectBtn').addEventListener('click', () => ejectRobot());
@@ -8723,42 +8324,6 @@ $id('helloForm').addEventListener('submit', (e) => {
 /* ===== キャラクター設定（2026-12-01）：目・肌・髪型・髪の色と、着ている服（上・下・足の装備と色）。自分の画面で見本を回して見せる ===== */
 const LOOKUI = { d: null, r: null, sc: null, cam: null, av: null, raf: 0, yaw: 0.5, drag: null, edit: [], opt: {}, sure: false };
 // opt.edit：変えてよい生まれつきの部分（散髪屋なら ['hair','hc']、整形外科なら ['eye','skin']）。opt.title・opt.onOk(前, 後)（お金をはらう など。false を返すとやめる）
-function openLook(opt) {
-  opt = opt || {};
-  LOOKUI.d = lookUnpack(lookPack(myLook), myColor);
-  LOOKUI.opt = opt; LOOKUI.sure = false;
-  LOOKUI.edit = opt.edit || (lookFixed ? [] : LOOK_BODY.map((b) => b[0]));
-  $id('lkTitle').textContent = opt.title || (lookFixed ? 'キャラクター設定（服を着がえる）' : 'キャラクター設定');
-  $id('lkOk').textContent = 'これにする';
-  for (const k in keys) keys[k] = false;
-  $id('lookDlg').hidden = false;
-  const box = $id('lkView');
-  try {
-    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace;
-    box.textContent = ''; box.appendChild(r.domElement);
-    const sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight(0xeef6ff, 0x8a8a70, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 4, 5); sc.add(sun);
-    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-    Object.assign(LOOKUI, { r, sc, cam, av: makeAvatar(null, LOOKUI.d) });
-    sc.add(LOOKUI.av);
-    const loop = () => {
-      if ($id('lookDlg').hidden) return;
-      LOOKUI.raf = requestAnimationFrame(loop);
-      const w = box.clientWidth, h = box.clientHeight;
-      if (w && h && (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio()))) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-      if (!LOOKUI.drag) LOOKUI.yaw += 0.006;
-      LOOKUI.av.rotation.y = LOOKUI.yaw;
-      animAvatar(LOOKUI.av, 'walk', 0, 1 / 60);
-      const near = h > w;   // たて長：体ぜんぶ、横長：上半身まで
-      cam.position.set(0, near ? 1.0 : 1.25, near ? 5.2 : 3.4); cam.lookAt(0, near ? 0.88 : 1.12, 0);
-      r.render(sc, cam);
-    };
-    loop();
-  } catch (e) { box.textContent = '見本を表示できません'; }
-  renderLookOpts();
-}
 function closeLook(ok) {
   if (ok) {
     const D = LOOKUI.d, O = LOOKUI.opt;
@@ -9072,7 +8637,7 @@ const K = (k, t) => `<span>${k.map((x) => `<kbd>${x}</kbd>`).join('')}${t}</span
 const KEYS_HTML = {
   car: K(['W'], 'アクセル') + K(['S'], 'ブレーキ／バック') + K(['A', 'D'], 'ハンドル') + K(['Space'], 'サイドブレーキ') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
   ship: K(['W'], '前へ') + K(['S'], '後ろへ') + K(['A', 'D'], 'かじ') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点</span>',
-  sub: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['Space'], '浅く') + K(['C'], '深く') + K(['B'], '装填') + K(['H'], '注水（Shift+H 全門）') + K(['G'], '発射') + K(['N'], 'ピンガー') + K(['L'], 'ライト') + K(['P'], '潜望鏡') + K(['Z', 'X'], '潜望鏡を回す') + K(['R'], '救出') + K(['Q'], '視点') + K(['E'], '降りる'),
+  sub: K(['←', '→'], '進路') + K(['↑', '↓'], '速力') + K(['Space'], '浅く') + K(['C'], '深く') + K(['B'], '装填') + K(['H'], '注水（Shift+H 全門）') + K(['G'], '発射') + K(['N'], 'ピンガー') + K(['L'], 'ライト') + K(['P'], '潜望鏡') + K(['Z', 'X'], '潜望鏡を回す') + K(['R'], '救出') + K(['Q'], '視点'),
   plane: K(['W'], '出力を上げる') + K(['S'], '下げる・ブレーキ') + K(['A', 'D'], '曲がる') + K(['Space'], '上昇') + K(['C'], '下降') + K(['G'], 'ギア') + K(['Q'], '視点') + K(['E'], '降りる'),
   jet: K(['W', 'S'], '推力（地上で出力ゼロのまま S：ブレーキ・逆噴射）') + K(['A', 'D'], 'かたむける・地上はハンドル') + K(['Space', '↓'], '機首上げ') + K(['C', '↑'], '機首下げ') + K(['G'], 'ギア') + K([',', '.'], 'フラップ') + K(['/'], 'スピードブレーキ') + K(['U'], 'AP') + K(['Y'], 'オートスロットル') + K(['Q'], '視点') + K(['E'], '降りる'),
   ride: K(['Q'], '視点') + K(['E'], '降りる') + '<span>ドラッグで視点・ホイールで距離</span>',
@@ -10646,28 +10211,6 @@ function mslOpenMap() {
   openWmap(false);
   showMsg(`地図で、ミサイルをねらう所をタップしてください（${MSL_MIN}m〜${MSL_MAX / 1000}km）`);
 }
-function mslMapPick(x, z) {
-  const v = mslRide(), d = Math.hypot(x - v.pos.x, z - v.pos.y);
-  if (d < MSL_MIN || d > MSL_MAX) { WMAP.msl = null; el('wmapGoBox').hidden = true; showMsg(`ミサイルは ${MSL_MIN}m〜${MSL_MAX / 1000}km の所にしか撃てません（いま ${fmtDist(d)}）`); drawWmap(); return; }
-  WMAP.msl = { x, z, d };
-  el('wmapGoBox').hidden = false; el('wmapGo').hidden = true; el('wmapGoLocal').hidden = true; el('wmapFly').hidden = true; el('wmapMsl').hidden = false;
-  const p = placeAt(x, z);
-  el('wmapToll').hidden = false; el('wmapToll').textContent = `ねらう所：${p.city ? p.city + ' ' : ''}${p.name || ''}（約 ${fmtDist(d)}・とどくまで約 ${Math.round(d / MSL_HSPD + 5)} 秒）`;
-  el('wmapMsl').textContent = `🚀 ここへミサイル発射（のこり ${v.item.subMsls.filter((T) => T.ready).length} 発）`;
-  drawWmap();
-}
-function drawMslMap(g, P) {
-  const v = mslRide(); if (!v) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), [X0p, Y0p] = P(v.pos.x, v.pos.y), [X1p] = P(v.pos.x + MSL_MAX, v.pos.y);
-  g.setLineDash([8, 6]); g.strokeStyle = 'rgba(198,40,40,.7)'; g.lineWidth = 2 * dpr;
-  g.beginPath(); g.arc(X0p, Y0p, Math.abs(X1p - X0p), 0, Math.PI * 2); g.stroke(); g.setLineDash([]);   // とどく範囲
-  const M = WMAP.msl;
-  for (const m of missiles) if (m.mine) { const [X, Y] = P(m.tx, m.tz); g.fillStyle = '#c62828'; g.beginPath(); g.arc(X, Y, 4 * dpr, 0, Math.PI * 2); g.fill(); }
-  if (!M) return;
-  const [X, Y] = P(M.x, M.z);
-  g.beginPath(); g.moveTo(X0p, Y0p); g.lineTo(X, Y); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5 * dpr; g.stroke(); g.strokeStyle = '#c62828'; g.lineWidth = 2.5 * dpr; g.stroke();
-  g.strokeStyle = '#c62828'; g.lineWidth = 3 * dpr; g.beginPath(); g.arc(X, Y, 10 * dpr, 0, Math.PI * 2); g.moveTo(X - 16 * dpr, Y); g.lineTo(X + 16 * dpr, Y); g.moveTo(X, Y - 16 * dpr); g.lineTo(X, Y + 16 * dpr); g.stroke();
-}
 function mslMesh(v, i) {
   const T = v && v.item.subMsls && v.item.subMsls[i];
   const g = new THREE.Group();
@@ -10684,21 +10227,6 @@ function startMissile(o) {
   missiles.push(m);
   if (v && v.item.subMsls && v.item.subMsls[o.i]) { const T = v.item.subMsls[o.i]; T.ready = false; T.at = clock.elapsedTime; T.o.visible = false; }
   return m;
-}
-function fireMissile(v, tx, tz) {
-  const L = v.item.subMsls, i = L ? L.findIndex((T) => T.ready) : -1;
-  if (i < 0) { showMsg('ミサイルの次が入るまで待ってください'); return; }
-  const d = Math.hypot(tx - v.pos.x, tz - v.pos.y);
-  if (d < MSL_MIN || d > MSL_MAX) { showMsg(`ミサイルは ${MSL_MIN}m〜${MSL_MAX / 1000}km の所にしか撃てません`); return; }
-  const T = L[i], root = v.item.root; root.updateMatrixWorld(true);
-  const dw = T.d.clone().transformDirection(root.matrixWorld), p = T.p.clone().applyMatrix4(root.matrixWorld);
-  const r = (x) => Math.round(x * 100) / 100;
-  const o = { id: newId().slice(0, 12), src: v.id || 'local', i, p: [r(p.x), r(p.y), r(p.z)], d: [r(dw.x), r(dw.y), r(dw.z)], tx: Math.round(tx), tz: Math.round(tz) };
-  startMissile(Object.assign({ mine: true }, o));
-  tube.firedAt = clock.elapsedTime;   // 撃った音は聞こえる
-  helmShown = '';
-  showMsg(`🚀 ${T.name} 発射！ ${fmtDist(d)} 先へ（とどくまで約 ${Math.round(d / MSL_HSPD + 5)} 秒）。のこり ${L.filter((q) => q.ready).length} 発`);
-  if (net.room && v.shared) net.room.emit('msl', o).catch(() => {});
 }
 function onMsl(p) {
   const d = p && p.data;
@@ -11011,7 +10539,7 @@ function layerTxt(v) {
      ・氷山の陰：音の通り道が 氷山の水の中の部分を通ると ×0.05（ほとんど聞こえない）
      ・氷の下：聞く艦・音を出す艦が氷の下にいると それぞれ ×0.7（大氷塊のすぐ下なら ×0.25）
    氷山ならでは：崩落（音の壁 350m・25 秒）、氷の下では充電できない、真上ソナー、前方の氷山の知らせ、レーダーと地図、きしむ音 */
-const ICE_ZMAX = -1750;   // なか海空港（滑走路 z -1600）より北だけ
+const ICE_ZMAX = -9000;   // 潜水艦バトルの海：北の 1/3（z < -9km）が氷山の海
 const ICE_BREAK_T = 2, ICE_BREAK_VY = 0.3, ICE_REFREEZE = 15 * 60, ICE_UNDER_K = 0.7, ICE_HIDE_K = 0.25, ICE_HIDE_DP = 50, ICE_SHADOW_K = 0.05, ICE_CALVE_R = 350, ICE_CALVE_LIFE = 25;
 const ICE_CELL = 500, ICE_LAND_MIN = 1000;
 const ICE = { bergs: [], sheets: [], bigs: [], items: [], grid: new Map(), grp: null, slot: -1, creakAt: 0, warned: new Map(), gen: false, vis: new Set(), visAt: -9, zmin: 0 };
@@ -11428,19 +10956,6 @@ function drawIceRadar(v, k, range) {
   }
 }
 // 地図（☰ 地図）：P(x, z) → 画面、sc：1m の大きさ
-function drawIceMap(g, P, sc) {
-  if (!ICE.gen) iceGen();
-  const shape = (o) => { const n = o.big ? 64 : 16; g.beginPath(); for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, r = iceR(o, a), [X, Y] = P(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); };
-  g.lineWidth = 1;
-  for (const q of ICE.sheets) { if (q.rm * sc < 0.6) continue; shape(q); g.fillStyle = q.k === 'thin' ? 'rgba(200, 232, 250, 0.75)' : 'rgba(240, 248, 252, 0.9)'; g.fill(); }
-  for (const b of ICE.bergs) {
-    if (b.rm * sc < 0.8) { const [X, Y] = P(b.x, b.z); g.fillStyle = '#fbfeff'; g.fillRect(X - 0.7, Y - 0.7, 1.4, 1.4); continue; }
-    shape(b); g.fillStyle = '#fbfeff'; g.fill(); g.strokeStyle = 'rgba(90, 150, 190, 0.9)'; g.stroke();
-  }
-  const fam = getComputedStyle(document.body).fontFamily;
-  g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(15,40,60,.8)'; g.fillStyle = '#eaf7ff';
-  if (sc > 0.004) { g.font = '800 11px ' + fam; for (const b of ICE.bigs) { const [X, Y] = P(b.x, b.z + b.rm + 250); g.strokeText('大氷塊', X, Y); g.fillText('大氷塊', X, Y); } }
-}
 // ☰ →「🧊 大氷塊へ」：自分の潜水艦を いちばん近い大氷塊のそば（開いた海）へ移す
 function iceGoto() {
   const v = helmSub();
@@ -11996,7 +11511,6 @@ el('aiPos').addEventListener('click', () => {
 });
 const now_ = () => clock.elapsedTime;
 // コンピュータの潜水艦の音（スクリューを回して進む・装填中・撃った直後）
-function aiNoisy(v) { return subNoiseLv(v, v.ai.ord, v.ai.tube) > 0; }
 // プレイヤーのソナーに聞こえるか（距離のルールは人と同じ）。コンピュータがピンガーを打ったあいだは位置がわかる
 function aiHeardByMe(v) {
   const me = ride || (aboard && aboard.v);
@@ -13487,7 +13001,6 @@ const mpChans = (key) => (MPB.v && MPB.v.item.moves ? MPB.v.item.moves.chans.fil
 const mpVeh = () => (driving && ride && (ride.item.moves || hasLamps(ride) || ride.item.fx || ride.item.launch) ? ride : null);   // ボタンが作れる乗り物（動く部品かライトがある）
 const mpClampXY = (n, d) => THREE.MathUtils.clamp(Number.isFinite(n) ? n : d, 0.04, 0.96);
 const mpRange = (a) => a.free ? 'ぐるぐる回る' : a.part.type === 'rot' ? `${a.min}°〜${a.max}°` : `${a.min}m〜${a.max}m`;
-const MP_PLUS_TXT = { rot: { Z: '上から見て左回り', X: '前が下がる向き（砲身なら下向き）', Y: '左（+X）に傾く向き' }, move: { Z: '上へ', X: '左へ（+X）', Y: '後ろへ（+Y）' } };
 const mpActTxt = (q) => { const o = q.n > 1 ? `(${q.n})` : ''; if (q.k === 'light') return 'ライト' + o; if (q.k === 'pat') return 'パトランプ' + o; if (q.k === 'cp') { const k = MPB.v && cpCps(MPB.v).find((c) => c.key === q.ch); return k ? k.name : '？'; } if (q.k === 'btn') return `[${mpBtnName(mpBtnById(q.id))}]${o}`; if (q.k === 'fx' || q.k === 'fire') return (q.k === 'fx' ? '✨' : '🎯') + q.ch.slice(q.ch.indexOf('|') + 1) + o; const a = mpChan(q.ch); return a ? `${a.part.name}${q.dir < 0 ? '−' : '＋'}${o}` : '？'; };
 // すること の順番（1〜9）。同じ番号はいっしょに、番号の小さい順に動く（前の番号がぜんぶ終わってから次）
 const mpOrd = (q) => THREE.MathUtils.clamp(Math.round(Number(q.n) || 1), 1, 9);
@@ -14186,7 +13699,7 @@ el('loading').hidden = true;
 <div id="sgTitle" hidden>
   <div class="sgbox">
     <p class="sgk">SUBMARINE BATTLE</p>
-    <h1>潜水艦バトル</h1>
+    <h1>我、敵艦発見せり</h1>
     <p class="sglead">音で見つけて、魚雷でしとめる。</p>
     <p class="sgwho"><span id="sgWho"></span> <button type="button" id="sgName">なまえを変える</button></p>
     <h2>艦をえらぶ</h2>
@@ -14198,9 +13711,8 @@ el('loading').hidden = true;
     <h2>プレイヤーと対戦</h2>
     <p class="sgnote" id="sgOnline"></p>
     <div id="sgPvp"></div>
-    <div class="sgrow sgfoot"><button type="button" id="sgFree" class="go">🌊 自由に航行する（練習）</button><a href="../">World へ行く</a></div>
+    <div class="sgrow sgfoot"><button type="button" id="sgFree" class="go">🌊 自由に航行する（練習）</button><a href="https://wanmya.github.io/The-World/">World へ行く</a></div>
   </div>
 </div>
-<button type="button" id="sgHome" hidden title="タイトルにもどる">🏠 タイトル</button>
 </body>
 </html>
