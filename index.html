@@ -876,7 +876,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
     <div id="spvpList"></div>
     <div id="aiStart">
       <small class="mh2">コンピュータと対戦</small>
-      <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 離れて（押すとランダムな海）</button>
+      <button class="mi" type="button" id="aiPos" aria-pressed="false">スタート：5km 以上離れて（押すとランダムな海）</button>
       <button class="mi" type="button" id="aiPer">敵の性格：おまかせ（押すと変わる）</button>
       <small class="mh2">1対1（敵は自分と同じ設計）</small>
       <button class="mi" type="button" id="aiPw">1対1 の敵の動力：自分と同じ（押すと変わる）</button>
@@ -17563,7 +17563,7 @@ let aiRandomStart = false;   // 対戦のスタート：5km 離れて／ラン�
 el('aiPos').addEventListener('click', () => {
   aiRandomStart = !aiRandomStart;
   el('aiPos').setAttribute('aria-pressed', String(aiRandomStart));
-  el('aiPos').textContent = aiRandomStart ? 'スタート：ランダムな海・5km（押すといまの場所）' : 'スタート：5km 離れて（押すとランダムな海）';
+  el('aiPos').textContent = aiRandomStart ? 'スタート：ランダムな海・5km 以上（押すといまの場所）' : 'スタート：5km 以上離れて（押すとランダムな海）';
 });
 const now_ = () => clock.elapsedTime;
 // コンピュータの潜水艦の音（スクリューを回して進む・装填中・撃った直後）
@@ -17579,7 +17579,8 @@ function aiHeardByMe(v) {
   const lv = subNoiseLv(v, v.ai.ord, v.ai.tube);
   return lv > 0 && sonarHears(d, lv === 1, 'a:' + v.id);
 }
-const AI_START = 5000;   // 対戦のスタート距離（m）
+const AI_START = 5000;   // 対戦のスタート距離（m）。1対2・1対3 は AI_START〜AI_FAR のランダム、敵どうしは AI_SEP 以上
+const AI_FAR = 15000, AI_SEP = 5000;
 const randSeaPoint = (m) => [X0 + m + Math.random() * (X1 - X0 - 2 * m), Z0 + m + Math.random() * (Z1 - Z0 - 2 * m)];   // 世界の箱ぜんたい（ふちから m）から 1 点
 async function startAiBattle(patKey) {
   const me = helmSub();
@@ -17589,7 +17590,8 @@ async function startAiBattle(patKey) {
   const pat = AI_PATS[patKey] || AI_PATS.normal;
   const src = me.item.def.source, base = subScOf(me) || SUBCFG_DEF;
   const plan = aiPlan(pat, base, me.item.size), n = plan.length;
-  // 5km 離れた深い海をさがす（敵が何隻でも、それぞれ 5km 先に 20° ずつずらして並べる）。ランダムなら、自分も海のどこかへ移ってから
+  // 深い海をさがす。1対1：5km 先。1対2・1対3（2026-12-29）：敵はそれぞれ自分から 5〜15km のランダムな距離・向き、敵どうしも 5km 以上はなす（前は 5km 先に 20° ずつで固まっていた）。
+  // ランダムなら、自分も海のどこかへ移ってから
   let spots = null, mine = null;
   const deep = (x, z) => !outsideBox(x, z, 80) && heightAt(x, z) < -45 && !iceAt(x, z) && !ICE.bergs.some((b) => Math.hypot(b.x - x, b.z - z) < b.rm + 200);   // 2026-12-22：氷の下・氷山のそばには出さない
   // 2026-12-24：ランダムな海は 50km の海ぜんたいから同じ確率で選ぶ（前はまん中の ±4.6km だけで、いつも はじめの浜の沖だった）。
@@ -17597,14 +17599,24 @@ async function startAiBattle(patKey) {
   for (let i = 0; i < 800 && !spots; i++) {
     let mx = me.pos.x, mz = me.pos.y;
     if (aiRandomStart) { [mx, mz] = randSeaPoint(80); if (!deep(mx, mz)) continue; }
-    const ok = [];
-    for (let s = 0; s < 36; s++) {
-      const a = (s + Math.random()) / 36 * Math.PI * 2, list = [];
-      for (let k = 0; k < n; k++) { const b = a + (k - (n - 1) / 2) * 0.35, x = mx + Math.sin(b) * AI_START, z = mz + Math.cos(b) * AI_START; if (!deep(x, z)) break; list.push([x, z]); }
-      if (list.length === n) ok.push(list);
+    if (n === 1) {
+      const ok = [];
+      for (let s = 0; s < 36; s++) { const a = (s + Math.random()) / 36 * Math.PI * 2, x = mx + Math.sin(a) * AI_START, z = mz + Math.cos(a) * AI_START; if (deep(x, z)) ok.push([[x, z]]); }
+      if (ok.length) { spots = ok[Math.floor(Math.random() * ok.length)]; mine = [mx, mz]; }
+    } else {
+      for (let t = 0; t < 12 && !spots; t++) {   // 1 隻ずつ、ほかの敵から 5km 以上の場所をくじ引き
+        const list = [];
+        for (let k = 0; k < n; k++) {
+          for (let u = 0; u < 60; u++) {
+            const a = Math.random() * Math.PI * 2, d = AI_START + Math.random() * (AI_FAR - AI_START), x = mx + Math.sin(a) * d, z = mz + Math.cos(a) * d;
+            if (deep(x, z) && list.every(([px, pz]) => Math.hypot(px - x, pz - z) >= AI_SEP)) { list.push([x, z]); break; }
+          }
+          if (list.length <= k) break;
+        }
+        if (list.length === n) { spots = list; mine = [mx, mz]; }
+      }
     }
-    if (ok.length) { spots = ok[Math.floor(Math.random() * ok.length)]; mine = [mx, mz]; }
-    else if (!aiRandomStart) break;
+    if (!spots && !aiRandomStart) break;
   }
   if (!spots) { showMsg('近くに敵を出せる深い海がありません。もっと沖へ出てください'); return; }
   // もどる場所（対戦が終わったら、ここへ HP・魚雷を元どおりにしてもどす）
@@ -17643,7 +17655,7 @@ async function startAiBattle(patKey) {
   const tell = [];
   if (!pat.rand && aiPerSel !== 'rand') tell.push(`性格 ${AI_PERS[aiPerSel].ic}${AI_PERS[aiPerSel].name}`);
   if (!pat.rand && n === 1 && aiPwSel !== 'rand') tell.push(isDiesel(subs[0]) ? '🔋 通常動力' : '☢ 原潜');
-  showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${AI_START / 1000}km 先のどこかに敵の潜水艦が ${n} 隻います${tell.length ? `（${tell.join('・')}）` : ''}。${pat.rand || aiPerSel === 'rand' ? '正体は対戦のあとで。' : ''}音を立てずに探しましょう`);
+  showMsg(`コンピュータと対戦（${pat.name}）！ ${aiRandomStart ? 'ランダムな海へ移りました。' : ''}${n > 1 ? `${AI_START / 1000}〜${AI_FAR / 1000}km 先のあちこちに` : `${AI_START / 1000}km 先のどこかに`}敵の潜水艦が ${n} 隻います${tell.length ? `（${tell.join('・')}）` : ''}。${pat.rand || aiPerSel === 'rand' ? '正体は対戦のあとで。' : ''}音を立てずに探しましょう`);
 }
 // 対戦で撃った魚雷・デコイを全部消す（自分の画面で動かしているもの。自分の魚雷はみんなの画面からも消す）
 function clearBattleTorps() {
@@ -18984,7 +18996,7 @@ ${[2, 4, 6, 10, 16].map((b) => { const cc = { bat: b }; return `<tr><td>${b} 個
 <h4>はじまりの状態（プレイヤー・コンピュータどちらとの対戦も）</h4>
 <ul><li>HP・魚雷・電池は満タン。発射管に 弾頭・誘導・デコイ が 1 本ずつ <b>装填ずみ</b>（撃つ前に注水 10 秒が要る）。</li></ul>
 <h4>コンピュータと対戦</h4>
-<ul><li>☰ → ⚔ 対戦 で、コンピュータの潜水艦と戦えます（あなたの画面だけ）。敵は ${AI_START / 1000}km 先のどこかにいます。</li>
+<ul><li>☰ → ⚔ 対戦 で、コンピュータの潜水艦と戦えます（あなたの画面だけ）。敵は ${AI_START / 1000}km 先のどこかにいます（1対2・1対3 は ${AI_START / 1000}〜${AI_FAR / 1000}km 先にばらばらに。敵どうしも ${AI_SEP / 1000}km 以上はなれています）。</li>
 <li>1対1 の敵はあなたと同じ設計。動力は「1対1 の敵の動力」で 自分と同じ・原潜・通常動力・ランダム から選べます。1対2・1対3 は 高速型（浅く速い・うるさい）、重装型（頑丈・静か・耳がいい）がまざり、動力は 1 隻ずつランダム（全部原潜・全部通常動力もある）。</li>
 <li>敵の性格（「敵の性格」で選ぶ。おまかせは敵ごとにランダム）：<br>⚖ ふつう：聞こえたら近づいて 1 本ずつ撃つ。<br>🎯 慎重・緻密：無音の速さで身を隠し、止まって待つ。動きを読んで進む先へ撃ち、撃ったら静かに場所を変える。あなたが曲がったり音を消したりすると、その先へ通過点の誘導魚雷を撃ってくる。<br>🔥 大胆・攻撃的：全速で突っこみ、何本も扇形に同時発射。ピンガーをよく打ち、撃たれると魚雷が来た方向へ撃ち返す。<br>🦊 ずる賢い：デコイを走らせて自分は無音で横へ逃げ、デコイを撃ったあなたの音をねらう。</li>
 <li>強い敵（ふつう・つよい）は、音の動きで本物かデコイかを見分けます。デコイはまっすぐ同じ速さで進み、止まりません。途中で音が途切れる・曲がる・遅くなる音は本物とばれます（つよいは 15 秒、ふつうは 30 秒まっすぐならデコイと見ぬく）。</li>
